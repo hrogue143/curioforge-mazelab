@@ -18,6 +18,13 @@ table{border-collapse:collapse;width:100%;margin:12px 0}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge)}
 td:nth-child(2){overflow-wrap:anywhere}
 th:last-child,td:last-child{text-align:right}
+body[data-program="illustrator"]{--cyan:#ffb05e;--gold:#ffe09a;--edge:#62432f;--muted:#e0ba9b;background:radial-gradient(ellipse at top,#552c19,#1e130f 65%)}
+body[data-program="illustrator"] h1{ text-shadow:3px 4px #743a16 }
+body[data-program="illustrator"] .hud,body[data-program="illustrator"] dialog{background:#291a13;border-color:#835433}
+body[data-program="illustrator"] button:not(.primary),body[data-program="illustrator"] input{background:#3d2619;border-color:#8d5733}
+body[data-program="illustrator"] button.primary{color:#301508}
+body[data-program="illustrator"] button.primary:hover{background:#ffd29e}
+body[data-program="illustrator"] canvas{border-color:#996137}
 </style>
 </head>
 <body>
@@ -36,13 +43,13 @@ th:last-child,td:last-child{text-align:right}
 <h2 id="picker-title">What program would you like to review for?</h2>
 <label for="nickname">Arcade nickname (optional)</label>
 <input id="nickname" maxlength="20" autocomplete="off" placeholder="Choose a nickname">
-<div class="options"><button class="primary" id="photoshop">Photoshop</button><button disabled>Illustrator <small>Coming soon</small></button><button disabled>InDesign <small>Coming soon</small></button></div>
+<div class="options"><button class="primary" id="photoshop">Photoshop</button><button class="primary" id="illustrator">Illustrator</button><button disabled>InDesign <small>Coming soon</small></button></div>
 <div class="actions"><button data-open="instructions">How to Play</button><button data-open="leaderboard">Leaderboard</button></div>
 </dialog>
 <dialog id="instructions" aria-labelledby="instructions-title">
 <h2 id="instructions-title">How to Play</h2>
 <ol class="instructions">
-<li>Choose Photoshop. Enter a nickname to save your score in this browser, or leave it blank to play as a guest.</li>
+<li>Choose Photoshop or Illustrator. Enter a nickname to save your score in this browser, or leave it blank to play as a guest.</li>
 <li>Move with the arrow keys, WASD, or the on-screen arrows. Dodge pink drones. Each hit costs a life unless your shield is active.</li>
 <li>Find every gold crystal and answer its review question. Levels 1–10 have two crystals. Levels 11–20 have three. Correct answers earn 100 points and a brief shield.</li>
 <li>When all crystal questions are answered, the exit turns green. Go straight to the exit to advance or keep collecting white dots for 10 points each.</li>
@@ -51,14 +58,14 @@ th:last-child,td:last-child{text-align:right}
 <button data-close="instructions" class="primary">Back</button>
 </dialog>
 <dialog id="leaderboard" aria-labelledby="leaderboard-title">
-<h2 id="leaderboard-title">Photoshop leaderboard</h2>
+<h2 id="leaderboard-title">Leaderboard</h2>
 <p class="legend">Top 10 scores saved in this browser.</p>
 <p id="empty-scores">No scores yet. Enter a nickname and start at Level 1 to add yours.</p>
 <table id="score-table" hidden><thead><tr><th scope="col">Rank</th><th scope="col">Nickname</th><th scope="col">Score</th></tr></thead><tbody id="score-rows"></tbody></table>
 <button data-close="leaderboard" class="primary">Back</button>
 </dialog>
 <dialog id="levels" aria-labelledby="levels-title">
-<h2 id="levels-title">Photoshop levels</h2>
+<h2 id="levels-title">Levels</h2>
 <div id="level-options" class="options"></div>
 <button id="close-levels">Back to maze</button>
 </dialog>
@@ -99,33 +106,70 @@ const levels = {
   {"topic": "Typography & Layout", "map": ["#######################", "#P.  .  .   #.  #...  #", "# #.###.#.#.# #.# # # #", "#...    # #.      # #.#", "#####.# # # # ###.# ###", "#.. # .    . . Q   D  #", "# #.# ### # #.# ##### #", "#      .. # . #   ... #", "# #.# ####### ### # # #", "# #Q. #  . .#D  .  .  #", "# # #.#.###.###.#.#.#.#", "#.#.#D# #.#Q.    ..   #", "# # #.# #.# ##### #####", "# #        . .      .E#", "#######################"], "questions": [{"prompt": "What does leading control?", "choices": ["Space between lines of type", "Spacing between a pair of characters", "The text layer’s opacity", "Stroke width"], "correct": 0, "explanation": "Leading is the distance between the baselines of consecutive text lines."}, {"prompt": "What does kerning control?", "choices": ["The gap between paragraphs", "Spacing between two adjacent characters", "The height of the canvas", "The size of a layer mask"], "correct": 1, "explanation": "Kerning adjusts the space between a particular pair of characters."}, {"prompt": "Which type layout is created by dragging a text box before typing?", "choices": ["Shape fill", "Artboard label", "Paragraph type", "Point type"], "correct": 2, "explanation": "Dragging with the Type tool creates a paragraph text box."}]},
   {"topic": "Color, Resolution & Export", "map": ["#######################", "#P#  .   .   .     . .#", "# ###.# # ###.#.### # #", "# #  .  ... #.    #. .#", "# # #.# ###.# #.# ### #", "#.  #    Q   . .. .D# #", "#.# # ### ########### #", "# . #.#Q ..  .  # .Q  #", "# ### ### #.# # # #.# #", "#.  #    . ..D#. .... #", "# # ###.###.# #####.#.#", "#   #D  . #  .  #   # #", "# ###.# ###.###.# # # #", "# ..  #..   .  .    .E#", "#######################"], "questions": [{"prompt": "Which color mode is commonly used for artwork intended for screens?", "choices": ["CMYK", "Bitmap", "Grayscale", "RGB"], "correct": 3, "explanation": "Screens display colors using red, green, and blue light."}, {"prompt": "What does PPI stand for?", "choices": ["Pages per inch", "Pixels per inch", "Points per image", "Pixels per ink"], "correct": 1, "explanation": "PPI describes how many image pixels fit into one inch at the chosen physical size."}, {"prompt": "Which format is commonly used for compact, lossy photographic exports?", "choices": ["SVG", "PSD", "JPEG", "TXT"], "correct": 2, "explanation": "JPEG reduces file size through lossy compression and is commonly used for photos."}]},
   {"topic": "Photoshop Final Review", "map": ["#######################", "#P#. ..   #  .  ..#   #", "# # # ### ###.##### # #", "# # . #.    #Q  . . # #", "# # # ###.#.#.#.#.#.# #", "# #.. # ..#     .Q.D# #", "# ### # # # # # # ### #", "#... Q  #.. #     #   #", "### ### # # # ### #.# #", "# ..#   . # .D. #   ..#", "#.# #.### ### # # # # #", "#... D#  .  #  . .#  .#", "# ### # #.###.##### #.#", "#.   ...  .....  .   E#", "#######################"], "questions": [{"prompt": "Which layer type lets you edit a tonal correction after it has been applied to layers below?", "choices": ["Flattened background", "Rasterized text layer", "Adjustment layer", "Empty shape layer"], "correct": 2, "explanation": "An adjustment layer keeps the correction editable."}, {"prompt": "Which visibility control lets you compare a retouching layer with the original beneath it?", "choices": ["The document’s zoom percentage", "The background lock icon", "The retouch layer’s eye icon", "The guides toggle"], "correct": 2, "explanation": "Toggling the retouch layer’s eye icon lets you quickly compare the edit with the underlying image."}, {"prompt": "Which pair is appropriate for keeping an editable master and exporting a transparent web graphic?", "choices": ["PNG master and TXT export", "PSD master and PNG export", "GIF master and MP3 export", "JPEG master and JPEG export"], "correct": 1, "explanation": "PSD preserves editable layers and PNG can preserve transparency."}]}
+  ],
+  illustrator: [
+    {"topic": "Workspace & Navigation", "map": ["###################", "#P#       ..    # #", "# # # #.# # ### #.#", "#.    #   #.  . #.#", "#.# #.# #.#.# #.# #", "#  Q  # . ..  #D .#", "###.#.#.##### ###.#", "# . #.#.   .#Q# . #", "# # ### # # # #.# #", "#..  D  # # ..#.  #", "# # # # # ####### #", "#    .    #    ..E#", "###################"], "questions": [{"prompt": "Which tool pans across a zoomed-in artwork?", "choices": ["Rotate", "Selection", "Hand", "Zoom"], "correct": 2, "explanation": ""}, {"prompt": "Which panel shows the artwork as a small preview with a box indicating the current view?", "choices": ["Navigator", "Swatches", "Appearance", "Align"], "correct": 0, "explanation": ""}]},
+    {"topic": "Selections & Groups", "map": ["###################", "#P#   ... #. .#. .#", "# # ### # # # #.###", "#   ..#.#  .#  ...#", "# #####.# #.# ### #", "#     # .   #..D  #", "##### #.### # ###.#", "#. Q .  #  . .#   #", "# # # ### ### # # #", "#    D    #  . Q .#", "# #.###.#.#.# # # #", "#. ..   # .      E#", "###################"], "questions": [{"prompt": "Which tool selects individual anchor points on a path?", "choices": ["Direct Selection", "Hand", "Selection", "Scale"], "correct": 0, "explanation": ""}, {"prompt": "What command lets multiple objects be selected and moved together as a unit?", "choices": ["Crop", "Rasterize", "Expand", "Group"], "correct": 3, "explanation": ""}]},
+    {"topic": "Artboards", "map": ["###################", "#P  .  .#   # .   #", "##### # # #.# #.###", "# ..  ..#.  .Q#   #", "#.# # ### #.#.### #", "# . #Q .#   .  D#.#", "#.### #.### ### # #", "# .   # #       # #", "# # ### # ### #.# #", "# ..#D. .    .. . #", "#.###.# ###.# # #.#", "#. .        # . .E#", "###################"], "questions": [{"prompt": "Which tool creates and resizes artboards?", "choices": ["Scale", "Slice", "Artboard", "Rectangle"], "correct": 2, "explanation": ""}, {"prompt": "What does the Use Artboards option do when exporting a compatible format?", "choices": ["Changes the document color mode", "Deletes artwork outside artboards", "Exports using artboard boundaries", "Converts all strokes to paths"], "correct": 2, "explanation": ""}]},
+    {"topic": "Shapes & Paths", "map": ["###################", "#P. # .   . #     #", "### # # # # ### ###", "#...#Q   ..  .# ..#", "# # # # #.# #.### #", "#   # ...  .#..D  #", "#.#.# ### #.##### #", "#.   .# # #Q  .   #", "#.#.# #.# # # #####", "#.  .D  .   #..   #", "# # ### ### ##### #", "#    ...    #..  E#", "###################"], "questions": [{"prompt": "What connects two anchor points on a path?", "choices": ["A guide", "A swatch", "A gradient stop", "A path segment"], "correct": 3, "explanation": ""}, {"prompt": "What makes a path closed?", "choices": ["It has a stroke", "It contains four points", "It has no fill", "Its last point connects to its first point"], "correct": 3, "explanation": ""}]},
+    {"topic": "Fill & Stroke", "map": ["###################", "#P#  .#   . . . . #", "# # # ### ### # # #", "#. .# ...     #Q# #", "#####.# # # # # # #", "#  ..Q    #   #D. #", "# # ###.#.# #.###.#", "#   #   .   .  .#.#", "#.#.# # #.# ##### #", "# #. D .# # .. ...#", "# # ### # #.#.#####", "#   ... # . .    E#", "###################"], "questions": [{"prompt": "Which attribute applies color to the inside of a shape?", "choices": ["Opacity", "Fill", "Stroke", "Cap"], "correct": 1, "explanation": ""}, {"prompt": "Which setting makes a stroke thicker or thinner?", "choices": ["Corner radius", "Stroke weight", "Miter limit", "Stroke cap"], "correct": 1, "explanation": ""}]},
+    {"topic": "Pen Tool", "map": ["###################", "#P  .    .   ...  #", "#.# # # # # # # # #", "# # # #..   .Q. ..#", "#.# # #####.#.### #", "# . #   ... # .D  #", "# ###.# ##### #.#.#", "#  .#Q . .#.. # # #", "###.#.#.# # # #.# #", "#  .#D. ..     .# #", "#.######### ##### #", "# ..             E#", "###################"], "questions": [{"prompt": "What do you do with the Pen tool to create a smooth anchor with direction handles?", "choices": ["Press Escape", "Double-click", "Click a swatch", "Click and drag"], "correct": 3, "explanation": ""}, {"prompt": "What controls the shape of a curved path near a smooth anchor?", "choices": ["Stroke weight", "Artboard rulers", "Layer masks", "Direction handles"], "correct": 3, "explanation": ""}]},
+    {"topic": "Alignment & Distribution", "map": ["###################", "#P#  ..  ...      #", "# # #.#.# # #####.#", "#...# .Q  #.#  ...#", "### # ###.# # #####", "#.#  .   ...#  D  #", "# #.# ###.#.#.# #.#", "# ..#. .#  Q  #.  #", "# ### #.#####.# #.#", "# # .D.     #  .# #", "#.# # # # ### # # #", "#          .. #  E#", "###################"], "questions": [{"prompt": "Which command places the left edges of selected objects on the same vertical line?", "choices": ["Horizontal Align Left", "Horizontal Distribute Space", "Vertical Align Top", "Vertical Align Center"], "correct": 0, "explanation": ""}, {"prompt": "Which setting lets one selected object stay in place while the others align to it?", "choices": ["Align to Artboard", "Snap to Point", "Align to Selection", "Align to Key Object"], "correct": 3, "explanation": ""}]},
+    {"topic": "Shape Builder & Pathfinder", "map": ["###################", "#P  . #  .  . . . #", "##### #.# #.# # # #", "#. ... ..    Q#.  #", "# # # # #.#.### #.#", "#  .    #.#   #D# #", "#.### # #.# # # #.#", "#.#  .# # #. .#.# #", "# # # # # # # # # #", "#.   D Q# # # .  .#", "#.#######.#.# ###.#", "# .  ... .. #. . E#", "###################"], "questions": [{"prompt": "Which tool merges selected overlapping regions by dragging through them?", "choices": ["Blend", "Shape Builder", "Pencil", "Shaper"], "correct": 1, "explanation": ""}, {"prompt": "Which Pathfinder operation combines selected shapes into a single outer shape?", "choices": ["Divide", "Unite", "Outline", "Trim"], "correct": 1, "explanation": ""}]},
+    {"topic": "Typography", "map": ["###################", "#P..          . . #", "####### #.# ### ###", "#   #.   .#  .    #", "#.# #.###.#.# # #.#", "#  . ..Q#  .# .D# #", "# ### # ### # # # #", "# # ..#.  ....#Q  #", "#.# # ###.#####.# #", "#   .D. #  .#.    #", "# #.# # ### # #.#.#", "# ....#.    ... #E#", "###################"], "questions": [{"prompt": "What does tracking adjust?", "choices": ["Stroke width", "Spacing between lines", "Baseline position", "Spacing across a range of characters"], "correct": 3, "explanation": ""}, {"prompt": "What happens when you choose Create Outlines on live text?", "choices": ["Text becomes a linked image", "The font is embedded in the document", "Text is moved to a new artboard", "Characters become vector shapes"], "correct": 3, "explanation": ""}]},
+    {"topic": "Layers & Stacking", "map": ["###################", "#P  #     ... . . #", "### #.# ##### ###.#", "#   # ... . ..# . #", "# ###.# ###.### ###", "#.   .#.   ..  D. #", "# #.#.# # #####.# #", "#. .# ....   Q   .#", "# #.#.##### #.#.#.#", "#.# #D#Q  # # # # #", "#.# # # #.# # # # #", "#    .  .   ..   E#", "###################"], "questions": [{"prompt": "What does clicking a layer eye icon do?", "choices": ["Renames the artboard", "Toggles visibility", "Changes blend mode", "Toggles snapping"], "correct": 1, "explanation": ""}, {"prompt": "Which command moves an object above all other objects in its current stacking context?", "choices": ["Bring to Front", "Send to Back", "Send Backward", "Bring Forward"], "correct": 0, "explanation": ""}]},
+    {"topic": "Vector Geometry", "map": ["#######################", "#P. . .    .    #..  .#", "# # #.#######.# ##### #", "# .  .     .#    .  # #", "### # # ###.# # ### #.#", "#  .#   . #. .  .  D .#", "# # ##### # #.#.# # # #", "#   ... #.  #.  . ..  #", "#.# # # # # # ### #.#.#", "# #       . #D..# #.. #", "# # ### # # ##### # # #", "# #Q D#.. .Q#  Q  # #.#", "# # # ##### # ##### # #", "#.  #   ..    #.  . .E#", "#######################"], "questions": [{"prompt": "Which panel lets you type an exact width or height for a selected object?", "choices": ["Swatches", "Layers", "Transform", "Gradient"], "correct": 2, "explanation": ""}, {"prompt": "Which tool mirrors a selected object across an axis?", "choices": ["Reflect", "Width", "Warp", "Rotate"], "correct": 0, "explanation": ""}, {"prompt": "What does the Join command do to two selected open path endpoints?", "choices": ["Connects them", "Deletes both paths", "Applies a pattern fill", "Creates a clipping group"], "correct": 0, "explanation": ""}]},
+    {"topic": "Curves & Linework", "map": ["#######################", "#P .. #  .    #  . .  #", "### # #.# # #.# ### ###", "# #   . .      ... . .#", "# # ###########.###.# #", "# .   . #.  ...  . D  #", "# # ### # ########### #", "# . ..# .Q..  .     #.#", "# ### #####.#.### # # #", "#. .#  Q    .D Q    . #", "# # # # # #.# ##### ###", "#.   D# #    .#  .. . #", "# # # # # # # # # ###.#", "# #.  .   #.# ..    .E#", "#######################"], "questions": [{"prompt": "What does the Anchor Point tool let you convert between?", "choices": ["RGB and CMYK colors", "Embedded and linked files", "Corner and smooth anchor points", "Point and area type"], "correct": 2, "explanation": ""}, {"prompt": "Which tool varies stroke thickness at different points along a path?", "choices": ["Scissors", "Width", "Scale", "Join"], "correct": 1, "explanation": ""}, {"prompt": "Which tool cuts a path at the point you click?", "choices": ["Hand", "Scissors", "Eyedropper", "Rotate"], "correct": 1, "explanation": ""}]},
+    {"topic": "Swatches & Color", "map": ["#######################", "#P   .#.   ..   . ..  #", "#.# #.#.# # # ### # #.#", "#   #   #  . Q.Q  # # #", "#.# ### ###.###.# # #.#", "#.#  .    #. .  .. D#.#", "# ### # # #.#.###.# # #", "# . ..# # # #  .      #", "#######.# # # # # # ###", "# . .  ..   #D#   #.# #", "# ##### ### # #.# #.#.#", "#   #D Q..       .. # #", "# # # #####.#.##### # #", "# #          .  .... E#", "#######################"], "questions": [{"prompt": "What happens to artwork using a global process swatch when you edit the swatch definition?", "choices": ["Its color stays fixed", "Its color updates", "The artwork rasterizes", "Its layer becomes locked"], "correct": 1, "explanation": ""}, {"prompt": "Which panel helps generate color variations based on a harmony rule?", "choices": ["Color Guide", "Artboards", "Layers", "Stroke"], "correct": 0, "explanation": ""}, {"prompt": "Which document color mode is generally chosen for four-color process print artwork?", "choices": ["HSB", "CMYK", "Grayscale", "RGB"], "correct": 1, "explanation": ""}]},
+    {"topic": "Gradients & Appearance", "map": ["#######################", "#P.     #.. #. ..   . #", "### ### # # # # ### #.#", "#.    # #. . .#    .. #", "##### # #.# # ### ###.#", "#   # #   . . . # .D  #", "# # #.#####.# #.# #.#.#", "# #.     .    . .   . #", "# # ###.# ##### ##### #", "#  . .  .Q   D#.#Q. # #", "# #.##### # #.# #.# ###", "# .  D.Q   . .#. .# . #", "# #.##### ### ###.# # #", "#.   .    #       . .E#", "#######################"], "questions": [{"prompt": "What does a gradient stop define?", "choices": ["A color at a position in the gradient", "The current artboard", "A crop boundary", "Where a stroke ends"], "correct": 0, "explanation": ""}, {"prompt": "Which panel lets you edit multiple fills and strokes on one object?", "choices": ["Transform", "Links", "Navigator", "Appearance"], "correct": 3, "explanation": ""}, {"prompt": "Which feature saves a reusable combination of appearance attributes?", "choices": ["Graphic Style", "Layer Group", "Artboard Preset", "Image Trace Preset"], "correct": 0, "explanation": ""}]},
+    {"topic": "Clipping & Transparency", "map": ["#######################", "#P. # #.    #...    . #", "# #.# # # ###.### # # #", "#.   Q. #.     .# . # #", "# # ### # #.# ##### # #", "#  ... .#   #..   .D# #", "# # # # # ### # #.#.# #", "#  .# .       .  ...#.#", "###.# # #.##### # # # #", "# .   # # # .D Q# . ..#", "# ###.###.#.#.# #.### #", "# # .D  #Q  . # #   #.#", "#.### #.#.#.### # # # #", "#    .#         ..# .E#", "#######################"], "questions": [{"prompt": "In a standard clipping mask, which object defines the visible region?", "choices": ["The bottommost clipped object", "The topmost masking path", "The widest object", "The current artboard"], "correct": 1, "explanation": ""}, {"prompt": "What does white do in an opacity mask at the default settings?", "choices": ["Reveals the masked artwork", "Locks the masked artwork", "Adds a white stroke", "Hides the masked artwork"], "correct": 0, "explanation": ""}, {"prompt": "Which panel provides opacity and blend mode controls?", "choices": ["Asset Export", "Pathfinder", "Artboards", "Transparency"], "correct": 3, "explanation": ""}]},
+    {"topic": "Working with Placed Images", "map": ["#######################", "#P#    . .#.  . ..    #", "# ### ### # # ###.# ###", "#. .. #   ..#.    #   #", "# #.# # ### #.#.# #.# #", "#.#.  .  Q  # #Q#.#D. #", "# ##### # #.#.# ###.# #", "# .Q# ... #.  # . ..# #", "# # # ###.### # #.### #", "#  ..      . D .    . #", "# #.# # ##### #.#####.#", "# # #D  #   # . #    .#", "# # # #.# # # #.# # # #", "# .    .  #  .. ..# .E#", "#######################"], "questions": [{"prompt": "Which panel lists linked images and can help locate missing files?", "choices": ["Libraries", "Links", "Swatches", "Symbols"], "correct": 1, "explanation": ""}, {"prompt": "What does embedding a placed image do?", "choices": ["Converts the image into vector paths", "Stores the image data in the Illustrator document", "Creates another external reference", "Traces the image automatically"], "correct": 1, "explanation": ""}, {"prompt": "Which feature converts a bitmap image into traceable vector shapes?", "choices": ["Image Crop", "Document Raster Effects Settings", "Image Trace", "Rasterize"], "correct": 2, "explanation": ""}]},
+    {"topic": "Effects & Brushes", "map": ["#######################", "#P  . #.              #", "#.# #.### # # # # # # #", "#. .#..Q.   # #      .#", "# # ### # # #.# # #####", "# # . . #   . #.   D .#", "###.#.# #.##### #.# # #", "#.. #.  . .Q . . Q....#", "#.### # ### #.### # # #", "# .   # . .  D#.# # # #", "#.# ### ###.###.#.#.###", "#.  #D.    . .#  .#.  #", "###.#.### ###.# ##### #", "#    .#     ..     . E#", "#######################"], "questions": [{"prompt": "Where can you edit a live effect that is already applied to an object?", "choices": ["Navigator panel", "Appearance panel", "Links panel", "Artboards panel"], "correct": 1, "explanation": ""}, {"prompt": "Which brush type stretches artwork along the length of a path?", "choices": ["Art Brush", "Calligraphic Brush", "Scatter Brush", "Bristle Brush"], "correct": 0, "explanation": ""}, {"prompt": "What does Expand Appearance do to a live appearance effect?", "choices": ["Moves it to the next artboard", "Converts it into editable objects where possible", "Deletes all its appearance attributes", "Creates a linked file"], "correct": 1, "explanation": ""}]},
+    {"topic": "Type & Layout", "map": ["#######################", "#P#.  . ..#   # .     #", "# #.# #.#.# # ##### ###", "# .   . #  Q#  Q..# . #", "### # ##### # ###.#.# #", "#   .  .  #    .  #D  #", "# ###.#.###.######### #", "#..  Q#  .#  .#  ..   #", "# # #.### # # # # # # #", "# .   ..#   .D..# ... #", "### #.# # #.# # #.#.# #", "# .. D   .#.#     .  .#", "#.###.# # ####### #.###", "#  . .. # .    .  .  E#", "#######################"], "questions": [{"prompt": "What does kerning adjust?", "choices": ["Spacing between a pair of characters", "The distance between guides", "The weight of a stroke", "Spacing across every line of a paragraph"], "correct": 0, "explanation": ""}, {"prompt": "What does leading adjust?", "choices": ["The height of a single letter", "The width of the text frame", "The distance between baselines of successive type lines", "The opacity of text"], "correct": 2, "explanation": ""}, {"prompt": "Which type feature lets text follow a curve?", "choices": ["Vertical Area Type", "Point Type", "Type on a Path", "Area Type"], "correct": 2, "explanation": ""}]},
+    {"topic": "Export & Production", "map": ["#######################", "#P.   .   . ..      # #", "#.# #####.# ##### # # #", "#.  .   #.#Q.       . #", "# ### #.#.#.# ###.### #", "# # ..   .. #...# .D  #", "# # # # # # ###.# ### #", "# #   .Q. #.# # #.  # #", "#.# ### ### # # # # # #", "#..   #   #  D   Q .. #", "#.# #####.##### ### # #", "#  . D.....    ..   #.#", "# # #.#####.# ### ### #", "#  ..  .  ... #...  .E#", "#######################"], "questions": [{"prompt": "Which format is commonly used to export scalable vector graphics for the web?", "choices": ["PNG", "SVG", "JPEG", "GIF"], "correct": 1, "explanation": ""}, {"prompt": "What does print bleed provide?", "choices": ["A larger trim size without extending artwork", "A border inside every shape", "Artwork extending beyond the trim edge", "Extra spacing between paragraphs"], "correct": 2, "explanation": ""}, {"prompt": "Which panel lets you export selected pieces of artwork as individual assets?", "choices": ["Document Info", "Appearance", "Gradient", "Asset Export"], "correct": 3, "explanation": ""}]},
+    {"topic": "Illustrator Final Review", "map": ["#######################", "#P.  .#  ..  .   . .  #", "###.#.# # #####.### # #", "# .  .# # ....# # . ..#", "# #.#.# ##### # #.# # #", "# #Q     .# . #  ..D .#", "# #.###.###.# #.# ### #", "#. . .#     #.  #  .. #", "# #.# # # ### ### # # #", "#     ..#    D.Q. .  .#", "# ### # # ##### # # ###", "# . .D# # .Q  #.  #. .#", "##### ##### # ### # #.#", "#     .   ...  . .  .E#", "#######################"], "questions": [{"prompt": "Which command turns a stroke into a filled shape that follows its outline?", "choices": ["Outline Stroke", "Expand Selection", "Reverse Path Direction", "Create Outlines"], "correct": 0, "explanation": ""}, {"prompt": "Which tool samples appearance attributes from another object?", "choices": ["Measure", "Eyedropper", "Hand", "Direct Selection"], "correct": 1, "explanation": ""}, {"prompt": "Which native format should you keep as an editable Illustrator master?", "choices": ["GIF", "AI", "JPEG", "PNG"], "correct": 1, "explanation": ""}]}
   ]
 };
 const $ = id => document.getElementById(id);
 const canvas = $("maze");
 const ctx = canvas.getContext("2d");
 const size = 16;
-const campaign = levels.photoshop;
+const programNames = {photoshop:"Photoshop", illustrator:"Illustrator"};
+let activeProgram = "photoshop";
+let campaign = levels[activeProgram];
+const palettes = {
+  photoshop: {floor:"#0d1626",wall:"#234260",bright:"#37638a",shadow:"#192e48",player:"#69f4e0",visor:"#0b4251"},
+  illustrator: {floor:"#241713",wall:"#65391e",bright:"#af6734",shadow:"#442618",player:"#ff9e42",visor:"#562500"}
+};
 let levelIndex = 0;
 let entryScore = 0;
 let rankedRun = false;
 let nickname = "";
 let rankings = [];
-const rankingKey = "curioforge-mazelab-rankings-v1";
+let rankingKey;
+let progressKey;
 let unlocked = 0;
-try {
-  const saved = Number(localStorage.getItem("curioforge-mazelab-photoshop"));
-  if (Number.isInteger(saved) && saved >= 0 && saved < campaign.length) unlocked = saved;
-} catch {}
-try {
-  nickname = localStorage.getItem("curioforge-mazelab-nickname") || "";
-  const saved = JSON.parse(localStorage.getItem(rankingKey) || "[]");
-  if (Array.isArray(saved)) {
-    rankings = saved.filter(row => row && typeof row.nickname === "string" &&
-      row.nickname.length <= 20 && Number.isSafeInteger(row.score) && row.score > 0);
-  }
-} catch {}
+function selectProgram(program) {
+  activeProgram = program;
+  campaign = levels[program];
+  document.body.dataset.program = program;
+  progressKey = "curioforge-mazelab-" + program;
+  rankingKey = "curioforge-mazelab-rankings-v1" + (program === "photoshop" ? "" : "-" + program);
+  unlocked = 0;
+  rankings = [];
+  try {
+    const saved = Number(localStorage.getItem(progressKey));
+    if (Number.isInteger(saved) && saved >= 0 && saved < campaign.length) unlocked = saved;
+    const entries = JSON.parse(localStorage.getItem(rankingKey) || "[]");
+    if (Array.isArray(entries)) {
+      rankings = entries.filter(row => row && typeof row.nickname === "string" &&
+        row.nickname.length <= 20 && Number.isSafeInteger(row.score) && row.score > 0);
+    }
+  } catch {}
+}
+try { nickname = localStorage.getItem("curioforge-mazelab-nickname") || ""; } catch {}
 $("nickname").value = nickname;
+
 let level = campaign[levelIndex];
 const directions = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
 const keys = {arrowup:"up",arrowdown:"down",arrowleft:"left",arrowright:"right",w:"up",s:"down",a:"left",d:"right"};
@@ -137,7 +181,7 @@ function reset(nextState) {
   level = campaign[levelIndex];
   canvas.width = level.map[0].length * size;
   canvas.height = level.map.length * size;
-  $("stage").textContent = "Photoshop · Level " + (levelIndex + 1) + "/" + campaign.length + " · " + level.topic;
+  $("stage").textContent = programNames[activeProgram] + " · Level " + (levelIndex + 1) + "/" + campaign.length + " · " + level.topic;
   board = level.map.map(row => [...row]);
   drones = [];
   dots = 0;
@@ -168,17 +212,18 @@ function update() {
 }
 
 function draw() {
+  const palette = palettes[activeProgram];
   const rect = (color,x,y,w,h) => {
     ctx.fillStyle = color;
     ctx.fillRect(x,y,w,h);
   };
-  rect("#0d1626",0,0,canvas.width,canvas.height);
+  rect(palette.floor,0,0,canvas.width,canvas.height);
   board.forEach((row,y) => row.forEach((cell,x) => {
     const px = x * size, py = y * size;
     if (cell === "#") {
-      rect("#234260",px,py,size,size);
-      rect("#37638a",px+1,py+1,14,2);
-      rect("#192e48",px+1,py+13,14,2);
+      rect(palette.wall,px,py,size,size);
+      rect(palette.bright,px+1,py+1,14,2);
+      rect(palette.shadow,px+1,py+13,14,2);
     }
     if (cell === ".") rect("#bccddd",px+7,py+7,2,2);
     if (cell === "Q") {
@@ -189,7 +234,7 @@ function draw() {
     }
     if (cell === "E") {
       rect(answered === level.questions.length ? "#75f6a4" : "#8097ad",px+3,py+2,10,12);
-      rect("#0d1626",px+5,py+4,6,8);
+      rect(palette.floor,px+5,py+4,6,8);
       rect("#eefaff",px+8,py+8,2,2);
     }
   }));
@@ -199,9 +244,9 @@ function draw() {
     rect("#24132b",x*size+5,y*size+6,6,3);
   });
   const px = player.x*size, py = player.y*size;
-  rect(shield ? "#fff5af" : "#69f4e0",px+3,py+4,10,9);
-  rect("#0b4251",px+5,py+6,6,3);
-  rect("#69f4e0",px+6,py+2,4,2);
+  rect(shield ? "#fff5af" : palette.player,px+3,py+4,10,9);
+  rect(palette.visor,px+5,py+6,6,3);
+  rect(palette.player,px+6,py+2,4,2);
 }
 
 function neighbor(unit, heading) {
@@ -285,9 +330,9 @@ function ask(question) {
     button.onclick = () => {
       const correct = index === question.correct;
       if (correct) { score += 100; shield = Math.max(shield,12); }
-      else missed.push(question.explanation);
+      else missed.push(question.explanation || question.prompt + " — " + question.choices[question.correct]);
       answered++;
-      $("feedback").textContent = (correct ? "Correct! +100 points. " : "Answer: " + question.choices[question.correct] + ". ") + question.explanation;
+      $("feedback").textContent = (correct ? "Correct! +100 points." : "Answer: " + question.choices[question.correct] + ".") + (question.explanation ? " " + question.explanation : "");
       for (const answer of $("answers").children) answer.disabled = true;
       $("continue").hidden = false;
       $("continue").focus();
@@ -303,6 +348,7 @@ function navigationOpen() {
 }
 
 function renderRankings() {
+  $("leaderboard-title").textContent = programNames[activeProgram] + " leaderboard";
   const rows = rankings.map((entry,index) => {
     const row = document.createElement("tr");
     for (const value of [index + 1, entry.nickname, entry.score]) {
@@ -334,10 +380,10 @@ function finish(won) {
   const hasNext = won && levelIndex + 1 < campaign.length;
   if (hasNext && levelIndex + 1 > unlocked) {
     unlocked = levelIndex + 1;
-    try { localStorage.setItem("curioforge-mazelab-photoshop", String(unlocked)); } catch {}
+    try { localStorage.setItem(progressKey, String(unlocked)); } catch {}
   }
   $("next").hidden = !hasNext;
-  $("result-title").textContent = won ? (hasNext ? "Level complete!" : "Photoshop campaign complete!") : "Game over";
+  $("result-title").textContent = won ? (hasNext ? "Level complete!" : programNames[activeProgram] + " campaign complete!") : "Game over";
   $("summary").textContent = "Total score: " + score + " · This level: " + (score - entryScore) + " points · Questions answered: " + answered + "/" + level.questions.length;
   $("review").replaceChildren(...missed.map(explanation => {
     const item = document.createElement("li");
@@ -369,6 +415,7 @@ for (const dialog of document.querySelectorAll("dialog")) {
 }
 $("program").onclick = () => { state = "picker"; $("picker").showModal(); };
 function chooseLevel(canReturn) {
+  $("levels-title").textContent = programNames[activeProgram] + " levels";
   $("level-options").replaceChildren();
   $("close-levels").hidden = !canReturn;
   campaign.forEach((stage,index) => {
@@ -400,13 +447,16 @@ for (const button of document.querySelectorAll("[data-open]")) {
 for (const button of document.querySelectorAll("[data-close]")) {
   button.onclick = () => $(button.dataset.close).close();
 }
-$("photoshop").onclick = () => {
+function startProgram(program) {
+  selectProgram(program);
   nickname = $("nickname").value.trim().replace(/\s+/g, " ");
   try { localStorage.setItem("curioforge-mazelab-nickname", nickname); } catch {}
   $("picker").close();
   if (unlocked) chooseLevel(false);
   else startRun(0);
-};
+}
+$("photoshop").onclick = () => startProgram("photoshop");
+$("illustrator").onclick = () => startProgram("illustrator");
 $("level-menu").onclick = () => chooseLevel(true);
 $("result-levels").onclick = () => { $("result").close(); chooseLevel(false); };
 $("close-levels").onclick = () => $("levels").close();
@@ -431,6 +481,7 @@ $("pause").onclick = () => {
   $("status").textContent = state === "paused" ? "Paused." : "Choose a direction to move.";
   direction = queued = null;
 };
+selectProgram(activeProgram);
 reset("picker");
 $("picker").showModal();
 setInterval(step,125);
