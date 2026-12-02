@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CurioForge MazeLab</title>
+<style>
+:root{color-scheme:dark;--ink:#eefaff;--muted:#a9bacc;--cyan:#69f4e0;--gold:#ffd971;--edge:#2d465f;background:#090f1c;color:var(--ink);font:16px system-ui}
+*{box-sizing:border-box}body{margin:0;padding:clamp(14px,4vw,36px);background:radial-gradient(ellipse at top,#19334a,#090f1c 65%);min-height:100vh}main{max-width:680px;margin:auto}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}h1,h2,.hud{font-family:ui-monospace,monospace}h1{margin:0;color:var(--cyan);font-size:clamp(1.75rem,6vw,3rem);letter-spacing:-.07em;text-shadow:3px 4px #1d656d}h2{margin-top:0}p{line-height:1.5}button{font:inherit;color:inherit;background:#182b40;border:1px solid #49647e;padding:10px 14px;cursor:pointer}button:hover:not(:disabled){border-color:var(--cyan);background:#204059}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.65;cursor:default}.primary{background:var(--cyan);color:#09222a;font-weight:800;border-color:var(--cyan)}.primary:hover:not(:disabled){background:#a6fff0}.hud{display:flex;gap:8px 22px;flex-wrap:wrap;border:1px solid var(--edge);background:#111d2e;padding:12px;margin-bottom:12px}.hud strong{color:var(--gold)}canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid #416580;background:#0d1626}.legend{color:var(--muted);font-size:.9rem}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}.pad{display:flex;gap:4px}.pad button{min-width:42px;touch-action:manipulation}dialog{width:min(520px,calc(100% - 28px));max-height:calc(100% - 28px);background:#101d30;border:2px solid #418090;color:var(--ink);padding:clamp(18px,4vw,30px);box-shadow:6px 6px #050a12}dialog::backdrop{background:#040a14cf}.options{display:grid;gap:8px;margin:16px 0}.options button{text-align:left}.options small{margin-left:10px;color:var(--muted)}#feedback{color:var(--gold)}#status{min-height:1.5em;color:var(--cyan)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>CURIOFORGE MAZELAB</h1><button id="program">Change program</button></header>
+<div class="hud"><span id="stage"></span><span>Score <strong id="score">0</strong></span><span>Lives <strong id="lives">3</strong></span><span>Dots <strong id="dots"></strong></span><span>Questions <strong id="questions">0/2</strong></span></div>
+<canvas id="maze" aria-label="Pixel maze with walls, dots, two question crystals, patrol drones, and an exit"></canvas>
+<p id="status" role="status"></p>
+<div class="controls">
+<div class="pad" aria-label="Movement controls"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div>
+<div><button id="level-menu">Levels</button> <button id="pause">Pause</button></div>
+</div>
+<p class="legend">Move with arrows or WASD. Collect white dots for points. Answer both gold crystal questions to unlock the exit. Avoid the pink drones.</p>
+</main>
+<dialog id="picker" aria-labelledby="picker-title">
+<h2 id="picker-title">What program would you like to review for?</h2>
+<div class="options"><button class="primary" id="photoshop">Photoshop</button><button disabled>Illustrator <small>Coming soon</small></button><button disabled>InDesign <small>Coming soon</small></button></div>
+</dialog>
+<dialog id="levels" aria-labelledby="levels-title">
+<h2 id="levels-title">Photoshop levels</h2>
+<div id="level-options" class="options"></div>
+<button id="close-levels">Back to maze</button>
+</dialog>
+<dialog id="quiz" aria-labelledby="prompt">
+<h2 id="prompt"></h2><div id="answers" class="options"></div>
+<p id="feedback" role="status"></p><button id="continue" class="primary" hidden>Continue</button>
+</dialog>
+<dialog id="result" aria-labelledby="result-title">
+<h2 id="result-title"></h2><p id="summary"></p><ul id="review" hidden></ul><button id="next" class="primary" hidden>Next level</button> <button id="retry">Play again</button>
+</dialog>
+<script>
+"use strict";
+const levels = {
+  photoshop: [{
+    topic: "Workspace & Navigation",
+    map: [
+      "###################",
+      "#P........#......Q#",
+      "#.###.##..#.###.#.#",
+      "#...#..#........#.#",
+      "###.#..####.##....#",
+      "#.....#......#.####",
+      "#.###.#.####.#...D#",
+      "#.......#....###..#",
+      "#.####....##......#",
+      "#Q...#.##....####.#",
+      "#.##....#.........#",
+      "#....D....#......E#",
+      "###################"
+    ],
+    questions: [
+      {prompt:"Which tool lets you pan around a zoomed-in image?", choices:["Hand tool","Zoom tool","Move tool","Crop tool"], correct:0, explanation:"The Hand tool pans the view without moving image content."},
+      {prompt:"Where do you change settings for the active tool?", choices:["Tools panel","Options bar","Layers panel","History panel"], correct:1, explanation:"The Options bar shows settings for the currently selected tool."}
+    ]
+  },
+  {"topic": "Layers & Selections", "map": ["###################", "#P .          .  Q#", "#.#####.#.# # #.# #", "# #   .  .. # ..# #", "# #.# ### ### # ###", "# # #     .    D  #", "# # ###.### # #.# #", "#. .  #  .. ..  # #", "# ###.### # ###.# #", "# ..#D..# .  .  . #", "### ### # # # ### #", "#Q .   .#  .  #. E#", "###################"], "questions": [{"prompt": "What does clicking the eye icon next to a layer do?", "choices": ["Toggles layer visibility", "Locks the layer", "Deletes the layer", "Changes the blend mode"], "correct": 0, "explanation": "The eye icon shows or hides a layer."}, {"prompt": "Which tool draws a freehand selection boundary?", "choices": ["Magic Wand tool", "Crop tool", "Lasso tool", "Move tool"], "correct": 2, "explanation": "The Lasso tool lets you draw the selection outline by hand."}]},
+  {"topic": "Selection Edges", "map": ["###################", "#P. . #  .   .  .Q#", "##### # ### # ### #", "#   ..  . #  . .#.#", "#.# ### #.# ##### #", "#       #.  #  D. #", "# # #####.# # # # #", "#.# .. .#. .      #", "# # ###.# #.#####.#", "# . .D# # . . . . #", "# #.#.# #.##### # #", "#Q        .     #E#", "###################"], "questions": [{"prompt": "What does feathering a selection do?", "choices": ["Softens its edge", "Rotates its outline", "Copies the selected pixels", "Moves it to a new layer"], "correct": 0, "explanation": "Feathering creates a gradual transition across the selection edge."}, {"prompt": "Which command selects the area outside the current selection?", "choices": ["Select All", "Inverse", "Deselect", "Reselect"], "correct": 1, "explanation": "Select > Inverse swaps selected and unselected areas."}]},
+  {"topic": "Layer Masks", "map": ["###################", "#P#      .#     #Q#", "#.### ###.#.###.#.#", "# # . ..# ..      #", "# #.#.#.# #.# #####", "# .     #.  #. D .#", "### # # # #.# # # #", "# ...   #.    #   #", "#.#.##### ### # #.#", "# # #D  .     . #.#", "# # #.# ### #.#.# #", "#Q#.  #     ..   E#", "###################"], "questions": [{"prompt": "What happens when you paint black on a layer mask?", "choices": ["The layer becomes grayscale", "The layer moves behind others", "The corresponding layer area is hidden", "The corresponding pixels are deleted"], "correct": 2, "explanation": "Black on a layer mask hides the corresponding part of the layer."}, {"prompt": "Which color restores full visibility when painted onto a layer mask?", "choices": ["Gray", "Red", "Black", "White"], "correct": 3, "explanation": "White on a layer mask reveals the corresponding part of the layer."}]},
+  {"topic": "Adjustments & Clipping", "map": ["###################", "#P#.    .        Q#", "# #.#.# # # ##### #", "# #     #     #   #", "# # ### # ##### # #", "# . #.  #.# .. D .#", "# ### ###.#.### #.#", "#  .#  .#.  . . # #", "#.#.#.# # ###.### #", "#.   D .  .  .. . #", "# #.### # # ### ###", "#Q# .. .. .  ... E#", "###################"], "questions": [{"prompt": "Which option changes the colors while keeping the original layer pixels intact?", "choices": ["Hue/Saturation adjustment layer", "Eraser tool", "Flatten Image", "Merge Visible"], "correct": 0, "explanation": "An adjustment layer applies editable color changes without rewriting the original layer pixels."}, {"prompt": "What determines where a clipped layer is visible?", "choices": ["The document resolution", "The visible content of the base layer below", "The ruler units", "The canvas background color"], "correct": 1, "explanation": "A clipping mask uses the opacity of the base layer to define where the clipped content appears."}]},
+  {"topic": "Retouching Tools", "map": ["###################", "#P .#. ..       #Q#", "# # ###.#####.#.#.#", "#  .#.      . .   #", "# # #.#####.#.#.###", "# # # # . #.#  D .#", "# # #.# # # #.###.#", "#.#   #.  # .   ..#", "# # ### ### #.#.# #", "# .  D    .   . #.#", "#.### # ###.#.# # #", "#Q   .  . #      E#", "###################"], "questions": [{"prompt": "Which tool copies pixels from a sampled area as you paint?", "choices": ["Blur tool", "Clone Stamp tool", "Dodge tool", "Gradient tool"], "correct": 1, "explanation": "The Clone Stamp paints with pixels from the sampled source."}, {"prompt": "Which tool is designed to remove a small blemish without manually choosing a sample point?", "choices": ["Spot Healing Brush tool", "Lasso tool", "Pencil tool", "Art History Brush tool"], "correct": 0, "explanation": "The Spot Healing Brush uses nearby image information to repair small areas."}]},
+  {"topic": "Smart Objects", "map": ["###################", "#P.      .       Q#", "###.# #.##### # #.#", "#.#     .  .#  .#.#", "#.# ###.#.#.# # # #", "#   #  .# #.  #D#.#", "#.#.#.#.#.#.# ###.#", "# # . # #  ..     #", "# # # # ###.##### #", "#  . D#.  .  D .# #", "##### # ### #.#.# #", "#Q..         ... E#", "###################"], "questions": [{"prompt": "Which layer type preserves source content when you repeatedly resize it?", "choices": ["Background layer", "Adjustment layer", "Smart Object", "Rasterized layer"], "correct": 2, "explanation": "A Smart Object preserves the original source data for nondestructive transforms."}, {"prompt": "What lets you edit a filter's settings after applying it to a compatible Smart Object?", "choices": ["Layer Lock", "History Snapshot", "Quick Mask", "Smart Filter"], "correct": 3, "explanation": "A compatible filter applied to a Smart Object becomes an editable Smart Filter."}]},
+  {"topic": "Type & Shapes", "map": ["###################", "#P#   ....      .Q#", "# #.###.# # #.### #", "# ..# # ..#.    # #", "# ### ###.# ### # #", "#    . .  #.#. D. #", "# #####.#.# ### #.#", "#   ..  ..    #   #", "#.# ### ##### # # #", "#   #D.      D .  #", "### ### #.##### # #", "#Q.. . .....   ..E#", "###################"], "questions": [{"prompt": "What does tracking adjust?", "choices": ["The baseline position", "Spacing across a range of characters", "Page margins", "Spacing between lines"], "correct": 1, "explanation": "Tracking changes letter spacing across selected characters."}, {"prompt": "What does a shape layer use to define its edges?", "choices": ["A vector path", "A document grid", "A flattened pixel selection", "A color profile"], "correct": 0, "explanation": "A shape layer uses a vector path for its outline."}]},
+  {"topic": "Image Size & Canvas", "map": ["###################", "#P . . .  #    . Q#", "###.##### ##### #.#", "#..    .#.     . .#", "### # # # ###.### #", "#  . .  . ..   D  #", "#.# #####.#.### # #", "#.  #     .  .# ..#", "# # # #.##### #.# #", "#.#  D# . #.#D#   #", "# ### #.# # #.# #.#", "#Q   ... .  # ...E#", "###################"], "questions": [{"prompt": "Which command changes the work area while keeping existing pixels at their current scale?", "choices": ["Image Size with Resample enabled", "Free Transform", "Canvas Size", "Fit on Screen"], "correct": 2, "explanation": "Canvas Size adds or removes space around the image without scaling its pixels."}, {"prompt": "Which Image Size setting changes the number of pixels when you resize?", "choices": ["Constrain proportions", "Resample", "Fit on Screen", "Ruler Units"], "correct": 1, "explanation": "Resampling adds or removes pixels as the image dimensions change."}]},
+  {"topic": "Export & Mixed Review", "map": ["###################", "#P      #       .Q#", "### ### ### # #.# #", "#     #..   #.  ..#", "# ###.### #.##### #", "# ..  #  ..... D..#", "#.# ###.# ###.#.###", "#    .  # ...   # #", "# #######.#.#.# #.#", "# #. D#.   . D   .#", "#.# # # ###.###.# #", "#Q  # . .. . .   E#", "###################"], "questions": [{"prompt": "Which format supports a transparent background for a web graphic?", "choices": ["JPEG", "MP3", "TXT", "PNG"], "correct": 3, "explanation": "PNG supports transparency and works well for graphics with transparent backgrounds."}, {"prompt": "Which format is intended for saving an editable Photoshop document with its layers?", "choices": ["JPEG", "PNG", "PSD", "GIF"], "correct": 2, "explanation": "PSD preserves Photoshop layers and editing features."}]}
+  ]
+};
+const $ = id => document.getElementById(id);
+const canvas = $("maze");
+const ctx = canvas.getContext("2d");
+const size = 16;
+const campaign = levels.photoshop;
+let levelIndex = 0;
+let unlocked = 0;
+try {
+  const saved = Number(localStorage.getItem("curioforge-mazelab-photoshop"));
+  if (Number.isInteger(saved) && saved >= 0 && saved < campaign.length) unlocked = saved;
+} catch {}
+let level = campaign[levelIndex];
+const directions = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
+const keys = {arrowup:"up",arrowdown:"down",arrowleft:"left",arrowright:"right",w:"up",s:"down",a:"left",d:"right"};
+let board, player, start, drones, dots, answered, score, lives, missed, direction, queued, state, ticks, shield;
+const passable = (x,y) => Boolean(board[y]?.[x] && board[y][x] !== "#");
+const same = (a,b) => a.x === b.x && a.y === b.y;
+
+function reset(nextState) {
+  level = campaign[levelIndex];
+  canvas.width = level.map[0].length * size;
+  canvas.height = level.map.length * size;
+  $("stage").textContent = "Photoshop · Level " + (levelIndex + 1) + "/" + campaign.length + " · " + level.topic;
+  board = level.map.map(row => [...row]);
+  drones = [];
+  dots = 0;
+  board.forEach((row,y) => row.forEach((cell,x) => {
+    if (cell === "P") start = {x,y};
+    if (cell === "D") drones.push({x,y,heading:"left"});
+    if (cell === ".") dots++;
+    if ("PD".includes(cell)) row[x] = " ";
+  }));
+  player = {...start};
+  answered = score = ticks = shield = 0;
+  lives = 3;
+  missed = [];
+  direction = queued = null;
+  state = nextState;
+  $("pause").textContent = "Pause";
+  $("status").textContent = "Choose a direction to move.";
+  update();
+}
+
+function update() {
+  $("score").textContent = score;
+  $("lives").textContent = lives;
+  $("dots").textContent = dots;
+  $("questions").textContent = answered + "/" + level.questions.length;
+  draw();
+}
+
+function draw() {
+  const rect = (color,x,y,w,h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x,y,w,h);
+  };
+  rect("#0d1626",0,0,canvas.width,canvas.height);
+  board.forEach((row,y) => row.forEach((cell,x) => {
+    const px = x * size, py = y * size;
+    if (cell === "#") {
+      rect("#234260",px,py,size,size);
+      rect("#37638a",px+1,py+1,14,2);
+      rect("#192e48",px+1,py+13,14,2);
+    }
+    if (cell === ".") rect("#bccddd",px+7,py+7,2,2);
+    if (cell === "Q") {
+      rect("#533b26",px+3,py+3,10,10);
+      rect("#ffd971",px+6,py+3,4,10);
+      rect("#ffd971",px+3,py+6,10,4);
+      rect("#fff8d2",px+7,py+7,2,2);
+    }
+    if (cell === "E") {
+      rect(answered === level.questions.length ? "#75f6a4" : "#8097ad",px+3,py+2,10,12);
+      rect("#0d1626",px+5,py+4,6,8);
+      rect("#eefaff",px+8,py+8,2,2);
+    }
+  }));
+  drones.forEach(({x,y}) => {
+    rect("#fb789c",x*size+3,y*size+5,10,7);
+    rect("#fb789c",x*size+5,y*size+3,6,11);
+    rect("#24132b",x*size+5,y*size+6,6,3);
+  });
+  const px = player.x*size, py = player.y*size;
+  rect(shield ? "#fff5af" : "#69f4e0",px+3,py+4,10,9);
+  rect("#0b4251",px+5,py+6,6,3);
+  rect("#69f4e0",px+6,py+2,4,2);
+}
+
+function neighbor(unit, heading) {
+  const [dx,dy] = directions[heading];
+  return {x:unit.x+dx,y:unit.y+dy};
+}
+
+function rivalMove(drone) {
+  const reverse = {left:"right",right:"left",up:"down",down:"up"};
+  const open = Object.keys(directions).filter(heading => {
+    const {x,y} = neighbor(drone,heading);
+    return passable(x,y) && board[y][x] !== "E";
+  });
+  const forward = open.filter(heading => heading !== reverse[drone.heading]);
+  const choices = forward.length ? forward : open;
+  if (!choices.length) return drone;
+  const heading = choices[Math.floor(Math.random()*choices.length)];
+  return {...neighbor(drone,heading), heading};
+}
+
+function collision() {
+  if (shield || !drones.some(drone => same(drone,player))) return false;
+  lives--;
+  if (!lives) finish(false);
+  else {
+    player = {...start};
+    direction = queued = null;
+    shield = 14;
+    $("status").textContent = "Drone hit! Choose a direction to move again.";
+  }
+  return true;
+}
+
+function step() {
+  if (state !== "playing" || $("levels").open || document.hidden || (!direction && !queued)) return;
+  for (const heading of new Set([queued,direction])) {
+    if (!heading) continue;
+    const next = neighbor(player,heading);
+    if (!passable(next.x,next.y)) continue;
+    player = next;
+    direction = heading;
+    if (queued === heading) queued = null;
+    break;
+  }
+  if (collision()) { update(); return; }
+  const cell = board[player.y][player.x];
+  if (cell === ".") {
+    dots--;
+    score += 10;
+    board[player.y][player.x] = " ";
+  }
+  if (cell === "Q") {
+    board[player.y][player.x] = " ";
+    ask(level.questions[answered]);
+    update();
+    return;
+  }
+  if (cell === "E") {
+    if (answered === level.questions.length) finish(true);
+    else $("status").textContent = "Exit locked. Answer both crystal questions to unlock it.";
+  } else if (answered === level.questions.length) {
+    $("status").textContent = "Exit unlocked! Head to the green door or keep collecting dots.";
+  }
+  if (state === "playing" && ++ticks % (levelIndex >= 4 ? 3 : 4) === 0) {
+    drones = drones.map(rivalMove);
+    collision();
+  }
+  if (shield) shield--;
+  update();
+}
+
+function ask(question) {
+  state = "question";
+  $("prompt").textContent = question.prompt;
+  $("answers").replaceChildren();
+  $("feedback").textContent = "";
+  $("continue").hidden = true;
+  question.choices.forEach((choice,index) => {
+    const button = document.createElement("button");
+    button.textContent = choice;
+    button.onclick = () => {
+      const correct = index === question.correct;
+      if (correct) { score += 100; shield = Math.max(shield,12); }
+      else missed.push(question.explanation);
+      answered++;
+      $("feedback").textContent = (correct ? "Correct! +100 points. " : "Answer: " + question.choices[question.correct] + ". ") + question.explanation;
+      for (const answer of $("answers").children) answer.disabled = true;
+      $("continue").hidden = false;
+      $("continue").focus();
+      update();
+    };
+    $("answers").append(button);
+  });
+  $("quiz").showModal();
+}
+
+function finish(won) {
+  state = "finished";
+  const hasNext = won && levelIndex + 1 < campaign.length;
+  if (hasNext && levelIndex + 1 > unlocked) {
+    unlocked = levelIndex + 1;
+    try { localStorage.setItem("curioforge-mazelab-photoshop", String(unlocked)); } catch {}
+  }
+  $("next").hidden = !hasNext;
+  $("result-title").textContent = won ? (hasNext ? "Level complete!" : "Photoshop campaign complete!") : "Game over";
+  $("summary").textContent = "Score: " + score + " · Questions answered: " + answered + "/" + level.questions.length;
+  $("review").replaceChildren(...missed.map(explanation => {
+    const item = document.createElement("li");
+    item.textContent = explanation;
+    return item;
+  }));
+  $("review").hidden = !missed.length;
+  $("result").showModal();
+}
+
+function move(heading) {
+  if (state !== "playing") return;
+  if (!direction) $("status").textContent = "Collect the dots and find both gold crystals.";
+  queued = heading;
+}
+
+document.addEventListener("keydown", event => {
+  const heading = keys[event.key.toLowerCase()];
+  if (heading && !$("levels").open && state === "playing" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    move(heading);
+  }
+});
+document.querySelectorAll("[data-dir]").forEach(button => {
+  button.onclick = () => move(button.dataset.dir);
+});
+for (const dialog of document.querySelectorAll("dialog")) {
+  dialog.addEventListener("cancel",event => event.preventDefault());
+}
+$("program").onclick = () => { state = "picker"; $("picker").showModal(); };
+function chooseLevel(canReturn) {
+  $("level-options").replaceChildren();
+  $("close-levels").hidden = !canReturn;
+  campaign.forEach((stage,index) => {
+    const button = document.createElement("button");
+    button.textContent = (index + 1) + ". " + stage.topic + (index > unlocked ? " · Locked" : "");
+    button.disabled = index > unlocked;
+    button.onclick = () => {
+      $("levels").close();
+      levelIndex = index;
+      reset("playing");
+    };
+    $("level-options").append(button);
+  });
+  $("levels").showModal();
+}
+$("photoshop").onclick = () => {
+  $("picker").close();
+  if (unlocked) chooseLevel(false);
+  else { levelIndex = 0; reset("playing"); }
+};
+$("level-menu").onclick = () => chooseLevel(true);
+$("close-levels").onclick = () => $("levels").close();
+$("next").onclick = () => {
+  $("result").close();
+  levelIndex++;
+  reset("playing");
+};
+$("continue").onclick = () => {
+  $("quiz").close();
+  state = "playing";
+  direction = queued = null;
+  $("status").textContent = answered === level.questions.length
+    ? "Exit unlocked! Head to the green door or keep collecting dots."
+    : "Choose a direction to move again.";
+};
+$("retry").onclick = () => { $("result").close(); reset("playing"); };
+$("pause").onclick = () => {
+  state = state === "paused" ? "playing" : "paused";
+  $("pause").textContent = state === "paused" ? "Resume" : "Pause";
+  $("status").textContent = state === "paused" ? "Paused." : "Choose a direction to move.";
+  direction = queued = null;
+};
+reset("picker");
+$("picker").showModal();
+setInterval(step,125);
+</script>
+</body>
+</html>
