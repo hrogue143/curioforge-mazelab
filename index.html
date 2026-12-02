@@ -8,11 +8,21 @@
 :root{color-scheme:dark;--ink:#eefaff;--muted:#a9bacc;--cyan:#69f4e0;--gold:#ffd971;--edge:#2d465f;background:#090f1c;color:var(--ink);font:16px system-ui}
 *{box-sizing:border-box}body{margin:0;padding:clamp(14px,4vw,36px);background:radial-gradient(ellipse at top,#19334a,#090f1c 65%);min-height:100vh}main{max-width:680px;margin:auto}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}h1,h2,.hud{font-family:ui-monospace,monospace}h1{margin:0;color:var(--cyan);font-size:clamp(1.75rem,6vw,3rem);letter-spacing:-.07em;text-shadow:3px 4px #1d656d}h2{margin-top:0}p{line-height:1.5}button{font:inherit;color:inherit;background:#182b40;border:1px solid #49647e;padding:10px 14px;cursor:pointer}button:hover:not(:disabled){border-color:var(--cyan);background:#204059}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.65;cursor:default}.primary{background:var(--cyan);color:#09222a;font-weight:800;border-color:var(--cyan)}.primary:hover:not(:disabled){background:#a6fff0}.hud{display:flex;gap:8px 22px;flex-wrap:wrap;border:1px solid var(--edge);background:#111d2e;padding:12px;margin-bottom:12px}.hud strong{color:var(--gold)}canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid #416580;background:#0d1626}.legend{color:var(--muted);font-size:.9rem}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}.pad{display:flex;gap:4px}.pad button{min-width:42px;touch-action:manipulation}dialog{width:min(520px,calc(100% - 28px));max-height:calc(100% - 28px);background:#101d30;border:2px solid #418090;color:var(--ink);padding:clamp(18px,4vw,30px);box-shadow:6px 6px #050a12}dialog::backdrop{background:#040a14cf}.options{display:grid;gap:8px;margin:16px 0}.options button{text-align:left}.options small{margin-left:10px;color:var(--muted)}#feedback{color:var(--gold)}#status{min-height:1.5em;color:var(--cyan)}[hidden]{display:none!important}
+
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+label{display:block;margin-bottom:6px}
+input{width:100%;padding:10px;font:inherit;color:inherit;background:#0d1626;border:1px solid #49647e}
+input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.instructions li{margin-bottom:.6em;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge)}
+td:nth-child(2){overflow-wrap:anywhere}
+th:last-child,td:last-child{text-align:right}
 </style>
 </head>
 <body>
 <main>
-<header><h1>CURIOFORGE MAZELAB</h1><button id="program">Change program</button></header>
+<header><h1>CURIOFORGE MAZELAB</h1><nav aria-label="Game menu"><button id="program">Change program</button><button data-open="instructions">How to Play</button><button data-open="leaderboard">Leaderboard</button></nav></header>
 <div class="hud"><span id="stage"></span><span>Score <strong id="score">0</strong></span><span>Lives <strong id="lives">3</strong></span><span>Dots <strong id="dots"></strong></span><span>Questions <strong id="questions">0/2</strong></span></div>
 <canvas id="maze" aria-label="Pixel maze with walls, dots, two question crystals, patrol drones, and an exit"></canvas>
 <p id="status" role="status"></p>
@@ -24,7 +34,28 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;fl
 </main>
 <dialog id="picker" aria-labelledby="picker-title">
 <h2 id="picker-title">What program would you like to review for?</h2>
+<label for="nickname">Arcade nickname (optional)</label>
+<input id="nickname" maxlength="20" autocomplete="off" placeholder="Choose a nickname">
 <div class="options"><button class="primary" id="photoshop">Photoshop</button><button disabled>Illustrator <small>Coming soon</small></button><button disabled>InDesign <small>Coming soon</small></button></div>
+<div class="actions"><button data-open="instructions">How to Play</button><button data-open="leaderboard">Leaderboard</button></div>
+</dialog>
+<dialog id="instructions" aria-labelledby="instructions-title">
+<h2 id="instructions-title">How to Play</h2>
+<ol class="instructions">
+<li>Choose Photoshop. Enter a nickname to save your score in this browser, or leave it blank to play as a guest.</li>
+<li>Move with the arrow keys, WASD, or the on-screen arrows. Dodge pink drones. Each hit costs a life unless your shield is active.</li>
+<li>Pick up both gold crystals and answer their review questions. Correct answers earn 100 points and a brief shield.</li>
+<li>When both questions are answered, the exit turns green. Go straight to the exit to advance or keep collecting white dots for 10 points each.</li>
+<li>Select Next level to carry your score forward. Retrying a level restores the score you had when you entered it. Start at Level 1 to post a leaderboard score.</li>
+</ol>
+<button data-close="instructions" class="primary">Back</button>
+</dialog>
+<dialog id="leaderboard" aria-labelledby="leaderboard-title">
+<h2 id="leaderboard-title">Photoshop leaderboard</h2>
+<p class="legend">Top 10 scores saved in this browser.</p>
+<p id="empty-scores">No scores yet. Enter a nickname and start at Level 1 to add yours.</p>
+<table id="score-table" hidden><thead><tr><th scope="col">Rank</th><th scope="col">Nickname</th><th scope="col">Score</th></tr></thead><tbody id="score-rows"></tbody></table>
+<button data-close="leaderboard" class="primary">Back</button>
 </dialog>
 <dialog id="levels" aria-labelledby="levels-title">
 <h2 id="levels-title">Photoshop levels</h2>
@@ -36,42 +67,28 @@ header{display:flex;gap:12px;align-items:center;justify-content:space-between;fl
 <p id="feedback" role="status"></p><button id="continue" class="primary" hidden>Continue</button>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
-<h2 id="result-title"></h2><p id="summary"></p><ul id="review" hidden></ul><button id="next" class="primary" hidden>Next level</button> <button id="retry">Play again</button>
+<h2 id="result-title"></h2><p id="summary"></p><ul id="review" hidden></ul><button id="next" class="primary" hidden>Next level</button> <button id="retry">Retry level</button> <button id="result-levels">Levels</button> <button data-open="leaderboard">Leaderboard</button>
 </dialog>
 <script>
 "use strict";
 const levels = {
   photoshop: [{
     topic: "Workspace & Navigation",
-    map: [
-      "###################",
-      "#P........#......Q#",
-      "#.###.##..#.###.#.#",
-      "#...#..#........#.#",
-      "###.#..####.##....#",
-      "#.....#......#.####",
-      "#.###.#.####.#...D#",
-      "#.......#....###..#",
-      "#.####....##......#",
-      "#Q...#.##....####.#",
-      "#.##....#.........#",
-      "#....D....#......E#",
-      "###################"
-    ],
+    map: ["###################", "#P........#.......#", "#.###.##..#.###.#.#", "#...#.Q#........#.#", "###.#..####.##....#", "#.....#......#.####", "#.###.#.####.#...D#", "#.......#....###..#", "#.####....##..Q...#", "#....#.##....####.#", "#.##....#.........#", "#....D....#......E#", "###################"],
     questions: [
       {prompt:"Which tool lets you pan around a zoomed-in image?", choices:["Hand tool","Zoom tool","Move tool","Crop tool"], correct:0, explanation:"The Hand tool pans the view without moving image content."},
       {prompt:"Where do you change settings for the active tool?", choices:["Tools panel","Options bar","Layers panel","History panel"], correct:1, explanation:"The Options bar shows settings for the currently selected tool."}
     ]
   },
-  {"topic": "Layers & Selections", "map": ["###################", "#P .          .  Q#", "#.#####.#.# # #.# #", "# #   .  .. # ..# #", "# #.# ### ### # ###", "# # #     .    D  #", "# # ###.### # #.# #", "#. .  #  .. ..  # #", "# ###.### # ###.# #", "# ..#D..# .  .  . #", "### ### # # # ### #", "#Q .   .#  .  #. E#", "###################"], "questions": [{"prompt": "What does clicking the eye icon next to a layer do?", "choices": ["Toggles layer visibility", "Locks the layer", "Deletes the layer", "Changes the blend mode"], "correct": 0, "explanation": "The eye icon shows or hides a layer."}, {"prompt": "Which tool draws a freehand selection boundary?", "choices": ["Magic Wand tool", "Crop tool", "Lasso tool", "Move tool"], "correct": 2, "explanation": "The Lasso tool lets you draw the selection outline by hand."}]},
-  {"topic": "Selection Edges", "map": ["###################", "#P. . #  .   .  .Q#", "##### # ### # ### #", "#   ..  . #  . .#.#", "#.# ### #.# ##### #", "#       #.  #  D. #", "# # #####.# # # # #", "#.# .. .#. .      #", "# # ###.# #.#####.#", "# . .D# # . . . . #", "# #.#.# #.##### # #", "#Q        .     #E#", "###################"], "questions": [{"prompt": "What does feathering a selection do?", "choices": ["Softens its edge", "Rotates its outline", "Copies the selected pixels", "Moves it to a new layer"], "correct": 0, "explanation": "Feathering creates a gradual transition across the selection edge."}, {"prompt": "Which command selects the area outside the current selection?", "choices": ["Select All", "Inverse", "Deselect", "Reselect"], "correct": 1, "explanation": "Select > Inverse swaps selected and unselected areas."}]},
-  {"topic": "Layer Masks", "map": ["###################", "#P#      .#     #Q#", "#.### ###.#.###.#.#", "# # . ..# ..      #", "# #.#.#.# #.# #####", "# .     #.  #. D .#", "### # # # #.# # # #", "# ...   #.    #   #", "#.#.##### ### # #.#", "# # #D  .     . #.#", "# # #.# ### #.#.# #", "#Q#.  #     ..   E#", "###################"], "questions": [{"prompt": "What happens when you paint black on a layer mask?", "choices": ["The layer becomes grayscale", "The layer moves behind others", "The corresponding layer area is hidden", "The corresponding pixels are deleted"], "correct": 2, "explanation": "Black on a layer mask hides the corresponding part of the layer."}, {"prompt": "Which color restores full visibility when painted onto a layer mask?", "choices": ["Gray", "Red", "Black", "White"], "correct": 3, "explanation": "White on a layer mask reveals the corresponding part of the layer."}]},
-  {"topic": "Adjustments & Clipping", "map": ["###################", "#P#.    .        Q#", "# #.#.# # # ##### #", "# #     #     #   #", "# # ### # ##### # #", "# . #.  #.# .. D .#", "# ### ###.#.### #.#", "#  .#  .#.  . . # #", "#.#.#.# # ###.### #", "#.   D .  .  .. . #", "# #.### # # ### ###", "#Q# .. .. .  ... E#", "###################"], "questions": [{"prompt": "Which option changes the colors while keeping the original layer pixels intact?", "choices": ["Hue/Saturation adjustment layer", "Eraser tool", "Flatten Image", "Merge Visible"], "correct": 0, "explanation": "An adjustment layer applies editable color changes without rewriting the original layer pixels."}, {"prompt": "What determines where a clipped layer is visible?", "choices": ["The document resolution", "The visible content of the base layer below", "The ruler units", "The canvas background color"], "correct": 1, "explanation": "A clipping mask uses the opacity of the base layer to define where the clipped content appears."}]},
-  {"topic": "Retouching Tools", "map": ["###################", "#P .#. ..       #Q#", "# # ###.#####.#.#.#", "#  .#.      . .   #", "# # #.#####.#.#.###", "# # # # . #.#  D .#", "# # #.# # # #.###.#", "#.#   #.  # .   ..#", "# # ### ### #.#.# #", "# .  D    .   . #.#", "#.### # ###.#.# # #", "#Q   .  . #      E#", "###################"], "questions": [{"prompt": "Which tool copies pixels from a sampled area as you paint?", "choices": ["Blur tool", "Clone Stamp tool", "Dodge tool", "Gradient tool"], "correct": 1, "explanation": "The Clone Stamp paints with pixels from the sampled source."}, {"prompt": "Which tool is designed to remove a small blemish without manually choosing a sample point?", "choices": ["Spot Healing Brush tool", "Lasso tool", "Pencil tool", "Art History Brush tool"], "correct": 0, "explanation": "The Spot Healing Brush uses nearby image information to repair small areas."}]},
-  {"topic": "Smart Objects", "map": ["###################", "#P.      .       Q#", "###.# #.##### # #.#", "#.#     .  .#  .#.#", "#.# ###.#.#.# # # #", "#   #  .# #.  #D#.#", "#.#.#.#.#.#.# ###.#", "# # . # #  ..     #", "# # # # ###.##### #", "#  . D#.  .  D .# #", "##### # ### #.#.# #", "#Q..         ... E#", "###################"], "questions": [{"prompt": "Which layer type preserves source content when you repeatedly resize it?", "choices": ["Background layer", "Adjustment layer", "Smart Object", "Rasterized layer"], "correct": 2, "explanation": "A Smart Object preserves the original source data for nondestructive transforms."}, {"prompt": "What lets you edit a filter's settings after applying it to a compatible Smart Object?", "choices": ["Layer Lock", "History Snapshot", "Quick Mask", "Smart Filter"], "correct": 3, "explanation": "A compatible filter applied to a Smart Object becomes an editable Smart Filter."}]},
-  {"topic": "Type & Shapes", "map": ["###################", "#P#   ....      .Q#", "# #.###.# # #.### #", "# ..# # ..#.    # #", "# ### ###.# ### # #", "#    . .  #.#. D. #", "# #####.#.# ### #.#", "#   ..  ..    #   #", "#.# ### ##### # # #", "#   #D.      D .  #", "### ### #.##### # #", "#Q.. . .....   ..E#", "###################"], "questions": [{"prompt": "What does tracking adjust?", "choices": ["The baseline position", "Spacing across a range of characters", "Page margins", "Spacing between lines"], "correct": 1, "explanation": "Tracking changes letter spacing across selected characters."}, {"prompt": "What does a shape layer use to define its edges?", "choices": ["A vector path", "A document grid", "A flattened pixel selection", "A color profile"], "correct": 0, "explanation": "A shape layer uses a vector path for its outline."}]},
-  {"topic": "Image Size & Canvas", "map": ["###################", "#P . . .  #    . Q#", "###.##### ##### #.#", "#..    .#.     . .#", "### # # # ###.### #", "#  . .  . ..   D  #", "#.# #####.#.### # #", "#.  #     .  .# ..#", "# # # #.##### #.# #", "#.#  D# . #.#D#   #", "# ### #.# # #.# #.#", "#Q   ... .  # ...E#", "###################"], "questions": [{"prompt": "Which command changes the work area while keeping existing pixels at their current scale?", "choices": ["Image Size with Resample enabled", "Free Transform", "Canvas Size", "Fit on Screen"], "correct": 2, "explanation": "Canvas Size adds or removes space around the image without scaling its pixels."}, {"prompt": "Which Image Size setting changes the number of pixels when you resize?", "choices": ["Constrain proportions", "Resample", "Fit on Screen", "Ruler Units"], "correct": 1, "explanation": "Resampling adds or removes pixels as the image dimensions change."}]},
-  {"topic": "Export & Mixed Review", "map": ["###################", "#P      #       .Q#", "### ### ### # #.# #", "#     #..   #.  ..#", "# ###.### #.##### #", "# ..  #  ..... D..#", "#.# ###.# ###.#.###", "#    .  # ...   # #", "# #######.#.#.# #.#", "# #. D#.   . D   .#", "#.# # # ###.###.# #", "#Q  # . .. . .   E#", "###################"], "questions": [{"prompt": "Which format supports a transparent background for a web graphic?", "choices": ["JPEG", "MP3", "TXT", "PNG"], "correct": 3, "explanation": "PNG supports transparency and works well for graphics with transparent backgrounds."}, {"prompt": "Which format is intended for saving an editable Photoshop document with its layers?", "choices": ["JPEG", "PNG", "PSD", "GIF"], "correct": 2, "explanation": "PSD preserves Photoshop layers and editing features."}]}
+  {"topic": "Layers & Selections", "map": ["###################", "#P .          .   #", "#.#####.#.# # #.# #", "# #   .  .. #Q..# #", "# #.# ### ### # ###", "# # #     .    D  #", "# # ###.### # #.# #", "#. . Q#  .. ..  # #", "# ###.### # ###.# #", "# ..#D..# .  .  . #", "### ### # # # ### #", "#  .   .#  .  #. E#", "###################"], "questions": [{"prompt": "What does clicking the eye icon next to a layer do?", "choices": ["Toggles layer visibility", "Locks the layer", "Deletes the layer", "Changes the blend mode"], "correct": 0, "explanation": "The eye icon shows or hides a layer."}, {"prompt": "Which tool draws a freehand selection boundary?", "choices": ["Magic Wand tool", "Crop tool", "Lasso tool", "Move tool"], "correct": 2, "explanation": "The Lasso tool lets you draw the selection outline by hand."}]},
+  {"topic": "Selection Edges", "map": ["###################", "#P. . #  .   .  . #", "##### # ### # ### #", "#  Q..  . #  . .#.#", "#.# ### #.# ##### #", "#       #.  #  D. #", "# # #####.# # # # #", "#.# .. .#. .      #", "# # ###.# #.#####.#", "# . .D# # .Q. . . #", "# #.#.# #.##### # #", "#         .     #E#", "###################"], "questions": [{"prompt": "What does feathering a selection do?", "choices": ["Softens its edge", "Rotates its outline", "Copies the selected pixels", "Moves it to a new layer"], "correct": 0, "explanation": "Feathering creates a gradual transition across the selection edge."}, {"prompt": "Which command selects the area outside the current selection?", "choices": ["Select All", "Inverse", "Deselect", "Reselect"], "correct": 1, "explanation": "Select > Inverse swaps selected and unselected areas."}]},
+  {"topic": "Layer Masks", "map": ["###################", "#P#      .#     #.#", "#.### ###Q#.###.#.#", "# # . ..# ..      #", "# #.#.#.# #.# #####", "# .     #.  #. D .#", "### # # # #.# # # #", "# ...   #.    #Q  #", "#.#.##### ### # #.#", "# # #D  .     . #.#", "# # #.# ### #.#.# #", "# #.  #     ..   E#", "###################"], "questions": [{"prompt": "What happens when you paint black on a layer mask?", "choices": ["The layer becomes grayscale", "The layer moves behind others", "The corresponding layer area is hidden", "The corresponding pixels are deleted"], "correct": 2, "explanation": "Black on a layer mask hides the corresponding part of the layer."}, {"prompt": "Which color restores full visibility when painted onto a layer mask?", "choices": ["Gray", "Red", "Black", "White"], "correct": 3, "explanation": "White on a layer mask reveals the corresponding part of the layer."}]},
+  {"topic": "Adjustments & Clipping", "map": ["###################", "#P#.    .         #", "# #.#.# # # ##### #", "# #     #     #   #", "# # ### # ##### # #", "# . #.  #.#Q.. D .#", "# ### ###.#.### #.#", "#  .#  .#.  . . # #", "#.#.#.# # ###.### #", "#. Q D .  .  .. . #", "# #.### # # ### ###", "# # .. .. .  ... E#", "###################"], "questions": [{"prompt": "Which option changes the colors while keeping the original layer pixels intact?", "choices": ["Hue/Saturation adjustment layer", "Eraser tool", "Flatten Image", "Merge Visible"], "correct": 0, "explanation": "An adjustment layer applies editable color changes without rewriting the original layer pixels."}, {"prompt": "What determines where a clipped layer is visible?", "choices": ["The document resolution", "The visible content of the base layer below", "The ruler units", "The canvas background color"], "correct": 1, "explanation": "A clipping mask uses the opacity of the base layer to define where the clipped content appears."}]},
+  {"topic": "Retouching Tools", "map": ["###################", "#P .#. ..       #.#", "# # ###.#####.#.#.#", "#  .#.      . .Q  #", "# # #.#####.#.#.###", "# # # # . #.#  D .#", "# # #.# # # #.###.#", "#.#   #Q  # .   ..#", "# # ### ### #.#.# #", "# .  D    .   . #.#", "#.### # ###.#.# # #", "#    .  . #      E#", "###################"], "questions": [{"prompt": "Which tool copies pixels from a sampled area as you paint?", "choices": ["Blur tool", "Clone Stamp tool", "Dodge tool", "Gradient tool"], "correct": 1, "explanation": "The Clone Stamp paints with pixels from the sampled source."}, {"prompt": "Which tool is designed to remove a small blemish without manually choosing a sample point?", "choices": ["Spot Healing Brush tool", "Lasso tool", "Pencil tool", "Art History Brush tool"], "correct": 0, "explanation": "The Spot Healing Brush uses nearby image information to repair small areas."}]},
+  {"topic": "Smart Objects", "map": ["###################", "#P.      .       .#", "###.# #.##### # #.#", "#.#     .  .#  .#.#", "#.# ###.#.#.# # # #", "#  Q#  .# #.  #D#.#", "#.#.#.#.#.#.# ###.#", "# # . # #  ..     #", "# # # # ###.##### #", "#  . D#.  .  D Q# #", "##### # ### #.#.# #", "# ..         ... E#", "###################"], "questions": [{"prompt": "Which layer type preserves source content when you repeatedly resize it?", "choices": ["Background layer", "Adjustment layer", "Smart Object", "Rasterized layer"], "correct": 2, "explanation": "A Smart Object preserves the original source data for nondestructive transforms."}, {"prompt": "What lets you edit a filter's settings after applying it to a compatible Smart Object?", "choices": ["Layer Lock", "History Snapshot", "Quick Mask", "Smart Filter"], "correct": 3, "explanation": "A compatible filter applied to a Smart Object becomes an editable Smart Filter."}]},
+  {"topic": "Type & Shapes", "map": ["###################", "#P#   ....      ..#", "# #.###.# # #.### #", "# ..# # ..#.    # #", "# ### ###.# ### # #", "#    . .  #.#Q D. #", "# #####.#.# ### #.#", "#   ..  ..    #   #", "#.# ### ##### # # #", "#   #D.Q     D .  #", "### ### #.##### # #", "# .. . .....   ..E#", "###################"], "questions": [{"prompt": "What does tracking adjust?", "choices": ["The baseline position", "Spacing across a range of characters", "Page margins", "Spacing between lines"], "correct": 1, "explanation": "Tracking changes letter spacing across selected characters."}, {"prompt": "What does a shape layer use to define its edges?", "choices": ["A vector path", "A document grid", "A flattened pixel selection", "A color profile"], "correct": 0, "explanation": "A shape layer uses a vector path for its outline."}]},
+  {"topic": "Image Size & Canvas", "map": ["###################", "#P . . .  #    .  #", "###.##### ##### #.#", "#..  Q .#.     . .#", "### # # # ###.### #", "#  . .  . ..   D  #", "#.# #####.#.### # #", "#.  #     .Q .# ..#", "# # # #.##### #.# #", "#.#  D# . #.#D#   #", "# ### #.# # #.# #.#", "#    ... .  # ...E#", "###################"], "questions": [{"prompt": "Which command changes the work area while keeping existing pixels at their current scale?", "choices": ["Image Size with Resample enabled", "Free Transform", "Canvas Size", "Fit on Screen"], "correct": 2, "explanation": "Canvas Size adds or removes space around the image without scaling its pixels."}, {"prompt": "Which Image Size setting changes the number of pixels when you resize?", "choices": ["Constrain proportions", "Resample", "Fit on Screen", "Ruler Units"], "correct": 1, "explanation": "Resampling adds or removes pixels as the image dimensions change."}]},
+  {"topic": "Export & Mixed Review", "map": ["###################", "#P      #       . #", "### ### ### # #.# #", "#     #..   #.  ..#", "# ###.### #.##### #", "# ..  #  .....QD..#", "#.# ###.# ###.#.###", "#    .  # ...   # #", "# #######.#.#.# #.#", "# #. D#. Q . D   .#", "#.# # # ###.###.# #", "#   # . .. . .   E#", "###################"], "questions": [{"prompt": "Which format supports a transparent background for a web graphic?", "choices": ["JPEG", "MP3", "TXT", "PNG"], "correct": 3, "explanation": "PNG supports transparency and works well for graphics with transparent backgrounds."}, {"prompt": "Which format is intended for saving an editable Photoshop document with its layers?", "choices": ["JPEG", "PNG", "PSD", "GIF"], "correct": 2, "explanation": "PSD preserves Photoshop layers and editing features."}]}
   ]
 };
 const $ = id => document.getElementById(id);
@@ -80,11 +97,25 @@ const ctx = canvas.getContext("2d");
 const size = 16;
 const campaign = levels.photoshop;
 let levelIndex = 0;
+let entryScore = 0;
+let rankedRun = false;
+let nickname = "";
+let rankings = [];
+const rankingKey = "curioforge-mazelab-rankings-v1";
 let unlocked = 0;
 try {
   const saved = Number(localStorage.getItem("curioforge-mazelab-photoshop"));
   if (Number.isInteger(saved) && saved >= 0 && saved < campaign.length) unlocked = saved;
 } catch {}
+try {
+  nickname = localStorage.getItem("curioforge-mazelab-nickname") || "";
+  const saved = JSON.parse(localStorage.getItem(rankingKey) || "[]");
+  if (Array.isArray(saved)) {
+    rankings = saved.filter(row => row && typeof row.nickname === "string" &&
+      row.nickname.length <= 20 && Number.isSafeInteger(row.score) && row.score > 0);
+  }
+} catch {}
+$("nickname").value = nickname;
 let level = campaign[levelIndex];
 const directions = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
 const keys = {arrowup:"up",arrowdown:"down",arrowleft:"left",arrowright:"right",w:"up",s:"down",a:"left",d:"right"};
@@ -107,7 +138,8 @@ function reset(nextState) {
     if ("PD".includes(cell)) row[x] = " ";
   }));
   player = {...start};
-  answered = score = ticks = shield = 0;
+  answered = ticks = shield = 0;
+  score = entryScore;
   lives = 3;
   missed = [];
   direction = queued = null;
@@ -194,7 +226,7 @@ function collision() {
 }
 
 function step() {
-  if (state !== "playing" || $("levels").open || document.hidden || (!direction && !queued)) return;
+  if (state !== "playing" || navigationOpen() || document.hidden || (!direction && !queued)) return;
   for (const heading of new Set([queued,direction])) {
     if (!heading) continue;
     const next = neighbor(player,heading);
@@ -256,7 +288,38 @@ function ask(question) {
   $("quiz").showModal();
 }
 
+function navigationOpen() {
+  return $("levels").open || $("instructions").open || $("leaderboard").open;
+}
+
+function renderRankings() {
+  const rows = rankings.map((entry,index) => {
+    const row = document.createElement("tr");
+    for (const value of [index + 1, entry.nickname, entry.score]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  });
+  $("score-rows").replaceChildren(...rows);
+  $("empty-scores").hidden = rows.length > 0;
+  $("score-table").hidden = !rows.length;
+}
+
+function saveHighScore() {
+  if (!rankedRun || !nickname || !score) return;
+  const previous = rankings.find(row => row.nickname.toLowerCase() === nickname.toLowerCase());
+  if (previous && previous.score >= score) return;
+  rankings = rankings.filter(row => row !== previous);
+  rankings.push({nickname, score});
+  rankings.sort((a,b) => b.score - a.score);
+  rankings = rankings.slice(0,10);
+  try { localStorage.setItem(rankingKey, JSON.stringify(rankings)); } catch {}
+}
+
 function finish(won) {
+  saveHighScore();
   state = "finished";
   const hasNext = won && levelIndex + 1 < campaign.length;
   if (hasNext && levelIndex + 1 > unlocked) {
@@ -265,7 +328,7 @@ function finish(won) {
   }
   $("next").hidden = !hasNext;
   $("result-title").textContent = won ? (hasNext ? "Level complete!" : "Photoshop campaign complete!") : "Game over";
-  $("summary").textContent = "Score: " + score + " · Questions answered: " + answered + "/" + level.questions.length;
+  $("summary").textContent = "Total score: " + score + " · This level: " + (score - entryScore) + " points · Questions answered: " + answered + "/" + level.questions.length;
   $("review").replaceChildren(...missed.map(explanation => {
     const item = document.createElement("li");
     item.textContent = explanation;
@@ -283,7 +346,7 @@ function move(heading) {
 
 document.addEventListener("keydown", event => {
   const heading = keys[event.key.toLowerCase()];
-  if (heading && !$("levels").open && state === "playing" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+  if (heading && !navigationOpen() && state === "playing" && !event.altKey && !event.ctrlKey && !event.metaKey) {
     event.preventDefault();
     move(heading);
   }
@@ -304,22 +367,42 @@ function chooseLevel(canReturn) {
     button.disabled = index > unlocked;
     button.onclick = () => {
       $("levels").close();
-      levelIndex = index;
-      reset("playing");
+      startRun(index);
     };
     $("level-options").append(button);
   });
   $("levels").showModal();
 }
+function startRun(index) {
+  levelIndex = index;
+  entryScore = 0;
+  rankedRun = index === 0;
+  reset("playing");
+}
+
+for (const button of document.querySelectorAll("[data-open]")) {
+  button.onclick = () => {
+    const target = button.dataset.open;
+    if (target === "leaderboard") renderRankings();
+    $(target).showModal();
+  };
+}
+for (const button of document.querySelectorAll("[data-close]")) {
+  button.onclick = () => $(button.dataset.close).close();
+}
 $("photoshop").onclick = () => {
+  nickname = $("nickname").value.trim().replace(/\s+/g, " ");
+  try { localStorage.setItem("curioforge-mazelab-nickname", nickname); } catch {}
   $("picker").close();
   if (unlocked) chooseLevel(false);
-  else { levelIndex = 0; reset("playing"); }
+  else startRun(0);
 };
 $("level-menu").onclick = () => chooseLevel(true);
+$("result-levels").onclick = () => { $("result").close(); chooseLevel(false); };
 $("close-levels").onclick = () => $("levels").close();
 $("next").onclick = () => {
   $("result").close();
+  entryScore = score;
   levelIndex++;
   reset("playing");
 };
