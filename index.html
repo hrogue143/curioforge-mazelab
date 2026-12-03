@@ -117,18 +117,30 @@ body:has(dialog[open]) {overflow: hidden}
   header nav {order: 1; margin-top: 8px}
   .legend {order: 2}
 }
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 600px) {
+  body {
+    --gutter: 4px;
+    --play-height: calc(100vh - max(4px, env(safe-area-inset-top)) - max(4px, env(safe-area-inset-bottom)));
+  }
+  @supports (height: 100dvh) {
+    body {--play-height: calc(100dvh - max(4px, env(safe-area-inset-top)) - max(4px, env(safe-area-inset-bottom)))}
+  }
   main {
-    grid-template-columns: minmax(0, 1fr) minmax(175px, 36%);
-    grid-template-areas: "title hud" "maze controls" "status controls" "menu menu" "legend legend";
-    grid-template-rows: auto auto auto auto auto;
-    gap: 5px 10px;
+    grid-template-columns: minmax(0, 1fr) clamp(154px, 26vw, 250px);
+    grid-template-areas: "maze title" "maze hud" "maze controls" "maze status" "menu menu" "legend legend";
+    grid-template-rows: auto auto auto 1fr auto auto;
+    gap: 4px 8px;
   }
   header {display: contents}
-  h1 {grid-area: title; align-self: center}
+  h1 {grid-area: title; font-size: clamp(1rem, 2.1vw, 1.4rem)}
   header nav {grid-area: menu}
-  .hud {gap: 2px 6px; padding: 5px; font-size: .82rem}
-  #maze {max-width: calc((100vh - 118px) * 1.46); max-width: calc((100dvh - 118px) * 1.46)}
+  .hud {gap: 2px 5px; padding: 5px; font-size: .82rem}
+  #maze {
+    width: 100%;
+    /* Size the whole board to the usable height while preserving square tiles. */
+    max-width: calc(var(--play-height) * var(--board-ratio));
+    justify-self: end;
+  }
   #status {font-size: .85rem}
   .controls {flex-direction: column; align-items: center}
 }
@@ -334,6 +346,7 @@ function reset(nextState) {
   level = campaign[levelIndex];
   canvas.width = level.map[0].length * size;
   canvas.height = level.map.length * size;
+  canvas.style.setProperty("--board-ratio", canvas.width / canvas.height);
   $("stage").textContent = programNames[activeProgram] + " · Level " + (levelIndex + 1) + "/" + campaign.length + " · " + level.topic;
   board = level.map.map(row => [...row]);
   drones = [];
