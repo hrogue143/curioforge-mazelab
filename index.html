@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CurioForge MazeLab</title>
 <style>
 :root{color-scheme:dark;--ink:#eefaff;--muted:#a9bacc;--cyan:#69f4e0;--gold:#ffd971;--edge:#2d465f;background:#090f1c;color:var(--ink);font:16px system-ui}
@@ -41,6 +41,97 @@ body:is([data-program="indesign"],[data-program="premiere"]) :is(dialog,.hud){ba
 body:is([data-program="indesign"],[data-program="premiere"]) :is(input,button:not(.primary)){background:var(--button);border-color:var(--border)}
 body:is([data-program="indesign"],[data-program="premiere"]) canvas{border-color:var(--border)}
 body:is([data-program="indesign"],[data-program="premiere"]) .primary:hover{background:var(--cyan);filter:brightness(1.12)}
+
+/* Keep the same board coordinates at every display size. */
+body {
+  --gutter: clamp(10px, 2vw, 28px);
+  padding: var(--gutter);
+  padding: max(var(--gutter), env(safe-area-inset-top))
+           max(var(--gutter), env(safe-area-inset-right))
+           max(var(--gutter), env(safe-area-inset-bottom))
+           max(var(--gutter), env(safe-area-inset-left));
+}
+main {max-width: 700px}
+button {min-height: 44px; touch-action: manipulation}
+#maze {touch-action: pinch-zoom; user-select: none; -webkit-user-select: none}
+.controls {align-items: center}
+.pad {
+  --key: clamp(46px, 6vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--key));
+  grid-template-areas: ". up ." "left down right";
+  gap: 5px;
+}
+.pad button {height: var(--key); padding: 0; font: bold 1.4rem/1 system-ui; user-select: none}
+.pad button:active {outline: 2px solid var(--cyan); outline-offset: -2px}
+[data-dir="up"] {grid-area: up}
+[data-dir="left"] {grid-area: left}
+[data-dir="down"] {grid-area: down}
+[data-dir="right"] {grid-area: right}
+dialog {max-height: calc(100dvh - max(28px, env(safe-area-inset-top) + env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain}
+.options button {overflow-wrap: anywhere}
+body:has(dialog[open]) {overflow: hidden}
+@media (max-width: 640px) {
+  header {gap: 8px; margin-bottom: 8px}
+  h1 {font-size: clamp(1.35rem, 5vw, 1.9rem)}
+  nav {gap: 5px}
+  nav button, .controls > div:last-child button {padding: 7px 10px; font-size: .9rem}
+  .hud {display: grid; grid-template-columns: repeat(4, auto); gap: 5px 8px; padding: 8px; font-size: .87rem}
+  #stage {grid-column: 1 / -1; font-weight: bold}
+  #status {margin: 7px 0; font-size: .92rem}
+  #picker .options {grid-template-columns: repeat(2,minmax(0,1fr))}
+  dialog h2 {font-size: 1.25rem}
+}
+@media (orientation: landscape) and (max-height: 850px) and (max-width: 1380px) {
+  main {
+    display: grid;
+    max-width: 1090px;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 30%);
+    grid-template-areas: "header header" "maze hud" "maze status" "maze controls" "legend legend";
+    align-content: start;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 7px 14px;
+  }
+  header {grid-area: header; margin: 0; gap: 5px}
+  h1 {font-size: clamp(1.25rem, 3vw, 2rem)}
+  nav {gap: 4px}
+  nav button {padding: 6px 10px}
+  .hud {grid-area: hud; display: grid; grid-template-columns: repeat(2,1fr); gap: 5px; padding: 8px; margin: 0; font-size: .88rem}
+  #stage {grid-column: 1 / -1}
+  #maze {
+    grid-area: maze;
+    align-self: start; justify-self: center;
+    max-width: calc((100vh - 100px) * 1.46);
+    max-width: calc((100dvh - 100px) * 1.46);
+  }
+  #status {grid-area: status; margin: 0; font-size: .9rem}
+  .controls {grid-area: controls; align-self: start; align-items: start; gap: 6px}
+  .legend {grid-area: legend; margin: 0}
+  .pad {--key: 46px}
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  main {display: flex; flex-direction: column}
+  header {display: contents}
+  h1 {margin-bottom: 8px}
+  header nav {order: 1; margin-top: 8px}
+  .legend {order: 2}
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(175px, 36%);
+    grid-template-areas: "title hud" "maze controls" "status controls" "menu menu" "legend legend";
+    grid-template-rows: auto auto auto auto auto;
+    gap: 5px 10px;
+  }
+  header {display: contents}
+  h1 {grid-area: title; align-self: center}
+  header nav {grid-area: menu}
+  .hud {gap: 2px 6px; padding: 5px; font-size: .82rem}
+  #maze {max-width: calc((100vh - 118px) * 1.46); max-width: calc((100dvh - 118px) * 1.46)}
+  #status {font-size: .85rem}
+  .controls {flex-direction: column; align-items: center}
+}
 </style>
 </head>
 <body>
@@ -53,20 +144,20 @@ body:is([data-program="indesign"],[data-program="premiere"]) .primary:hover{back
 <div class="pad" aria-label="Movement controls"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div>
 <div><button id="level-menu">Levels</button> <button id="pause">Pause</button></div>
 </div>
-<p class="legend">Move with arrows or WASD. Collect white dots for points. Answer all gold crystal questions to unlock the exit. Avoid the pink drones.</p>
+<p class="legend">Swipe on the maze, tap an arrow, or use the arrow keys or WASD. Collect white dots for points. Answer all gold crystal questions to unlock the exit. Avoid the pink drones.</p>
 </main>
 <dialog id="picker" aria-labelledby="picker-title">
 <h2 id="picker-title">What program would you like to review for?</h2>
 <label for="nickname">Arcade nickname (optional)</label>
 <input id="nickname" maxlength="20" autocomplete="off" placeholder="Choose a nickname">
-<div class="options"><button class="primary" id="photoshop">Photoshop</button><button class="primary" id="illustrator">Illustrator</button><button class="primary" id="indesign">InDesign</button><button class="primary" id="premiere">Premiere Pro</button></div>
+<div class="options"><button class="primary" id="photoshop" autofocus>Photoshop</button><button class="primary" id="illustrator">Illustrator</button><button class="primary" id="indesign">InDesign</button><button class="primary" id="premiere">Premiere Pro</button></div>
 <div class="actions"><button data-open="instructions">How to Play</button><button data-open="leaderboard">Leaderboard</button></div>
 </dialog>
 <dialog id="instructions" aria-labelledby="instructions-title">
 <h2 id="instructions-title">How to Play</h2>
 <ol class="instructions">
 <li>Choose the program you want to review. Enter a nickname to save your score in this browser, or leave it blank to play as a guest.</li>
-<li>Move with the arrow keys, WASD, or the on-screen arrows. Dodge pink drones. Each hit costs a life unless your shield is active.</li>
+<li>Swipe on the maze or tap a direction to keep moving. On a keyboard, use the arrow keys or WASD. Queue your next turn as you approach a corner. Dodge pink drones. Each hit costs a life unless your shield is active.</li>
 <li>Find every gold crystal and answer its review question. Levels 1–10 have two crystals. Levels 11–20 have three. Correct answers earn 100 points and a brief shield.</li>
 <li>When all crystal questions are answered, the exit turns green. Go straight to the exit to advance or keep collecting white dots for 10 points each.</li>
 <li>Select Next level to carry your score forward. Retrying a level restores the score you had when you entered it. Start at Level 1 to post a leaderboard score.</li>
@@ -461,6 +552,32 @@ function move(heading) {
   if (!direction) $("status").textContent = "Collect dots for points and look for the " + level.questions.length + " gold crystals.";
   queued = heading;
 }
+
+let swipe = null;
+canvas.addEventListener("pointerdown", event => {
+  if (!event.isPrimary) { swipe = null; return; }
+  if (event.button !== 0 || state !== "playing" || navigationOpen()) return;
+  swipe = {id: event.pointerId, x: event.clientX, y: event.clientY};
+  canvas.setPointerCapture(event.pointerId);
+});
+function steerSwipe(event) {
+  if (!swipe || swipe.id !== event.pointerId) return;
+  if (state !== "playing" || navigationOpen()) { swipe = null; return; }
+  const dx = event.clientX - swipe.x;
+  const dy = event.clientY - swipe.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
+  if (Math.abs(dx) >= Math.abs(dy)) move(dx < 0 ? "left" : "right");
+  else move(dy < 0 ? "up" : "down");
+  swipe.x = event.clientX;
+  swipe.y = event.clientY;
+}
+function endSwipe(event) {
+  if (swipe?.id === event.pointerId) swipe = null;
+}
+canvas.addEventListener("pointermove", steerSwipe);
+canvas.addEventListener("pointerup", event => { steerSwipe(event); endSwipe(event); });
+canvas.addEventListener("pointercancel", endSwipe);
+canvas.addEventListener("lostpointercapture", endSwipe);
 
 document.addEventListener("keydown", event => {
   const heading = keys[event.key.toLowerCase()];
