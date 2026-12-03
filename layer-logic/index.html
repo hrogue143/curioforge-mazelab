@@ -46,8 +46,37 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 #kindFilter button[aria-pressed=true]{border-color:#85a5c5;background:#344e68;color:#ecf6ff}
 #kindFilterPower{margin-inline-start:auto}#kindFilterPower span{box-sizing:border-box;display:block;position:relative;width:10px;height:17px;border:1px solid #aeb9c3;border-radius:6px}#kindFilterPower span::before{content:"";position:absolute;bottom:2px;left:1px;width:6px;height:6px;background:#b0bac4;border-radius:50%}#kindFilterPower[aria-pressed=true] span::before{bottom:7px;background:#a8d4ff}
 #kindEmpty{padding:10px 0;color:#cbd6e2}
+
+#styleDialog{width:min(590px,94vw);max-height:88vh;max-height:88dvh;overflow:auto;padding:0;background:#313337;color:#f2f2f2;border:1px solid #69707b;border-radius:8px;box-shadow:0 12px 64px #000a;color-scheme:dark}
+#styleDialog::backdrop{background:#0009}
+.style-heading,.fx-actions{display:flex;align-items:center;gap:10px;background:#2a2d32;padding:12px 16px}
+.style-heading{border-bottom:1px solid #51565d;font-weight:inherit;letter-spacing:normal;justify-content:space-between}
+.style-heading h2{margin:0;font-size:18px;white-space:nowrap;color:#fff}
+#fxLayerName{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#c5d0de}
+.fx-body{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(120px,1fr);gap:18px;padding:14px 16px}
+.fx-fields h3{margin:0 0 7px;font-size:16px}
+.fx-fields h3 label{display:flex;gap:7px;align-items:center}
+.fx-fields h3 input{margin:0;accent-color:#86c0ff}
+.fx-fields section+section{border-top:1px solid #50545a;margin-top:12px;padding-top:12px}
+.fx-fields fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin:0;padding:0;border:0;min-width:0}
+.fx-fields fieldset:disabled{opacity:.5}
+.fx-fields fieldset label{display:grid;gap:3px;color:#d5dbe1;font-size:13px}
+.fx-fields fieldset input{box-sizing:border-box;width:100%;height:30px;min-width:0;padding:3px 5px;font:inherit;color:inherit;background:#25282b;border:1px solid #69717a;border-radius:4px}
+.fx-preview{align-self:start;min-width:0;color:#d5dbe1;font-size:13px}
+#fxPreview{margin:4px 0 0;width:100%;height:auto;border:1px solid #656971;background:repeating-conic-gradient(#555 0 25%,#707070 0 50%) 0 0/14px 14px}
+.fx-actions{justify-content:flex-end;border-top:1px solid #51565d}
+.fx-actions button{padding:6px 12px}
+.row .fx-mark{flex:none;font:italic 700 15px Georgia,serif;color:#e7edf4}
+@media(max-width:520px){.fx-body{grid-template-columns:minmax(0,1fr)}.fx-preview{width:120px}.fx-fields fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.artwork-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#showTarget{flex:none;padding:4px 9px;font-size:13px}
+#targetDialog{width:min(1120px,95vw);max-height:90vh;max-height:90dvh;overflow:auto;box-sizing:border-box;padding:0 16px 16px;border:1px solid #697380;border-radius:8px;background:#2c3035;color:#f3f5f7}
+#targetDialog::backdrop{background:#000b}.compare-header{display:flex;position:sticky;top:0;z-index:1;justify-content:space-between;align-items:center;gap:10px;background:#2c3035;padding:12px 0;border-bottom:1px solid #58616c}
+.compare-header h2{margin:0;font-size:20px}.compare-header button{white-space:nowrap}
+#compareHint{margin:12px 0}.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare-grid h3{font-size:15px;margin:0 0 5px}.compare-grid canvas{display:block;width:100%;height:auto;background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px}
+@media(max-width:620px){.compare-grid{grid-template-columns:1fr}.compare-header h2{font-size:17px}}
 </style>
-<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><label class="picker">Challenge <select id="roundSelect"></select></label><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p></section><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><label class="picker">Challenge <select id="roundSelect"></select></label><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p></section><div class="studio"><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -55,7 +84,44 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 <button type="button" id="lock-all" aria-label="Lock all" title="Lock all" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2m-3 3v3"/></svg></button>
 </div>
 <label class="percent-control">Fill<span class="percent-field"><input id="layer-fill" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer fill percentage"><span aria-hidden="true">%</span></span></label>
-</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main><dialog id="playGuide" aria-labelledby="guideTitle">
+</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main>
+<dialog id="targetDialog" aria-labelledby="compareTitle" aria-describedby="compareHint">
+ <div class="compare-header"><h2 id="compareTitle">Compare artwork</h2><form method="dialog"><button type="submit" id="closeTarget" autofocus>Back to editing</button></form></div>
+ <p id="compareHint"></p>
+ <div class="compare-grid">
+  <section><h3>Your artwork</h3><canvas id="compareWork" width="640" height="440" role="img" aria-label="Your current artwork"></canvas></section>
+  <section><h3>Target artwork</h3><canvas id="compareTarget" width="640" height="440" role="img" aria-label="Finished artwork for this challenge"></canvas></section>
+ </div>
+</dialog>
+<dialog id="styleDialog" aria-labelledby="styleTitle">
+ <form id="fxForm">
+  <header class="style-heading"><h2 id="styleTitle">Layer Style</h2><span id="fxLayerName"></span></header>
+  <div class="fx-body">
+   <div class="fx-fields">
+    <section aria-labelledby="fxStrokeLabel">
+     <h3><label id="fxStrokeLabel"><input type="checkbox" id="fxStroke"> Stroke</label></h3>
+     <fieldset id="fxStrokeSettings" aria-label="Stroke settings">
+      <label>Size (px)<input type="number" id="fxStrokeSize" min="1" max="12" step="1" required></label>
+      <label>Color<input type="color" id="fxStrokeColor"></label>
+     </fieldset>
+    </section>
+    <section aria-labelledby="fxShadowLabel">
+     <h3><label id="fxShadowLabel"><input type="checkbox" id="fxShadow"> Drop Shadow</label></h3>
+     <fieldset id="fxShadowSettings" aria-label="Drop Shadow settings">
+      <label>Color<input type="color" id="fxShadowColor"></label>
+      <label>Opacity (%)<input type="number" id="fxShadowOpacity" min="0" max="100" step="1" required></label>
+      <label>Blur (px)<input type="number" id="fxShadowBlur" min="0" max="30" step="1" required></label>
+      <label>Offset X (px)<input type="number" id="fxShadowX" min="-40" max="40" step="1" required></label>
+      <label>Offset Y (px)<input type="number" id="fxShadowY" min="-40" max="40" step="1" required></label>
+     </fieldset>
+    </section>
+   </div>
+   <div class="fx-preview"><span id="fxPreviewLabel">Layer preview</span>
+    <canvas id="fxPreview" width="320" height="220" role="img" aria-labelledby="fxPreviewLabel"></canvas></div>
+  </div>
+  <div class="fx-actions"><button type="button" id="fxCancel">Cancel</button><button class="primary" type="submit" id="fxApply">Apply</button></div>
+ </form>
+</dialog><dialog id="playGuide" aria-labelledby="guideTitle">
   <div class="guide-heading"><h2 id="guideTitle">How to Play</h2><form method="dialog"><button autofocus aria-label="Close How to Play">Close</button></form></div>
   <div class="guide-body">
    <p>Read the challenge, edit the layer stack, then choose <strong>Check work</strong>. Layers higher in the stack appear in front of those below.</p>
@@ -68,6 +134,7 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
    </dl>
    <h3>Layer controls</h3>
    <dl>
+    <dt>Stroke and Drop Shadow</dt><dd>Select the artwork thumbnail of one unlocked layer and click <strong>fx</strong>. Enable Stroke or Drop Shadow and adjust its settings. The preview shows the selected layer. Choose Apply to save both effects, or Cancel to discard your changes. Reopen Layer Style and clear an effect to remove it. Fill fades the layer content. Opacity fades the content and its effects together.</dd>
     <dt>Blend, Opacity and Fill</dt><dd>Select an artwork layer and use the controls above the stack. Blend mode changes how its colors combine with layers underneath. Opacity controls layer transparency. Fill controls the strength of the layer contents.</dd>
     <dt>Lock</dt><dd>Use the position lock to hold artwork in place, or Lock All to protect the layer. Click an active lock to release it.</dd>
     <dt>Show or hide</dt><dd>Click the eye beside a layer or folder.</dd>
@@ -85,6 +152,7 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
    <dl>
     <dt>Undo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Z</kbd> on Mac.</dd>
     <dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> on Mac.</dd>
+    <dt>Compare your artwork</dt><dd>Click Show Target above the canvas for a side-by-side view of your work and the finished artwork. Choose Back to editing to continue.</dd>
     <dt>Choose a challenge</dt><dd>Use the Challenge menu to jump into a project. Reset round restores its starting artwork.</dd>
    </dl>
   </div>
@@ -148,6 +216,29 @@ const audits=[
  ['Find the placed artwork','Select the Smart Object layer.','Smart Object']
 ];
 for(const [title,brief,audit] of audits)rounds.push({title,brief,audit,layers:Object.keys(auditKinds)});
+const sleeveStroke = {color:'#ffffff',size:4};
+const sleeveShadow = {color:'#000000',opacity:70,blur:8,dx:8,dy:8};
+const headlineId = 'Opening night';
+const stylesPractice = [
+ {
+  title:'Outline the headline',audit:'fxOutline',layer:headlineId,
+  brief:'Make Opening night hollow with a 4 px white Stroke. Set Fill to 0% and keep Opacity at 100% so only the outline shows.',
+  targetProps:{[headlineId]:{stroke:sleeveStroke,fill:0,opacity:100}}
+ },
+ {
+  title:'Lift the record',audit:'fxShadow',layer:'Disc',
+  brief:'Give Disc a black Drop Shadow at 70% strength with 8 px blur. Offset the shadow 8 px right and 8 px down. Keep Disc at full Fill and Opacity.',
+  targetProps:{Disc:{shadow:sleeveShadow,fill:100,opacity:100}}
+ },
+ {
+  title:'Fade the styled headline',audit:'fxFade',layer:headlineId,
+  brief:'Opening night already has a white Stroke and black Drop Shadow. Fade the lettering and both effects together to 45% using layer Opacity. Leave Fill at 100%.',
+  initialProps:{[headlineId]:{stroke:sleeveStroke,shadow:sleeveShadow}},
+  targetProps:{[headlineId]:{stroke:sleeveStroke,shadow:sleeveShadow,fill:100,opacity:45}}
+ }
+];
+for(const practice of stylesPractice)rounds.push({...practice,layers:Object.keys(auditKinds)});
+
 let sequence=[];
 function shuffle(){
  const previous=sequence[0];sequence=rounds.map((_,i)=>i);
@@ -164,7 +255,28 @@ function layerKind(id){
  if(id==='Player')return 'Smart Object';
  return 'Pixel';
 }
+function effectsFeedback(r){
+ const goal=r.targetProps[r.layer], actual=getLayerProps(r.layer), name=labels.get(r.layer);
+ if(invisible(r.layer))return 'Show '+name+' so its effects are visible.';
+ for(const [key,title] of [['stroke','Stroke'],['shadow','Drop Shadow']]){
+  const expected=goal[key], effect=actual[key];
+  if(!expected&&effect)return 'Turn off '+title+' on '+name+'.';
+  if(!expected)continue;
+  if(!effect)return 'Select '+name+' and enable '+title+' in the fx dialog.';
+  if(expected.color!==effect.color.toLowerCase())return 'Check the '+title+' color on '+name+'.';
+  if(key==='stroke'&&effect.size!==expected.size)return 'Set the Stroke size to '+expected.size+' px.';
+  if(key==='shadow'){
+   if(effect.opacity!==expected.opacity)return 'Set Drop Shadow opacity to '+expected.opacity+'% in the fx dialog.';
+   if(effect.blur!==expected.blur)return 'Set the shadow blur to '+expected.blur+' px.';
+   if(effect.dx!==expected.dx||effect.dy!==expected.dy)return 'Set the horizontal and vertical shadow offsets to '+expected.dx+' and '+expected.dy+' px.';
+  }
+ }
+ if(actual.fill!==goal.fill)return 'Set layer Fill on '+name+' to '+goal.fill+'%.';
+ if(actual.opacity!==goal.opacity)return 'Set layer Opacity on '+name+' to '+goal.opacity+'%.';
+ return '';
+}
 function auditFeedback(r){
+ if(r.targetProps)return effectsFeedback(r);
  if(r.audit==='blendProof'){
   const p=getLayerProps('Disc');
   if(p.mode!=='multiply')return 'Choose Multiply on the Disc layer.';
@@ -463,7 +575,66 @@ for(const key of ['lockPosition','lockAll']){
  propControls[key].onclick=()=>updateProperty(key,!getLayerProps(propertyLayer())[key]);
 }
 
+const strokeDefaults={color:'#ffffff',size:4};
+const shadowDefaults={color:'#000000',opacity:70,blur:8,dx:8,dy:8};
+let fxLayer=null, fxSource=null, fxFrame=0;
+
+function fxEditable(id){
+ return id!==null&&propertyEnabled(id,'mode')&&(!filterActive()||matchesKind(id));
+}
+function draftEffects(){
+ return {
+  stroke:$('fxStroke').checked?{color:$('fxStrokeColor').value,size:$('fxStrokeSize').valueAsNumber}:null,
+  shadow:$('fxShadow').checked?{color:$('fxShadowColor').value,opacity:$('fxShadowOpacity').valueAsNumber,
+   blur:$('fxShadowBlur').valueAsNumber,dx:$('fxShadowX').valueAsNumber,dy:$('fxShadowY').valueAsNumber}:null
+ };
+}
+function paintStylePreview(){
+ fxFrame=0;
+ if(!fxSource||!$('styleDialog').open||!$('fxForm').checkValidity())return;
+ const props=getLayerProps(fxLayer),draft=draftEffects(),preview=$('fxPreview');
+ const c=preview.getContext('2d');
+ c.clearRect(0,0,preview.width,preview.height);c.save();c.globalAlpha=props.opacity/100;
+ c.drawImage(compositeLayerEffects(fxSource,props.fill,draft.stroke,draft.shadow),0,0,preview.width,preview.height);
+ c.restore();
+}
+function updateStylePreview(){
+ $('fxStrokeSettings').disabled=!$('fxStroke').checked;
+ $('fxShadowSettings').disabled=!$('fxShadow').checked;
+ if(!fxFrame)fxFrame=requestAnimationFrame(paintStylePreview);
+}
+function openStyleDialog(){
+ const id=propertyLayer();
+ if(!fxEditable(id))return;
+ fxLayer=id;
+ const props=getLayerProps(id),stroke=props.stroke||strokeDefaults,shadow=props.shadow||shadowDefaults;
+ $('fxLayerName').textContent=labels.get(id);
+ $('fxStroke').checked=!!props.stroke;$('fxShadow').checked=!!props.shadow;
+ $('fxStrokeSize').value=stroke.size;$('fxStrokeColor').value=stroke.color;
+ $('fxShadowColor').value=shadow.color;$('fxShadowOpacity').value=shadow.opacity;
+ $('fxShadowBlur').value=shadow.blur;$('fxShadowX').value=shadow.dx;$('fxShadowY').value=shadow.dy;
+ fxSource=rawLayerForFx(id);
+ $('styleDialog').showModal();updateStylePreview();$('fxStroke').focus();
+}
+$('layerFx').onclick=openStyleDialog;
+$('fxForm').addEventListener('input',updateStylePreview);
+$('fxCancel').onclick=()=>$('styleDialog').close();
+$('styleDialog').addEventListener('close',()=>{
+ if($('styleDialog').open)return;
+ cancelAnimationFrame(fxFrame);fxFrame=0;fxSource=null;fxLayer=null;
+});
+$('fxForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!fxEditable(fxLayer)||propertyLayer()!==fxLayer)return;
+ const props=getLayerProps(fxLayer),draft=draftEffects();
+ if(JSON.stringify(props.stroke||null)!==JSON.stringify(draft.stroke)||
+    JSON.stringify(props.shadow||null)!==JSON.stringify(draft.shadow)){
+  propertyState.set(fxLayer,{...props,...draft});edited();
+ }
+ $('styleDialog').close();
+};
 function refreshSelection(){
+ $('layerFx').disabled=!fxEditable(propertyLayer());
  refreshLinkTools();
  syncProperties();
  for(const row of $('rows').children){
@@ -690,7 +861,102 @@ function draw(name,ctx){
  if(name==='Guides'){ctx.strokeStyle='#00e5f5';ctx.lineWidth=3;ctx.strokeRect(40,45,560,346);ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,440);ctx.stroke();ctx.lineWidth=1}
  if(name==='Gold grain'){for(let y=0;y<440;y+=12)for(let x=0;x<640;x+=12)circle(ctx,x+(y%24)/2,y,2,'#fff0b0')}
 }
-function paint(){ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const surfaces=new Map();
+function layerSurface(source){
+ const canvas=document.createElement('canvas');
+ canvas.width=source.width;
+ canvas.height=source.height;
+ return canvas;
+}
+
+// Expand the source alpha by a circular brush, then remove the source alpha.
+// Working only inside the painted bounds keeps a small caption inexpensive.
+function outsideStroke(source,size,color){
+ const width=source.width,height=source.height;
+ const rgba=source.getContext('2d').getImageData(0,0,width,height).data;
+ const outline=layerSurface(source);
+ let left=width,top=height,right=-1,bottom=-1;
+ for(let y=0;y<height;y++){
+  let first=width,last=-1;
+  for(let x=0,i=(y*width)*4+3;x<width;x++,i+=4){
+   if(rgba[i]){if(first===width)first=x;last=x}
+  }
+  if(last<0)continue;
+  left=Math.min(left,first);right=Math.max(right,last);
+  top=Math.min(top,y);bottom=y;
+ }
+ if(right<left)return outline;
+ const x0=Math.max(0,left-size),x1=Math.min(width-1,right+size);
+ const y0=Math.max(0,top-size),y1=Math.min(height-1,bottom+size);
+ const w=x1-x0+1,h=y1-y0+1;
+ const expanded=new Uint8Array(w*h),queue=new Int32Array(w);
+ // For each horizontal slice through the stroke's disk, a monotonic queue
+ // finds the largest alpha in its sliding window in one pass per source row.
+ for(let dy=0;dy<=size;dy++){
+  const radius=Math.sqrt(size*size-dy*dy),reach=Math.floor(radius);
+  const fringe=radius-reach;
+  for(let y=top;y<=bottom;y++){
+   const src=(y*width+x0)*4+3;
+   let head=0,tail=0,next=0;
+   const up=(y-dy-y0)*w,down=(y+dy-y0)*w;
+   for(let x=0;x<w;x++){
+    while(next<w&&next<=x+reach){
+     const value=rgba[src+4*next];
+     while(head<tail&&rgba[src+4*queue[tail-1]]<=value)tail--;
+     queue[tail++]=next++;
+    }
+    while(queue[head]<x-reach)head++;
+    let alpha=rgba[src+4*queue[head]];
+    if(fringe>0&&alpha<255){
+     const before=x-reach-1,after=x+reach+1;
+     const edge=Math.max(before>=0?rgba[src+4*before]:0,after<w?rgba[src+4*after]:0);
+     if(edge>alpha)alpha=Math.round(alpha+(edge-alpha)*fringe);
+    }
+    if(up>=0&&alpha>expanded[up+x])expanded[up+x]=alpha;
+    if(down<expanded.length&&alpha>expanded[down+x])expanded[down+x]=alpha;
+   }
+  }
+ }
+ const c=outline.getContext('2d'),image=c.createImageData(w,h);
+ const rgb=parseInt(color.slice(1),16);
+ for(let y=0;y<h;y++){
+  for(let x=0;x<w;x++){
+   const i=y*w+x;
+   const alpha=expanded[i]-rgba[((y+y0)*width+x+x0)*4+3];
+   if(alpha<=0)continue;
+   image.data[i*4]=rgb>>16;image.data[i*4+1]=(rgb>>8)&255;image.data[i*4+2]=rgb&255;
+   image.data[i*4+3]=alpha;
+  }
+ }
+ c.putImageData(image,x0,y0);
+ return outline;
+}
+function compositeLayerEffects(source,fill,stroke,shadow){
+ if(fill===100&&!stroke&&!shadow)return source;
+ const result=layerSurface(source),c=result.getContext('2d');
+ if(shadow&&shadow.opacity>0){
+  c.save();
+  // Put the source offscreen so only its offset shadow is drawn.
+  const offset=source.width+Math.abs(shadow.dx)+shadow.blur*3+2;
+  c.shadowColor=shadow.color;
+  c.shadowBlur=shadow.blur;
+  c.shadowOffsetX=offset+shadow.dx;
+  c.shadowOffsetY=shadow.dy;
+  c.globalAlpha=shadow.opacity/100;
+  c.drawImage(source,-offset,0);
+  c.restore();
+  c.globalCompositeOperation='destination-out';
+  c.drawImage(source,0,0);
+  c.globalCompositeOperation='source-over';
+ }
+ if(stroke&&stroke.size>0)c.drawImage(outsideStroke(source,stroke.size,stroke.color),0,0);
+ if(fill>0){
+  c.globalAlpha=fill/100;
+  c.drawImage(source,0,0);
+ }
+ return result;
+}
+function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset}){
+ const surfaces=new Map();
  function raster(name){
   if(surfaces.has(name))return surfaces.get(name);
   const surface=document.createElement('canvas');surface.width=640;surface.height=440;
@@ -702,22 +968,75 @@ function paint(){ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5
    draw(name,c);c.restore();
    if(clips.has(name)){
     let base=clips.get(name);while(clips.has(base))base=clips.get(base);
-    c.globalCompositeOperation='destination-in';c.drawImage(raster(base),0,0);
+    c.globalCompositeOperation='destination-in';c.globalAlpha=getLayerProps(base).fill/100;c.drawImage(raster(base),0,0);
    }
-  }
-  const fill=getLayerProps(name).fill;
-  if(fill<100){
-   c.globalCompositeOperation='destination-in';c.fillStyle='rgba(0,0,0,'+(fill/100)+')';c.fillRect(0,0,640,440);
   }
   surfaces.set(name,surface);return surface;
  }
+ return raster;
+}
+function rawLayerForFx(id){return makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset})(id)}
+// The working canvas and the target use the same painter and separate layer states.
+function paint(){
+ paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,areaSelected});
+}
+function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,areaSelected}){
+ ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset});
  stack.slice().reverse().forEach(name=>{
   const p=getLayerProps(name);
   ctx.save();ctx.globalAlpha=p.opacity/100;ctx.globalCompositeOperation=p.mode;
-  ctx.drawImage(raster(name),0,0);ctx.restore();
+  ctx.drawImage(compositeLayerEffects(raster(name),p.fill,p.stroke,p.shadow),0,0);ctx.restore();
  });
  if(areaSelected){ctx.save();diagonal(ctx);ctx.lineWidth=3;ctx.strokeStyle='#161616';ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='white';ctx.stroke();ctx.restore()}
 }
+function targetComposition(r){
+ let order = r.order || r.layers;
+ const targetMasks = new Map();
+ const targetClips = new Map();
+ const props = {...r.targetProps};
+ const offsets = new Map();
+ if(r.project){
+  targetClips.set(r.ink,r.base);
+  if(r.needsMask)targetMasks.set(r.ink,'diagonal');
+ }else if(r.audit){
+  if(r.audit!=='deleteMask')targetMasks.set('Sleeve art','diagonal');
+  if(r.audit==='deleteLayer')order=order.filter(id=>id!=='Edition');
+  if(r.audit==='blendProof')props.Disc={mode:'multiply',opacity:65};
+  if(r.audit==='fillProof')props.Beam={fill:45};
+  if(r.audit==='linkType'){
+   offsets.set('Edition',10);
+   offsets.set('Opening night',10);
+  }
+ }else if(round===3){
+  order=['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun'];
+ }else{
+  order=['Player','Headline','Gym wall'];
+  if(round===2){
+   order.splice(2,0,'Gold grain');
+   targetMasks.set('Gold grain','diagonal');
+  }
+ }
+ return {
+  stack:order,clips:targetClips,masks:targetMasks,areaSelected:false,
+  invisible:()=>false,
+  getLayerProps:id=>({...defaultProps,...props[id]}),
+  applyLayerOffset:(c,id)=>{if(offsets.has(id))c.translate(offsets.get(id),0)}
+ };
+}
+$('showTarget').onclick=()=>{
+ const r=rounds[round];
+ const work=$('compareWork').getContext('2d');
+ work.clearRect(0,0,640,440);
+ work.drawImage(artworkCanvas,0,0);
+ paintComposition($('compareTarget').getContext('2d'),targetComposition(r));
+ $('compareTitle').textContent=r.title;
+ const panelOnly=['Type','Shape','Smart Object','group','mask','positionProof','unlinkType','newLayer','rename'];
+ $('compareHint').textContent=panelOnly.includes(r.audit)
+   ? 'This challenge changes the Layers panel. The two images can look identical when you finish.'
+   :r.audit==='linkType'?'The target shows one possible position after moving the linked lettering to the right.'
+   :'Compare the artwork, then return to the Layers panel to make your edits.';
+ $('targetDialog').showModal();
+};
 function edited(){validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
 function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
  syncKindFilter();
@@ -746,6 +1065,14 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
  if(kind!=='Pixel'){const badge=document.createElement('b');badge.className=['Type','Adjustment'].includes(kind)?'kind-full':'kind-corner';badge.textContent={Type:'T',Shape:'▱','Smart Object':'▣',Adjustment:'◐'}[kind];frame.append(badge)}
  row.insertBefore(frame,label)}
  if(clips.has(name)){label.dataset.clipped='true';label.title='Clipped to '+labels.get(clips.get(name));}
+ const styles=getLayerProps(name);
+ if(styles.stroke||styles.shadow){
+  const mark=document.createElement('span');
+  mark.className='fx-mark';mark.textContent='fx';
+  mark.title=[styles.stroke&&'Stroke',styles.shadow&&'Drop Shadow'].filter(Boolean).join(', ');
+  mark.setAttribute('role','img');mark.setAttribute('aria-label','Layer effects: '+mark.title);
+  row.append(mark);
+ }
  const companions=linkSetFor(name);
  if(companions){
   const badge=document.createElement('span');
@@ -772,7 +1099,9 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;document.querySelector("figcaption").textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+function start(keepHistory=false){filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
+ for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;$('documentName').textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){if(round===sequence.at(-1)){shuffle();round=sequence[0]}else round=sequence[sequence.indexOf(round)+1];start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
@@ -793,6 +1122,7 @@ shuffle();round=sequence[0];
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
 start();
 </script></html>
+
 
 
 
