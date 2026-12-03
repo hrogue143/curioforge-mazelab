@@ -75,8 +75,34 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 .compare-header h2{margin:0;font-size:20px}.compare-header button{white-space:nowrap}
 #compareHint{margin:12px 0}.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare-grid h3{font-size:15px;margin:0 0 5px}.compare-grid canvas{display:block;width:100%;height:auto;background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px}
 @media(max-width:620px){.compare-grid{grid-template-columns:1fr}.compare-header h2{font-size:17px}}
+#repairHint{margin-top:9px;font-size:14px}#repairHintText:not([hidden]){margin-top:8px;color:#e0edff}
+#adjustMenu{position:fixed;z-index:6;padding:4px;border:1px solid #757a80;background:#33373c;border-radius:5px;box-shadow:0 3px 12px #151515}
+#adjustDialog{color-scheme:dark;background:#34373c;color:#f3f3f3;border:1px solid #757b84;border-radius:8px;padding:0;width:min(580px,93vw);max-height:88vh;overflow:auto}
+#adjustDialog::backdrop{background:#000a}#adjustForm header,#adjustForm footer{background:#282d32;display:flex;align-items:center;gap:10px;padding:10px 14px}#adjustForm header{justify-content:space-between;letter-spacing:normal}#adjustForm h2{font-size:18px}#adjustForm footer{justify-content:flex-end}#adjustName{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adjust-body{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;padding:15px;align-items:center}.adjust-settings{display:grid;grid-template-columns:1fr 64px;gap:5px;align-items:center}.adjust-settings label{font-weight:600}.adjust-settings input[type=number]{box-sizing:border-box;width:100%;padding:5px}.adjust-settings input[type=range]{grid-column:1/-1;width:100%;accent-color:#90c5f2;margin:3px 0 13px}#adjustPreview{width:100%;max-height:26vh;object-fit:contain}button.kind-thumb.adjust-thumb{padding:0;border:0;border-radius:0;min-height:0}.adjust-thumb b{pointer-events:none}
+@media(max-width:490px){.adjust-body{grid-template-columns:1fr}}
+
+.session-navigation{display:flex;align-items:center;gap:8px 14px;justify-content:space-between;flex-wrap:wrap;margin:10px 0 14px}
+.session-navigation .picker{margin:0;min-width:0;max-width:100%}.session-navigation .picker select{max-width:min(75vw,36em)}
+#recapDialog{width:min(650px,94vw);max-height:87vh;max-height:87dvh;padding:0;border:1px solid #687481;border-radius:8px;background:#2c3035;color:#f2f5f7;overflow:auto}
+#recapDialog::backdrop{background:#000a}.recap-heading{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#282c31;border-bottom:1px solid #505965}.recap-heading h2{font-size:21px}
+.recap-content{padding:14px 16px}.recap-content p{margin:0 0 10px}.recap-content table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.recap-content caption{text-align:left;font-size:16px;font-weight:650;color:#cde5ff;padding:8px 0}
+.recap-content th,.recap-content td{padding:7px 3px;text-align:right;border-bottom:1px solid #565d66;line-height:1.25}.recap-content tbody th{font-weight:500}.recap-content th:first-child{text-align:left}
+.recap-note,#recapDetails{font-size:13px;color:#d4dae1}.recap-content .recap-note{margin:8px 0 16px}
+#retryGroup{padding:12px;border:1px solid #536983;border-radius:6px;margin:14px 0}#retryGroup h3{margin:0 0 6px;font-size:16px}#retryGroup p{font-size:14px}
+#retryGroup label{margin-right:6px}#retryGroup select{max-width:100%;margin:0 0 5px}.recap-actions{display:flex;flex-wrap:wrap;gap:8px}.print-title{display:none}
+@media(max-width:520px){.recap-content{padding:12px 9px}.recap-content table{font-size:12px}}
+@media print{
+ body:has(#recapDialog[open]){background:white;color:black}
+ body:has(#recapDialog[open])>*:not(#recapDialog){display:none!important}
+ #recapDialog[open]{display:block;position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:none;margin:0;background:white;color:black}
+ #recapDialog::backdrop,#recapDialog button,#retryGroup,#retryStatus{display:none!important}
+ .recap-heading,.recap-content,.recap-content caption,.recap-note,#recapDetails{position:static;color:black;background:white}
+ .print-title{display:block;margin:8px 0}.recap-content tr{break-inside:avoid}
+}
 </style>
-<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><label class="picker">Challenge <select id="roundSelect"></select></label><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p></section><div class="studio"><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -84,7 +110,40 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 <button type="button" id="lock-all" aria-label="Lock all" title="Lock all" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2m-3 3v3"/></svg></button>
 </div>
 <label class="percent-control">Fill<span class="percent-field"><input id="layer-fill" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer fill percentage"><span aria-hidden="true">%</span></span></label>
-</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main>
+</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button id="addAdjustment" type="button" title="Create new adjustment layer" aria-label="Create new adjustment layer" aria-haspopup="true" aria-controls="adjustMenu" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="adjustMenu" hidden><button type="button" id="chooseBrightness">Brightness/Contrast…</button></div><div id="menu" hidden><button id="editAdjustment">Edit adjustment…</button><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main>
+<dialog id="recapDialog" aria-labelledby="recapTitle">
+ <div class="recap-heading"><h2 id="recapTitle">Session recap</h2><button type="button" id="closeRecap" autofocus>Close</button></div>
+ <div class="recap-content">
+  <div class="print-title">CurioForge Layer Logic</div>
+  <p id="recapSummary"></p><p id="recapDetails"></p>
+  <section id="recapBreakdown" aria-label="Results by skill">
+   <table><caption>Challenges by main skill</caption><thead><tr><th scope="col">Skill</th><th scope="col">First try</th><th scope="col">After practice</th><th scope="col">In progress</th><th scope="col">Checks</th></tr></thead><tbody id="recapSkills"></tbody></table>
+   <p class="recap-note">First try and after practice count completed challenges. Each challenge appears under its main skill.</p>
+  </section>
+  <section id="retryGroup" aria-labelledby="retryTitle"><h3 id="retryTitle">Focused practice</h3>
+   <p>Replay a challenge you missed. Pass it on the first check of a fresh attempt to clear it from this list.</p>
+   <label>Skill <select id="retrySkill"></select></label><button type="button" class="primary" id="retrySkills">Retry these skills</button>
+  </section>
+  <p id="retryStatus" hidden></p>
+  <div class="recap-actions"><button type="button" id="mixedPractice" hidden>Return to mixed practice</button><button type="button" id="printRecap">Print recap</button><button type="button" id="newSession">New session</button></div>
+  <p class="print-title">Name _______________________________________ &nbsp; Date __________________</p>
+ </div>
+</dialog>
+<dialog id="adjustDialog" aria-labelledby="adjustTitle">
+ <form id="adjustForm">
+  <header><h2 id="adjustTitle">Brightness/Contrast</h2><span id="adjustName"></span></header>
+  <div class="adjust-body">
+   <div class="adjust-settings">
+    <label for="adjustBrightness">Brightness</label><input id="adjustBrightness" type="number" min="-150" max="150" step="1" required>
+    <input id="adjustBrightnessRange" aria-label="Brightness slider" type="range" min="-150" max="150">
+    <label for="adjustContrast">Contrast</label><input id="adjustContrast" type="number" min="-50" max="100" step="1" required>
+    <input id="adjustContrastRange" aria-label="Contrast slider" type="range" min="-50" max="100">
+   </div>
+   <canvas width="640" height="440" id="adjustPreview" role="img" aria-label="Preview of adjusted artwork"></canvas>
+  </div>
+  <footer><button type="button" id="adjustCancel">Cancel</button><button class="primary" id="adjustApply" type="submit">Create layer</button></footer>
+ </form>
+</dialog>
 <dialog id="targetDialog" aria-labelledby="compareTitle" aria-describedby="compareHint">
  <div class="compare-header"><h2 id="compareTitle">Compare artwork</h2><form method="dialog"><button type="submit" id="closeTarget" autofocus>Back to editing</button></form></div>
  <p id="compareHint"></p>
@@ -145,6 +204,7 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
    <h3>Masks and deletion</h3>
    <dl>
     <dt>Clip a layer</dt><dd>Hold Alt (Option on Mac) over the boundary between two artwork rows. Click when the clipping cursor appears. Repeat to release. The right-click menu also offers this action.</dd>
+    <dt>Brightness/Contrast</dt><dd>Select a layer and click the half-filled circle at the bottom of the panel. Choose Brightness/Contrast, adjust the preview, and click Create layer. Double-click the new layer’s adjustment thumbnail to edit it later. Clip it to restrict the effect to one layer. An active canvas selection becomes its mask. To replace a wrong mask, delete its thumbnail, choose Reselect diagonal area in a masking challenge, then add the mask again.</dd>
     <dt>Add a layer mask</dt><dd>Select a layer and click the rectangle-with-circle icon. A canvas selection becomes the visible area of the mask. With no canvas selection, the new mask is white and reveals the whole layer.</dd>
     <dt>Delete</dt><dd>Select the mask thumbnail and click the trash can to delete just the mask. Select the artwork thumbnail or layer row to delete the layer.</dd>
    </dl>
@@ -153,6 +213,8 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
     <dt>Undo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Z</kbd> on Mac.</dd>
     <dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> on Mac.</dd>
     <dt>Compare your artwork</dt><dd>Click Show Target above the canvas for a side-by-side view of your work and the finished artwork. Choose Back to editing to continue.</dd>
+    <dt>Fix the File</dt><dd>Compare the damaged file with Show Target and decide what to repair. After your first unsuccessful check, choose Diagnostic hint if you want a clue.</dd>
+    <dt>Session recap</dt><dd>See results by skill, print an exit ticket, or retry challenges that needed another check. Starting focused practice opens fresh copies of those challenges. Use New session for a fresh set of results.</dd>
     <dt>Choose a challenge</dt><dd>Use the Challenge menu to jump into a project. Reset round restores its starting artwork.</dd>
    </dl>
   </div>
@@ -239,15 +301,220 @@ const stylesPractice = [
 ];
 for(const practice of stylesPractice)rounds.push({...practice,layers:Object.keys(auditKinds)});
 
+const sleeveRepair = {audit:'sleeveRepair',layers:Object.keys(auditKinds)};
+const repairs=[
+ {
+  ...sleeveRepair,fixId:'outline',skill:'Opacity, fill & effects',title:'The missing headline',
+  brief:'The client wants the white outline of AFTER HOURS, with the poster showing through the letters. Restore the existing headline style.',
+  hint:'Inspect Opening night. Which transparency control fades the Stroke along with the letters?',
+  layer:headlineId,initialProps:{[headlineId]:{stroke:sleeveStroke,fill:100,opacity:0}},
+  targetProps:{[headlineId]:{stroke:sleeveStroke,fill:0,opacity:100}}
+ },
+ {
+  ...rounds.find(r=>r.title==='After Hours / Emblem'),fixId:'clip',skill:'Clipping masks',title:'The runaway grooves',
+  brief:'The groove pattern spills across the record sleeve. Keep it visible on the vinyl, with the center hole and surrounding paper clear. Preserve the editable artwork.',
+  hint:'Inspect the boundary between Grooves and Vinyl record. The shape of the record can control where the texture appears.'
+ },
+ {
+  ...sleeveRepair,fixId:'mask',skill:'Layer masks',title:'The sliced record',needsMask:true,
+  brief:'The record should be whole. Only the striped sleeve artwork should appear inside the upper-left diagonal area. Restore the two layers using the existing selection.',
+  hint:'Look for the black-and-white thumbnail on Disc. Check which layer owns that mask before applying a new one.'
+ },
+ {
+  layers:['Player','Headline','Gym wall'],fixId:'position',skill:'Locks',title:'The stuck player',
+  brief:'The player is 20 pixels too far left, and the art director cannot move him. Restore his position and leave him movable for the next edit.',
+  hint:'Inspect the lock controls on Player. With the row focused, Shift + Right Arrow moves the artwork 10 pixels.',
+  initialProps:{Player:{lockPosition:true}}
+ },
+ {
+  ...sleeveRepair,fixId:'link',skill:'Linked layers',title:'The drifting lettering',
+  brief:'Edition and Opening night drift apart when the designer moves one line. Move both 10 pixels right and make them stay together on future moves. Keep both Type layers editable.',
+  hint:'Select both Type layers and inspect the chain control. Select one afterward to test whether the other follows.'
+ }
+];
+for(const r of repairs)rounds.push({...r,title:'Fix the File / '+r.title});
+
+function repairIsComplete(r){
+ if(r.layers.some(invisible))return false;
+ switch(r.fixId){
+  case 'outline':return !effectsFeedback(r);
+  case 'clip':return clips.size===1&&clips.get(r.ink)===r.base;
+  case 'mask':return masks.size===1&&masks.get('Sleeve art')==='diagonal';
+  case 'position':{
+   const pos=layerOffsets.get('Player');
+   return !isPositionLocked('Player')&&(!pos||(!pos.x&&!pos.y));
+  }
+  case 'link':{
+   const ids=['Edition','Opening night'],pair=linkSetFor(ids[0]);
+   return pair?.length===2&&ids.every(id=>pair.includes(id)&&!layerOffsets.get(id)?.x&&!layerOffsets.get(id)?.y&&!isPositionLocked(id));
+  }
+ }
+ return false;
+}
+// A visually broken file cannot pass just by setting the requested layer state.
+function matchesRepairArtwork(r){
+ const proof=layerSurface(artworkCanvas),proofContext=proof.getContext('2d');
+ const target=targetComposition(r);
+ target.areaSelected=areaSelected;
+ paintComposition(proofContext,target);
+ const pixels=context=>new Uint32Array(context.getImageData(0,0,proof.width,proof.height).data.buffer);
+ const expected=pixels(proofContext),actual=pixels(ctx);
+ for(let i=0;i<actual.length;i++)if(actual[i]!==expected[i])return false;
+ return true;
+}
+function openDiagnostic(r){
+ $('repairHint').hidden=true;$('repairHint').setAttribute('aria-expanded','false');
+ $('repairHintText').hidden=true;$('repairHintText').textContent=r.hint||'';
+ if(r.fixId==='position')layerOffsets.set('Player',{x:-20,y:0});
+ if(r.fixId==='link')for(const id of ['Edition','Opening night'])layerOffsets.set(id,{x:-10,y:0});
+ if(r.fixId==='mask'){masks.clear();masks.set('Disc','diagonal')}
+}
+$('repairHint').onclick=()=>{
+ const show=$('repairHintText').hidden;
+ $('repairHintText').hidden=!show;
+ $('repairHint').setAttribute('aria-expanded',String(show));
+ if(show&&typeof recordHintUse==='function')recordHintUse(round);
+};
+const adjustRounds=[
+ {title:'Brighten the sleeve',audit:'adjustGlobal',brief:'Give the entire sleeve a brighter proof. Add a Brightness/Contrast adjustment above Warmth with Brightness +35 and Contrast +15.',adjustmentGoal:{below:'Warmth',base:null,brightness:35,contrast:15,mask:'white'}},
+ {title:'Spotlight the record',audit:'adjustClip',brief:'Brighten the record without changing its surroundings. Add a Brightness/Contrast adjustment directly above Disc, set Brightness to +60 and Contrast to +20, then clip the adjustment to Disc.',adjustmentGoal:{below:'Disc',base:'Disc',brightness:60,contrast:20,mask:'white'}},
+ {title:'Shape the light',audit:'adjustMask',brief:'Edit the existing Brightness/Contrast layer to +80 Brightness and +10 Contrast. Clip it to Disc, then use the selected diagonal area to add a layer mask. Only the upper-left part of the record should brighten.',adjustmentGoal:{below:'Disc',base:'Disc',brightness:80,contrast:10,mask:'diagonal'},needsMask:true}
+];
+for(const [i,challenge] of adjustRounds.entries()){
+ const layers=Object.keys(auditKinds);
+ if(i===2)layers.splice(layers.indexOf('Disc'),0,'@adjust1');
+ rounds.push({...challenge,skill:'Adjustment layers',layers});
+}
 let sequence=[];
+const resultsKey='curioforge.layerlogic.session.v1';
+const sessionResults=new Map();
+const skillByAudit={
+ fxOutline:'Opacity, fill & effects',fxFade:'Opacity, fill & effects',fxShadow:'Opacity, fill & effects',
+ blendProof:'Blending & opacity',fillProof:'Opacity, fill & effects',positionProof:'Locks',
+ linkType:'Linked layers',unlinkType:'Linked layers',deleteMask:'Layer masks',mask:'Layer masks',
+ deleteLayer:'Creating & deleting layers',newLayer:'Creating & deleting layers',group:'Grouping',
+ Type:'Layer identification','Smart Object':'Layer identification',rename:'Layer identification'
+};
+function mainSkill(id){
+ const r=rounds[id];
+ if(r.skill)return r.skill;
+ if(r.adjustmentGoal)return 'Adjustment layers';
+ if(r.project)return r.needsMask?'Layer masks':'Clipping masks';
+ return skillByAudit[r.audit]||(['Stacking order','Visibility & order','Layer masks','Grouping'][id])||'Layer organization';
+}
+function readResults(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(resultsKey)||'[]');
+  for(const [title,r] of saved){
+   if(!rounds.some(round=>round.title===title)||!r||!Number.isSafeInteger(r.checks)||r.checks<1)continue;
+   if(['first','done','retry','hint'].every(k=>typeof r[k]==='boolean'))sessionResults.set(title,r);
+  }
+ }catch{/* A browser can disable session storage for downloaded files. */}
+}
+function saveResults(){
+ try{sessionStorage.setItem(resultsKey,JSON.stringify([...sessionResults]))}catch{/* The current session remains available in memory. */}
+}
+let visitChecks=0,focusedPractice=false,mixedOrder=[],retryCompleted=new Set();
+function sessionChecks(id){return sessionResults.get(rounds[id].title)?.checks||0}
+function recordHintUse(id){
+ const prior=sessionResults.get(rounds[id].title);
+ if(prior&&!prior.hint){prior.hint=true;saveResults()}
+}
+function recordCheck(success){
+ const title=rounds[round].title, result=sessionResults.get(title)||{checks:0,first:success,done:false,retry:false,hint:false};
+ result.checks++;
+ visitChecks++;
+ if(success){
+  result.done=true;
+  if(visitChecks===1)result.retry=false;
+  if(focusedPractice)retryCompleted.add(round);
+ }else result.retry=true;
+ sessionResults.set(title,result);
+ saveResults();
+}
+function completedHere(id){
+ return focusedPractice?retryCompleted.has(id):!!sessionResults.get(rounds[id].title)?.done;
+}
+function nextUnfinished(){
+ const from=sequence.indexOf(round);
+ for(let step=1;step<=sequence.length;step++){
+  const id=sequence[(from+step)%sequence.length];
+  if(!completedHere(id))return id;
+ }
+ return undefined;
+}
+function checkCaption(){
+ if(!passed)return 'Check work';
+ return nextUnfinished()===undefined?'View session recap':'Next round';
+}
+function drawRecap(){
+ const values=[...sessionResults.values()];
+ const completed=values.filter(r=>r.done).length,checks=values.reduce((n,r)=>n+r.checks,0),hintCount=values.filter(r=>r.hint).length;
+ $('recapSummary').textContent=completed+' of '+rounds.length+' challenges completed';
+ $('recapDetails').textContent=values.length?'Checked '+values.length+' distinct challenges · '+checks+' total checks'+(hintCount?' · Hint used on '+hintCount+' '+(hintCount===1?'challenge':'challenges'):''):'Choose Check work in a challenge to start your recap.';
+ const skills=new Map(), retryIds=[];
+ for(let id=0;id<rounds.length;id++){
+  const r=sessionResults.get(rounds[id].title);if(!r)continue;
+  const name=mainSkill(id),t=skills.get(name)||[0,0,0,0];
+  t[r.first?0:r.done?1:2]++;t[3]+=r.checks;skills.set(name,t);
+  if(r.retry)retryIds.push(id);
+ }
+ $('recapSkills').replaceChildren();
+ for(const [name,t] of [...skills].sort(([a],[b])=>a.localeCompare(b))){
+  const tr=document.createElement('tr'),head=document.createElement('th');
+  head.scope='row';head.textContent=name;tr.append(head);
+  for(const n of t){const cell=document.createElement('td');cell.textContent=n;tr.append(cell)}
+  $('recapSkills').append(tr);
+ }
+ $('recapBreakdown').hidden=!values.length;
+ const select=$('retrySkill'),previous=select.value,counts=new Map();
+ for(const id of retryIds){const skill=mainSkill(id);counts.set(skill,(counts.get(skill)||0)+1)}
+ select.replaceChildren(new Option('All skills ('+retryIds.length+')',''),...[...counts].sort(([a],[b])=>a.localeCompare(b)).map(([skill,n])=>new Option(skill+' ('+n+')',skill)));
+ if(counts.has(previous))select.value=previous;
+ $('retryGroup').hidden=!retryIds.length;
+ $('mixedPractice').hidden=!focusedPractice;
+ $('printRecap').disabled=!values.length;
+ $('retryStatus').hidden=!focusedPractice;
+ if(focusedPractice)$('retryStatus').textContent='Focused practice: '+retryCompleted.size+' of '+sequence.length+' completed.';
+}
+function showSessionRecap(){
+ drawRecap();if(!$('recapDialog').open)$('recapDialog').showModal();
+}
+$('openRecap').onclick=showSessionRecap;
+$('closeRecap').onclick=()=>$('recapDialog').close();
+$('printRecap').onclick=()=>window.print();
+$('retrySkills').onclick=()=>{
+ const chosen=$('retrySkill').value,source=focusedPractice?mixedOrder:sequence;
+ const ids=source.filter(id=>sessionResults.get(rounds[id].title)?.retry&&(!chosen||mainSkill(id)===chosen));
+ if(!ids.length)return;
+ if(!focusedPractice)mixedOrder=sequence.slice();
+ focusedPractice=true;retryCompleted.clear();sequence=ids;
+ syncChallengeMenu();$('recapDialog').close();round=sequence[0];start();
+};
+$('mixedPractice').onclick=()=>{
+ if(!focusedPractice)return;
+ focusedPractice=false;retryCompleted.clear();sequence=mixedOrder;mixedOrder=[];
+ syncChallengeMenu();$('recapDialog').close();
+ round=nextUnfinished()??sequence[0];start();
+};
+$('newSession').onclick=()=>{
+ if(sessionResults.size&&!window.confirm('Clear this session’s recap and start a new shuffled set?'))return;
+ sessionResults.clear();saveResults();focusedPractice=false;mixedOrder=[];retryCompleted.clear();
+ $('recapDialog').close();shuffle();round=sequence[0];start();
+};
+readResults();
+function syncChallengeMenu(){
+ $('roundSelect').replaceChildren(...sequence.map((id,i)=>new Option((i+1)+'. '+rounds[id].title,id)));
+}
 function shuffle(){
  const previous=sequence[0];sequence=rounds.map((_,i)=>i);
  for(let i=sequence.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sequence[i],sequence[j]]=[sequence[j],sequence[i]]}
  if(sequence[0]===previous)sequence.push(sequence.shift());
- $('roundSelect').replaceChildren(...sequence.map((id,i)=>new Option((i+1)+'. '+rounds[id].title,id)));
+ syncChallengeMenu();
 }
 function layerKind(id){
  const r=rounds[round];
+ if(isBrightnessLayer(id))return 'Adjustment';
  if(id.startsWith('@pixel'))return 'Pixel';
  if(r.audit)return auditKinds[id];
  if(['Title','Headline'].includes(id))return 'Type';
@@ -276,6 +543,20 @@ function effectsFeedback(r){
  return '';
 }
 function auditFeedback(r){
+ if(r.adjustmentGoal){
+  const goal=r.adjustmentGoal;
+  const adjustments=stack.filter(isBrightnessLayer);
+  if(adjustments.length!==1)return 'Use one Brightness/Contrast adjustment layer.';
+  const [id]=adjustments,p=getLayerProps(id);
+  if(invisible(id)||invisible(goal.below))return 'Show the adjustment and the layer below it.';
+  if(lowerPeer(id)!==goal.below)return 'Place the adjustment directly above '+goal.below+'.';
+  if((clips.get(id)||null)!==goal.base)return goal.base?'Clip the adjustment to '+goal.base+'.':'Release the clipping mask so the whole sleeve is adjusted.';
+  if(p.brightness!==goal.brightness||p.contrast!==goal.contrast)return 'Open the adjustment thumbnail and check both values.';
+  if(goal.mask==='diagonal'&&masks.get(id)!=='diagonal')return masks.has(id)?'Delete the adjustment’s current mask, reselect the diagonal area, and add a layer mask.':'Use the diagonal selection and Add layer mask on the adjustment.';
+  if(goal.mask==='white'&&masks.get(id)==='diagonal')return 'Use the adjustment across its full area.';
+  if(p.fill!==100||p.opacity!==100)return 'Restore Fill and Opacity on the adjustment to 100%.';
+  return '';
+ }
  if(r.targetProps)return effectsFeedback(r);
  if(r.audit==='blendProof'){
   const p=getLayerProps('Disc');
@@ -315,7 +596,7 @@ function auditFeedback(r){
 function clearPass(){passed=false;$('feedback').textContent='';$('check').textContent='Check work'}
 let clips=new Map();
 function lowerPeer(id){const peers=children(parent(id));return peers[peers.indexOf(id)+1]}
-function canClip(id){const lower=lowerPeer(id);return !!lower&&!tree.has(id)&&!tree.has(lower)}
+function canClip(id){const lower=lowerPeer(id);return !!lower&&(!isBrightnessLayer(lower)||clips.has(lower))&&!tree.has(id)&&!tree.has(lower)}
 function toggleClip(id){
  if(!canClip(id)||isFullyLocked(id))return;
  if(clips.has(id))clips.delete(id);else clips.set(id,lowerPeer(id));
@@ -580,7 +861,7 @@ const shadowDefaults={color:'#000000',opacity:70,blur:8,dx:8,dy:8};
 let fxLayer=null, fxSource=null, fxFrame=0;
 
 function fxEditable(id){
- return id!==null&&propertyEnabled(id,'mode')&&(!filterActive()||matchesKind(id));
+ return id!==null&&!isBrightnessLayer(id)&&propertyEnabled(id,'mode')&&(!filterActive()||matchesKind(id));
 }
 function draftEffects(){
  return {
@@ -634,6 +915,7 @@ $('fxForm').onsubmit=e=>{
  $('styleDialog').close();
 };
 function refreshSelection(){
+ $('addAdjustment').disabled=[...selected].some(id=>isFullyLocked(tree.has(id)?id:parent(id)));
  $('layerFx').disabled=!fxEditable(propertyLayer());
  refreshLinkTools();
  syncProperties();
@@ -773,6 +1055,88 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('menu').hidden=tru
 let round=0,stack,hidden,passed,drag,areaSelected=false;
 let activeMask=null,pixelCount=0;
 const masks=new Map();
+function isBrightnessLayer(id){return typeof id==='string'&&id.startsWith('@adjust')}
+function adjustmentPlacement(){
+ const reference=filterRows().find(([id])=>selected.has(id))?.[0];
+ const host=reference?(tree.has(reference)?reference:parent(reference)):roots;
+ return {host,at:reference&&host!==reference?children(host).indexOf(reference):0};
+}
+let adjustmentDraft=null;
+function closeAdjustmentMenu(){
+ $('adjustMenu').hidden=true;$('addAdjustment').setAttribute('aria-expanded','false');
+}
+$('addAdjustment').onclick=()=>{
+ if(!$('adjustMenu').hidden){closeAdjustmentMenu();return}
+ const menu=$('adjustMenu'),rect=$('addAdjustment').getBoundingClientRect();
+ menu.hidden=false;
+ menu.style.top=Math.max(0,Math.min(innerHeight-menu.offsetHeight,rect.top-menu.offsetHeight-4))+'px';
+ menu.style.left=Math.max(0,Math.min(innerWidth-menu.offsetWidth,rect.left))+'px';
+ $('addAdjustment').setAttribute('aria-expanded','true');$('chooseBrightness').focus();
+};
+document.addEventListener('pointerdown',e=>{if(!$('adjustMenu').contains(e.target)&&!$('addAdjustment').contains(e.target))closeAdjustmentMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adjustMenu').hidden){e.preventDefault();closeAdjustmentMenu();$('addAdjustment').focus()}});
+function openAdjustment(editId){
+ closeAdjustmentMenu();$('menu').hidden=true;
+ const creating=!editId;
+ let id=editId,host,at;
+ if(creating){
+  ({host,at}=adjustmentPlacement());if(isFullyLocked(host))return;
+  let number=1;while(labels.has('@adjust'+number))number++;id='@adjust'+number;
+ }else if(!isBrightnessLayer(id)||!labels.has(id)||isFullyLocked(id))return;
+ adjustmentDraft={id,creating,host,at};
+ const p=getLayerProps(id);
+ $('adjustBrightness').value=p.brightness||0;$('adjustContrast').value=p.contrast||0;
+ $('adjustName').textContent=creating?'New adjustment layer':labels.get(id);
+ $('adjustApply').textContent=creating?'Create layer':'Apply';
+ $('adjustDialog').showModal();updateAdjustmentPreview();$('adjustBrightness').focus();
+}
+$('chooseBrightness').onclick=()=>openAdjustment(null);
+$('editAdjustment').onclick=()=>openAdjustment(menuId);
+$('adjustCancel').onclick=()=>$('adjustDialog').close();
+$('adjustDialog').addEventListener('close',()=>{if(!$('adjustDialog').open)adjustmentDraft=null});
+function adjustedProps(){
+ return {...getLayerProps(adjustmentDraft.id),brightness:$('adjustBrightness').valueAsNumber,contrast:$('adjustContrast').valueAsNumber};
+}
+function updateAdjustmentPreview(){
+ if(!adjustmentDraft||!$('adjustForm').checkValidity())return;
+ const {id,creating,host,at}=adjustmentDraft,props=adjustedProps();
+ $('adjustBrightnessRange').value=props.brightness;$('adjustContrastRange').value=props.contrast;
+ let order=stack;const previewMasks=new Map(masks);
+ if(creating){
+  function flatten(key){
+   if(key===id||!tree.has(key))return [key];
+   const kids=children(key).slice();if(key===host)kids.splice(at,0,id);
+   return kids.flatMap(flatten);
+  }
+  order=flatten(roots);previewMasks.set(id,areaSelected?'diagonal':'white');
+ }
+ const previewClips=new Map(clips);
+ if(creating){
+  const peers=children(host),above=peers[at-1];
+  if(above&&previewClips.has(above))previewClips.delete(above);
+ }
+ paintComposition($('adjustPreview').getContext('2d'),{stack:order,clips:previewClips,masks:previewMasks,
+  invisible:key=>creating&&key===id?invisible(host):invisible(key),applyLayerOffset,areaSelected:false,
+  getLayerProps:key=>key===id?props:getLayerProps(key)});
+}
+for(const name of ['Brightness','Contrast']){
+ const number=$('adjust'+name),slider=$('adjust'+name+'Range');
+ number.oninput=updateAdjustmentPreview;
+ slider.oninput=()=>{number.value=slider.value;updateAdjustmentPreview()};
+}
+$('adjustForm').onsubmit=e=>{
+ e.preventDefault();if(!adjustmentDraft||!$('adjustForm').checkValidity())return;
+ const {id,creating,host,at}=adjustmentDraft,props=adjustedProps();
+ if(creating){
+  children(host).splice(at,0,id);closed.delete(host);
+  labels.set(id,'Brightness/Contrast '+id.slice(7));masks.set(id,areaSelected?'diagonal':'white');areaSelected=false;
+  if(filterActive()&&!filterKinds.has('Adjustment')){filterEnabled=false;filterKinds.clear()}
+ }
+ const old=getLayerProps(id);
+ propertyState.set(id,props);select(id);
+ if(creating||old.brightness!==props.brightness||old.contrast!==props.contrast)edited();else render();
+ $('adjustDialog').close();focusRow(id);
+};
 $('newLayer').onclick=()=>{
  const reference=filterRows().find(([id])=>selected.has(id))?.[0];
  const host=reference?(tree.has(reference)?reference:parent(reference)):roots;
@@ -828,6 +1192,7 @@ function drawCommission(name,c,r){
  }
 }
 function draw(name,ctx){
+ if(isBrightnessLayer(name))return;
  if(name.startsWith('@pixel'))return;
  if(rounds[round].audit){
   const c=ctx;
@@ -982,11 +1347,79 @@ function paint(){
 }
 function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,areaSelected}){
  ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset});
- stack.slice().reverse().forEach(name=>{
-  const p=getLayerProps(name);
-  ctx.save();ctx.globalAlpha=p.opacity/100;ctx.globalCompositeOperation=p.mode;
-  ctx.drawImage(compositeLayerEffects(raster(name),p.fill,p.stroke,p.shadow),0,0);ctx.restore();
- });
+ function composite(dest,source,opacity,mode){
+  dest.save();dest.globalAlpha=opacity/100;dest.globalCompositeOperation=mode;
+  dest.drawImage(source,0,0);dest.restore();
+ }
+ function artwork(id){
+  const p=getLayerProps(id);
+  return compositeLayerEffects(raster(id),p.fill,p.stroke,p.shadow);
+ }
+ function adjust(dest,id){
+  if(invisible(id))return;
+  const p=getLayerProps(id);
+  const brightness=p.brightness||0,contrast=p.contrast||0;
+  const strength=p.opacity*p.fill/10000;
+  if((brightness===0&&contrast===0)||strength===0)return;
+  // Read the current composite, leaving every source bitmap and its alpha intact.
+  const {width,height}=dest.canvas;
+  const image=dest.getImageData(0,0,width,height),data=image.data;
+  const gain=(100+contrast)/(100-contrast*0.9);
+  const lut=new Uint8ClampedArray(256);
+  for(let i=0;i<256;i++)lut[i]=(i-127.5)*gain+127.5+brightness;
+  let coverage=null;
+  if(masks.get(id)==='diagonal'){
+   const mask=layerSurface(dest.canvas).getContext('2d');
+   applyLayerOffset(mask,id);diagonal(mask);mask.fill();
+   coverage=mask.getImageData(0,0,width,height).data;
+  }
+  let blended=null;
+  if(p.mode!=='source-over'){
+   // Perform the color blend on opaque RGB copies before mixing in the mask.
+   const original=layerSurface(dest.canvas).getContext('2d');
+   const adjusted=layerSurface(dest.canvas).getContext('2d');
+   const rgb=original.createImageData(width,height);
+   rgb.data.set(data);for(let i=3;i<data.length;i+=4)rgb.data[i]=255;
+   original.putImageData(rgb,0,0);
+   for(let i=0;i<data.length;i+=4)for(let c=0;c<3;c++)rgb.data[i+c]=lut[data[i+c]];
+   adjusted.putImageData(rgb,0,0);original.globalCompositeOperation=p.mode;
+   original.drawImage(adjusted.canvas,0,0);
+   blended=original.getImageData(0,0,width,height).data;
+  }
+  for(let i=0;i<data.length;i+=4){
+   const weight=coverage?strength*coverage[i+3]/255:strength;
+   if(!data[i+3]||!weight)continue;
+   for(let c=0;c<3;c++){
+    const before=data[i+c],after=blended?blended[i+c]:lut[before];
+    data[i+c]=before+(after-before)*weight;
+   }
+  }
+  dest.putImageData(image,0,0);
+ }
+ // Clipped adjustments operate on an isolated base and its clipped artwork.
+ // Apply the base's blend and opacity when returning the set to the document.
+ const backToFront=stack.slice().reverse();
+ for(let i=0;i<backToFront.length;i++){
+  const base=backToFront[i];
+  if(base.startsWith('@adjust')){adjust(ctx,base);continue}
+  const p=getLayerProps(base);
+  let end=i;
+  while(end+1<backToFront.length&&clips.get(backToFront[end+1])===backToFront[end])end++;
+  const hasClippedAdjustment=backToFront.slice(i+1,end+1).some(id=>{
+   if(!id.startsWith('@adjust')||invisible(id))return false;
+   const style=getLayerProps(id);
+   return (style.brightness||style.contrast)&&style.opacity>0&&style.fill>0;
+  });
+  if(!hasClippedAdjustment){composite(ctx,artwork(base),p.opacity,p.mode);continue}
+  const group=layerSurface(ctx.canvas).getContext('2d');
+  group.drawImage(artwork(base),0,0);
+  for(let j=i+1;j<=end;j++){
+   const id=backToFront[j],style=getLayerProps(id);
+   if(id.startsWith('@adjust'))adjust(group,id);
+   else composite(group,artwork(id),style.opacity,style.mode);
+  }
+  composite(ctx,group.canvas,p.opacity,p.mode);i=end;
+ }
  if(areaSelected){ctx.save();diagonal(ctx);ctx.lineWidth=3;ctx.strokeStyle='#161616';ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='white';ctx.stroke();ctx.restore()}
 }
 function targetComposition(r){
@@ -995,7 +1428,14 @@ function targetComposition(r){
  const targetClips = new Map();
  const props = {...r.targetProps};
  const offsets = new Map();
- if(r.project){
+ if(r.adjustmentGoal){
+  const g=r.adjustmentGoal, id='@adjust1';
+  order=order.filter(n=>n!==id);
+  order.splice(order.indexOf(g.below),0,id);
+  props[id]={brightness:g.brightness,contrast:g.contrast};
+  targetMasks.set(id,g.mask);targetMasks.set('Sleeve art','diagonal');
+  if(g.base)targetClips.set(id,g.base);
+ }else if(r.project){
   targetClips.set(r.ink,r.base);
   if(r.needsMask)targetMasks.set(r.ink,'diagonal');
  }else if(r.audit){
@@ -1038,7 +1478,7 @@ $('showTarget').onclick=()=>{
  $('targetDialog').showModal();
 };
 function edited(){validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
-function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
+function render(){paint();$('check').textContent=checkCaption();$('rows').replaceChildren();
  syncKindFilter();
  const panelRows=filterRows();$('kindEmpty').hidden=!filterActive()||panelRows.length>0;
  panelRows.forEach(([name,depth])=>{const row=document.createElement('div');row.className='row'+(selected.has(name)?' selected':'');row.tabIndex=0;row.dataset.id=name;row.style.setProperty('--layer-indent',((depth+Number(clips.has(name)))*20)+'px');
@@ -1051,7 +1491,7 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
  row.ondragleave=clearMark;row.ondrop=e=>{e.preventDefault();clearMark();if(drag)dropAt(name,below(e));drag=false};row.ondragend=()=>{drag=false;clearMark()};
  const label=document.createElement('span');label.className='layername';label.textContent=labels.get(name);row.append(label);
  label.ondblclick=e=>{e.stopPropagation();editName(name)};
- row.oncontextmenu=e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();menuId=name;const locked=isFullyLocked(name);
+ row.oncontextmenu=e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();menuId=name;$('editAdjustment').hidden=!isBrightnessLayer(name);$('editAdjustment').disabled=isFullyLocked(name);const locked=isFullyLocked(name);
  $('rename').disabled=locked;$('ungroup').disabled=containsLockedLayer(name);
  $('removeMask').disabled=locked;$('clipAction').disabled=locked;
  $('removeMask').hidden=!masks.has(name);$('clipAction').hidden=filterActive()||!canClip(name);$('clipAction').textContent=clips.has(name)?'Release clipping mask':'Create clipping mask';select(name);refreshSelection();$('ungroup').hidden=!tree.has(name);$('ungroup').style.display=tree.has(name)?'block':'none';const menu=$('menu');menu.hidden=false;menu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-menu.offsetWidth))+'px';menu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-menu.offsetHeight))+'px';$('rename').focus()};
@@ -1061,8 +1501,14 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
  eye.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9Q12 -3 22 9Q12 21 2 9Z"/><circle cx="12" cy="9" r="3"/>'+(hidden.has(name)?'<path d="M2 1l20 16" stroke-width="3"/>':'')+'</svg>';
  row.prepend(eye);if(tree.has(name)){
  const fold=document.createElement('button');fold.className='folder';fold.textContent=closed.has(name)?'▸ 📁':'▾ 📂';fold.setAttribute('aria-expanded',String(!closed.has(name)));fold.setAttribute('aria-label','Toggle '+labels.get(name));fold.onclick=e=>{e.stopPropagation();if(closed.has(name))closed.delete(name);else closed.add(name);select(name);render();focusRow(name)};row.insertBefore(fold,label)
- }else{const thumb=document.createElement('canvas');thumb.className='thumb';thumb.width=88;thumb.height=64;thumb.setAttribute('aria-hidden','true');const mini=thumb.getContext('2d');mini.scale(88/640,64/440);draw(name,mini);const kind=layerKind(name),frame=document.createElement('div');frame.className=clips.has(name)?'kind-thumb clipped':'kind-thumb';frame.title=kind+' layer';frame.setAttribute('role','img');frame.setAttribute('aria-label',frame.title);frame.append(thumb);
+ }else{const thumb=document.createElement('canvas');thumb.className='thumb';thumb.width=88;thumb.height=64;thumb.setAttribute('aria-hidden','true');const mini=thumb.getContext('2d');mini.scale(88/640,64/440);draw(name,mini);const kind=layerKind(name),frame=document.createElement(isBrightnessLayer(name)?'button':'div');frame.className=clips.has(name)?'kind-thumb clipped':'kind-thumb';frame.title=kind+' layer';frame.setAttribute('role','img');frame.setAttribute('aria-label',frame.title);frame.append(thumb);
  if(kind!=='Pixel'){const badge=document.createElement('b');badge.className=['Type','Adjustment'].includes(kind)?'kind-full':'kind-corner';badge.textContent={Type:'T',Shape:'▱','Smart Object':'▣',Adjustment:'◐'}[kind];frame.append(badge)}
+ if(isBrightnessLayer(name)){
+  frame.classList.add('adjust-thumb');frame.type='button';frame.title='Edit Brightness/Contrast';
+  frame.removeAttribute('role');frame.setAttribute('aria-label',frame.title);frame.disabled=isFullyLocked(name);
+  frame.ondblclick=e=>{e.stopPropagation();openAdjustment(name)};
+  frame.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openAdjustment(name)}};
+ }
  row.insertBefore(frame,label)}
  if(clips.has(name)){label.dataset.clipped='true';label.title='Clipped to '+labels.get(clips.get(name));}
  const styles=getLayerProps(name);
@@ -1099,12 +1545,17 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
+function start(keepHistory=false){visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;$('documentName').textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;openDiagnostic(r);$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
-$('check').onclick=()=>{if(passed){if(round===sequence.at(-1)){shuffle();round=sequence[0]}else round=sequence[sequence.indexOf(round)+1];start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
+$('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
+ else if(r.fixId){
+  passed=!!repairIsComplete(r)&&matchesRepairArtwork(r);
+  message=passed?'Repair approved.':'The file still needs a repair. Compare it with the target and check the Layers panel.';
+  if(passed){$('repairHintText').hidden=true;$('repairHint').setAttribute('aria-expanded','false');render()}
+ }
  else if(r.audit){message=auditFeedback(r);if(!message){passed=true;message='Layer check passed!';render()}}
  else if(target.some(invisible))message='Switch on each artwork layer named in the brief.';
  else if((round===1||r.guides)&&!invisible('Guides'))message='The cyan layout guides are still visible.';
@@ -1117,11 +1568,18 @@ $('check').onclick=()=>{if(passed){if(round===sequence.at(-1)){shuffle();round=s
  else if(r.rename&&labels.get(r.ink).toLowerCase()!==r.rename.toLowerCase())message='Rename the texture layer '+r.rename+'.';
  else if(r.needsMask&&masks.get(r.ink)!=='diagonal')message='Apply the diagonal layer mask to Print texture.';
  else if(r.needsMask&&![...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()===r.folder.toLowerCase()&&descendants(id).join('|')===[r.ink,r.shape].join('|')))message='Group just Print texture and '+r.shape+' and name their folder '+r.folder+'.';
- else {passed=true;message=round===sequence.at(-1)?'Final print approved!':round===3?'Sandwich built!':'Poster matched!';render()}$('feedback').textContent=message};
+ else {passed=true;message=round===sequence.at(-1)?'Final print approved!':round===3?'Sandwich built!':'Poster matched!';render()}if(r.fixId)$('repairHint').hidden=passed;$('feedback').textContent=message};
+const gradeChallenge=$('check').onclick;
+$('check').onclick=()=>{
+ const submitting=!passed;
+ gradeChallenge();
+ if(submitting){recordCheck(passed);$('check').textContent=checkCaption()}
+};
 shuffle();round=sequence[0];
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
 start();
 </script></html>
+
 
 
 
