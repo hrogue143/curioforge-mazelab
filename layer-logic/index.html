@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layer Logic · CurioForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
+</style>
+<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the poster by editing its layer stack. The top layer appears closest to you.</p><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Live artwork</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas></figure><section class="panel"><h2>Layers</h2><p>Drag rows or use the arrows.</p><div id="rows"></div><label id="maskLabel" hidden>Diagonal layer mask <select id="mask"></select></label><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
+<script>
+const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
+const rounds=[
+ {title:'Game night',brief:'Place the player in front of the headline and the headline in front of the gym wall.',layers:['Gym wall','Player','Headline']},
+ {title:'Ready for print',brief:'Hide the layout guides. Keep the player, headline, and gym wall visible in that front-to-back order.',layers:['Guides','Headline','Player','Gym wall']},
+ {title:'Cut the grain',brief:'Apply the diagonal mask to the gold grain so it appears only in the upper-left corner. Keep the player above the headline, the headline above the grain, and the wall at the back.',layers:['Player','Gold grain','Headline','Gym wall']}
+];
+let round=0,stack,hidden,mask,passed,drag;
+function polygon(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function draw(name){
+ if(name==='Gym wall'){ctx.fillStyle='#eba844';ctx.fillRect(0,0,640,440);ctx.strokeStyle='#d59436';for(let y=0;y<440;y+=40){ctx.strokeRect(-2,y,645,40);for(let x=y%80;x<640;x+=120)ctx.strokeRect(x,y,120,40)}ctx.fillStyle='#244439';ctx.font='bold 18px monospace';ctx.fillText('FIELDHOUSE   /   FRIDAY NIGHT',24,38);ctx.fillRect(0,396,640,44);ctx.fillStyle='white';ctx.fillText('HOME COURT                         7 PM',24,424)}
+ if(name==='Headline'){ctx.fillStyle='#fff4d8';ctx.font='1000 110px system-ui';ctx.fillText('GAME',20,158);ctx.fillText('NIGHT',20,258)}
+ if(name==='Player'){polygon([[280,209],[317,184],[359,192],[398,214],[450,164],[474,181],[409,267],[374,255],[391,394],[250,394],[268,278],[218,323],[191,301]],'#825039');circle(332,151,42,'#825039');ctx.fillStyle='#25302a';ctx.beginPath();ctx.arc(331,141,40,Math.PI,2*Math.PI);ctx.fill();polygon([[284,204],[309,190],[319,218],[343,220],[358,191],[378,206],[366,255],[389,391],[248,391],[268,254]],'#126459');ctx.font='bold 58px monospace';ctx.fillStyle='#ffdf91';ctx.fillText('24',281,304);circle(466,150,40,'#da652f');ctx.strokeStyle='#633824';ctx.lineWidth=3;ctx.beginPath();ctx.arc(466,150,40,0,Math.PI*2);ctx.moveTo(426,150);ctx.lineTo(506,150);ctx.moveTo(466,110);ctx.quadraticCurveTo(441,154,466,190);ctx.stroke();ctx.lineWidth=1}
+ if(name==='Guides'){ctx.strokeStyle='#00e5f5';ctx.lineWidth=3;ctx.strokeRect(40,45,560,346);ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,440);ctx.stroke();ctx.lineWidth=1}
+ if(name==='Gold grain'){for(let y=0;y<440;y+=12)for(let x=0;x<640;x+=12)circle(x+(y%24)/2,y,2,'#fff0b0')}
+}
+function paint(){ctx.clearRect(0,0,640,440);stack.slice().reverse().forEach(name=>{if(hidden.has(name))return;ctx.save();if(mask===name){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(530,0);ctx.lineTo(0,360);ctx.clip()}draw(name);ctx.restore()})}
+function move(from,to){if(from===to)return;stack.splice(to,0,stack.splice(from,1)[0]);edited()}
+function edited(){passed=false;$('feedback').textContent='';render()}
+function render(){paint();$('check').textContent=passed?(round===2?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
+ stack.forEach((name,i)=>{const row=document.createElement('div');row.className='row';row.draggable=true;row.ondragstart=()=>drag=i;row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();if(Number.isInteger(drag))move(drag,i)};row.ondragend=()=>drag=null;
+ const label=document.createElement('span');label.textContent=name;row.append(label);
+ function button(txt,action,disabled,aria){let b=document.createElement('button');b.textContent=txt;b.disabled=disabled;b.setAttribute('aria-label',aria+' '+name);b.onclick=()=>{action();const next=Array.from($('rows').querySelectorAll('button')).find(el=>el.getAttribute('aria-label')===aria+' '+name&&!el.disabled);(next||$('check')).focus()};row.append(b)}
+ button(hidden.has(name)?'Off':'On',()=>{hidden.has(name)?hidden.delete(name):hidden.add(name);edited()},false,'Toggle visibility of');button('↑',()=>move(i,i-1),i===0,'Raise');button('↓',()=>move(i,i+1),i===stack.length-1,'Lower');$('rows').append(row)})}
+function start(){const r=rounds[round];stack=r.layers.slice();hidden=new Set();mask='None';$('progress').textContent='ROUND '+(round+1)+' OF 3';$('title').textContent=r.title;$('brief').textContent=r.brief;$('maskLabel').hidden=round!==2;$('mask').replaceChildren(...['None',...stack].map(n=>new Option(n,n)));edited()}
+$('mask').onchange=e=>{mask=e.target.value;edited()};$('reset').onclick=start;
+$('check').onclick=()=>{if(passed){round=(round+1)%rounds.length;start();return}const target=['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall'];let message='';
+ if(target.some(n=>hidden.has(n)))message='Switch on each artwork layer named in the brief.';
+ else if(round===1&&!hidden.has('Guides'))message='The cyan layout guides are still visible.';
+ else if(target.some((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]))) {const i=target.findIndex((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]));message='Move '+target[i-1]+' above '+target[i]+'.'}
+ else if(round===2&&mask!=='Gold grain')message='Attach the diagonal mask to the texture layer.';
+ else {passed=true;message=round===2?'All three posters complete!':'Poster matched!';render()}$('feedback').textContent=message};
+start();
+</script></html>
