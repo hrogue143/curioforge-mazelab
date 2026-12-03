@@ -4,48 +4,97 @@
 *{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
 
 body{background:#242424;color:#eee;font-family:"Segoe UI",Arial,sans-serif}header{background:#161616;border-bottom:1px solid #555;color:#c9dfff}main{max-width:1180px}h1{font:650 clamp(32px,5vw,48px)/1.2 "Segoe UI",sans-serif}h2{font-size:20px}small,figcaption{color:#bdcce0}.studio{grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);gap:3px;background:#171717;border:1px solid #121212}.panel,figure{background:#363636;border:0;border-radius:0;padding:0;min-width:0}figure{background:#202020;display:flex;flex-direction:column;justify-content:space-between}figcaption,.panel h2{background:#434343;border-bottom:1px solid #171717;margin:0;padding:10px 14px;font:600 14px "Segoe UI",sans-serif;color:white}figure canvas{width:92%;margin:22px auto;box-shadow:0 3px 12px #111;background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px}.docinfo,.panel>p,.actions,#maskLabel{margin:12px 14px}.docinfo{font-size:12px;color:#ccc}.panel>p{font-size:14px}.row{padding:6px;gap:7px;border-block:1px solid #282828;background:#393939}.row.selected{background:#425b79;box-shadow:inset 3px 0 #97c7ff}.row span{font-size:14px}.row .thumb{width:44px;height:32px;object-fit:contain;border:1px solid #aaa;background:repeating-conic-gradient(#999 0 25%,#ccc 0 50%) 0/8px 8px}.row .maskthumb{flex:none;width:28px;height:25px;background:linear-gradient(145deg,white 48%,black 49%);border:1px solid #bbb}.row button,button,select{background:#484848;color:white;border-color:#666}.row button{min-width:29px}.eye{padding:4px;background:transparent!important;border-color:transparent!important}.eye svg{width:20px;height:17px;vertical-align:middle}.primary{background:#2268a6;border-color:#76acd9}:focus-visible{outline:2px solid #b6dcff;outline-offset:-2px}#maskLabel:not([hidden]){display:block}@media(max-width:720px){.studio{grid-template-columns:1fr}figure{max-width:none}figure canvas{width:min(90%,480px);margin:12px auto}}
-</style>
-<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the poster by editing its layer stack. The top layer appears closest to you.</p><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><p>Drag rows or use the arrows.</p><div id="rows"></div><label id="maskLabel" hidden>Diagonal layer mask <select id="mask"></select></label><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
+.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}</style>
+<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the artwork by editing its layer stack. The top layer appears closest to you.</p><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><p>Click a layer, then Shift-click to select a range or Ctrl-click (⌘ on Mac) to toggle individual layers. Drag the selection or use its arrows.</p><div id="rows"></div><label id="maskLabel" hidden>Diagonal layer mask <select id="mask"></select></label><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
 const rounds=[
  {title:'Game night',brief:'Place the player in front of the headline and the headline in front of the gym wall.',layers:['Gym wall','Player','Headline']},
  {title:'Ready for print',brief:'Hide the layout guides. Keep the player, headline, and gym wall visible in that front-to-back order.',layers:['Guides','Headline','Player','Gym wall']},
- {title:'Cut the grain',brief:'Apply the diagonal mask to the gold grain so it appears only in the upper-left corner. Keep the player above the headline, the headline above the grain, and the wall at the back.',layers:['Player','Gold grain','Headline','Gym wall']}
+ {title:'Cut the grain',brief:'Apply the diagonal mask to the gold grain so it appears only in the upper-left corner. Keep the player above the headline, the headline above the grain, and the wall at the back.',layers:['Player','Gold grain','Headline','Gym wall']},
+ {title:'Building a Sandwich',brief:'Sandwich order, top to bottom: sesame bun, lettuce, tomato, cheese, bottom bun. Keep every ingredient visible. Try selecting the three fillings together and moving them below the sesame bun.',layers:['Lettuce','Tomato','Cheese','Sesame bun','Bottom bun']}
 ];
-let selected;
+let selected,anchor;
+function select(name,event={}){
+ const toggle=event.ctrlKey||event.metaKey;
+ if(event.shiftKey){
+  const a=stack.indexOf(anchor), b=stack.indexOf(name);
+  const range=stack.slice(Math.min(a,b),Math.max(a,b)+1);
+  selected=new Set(toggle?[...selected,...range]:range);
+ }else{
+  if(toggle){if(selected.has(name))selected.delete(name);else selected.add(name)}
+  else selected=new Set([name]);
+  anchor=name;
+ }
+}
+function moving(name){return selected.has(name)?selected:new Set([name])}
+function shifted(name,step){
+ const group=moving(name), result=stack.slice();
+ for(let n=0;n<stack.length;n++){
+  const i=step<0?n:stack.length-1-n, j=i+step;
+  if(j>=0&&j<result.length&&group.has(result[i])&&!group.has(result[j]))
+   [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+function dropAt(name,after){
+ if(selected.has(name))return;
+ const group=stack.filter(n=>selected.has(n)), rest=stack.filter(n=>!selected.has(n));
+ rest.splice(rest.indexOf(name)+Number(after),0,...group);
+ stack=rest;edited();
+}
 let round=0,stack,hidden,mask,passed,drag;
-function polygon(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
-function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function polygon(ctx,points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+function circle(ctx,x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
 function draw(name,ctx){
+ const ingredient={
+  'Bottom bun':[132,242,376,79,46,'#bb722e'],
+  'Cheese':[128,228,384,45,12,'#ffbf31'],
+  'Tomato':[135,209,370,52,24,'#d94330'],
+  'Lettuce':[122,193,396,54,25,'#6ca343'],
+  'Sesame bun':[132,116,376,115,[100,100,20,20],'#dc9345']
+ }[name];
+ if(ingredient){
+  const [x,y,w,h,r,color]=ingredient;
+  ctx.fillStyle=color;ctx.strokeStyle='#663e27';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke();
+  if(name==='Sesame bun'){ctx.fillStyle='#ffe4ad';for(let i=0;i<18;i++){const sx=190+(i%6)*48+(Math.floor(i/6)%2)*12,sy=151+Math.floor(i/6)*23;ctx.beginPath();ctx.ellipse(sx,sy,7,2.6,i%2?.4:-.4,0,Math.PI*2);ctx.fill()}}
+  return;
+ }
  if(name==='Gym wall'){ctx.fillStyle='#eba844';ctx.fillRect(0,0,640,440);ctx.strokeStyle='#d59436';for(let y=0;y<440;y+=40){ctx.strokeRect(-2,y,645,40);for(let x=y%80;x<640;x+=120)ctx.strokeRect(x,y,120,40)}ctx.fillStyle='#244439';ctx.font='bold 18px monospace';ctx.fillText('FIELDHOUSE   /   FRIDAY NIGHT',24,38);ctx.fillRect(0,396,640,44);ctx.fillStyle='white';ctx.fillText('HOME COURT                         7 PM',24,424)}
  if(name==='Headline'){ctx.fillStyle='#fff4d8';ctx.font='1000 110px system-ui';ctx.fillText('GAME',20,158);ctx.fillText('NIGHT',20,258)}
- if(name==='Player'){polygon([[280,209],[317,184],[359,192],[398,214],[450,164],[474,181],[409,267],[374,255],[391,394],[250,394],[268,278],[218,323],[191,301]],'#825039');circle(332,151,42,'#825039');ctx.fillStyle='#25302a';ctx.beginPath();ctx.arc(331,141,40,Math.PI,2*Math.PI);ctx.fill();polygon([[284,204],[309,190],[319,218],[343,220],[358,191],[378,206],[366,255],[389,391],[248,391],[268,254]],'#126459');ctx.font='bold 58px monospace';ctx.fillStyle='#ffdf91';ctx.fillText('24',281,304);circle(466,150,40,'#da652f');ctx.strokeStyle='#633824';ctx.lineWidth=3;ctx.beginPath();ctx.arc(466,150,40,0,Math.PI*2);ctx.moveTo(426,150);ctx.lineTo(506,150);ctx.moveTo(466,110);ctx.quadraticCurveTo(441,154,466,190);ctx.stroke();ctx.lineWidth=1}
+ if(name==='Player'){polygon(ctx,[[280,209],[317,184],[359,192],[398,214],[450,164],[474,181],[409,267],[374,255],[391,394],[250,394],[268,278],[218,323],[191,301]],'#825039');circle(ctx,332,151,42,'#825039');ctx.fillStyle='#25302a';ctx.beginPath();ctx.arc(331,141,40,Math.PI,2*Math.PI);ctx.fill();polygon(ctx,[[284,204],[309,190],[319,218],[343,220],[358,191],[378,206],[366,255],[389,391],[248,391],[268,254]],'#126459');ctx.font='bold 58px monospace';ctx.fillStyle='#ffdf91';ctx.fillText('24',281,304);circle(ctx,466,150,40,'#da652f');ctx.strokeStyle='#633824';ctx.lineWidth=3;ctx.beginPath();ctx.arc(466,150,40,0,Math.PI*2);ctx.moveTo(426,150);ctx.lineTo(506,150);ctx.moveTo(466,110);ctx.quadraticCurveTo(441,154,466,190);ctx.stroke();ctx.lineWidth=1}
  if(name==='Guides'){ctx.strokeStyle='#00e5f5';ctx.lineWidth=3;ctx.strokeRect(40,45,560,346);ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,440);ctx.stroke();ctx.lineWidth=1}
- if(name==='Gold grain'){for(let y=0;y<440;y+=12)for(let x=0;x<640;x+=12)circle(x+(y%24)/2,y,2,'#fff0b0')}
+ if(name==='Gold grain'){for(let y=0;y<440;y+=12)for(let x=0;x<640;x+=12)circle(ctx,x+(y%24)/2,y,2,'#fff0b0')}
 }
-function paint(){ctx.clearRect(0,0,640,440);stack.slice().reverse().forEach(name=>{if(hidden.has(name))return;ctx.save();if(mask===name){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(530,0);ctx.lineTo(0,360);ctx.clip()}draw(name,ctx);ctx.restore()})}
-function move(from,to){if(from===to)return;stack.splice(to,0,stack.splice(from,1)[0]);edited()}
+function paint(){ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}stack.slice().reverse().forEach(name=>{if(hidden.has(name))return;ctx.save();if(mask===name){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(530,0);ctx.lineTo(0,360);ctx.clip()}draw(name,ctx);ctx.restore()})}
 function edited(){passed=false;$('feedback').textContent='';render()}
-function render(){paint();$('check').textContent=passed?(round===2?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
- stack.forEach((name,i)=>{const row=document.createElement('div');row.className='row'+(selected===name?' selected':'');row.tabIndex=0;
- function selectLayer(){selected=name;for(const item of $('rows').children)item.classList.toggle('selected',item===row)}
- row.onclick=selectLayer;row.onkeydown=e=>{if(e.target===row&&[' ','Enter'].includes(e.key)){e.preventDefault();selectLayer()}};
- row.draggable=true;row.ondragstart=()=>{selected=name;drag=i};row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();if(Number.isInteger(drag))move(drag,i)};row.ondragend=()=>drag=null;
+function render(){paint();$('check').textContent=passed?(round===rounds.length-1?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
+ stack.forEach((name,i)=>{const row=document.createElement('div');row.className='row'+(selected.has(name)?' selected':'');row.tabIndex=0;
+ function choose(e){select(name,e);render();$('rows').children[i].focus()}
+ row.onclick=choose;row.onkeydown=e=>{if(e.target===row&&[' ','Enter'].includes(e.key)){e.preventDefault();choose(e)}};
+ row.draggable=true;row.ondragstart=e=>{if(!selected.has(name))select(name);drag=true;Array.from($('rows').children).forEach((r,j)=>r.classList.toggle('selected',selected.has(stack[j])));e.dataTransfer.setData('text/plain',name);e.dataTransfer.effectAllowed='move'};
+ function below(e){const rect=row.getBoundingClientRect();return e.clientY>=rect.top+rect.height/2}
+ function clearMark(){row.classList.remove('over-top','over-bottom')}
+ row.ondragover=e=>{if(!drag||selected.has(name))return;e.preventDefault();clearMark();row.classList.add(below(e)?'over-bottom':'over-top')};
+ row.ondragleave=clearMark;row.ondrop=e=>{e.preventDefault();clearMark();if(drag)dropAt(name,below(e));drag=false};row.ondragend=()=>{drag=false;clearMark()};
  const label=document.createElement('span');label.textContent=name;row.append(label);
- function button(txt,action,disabled,aria){let b=document.createElement('button');b.textContent=txt;b.disabled=disabled;b.setAttribute('aria-label',aria+' '+name);b.onclick=e=>{e.stopPropagation();selected=name;action();const next=Array.from($('rows').querySelectorAll('button')).find(el=>el.getAttribute('aria-label')===aria+' '+name&&!el.disabled);(next||$('check')).focus()};row.append(b)}
+ function button(txt,action,disabled,aria){let b=document.createElement('button');b.textContent=txt;b.disabled=disabled;b.setAttribute('aria-label',aria+' '+name);b.onclick=e=>{e.stopPropagation();action();const next=Array.from($('rows').querySelectorAll('button')).find(el=>el.getAttribute('aria-label')===aria+' '+name&&!el.disabled);(next||$('check')).focus()};row.append(b)}
  button(hidden.has(name)?'Off':'On',()=>{hidden.has(name)?hidden.delete(name):hidden.add(name);edited()},false,'Toggle visibility of');const eye=row.lastElementChild;eye.className='eye';eye.setAttribute('aria-pressed',String(!hidden.has(name)));eye.title=hidden.has(name)?'Show layer':'Hide layer';
  eye.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9Q12 -3 22 9Q12 21 2 9Z"/><circle cx="12" cy="9" r="3"/>'+(hidden.has(name)?'<path d="M2 1l20 16" stroke-width="3"/>':'')+'</svg>';
  row.prepend(eye);const thumb=document.createElement('canvas');thumb.className='thumb';thumb.width=88;thumb.height=64;thumb.setAttribute('aria-hidden','true');const mini=thumb.getContext('2d');mini.scale(88/640,64/440);draw(name,mini);row.insertBefore(thumb,label);
  if(mask===name){const tile=document.createElement('span');tile.className='maskthumb';tile.title='Attached diagonal layer mask';tile.setAttribute('aria-label',tile.title);tile.setAttribute('role','img');row.insertBefore(tile,label)}
- button('↑',()=>move(i,i-1),i===0,'Raise');button('↓',()=>move(i,i+1),i===stack.length-1,'Lower');$('rows').append(row)})}
-function start(){const r=rounds[round];stack=r.layers.slice();selected=stack[0];hidden=new Set();mask='None';$('progress').textContent='ROUND '+(round+1)+' OF 3';$('title').textContent=r.title;$('brief').textContent=r.brief;$('maskLabel').hidden=round!==2;$('mask').replaceChildren(...['None',...stack].map(n=>new Option(n,n)));edited()}
+ for(const [step,icon,verb] of [[-1,'↑','Raise'],[1,'↓','Lower']]){
+  const result=shifted(name,step);
+  button(icon,()=>{if(!selected.has(name))select(name);stack=result;edited()},result.every((n,j)=>n===stack[j]),verb)
+ }
+ $('rows').append(row)})}
+function start(){const r=rounds[round];stack=r.layers.slice();select(stack[0]);drag=false;document.querySelector("figcaption").textContent=(round===3?"Curio Deli":"Game Night")+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();mask='None';$('progress').textContent='ROUND '+(round+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;$('maskLabel').hidden=round!==2;$('mask').replaceChildren(...['None',...stack].map(n=>new Option(n,n)));edited()}
 $('mask').onchange=e=>{mask=e.target.value;edited()};$('reset').onclick=start;
-$('check').onclick=()=>{if(passed){round=(round+1)%rounds.length;start();return}const target=['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall'];let message='';
+$('check').onclick=()=>{if(passed){round=(round+1)%rounds.length;start();return}const target=round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall'];let message='';
  if(target.some(n=>hidden.has(n)))message='Switch on each artwork layer named in the brief.';
  else if(round===1&&!hidden.has('Guides'))message='The cyan layout guides are still visible.';
  else if(target.some((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]))) {const i=target.findIndex((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]));message='Move '+target[i-1]+' above '+target[i]+'.'}
  else if(round===2&&mask!=='Gold grain')message='Attach the diagonal mask to the texture layer.';
- else {passed=true;message=round===2?'All three posters complete!':'Poster matched!';render()}$('feedback').textContent=message};
+ else {passed=true;message=round===3?'Sandwich built! All four challenges complete.':'Poster matched!';render()}$('feedback').textContent=message};
 start();
 </script></html>
