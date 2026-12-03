@@ -4,8 +4,8 @@
 *{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
 
 body{background:#242424;color:#eee;font-family:"Segoe UI",Arial,sans-serif}header{background:#161616;border-bottom:1px solid #555;color:#c9dfff}main{max-width:1180px}h1{font:650 clamp(32px,5vw,48px)/1.2 "Segoe UI",sans-serif}h2{font-size:20px}small,figcaption{color:#bdcce0}.studio{grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);gap:3px;background:#171717;border:1px solid #121212}.panel,figure{background:#363636;border:0;border-radius:0;padding:0;min-width:0}figure{background:#202020;display:flex;flex-direction:column;justify-content:space-between}figcaption,.panel h2{background:#434343;border-bottom:1px solid #171717;margin:0;padding:10px 14px;font:600 14px "Segoe UI",sans-serif;color:white}figure canvas{width:92%;margin:22px auto;box-shadow:0 3px 12px #111;background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px}.docinfo,.panel>p,.actions,#maskLabel{margin:12px 14px}.docinfo{font-size:12px;color:#ccc}.panel>p{font-size:14px}.row{padding:6px;gap:7px;border-block:1px solid #282828;background:#393939}.row.selected{background:#425b79;box-shadow:inset 3px 0 #97c7ff}.row span{font-size:14px}.row .thumb{width:44px;height:32px;object-fit:contain;border:1px solid #aaa;background:repeating-conic-gradient(#999 0 25%,#ccc 0 50%) 0/8px 8px}.row .maskthumb{flex:none;width:28px;height:25px;background:linear-gradient(145deg,white 48%,black 49%);border:1px solid #bbb}.row button,button,select{background:#484848;color:white;border-color:#666}.row button{min-width:29px}.eye{padding:4px;background:transparent!important;border-color:transparent!important}.eye svg{width:20px;height:17px;vertical-align:middle}.primary{background:#2268a6;border-color:#76acd9}:focus-visible{outline:2px solid #b6dcff;outline-offset:-2px}#maskLabel:not([hidden]){display:block}@media(max-width:720px){.studio{grid-template-columns:1fr}figure{max-width:none}figure canvas{width:min(90%,480px);margin:12px auto}}
-.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row{padding-left:calc(6px + min(var(--depth,0),4)*10px)}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.layername[data-clipped]::before{content:'↳ ';color:#b9e0ff}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}</style>
-<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the artwork by editing its layer stack. The top layer appears closest to you.</p><label class="picker">Challenge <select id="roundSelect"></select></label><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><p>Click a layer, then Shift-click to select a range or Ctrl-click (⌘ on Mac) to toggle individual layers. Drag the selection or use its arrows. Click the folder to group. Hold Alt (Option on Mac) between two artwork rows. Click when the clipping cursor appears to clip or release the upper layer. Double-click a name to rename.</p><div id="rows"></div><label id="maskLabel" hidden>Diagonal layer mask <select id="mask"></select></label><div class="tools" aria-label="Layer controls"><button disabled title="Link layers (reference only)" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button disabled title="Add layer mask (reference only)" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button disabled title="New layer (reference only)" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button disabled title="Delete layer (reference only)" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
+.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row{padding-left:calc(6px + min(var(--depth,0),4)*10px)}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.layername[data-clipped]::before{content:'↳ ';color:#b9e0ff}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}.kind-thumb{position:relative;display:flex;flex:none}.kind-thumb b{position:absolute;display:grid;place-items:center;background:#363636;color:#fff;line-height:1}.kind-full{inset:1px;font:700 24px Georgia}.kind-corner{bottom:0;right:0;border:1px solid #eee;width:15px;height:15px;font:700 14px Arial}.row .layername:has(input)::before{display:none}.row .layername input{box-sizing:border-box;min-width:0}</style>
+<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the artwork by editing its layer stack. The top layer appears closest to you.</p><label class="picker">Challenge <select id="roundSelect"></select></label><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><p>Click a layer, then Shift-click to select a range or Ctrl-click (⌘ on Mac) to toggle individual layers. Drag the selection or use its arrows. Click the folder to group. Hold Alt (Option on Mac) between two artwork rows. Click when the clipping cursor appears to clip or release the upper layer. Double-click a name to rename. Changes apply as you type. Click away to finish or press Esc to cancel.</p><div id="rows"></div><label id="maskLabel" hidden>Diagonal layer mask <select id="mask"></select></label><div class="tools" aria-label="Layer controls"><button disabled title="Link layers (reference only)" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button disabled title="Add layer mask (reference only)" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button disabled title="New layer (reference only)" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button disabled title="Delete layer (reference only)" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
 const rounds=[
@@ -34,13 +34,49 @@ for(let stage=0;stage<3;stage++)for(const [project,word,shape,ink,paper,accent,f
  const layers=stage===0?[...order]:[shape,'Title',ink,'Paper'];
  if(repair)layers.splice(0,layers.length,ink,shape,'Title','Paper');
  if(guides)layers.unshift('Guides');
- const brief=[repair?'Release the texture from the emblem before clipping it to the lettering.':'','Stack front to back: '+order.join(', ')+'.',
+ const brief=[repair?'Release the texture from the emblem before clipping it to the lettering.':'',stage===0?'':'Stack front to back: '+order.join(', ')+'.',
  'Clip '+ink+' to '+base+'.',
  guides?'Hide Guides.':'',
  rename?'Rename '+ink+' to Print texture.':'',
  stage===2?'Apply the diagonal layer mask to Print texture. Group Print texture and '+shape+' in a folder named '+folder+'.':''].filter(Boolean).join(' ');
  rounds.push({title:project+' / '+type,brief,layers,project,word,shape,ink,paper,accent,folder,repair,order,base,guides,rename,needsMask});
 }
+const auditKinds={'Warmth':'Adjustment','Edition':'Type','Opening night':'Type','Disc':'Shape','Beam':'Shape','Sleeve art':'Smart Object','Backdrop':'Pixel'};
+const audits=[
+ ['Find the lettering','Select all Type layers, then choose Check work.','Type'],
+ ['Organize the geometry','Group all Shape layers together in a folder named Geometry.','group'],
+ ['Name the adjustment','Rename the Adjustment layer to Warm Proof.','rename'],
+ ['Read the mask','Select the layer with an attached black-and-white layer mask.','mask'],
+ ['Find the placed artwork','Select the Smart Object layer.','Smart Object']
+];
+for(const [title,brief,audit] of audits)rounds.push({title,brief,audit,layers:Object.keys(auditKinds)});
+let sequence=[];
+function shuffle(){
+ const previous=sequence[0];sequence=rounds.map((_,i)=>i);
+ for(let i=sequence.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sequence[i],sequence[j]]=[sequence[j],sequence[i]]}
+ if(sequence[0]===previous)sequence.push(sequence.shift());
+ $('roundSelect').replaceChildren(...sequence.map((id,i)=>new Option((i+1)+'. '+rounds[id].title,id)));
+}
+function layerKind(id){
+ const r=rounds[round];
+ if(r.audit)return auditKinds[id];
+ if(['Title','Headline'].includes(id))return 'Type';
+ if(id===r.shape||round===3)return 'Shape';
+ if(id==='Player')return 'Smart Object';
+ return 'Pixel';
+}
+function auditFeedback(r){
+ const exact=ids=>ids.length===selected.size&&ids.every(id=>selected.has(id));
+ const byKind=k=>r.layers.filter(id=>auditKinds[id]===k);
+ if(r.audit==='group'){
+  const shapes=byKind('Shape');
+  return [...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()==='geometry'&&descendants(id).length===shapes.length&&shapes.every(n=>descendants(id).includes(n)))?'':'Put both Shape layers in one folder named Geometry.';
+ }
+ if(r.audit==='rename')return labels.get('Warmth').toLowerCase()==='warm proof'?'':'Find the half-filled circle thumbnail and rename its layer Warm Proof.';
+ if(r.audit==='mask')return exact([mask])?'':'Look for the separate black-and-white thumbnail beside the artwork thumbnail.';
+ return exact(byKind(r.audit))?'':'Select every '+r.audit+' layer and clear any other selections.';
+}
+function clearPass(){passed=false;$('feedback').textContent='';$('check').textContent='Check work'}
 let clips=new Map();
 function lowerPeer(id){const peers=children(parent(id));return peers[peers.indexOf(id)+1]}
 function canClip(id){const lower=lowerPeer(id);return !!lower&&!tree.has(id)&&!tree.has(lower)}
@@ -64,6 +100,7 @@ function visibleRows(id=roots,depth=0){
  return children(id).flatMap(key=>[[key,depth],...(tree.has(key)&&!closed.has(key)?visibleRows(key,depth+1):[])])
 }
 function select(id,event={}){
+ if(rounds[round].audit&&passed)clearPass();
  const toggle=event.ctrlKey||event.metaKey;
  if(event.shiftKey&&parent(anchor)===parent(id)){
   const peers=children(parent(id)),a=peers.indexOf(anchor),b=peers.indexOf(id);
@@ -119,8 +156,21 @@ function editName(id){
  select(id);refreshSelection();row.draggable=false;
  const label=row.querySelector('.layername'),input=document.createElement('input');
  input.value=labels.get(id);input.setAttribute('aria-label','Layer name');label.replaceChildren(input);input.focus();input.select();
+ const original=labels.get(id);
+ function writeName(value){
+  if(labels.get(id)===value)return;
+  labels.set(id,value);clearPass();
+  for(const opt of $('mask').options)if(opt.value===id)opt.textContent=value;
+  for(const item of $('rows').children){
+   if(clips.get(item.dataset.id)===id)item.querySelector('.layername').title='Clipped to '+value;
+  }
+ }
+ input.oninput=()=>{if(input.value.trim())writeName(input.value.trim())};
  let finished=false;
- function finish(save){if(finished)return;finished=true;if(save&&input.value.trim()!==''&&input.value.trim()!==labels.get(id)){labels.set(id,input.value.trim());passed=false;$('feedback').textContent='';$('check').textContent='Check work';for(const opt of $('mask').options)if(opt.value===id)opt.textContent=labels.get(id)}label.textContent=labels.get(id);row.draggable=true;if(document.activeElement===document.body)focusRow(id)}
+ function finish(save){
+  if(finished)return;finished=true;writeName(save?(input.value.trim()||original):original);
+  label.textContent=labels.get(id);row.draggable=true;
+ }
  input.onclick=e=>e.stopPropagation();input.ondblclick=e=>e.stopPropagation();
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Enter')}};
  input.onblur=()=>finish(true);
@@ -149,14 +199,25 @@ function drawCommission(name,c,r){
    case 'Leaf':c.moveTo(172,335);c.quadraticCurveTo(172,87,512,90);c.quadraticCurveTo(493,340,172,335);break;
   }c.fill('evenodd');
  }
- if(name===ink){c.fillStyle='#fff1c9';c.strokeStyle='#fff1c9';c.lineWidth=4;
+ if(name===ink){c.fillStyle='#392338';c.strokeStyle='#392338';c.lineWidth=4;
   if(ink==='Grooves'){for(let n=12;n<450;n+=15){c.beginPath();c.arc(350,224,n,0,Math.PI*2);c.stroke()}}
-  else if(ink==='Pulp dots'||ink==='Star field'){for(let i=0;i<230;i++)circle(c,(i*163)%641,(i*i*13+i*39)%441,2+i%4,'#fff1c9')}
+  else if(ink==='Pulp dots'||ink==='Star field'){for(let i=0;i<230;i++)circle(c,(i*163)%641,(i*i*13+i*39)%441,2+i%4,'#392338')}
   else if(ink==='Signal bars'){for(let x=0;x<640;x+=18)c.fillRect(x,65+48*Math.sin(x),5,265)}
   else{for(let y=-220;y<620;y+=19){c.beginPath();c.moveTo(-20,y);c.bezierCurveTo(150,y-65,380,y+(ink==='Ripples'?90:-115),660,y+(ink==='Leaf veins'?-165:18));c.stroke()}}
  }
 }
 function draw(name,ctx){
+ if(rounds[round].audit){
+  const c=ctx;
+  if(name==='Backdrop'){c.fillStyle='#182c37';c.fillRect(0,0,640,440)}
+  if(name==='Sleeve art'){c.fillStyle='#208782';c.fillRect(46,40,540,355);for(let x=-120;x<600;x+=28)polygon(c,[[x,390],[x+8,390],[x+220,45],[x+212,45]],'#61bbb0')}
+  if(name==='Disc'){circle(c,410,192,110,'#282838');circle(c,410,192,39,'#ffa948')}
+  if(name==='Beam')polygon(c,[[20,330],[622,240],[622,280],[20,370]],'#fbad54');
+  if(name==='Edition'||name==='Opening night'){const title=name==='Opening night';c.fillStyle='#fff1d1';c.font=title?'900 62px system-ui':'bold 19px monospace';c.fillText(title?'AFTER HOURS':'SLEEVE STUDIES   /   01',47,title?212:90)}
+  if(name==='Warmth'){c.fillStyle='rgba(255,145,65,.09)';c.fillRect(0,0,640,440)}
+  return;
+ }
+
  if(rounds[round].project&&name!=='Guides'){drawCommission(name,ctx,rounds[round]);return}
 
  const ingredient={
@@ -197,7 +258,7 @@ function paint(){ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5
  stack.slice().reverse().forEach(name=>ctx.drawImage(raster(name),0,0))
 }
 function edited(){validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
-function render(){paint();$('check').textContent=passed?(round===rounds.length-1?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
+function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
  visibleRows().forEach(([name,depth])=>{const row=document.createElement('div');row.className='row'+(selected.has(name)?' selected':'');row.tabIndex=0;row.dataset.id=name;row.style.setProperty('--depth',depth);
  function choose(e){select(name,e);refreshSelection();row.focus()}
  row.onclick=choose;row.onkeydown=e=>{if(e.target===row&&e.key==='F2'){e.preventDefault();editName(name);return}if(e.target===row&&[' ','Enter'].includes(e.key)){e.preventDefault();choose(e)}};
@@ -215,7 +276,9 @@ function render(){paint();$('check').textContent=passed?(round===rounds.length-1
  eye.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9Q12 -3 22 9Q12 21 2 9Z"/><circle cx="12" cy="9" r="3"/>'+(hidden.has(name)?'<path d="M2 1l20 16" stroke-width="3"/>':'')+'</svg>';
  row.prepend(eye);if(tree.has(name)){
  const fold=document.createElement('button');fold.className='folder';fold.textContent=closed.has(name)?'▸ 📁':'▾ 📂';fold.setAttribute('aria-expanded',String(!closed.has(name)));fold.setAttribute('aria-label','Toggle '+labels.get(name));fold.onclick=e=>{e.stopPropagation();if(closed.has(name))closed.delete(name);else closed.add(name);select(name);render();focusRow(name)};row.insertBefore(fold,label)
- }else{const thumb=document.createElement('canvas');thumb.className='thumb';thumb.width=88;thumb.height=64;thumb.setAttribute('aria-hidden','true');const mini=thumb.getContext('2d');mini.scale(88/640,64/440);draw(name,mini);row.insertBefore(thumb,label)}
+ }else{const thumb=document.createElement('canvas');thumb.className='thumb';thumb.width=88;thumb.height=64;thumb.setAttribute('aria-hidden','true');const mini=thumb.getContext('2d');mini.scale(88/640,64/440);draw(name,mini);const kind=layerKind(name),frame=document.createElement('div');frame.className='kind-thumb';frame.title=kind+' layer';frame.setAttribute('role','img');frame.setAttribute('aria-label',frame.title);frame.append(thumb);
+ if(kind!=='Pixel'){const badge=document.createElement('b');badge.className=['Type','Adjustment'].includes(kind)?'kind-full':'kind-corner';badge.textContent={Type:'T',Shape:'▱','Smart Object':'▣',Adjustment:'◐'}[kind];frame.append(badge)}
+ row.insertBefore(frame,label)}
  if(clips.has(name)){label.dataset.clipped='true';label.title='Clipped to '+labels.get(clips.get(name));}
  if(mask===name){const tile=document.createElement('span');tile.className='maskthumb';tile.title='Attached diagonal layer mask';tile.setAttribute('aria-label',tile.title);tile.setAttribute('role','img');row.insertBefore(tile,label)}
  for(const [step,icon,verb] of [[-1,'↑','Raise'],[1,'↓','Lower']]){
@@ -230,12 +293,13 @@ function render(){paint();$('check').textContent=passed?(round===rounds.length-1
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection();for(const opt of $('mask').options)opt.textContent=labels.get(opt.value)||opt.value}
-function start(){const r=rounds[round];clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);drag=false;document.querySelector("figcaption").textContent=(r.project||(round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();mask='None';$('progress').textContent='ROUND '+(round+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;$('maskLabel').hidden=round!==2&&!r.needsMask;$('mask').replaceChildren(...['None',...stack].map(n=>new Option(n,n)));edited()}
+function start(){const r=rounds[round];clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;document.querySelector("figcaption").textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();mask=r.audit?'Sleeve art':'None';$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;$('maskLabel').hidden=round!==2&&!r.needsMask;$('mask').replaceChildren(...['None',...stack].map(n=>new Option(n,n)));edited()}
 $('mask').onchange=e=>{mask=e.target.value;edited()};$('reset').onclick=start;
-$('check').onclick=()=>{if(passed){round=(round+1)%rounds.length;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
- if(target.some(invisible))message='Switch on each artwork layer named in the brief.';
+$('check').onclick=()=>{if(passed){if(round===sequence.at(-1)){shuffle();round=sequence[0]}else round=sequence[sequence.indexOf(round)+1];start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
+ if(r.audit){message=auditFeedback(r);if(!message){passed=true;message='Layer check passed!';render()}}
+ else if(target.some(invisible))message='Switch on each artwork layer named in the brief.';
  else if((round===1||r.guides)&&!invisible('Guides'))message='The cyan layout guides are still visible.';
- else if(target.some((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]))) {const i=target.findIndex((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]));message='Move '+labels.get(target[i-1])+' above '+labels.get(target[i])+'.'}
+ else if((!r.project||r.rename)&&target.some((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]))) {const i=target.findIndex((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]));message='Move '+labels.get(target[i-1])+' above '+labels.get(target[i])+'.'}
  else if(round===2&&mask!=='Gold grain')message='Attach the diagonal mask to the texture layer.';
  else if(round===3&&![...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()==='fillings'&&descendants(id).join('|')==='Lettuce|Tomato|Cheese'))message='Group just the lettuce, tomato, and cheese. Rename that folder Fillings.';
  else if(r.project&&(clips.get(r.ink)!==r.base||clips.size!==1))message='Use one clipping mask: hold Alt (Option on Mac) and click the boundary directly below '+labels.get(r.ink)+', above '+labels.get(r.base)+'.';
@@ -243,8 +307,9 @@ $('check').onclick=()=>{if(passed){round=(round+1)%rounds.length;start();return}
  else if(r.rename&&labels.get(r.ink).toLowerCase()!==r.rename.toLowerCase())message='Rename the texture layer '+r.rename+'.';
  else if(r.needsMask&&mask!==r.ink)message='Apply the diagonal layer mask to Print texture.';
  else if(r.needsMask&&![...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()===r.folder.toLowerCase()&&descendants(id).join('|')===[r.ink,r.shape].join('|')))message='Group just Print texture and '+r.shape+' and name their folder '+r.folder+'.';
- else {passed=true;message=round===rounds.length-1?'Final print approved!':round===3?'Sandwich built!':'Poster matched!';render()}$('feedback').textContent=message};
-$('roundSelect').replaceChildren(...rounds.map((r,i)=>new Option((i+1)+'. '+r.title,i)));
+ else {passed=true;message=round===sequence.at(-1)?'Final print approved!':round===3?'Sandwich built!':'Poster matched!';render()}$('feedback').textContent=message};
+shuffle();round=sequence[0];
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
 start();
 </script></html>
+
