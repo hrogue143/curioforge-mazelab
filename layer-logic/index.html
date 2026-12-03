@@ -4,8 +4,8 @@
 *{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
 
 body{background:#242424;color:#eee;font-family:"Segoe UI",Arial,sans-serif}header{background:#161616;border-bottom:1px solid #555;color:#c9dfff}main{max-width:1180px}h1{font:650 clamp(32px,5vw,48px)/1.2 "Segoe UI",sans-serif}h2{font-size:20px}small,figcaption{color:#bdcce0}.studio{grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);gap:3px;background:#171717;border:1px solid #121212}.panel,figure{background:#363636;border:0;border-radius:0;padding:0;min-width:0}figure{background:#202020;display:flex;flex-direction:column;justify-content:space-between}figcaption,.panel h2{background:#434343;border-bottom:1px solid #171717;margin:0;padding:10px 14px;font:600 14px "Segoe UI",sans-serif;color:white}figure canvas{width:92%;margin:22px auto;box-shadow:0 3px 12px #111;background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px}.docinfo,.panel>p,.actions,#maskLabel{margin:12px 14px}.docinfo{font-size:12px;color:#ccc}.panel>p{font-size:14px}.row{padding:6px;gap:7px;border-block:1px solid #282828;background:#393939}.row.selected{background:#425b79;box-shadow:inset 3px 0 #97c7ff}.row span{font-size:14px}.row .thumb{width:44px;height:32px;object-fit:contain;border:1px solid #aaa;background:repeating-conic-gradient(#999 0 25%,#ccc 0 50%) 0/8px 8px}.row .maskthumb{flex:none;width:28px;height:25px;background:linear-gradient(145deg,white 48%,black 49%);border:1px solid #bbb}.row button,button,select{background:#484848;color:white;border-color:#666}.row button{min-width:29px}.eye{padding:4px;background:transparent!important;border-color:transparent!important}.eye svg{width:20px;height:17px;vertical-align:middle}.primary{background:#2268a6;border-color:#76acd9}:focus-visible{outline:2px solid #b6dcff;outline-offset:-2px}#maskLabel:not([hidden]){display:block}@media(max-width:720px){.studio{grid-template-columns:1fr}figure{max-width:none}figure canvas{width:min(90%,480px);margin:12px auto}}
-.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row .folder,.row .kind-thumb{margin-inline-start:var(--layer-indent,0px)}.kind-thumb.clipped::before{content:"↳";position:absolute;right:100%;width:20px;text-align:center;font:700 17px/32px system-ui;color:#b9e0ff}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}.kind-thumb{position:relative;display:flex;flex:none}.kind-thumb b{position:absolute;display:grid;place-items:center;background:#363636;color:#fff;line-height:1}.kind-full{inset:1px;font:700 24px Georgia}.kind-corner{bottom:0;right:0;border:1px solid #eee;width:15px;height:15px;font:700 14px Arial}.row .layername:has(input)::before{display:none}.row .layername input{box-sizing:border-box;min-width:0}</style>
-<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the artwork by editing its layer stack. The top layer appears closest to you.</p><label class="picker">Challenge <select id="roundSelect"></select></label><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><p>Click a layer, then Shift-click to select a range or Ctrl-click (⌘ on Mac) to toggle individual layers. Drag the selection or use its arrows. Click the folder to group. Hold Alt (Option on Mac) between two artwork rows. Click when the clipping cursor appears to clip or release the upper layer. Double-click a name to rename. Changes apply as you type. Click away to finish or press Esc to cancel.</p><div id="rows"></div><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button disabled title="Link layers (reference only)" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button disabled title="New layer (reference only)" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button disabled title="Delete layer (reference only)" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
+.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row .folder,.row .kind-thumb{margin-inline-start:var(--layer-indent,0px)}.kind-thumb.clipped::before{content:"↳";position:absolute;right:100%;width:20px;text-align:center;font:700 17px/32px system-ui;color:#b9e0ff}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}.kind-thumb{position:relative;display:flex;flex:none}.kind-thumb b{position:absolute;display:grid;place-items:center;background:#363636;color:#fff;line-height:1}.kind-full{inset:1px;font:700 24px Georgia}.kind-corner{bottom:0;right:0;border:1px solid #eee;width:15px;height:15px;font:700 14px Arial}.row .layername:has(input)::before{display:none}.row .layername input{box-sizing:border-box;min-width:0}.maskthumb[aria-pressed=true]{outline:2px solid white;outline-offset:2px}.row .maskthumb{padding:0;min-width:28px;border-radius:0;min-height:0}.row.selected:not(.mask-active) .kind-thumb{outline:1px solid white}</style>
+<header>CurioForge / Photoshop practice</header><main><h1>Layer Logic</h1><p>Build the artwork by editing its layer stack. The top layer appears closest to you.</p><label class="picker">Challenge <select id="roundSelect"></select></label><small id="progress"></small><h2 id="title"></h2><p id="brief"></p><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><p>Click a layer, then Shift-click to select a range or Ctrl-click (⌘ on Mac) to toggle individual layers. Drag the selection or use its arrows. Click the folder to group. Hold Alt (Option on Mac) between two artwork rows. Click when the clipping cursor appears to clip or release the upper layer. Double-click a name to rename. Changes apply as you type. Click away to finish or press Esc to cancel.</p><div id="rows"></div><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button disabled title="Link layers (reference only)" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button></div><p id="feedback" role="status"></p></section></div></main>
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
 const rounds=[
@@ -43,6 +43,9 @@ for(let stage=0;stage<3;stage++)for(const [project,word,shape,ink,paper,accent,f
 }
 const auditKinds={'Warmth':'Adjustment','Edition':'Type','Opening night':'Type','Disc':'Shape','Beam':'Shape','Sleeve art':'Smart Object','Backdrop':'Pixel'};
 const audits=[
+ ['Reveal the full sleeve','Select the mask thumbnail on Sleeve art and use the trash can to delete only the mask. Keep every artwork layer.','deleteMask'],
+ ['Clear the edition line','Delete the Edition layer with the trash can. Keep the mask on Sleeve art and all other layers.','deleteLayer'],
+ ['Prepare a retouch layer','Select Sleeve art, click New layer, and name the blank pixel layer Retouch. Leave it directly above Sleeve art.','newLayer'],
  ['Find the lettering','Select all Type layers, then choose Check work.','Type'],
  ['Organize the geometry','Group all Shape layers together in a folder named Geometry.','group'],
  ['Name the adjustment','Rename the Adjustment layer to Warm Proof.','rename'],
@@ -59,6 +62,7 @@ function shuffle(){
 }
 function layerKind(id){
  const r=rounds[round];
+ if(id.startsWith('@pixel'))return 'Pixel';
  if(r.audit)return auditKinds[id];
  if(['Title','Headline'].includes(id))return 'Type';
  if(id===r.shape||round===3)return 'Shape';
@@ -67,6 +71,12 @@ function layerKind(id){
 }
 function auditFeedback(r){
  const exact=ids=>ids.length===selected.size&&ids.every(id=>selected.has(id));
+ if(r.audit==='deleteMask')return !masks.has('Sleeve art')?'':'Select the black-and-white thumbnail beside Sleeve art, then click the trash can.';
+ if(r.audit==='deleteLayer')return !stack.includes('Edition')&&masks.has('Sleeve art')?'':'Delete Edition and keep the mask on Sleeve art.';
+ if(r.audit==='newLayer'){
+  const peers=children(parent('Sleeve art')),id=peers[peers.indexOf('Sleeve art')-1];
+  return id?.startsWith('@pixel')&&labels.get(id)?.toLowerCase()==='retouch'?'':'Create a blank pixel layer directly above Sleeve art and name it Retouch.';
+ }
  const byKind=k=>r.layers.filter(id=>auditKinds[id]===k);
  if(r.audit==='group'){
   const shapes=byKind('Shape');
@@ -100,6 +110,7 @@ function visibleRows(id=roots,depth=0){
  return children(id).flatMap(key=>[[key,depth],...(tree.has(key)&&!closed.has(key)?visibleRows(key,depth+1):[])])
 }
 function select(id,event={}){
+ activeMask=null;
  if(rounds[round].audit&&passed)clearPass();
  const toggle=event.ctrlKey||event.metaKey;
  if(event.shiftKey&&parent(anchor)===parent(id)){
@@ -123,7 +134,7 @@ function ungroup(id){
  const peers=children(parent(id)), members=children(id);
  peers.splice(peers.indexOf(id),1,...members);tree.delete(id);closed.delete(id);
  if(hidden.delete(id))members.forEach(key=>hidden.add(key));
- select(members[0]);edited();focusRow(members[0]);
+ selected.clear();anchor=null;if(members.length)select(members[0]);edited();if(members.length)focusRow(members[0]);
 }
 function shifted(id,step){
  const result=children(parent(id)).slice(),group=selected.has(id)?selected:new Set([id]);
@@ -143,11 +154,14 @@ function focusRow(id){Array.from($('rows').children).find(row=>row.dataset.id===
 function refreshSelection(){
  for(const row of $('rows').children){
   const id=row.dataset.id;
-  row.classList.toggle('selected',selected.has(id));
+  row.classList.toggle('selected',selected.has(id));row.classList.toggle('mask-active',activeMask===id);row.querySelector('.maskthumb')?.setAttribute('aria-pressed',String(activeMask===id));
   for(const btn of row.querySelectorAll('[data-step]')){
    btn.disabled=shifted(id,Number(btn.dataset.step)).every((v,i)=>v===children(parent(id))[i]);
   }
  }
+ $('trash').disabled=!selected.size;
+ const action=activeMask!==null?'Delete layer mask':selected.size>1?'Delete selected layers':'Delete selected layer';
+ $('trash').title=action;$('trash').setAttribute('aria-label',action);
  $('group').disabled=!selected.size;$('addMask').disabled=maskTarget()===undefined;$('restoreSelection').hidden=areaSelected||!(round===2||rounds[round].needsMask);
 }
 function editName(id){
@@ -182,10 +196,34 @@ $('ungroup').onclick=()=>{$('menu').hidden=true;ungroup(menuId)};
 document.addEventListener('pointerdown',e=>{if(!$('menu').contains(e.target))$('menu').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('menu').hidden=true});
 let round=0,stack,hidden,passed,drag,areaSelected=false;
+let activeMask=null,pixelCount=0;
 const masks=new Map();
+$('newLayer').onclick=()=>{
+ const reference=visibleRows().find(([id])=>selected.has(id))?.[0];
+ const host=reference?(tree.has(reference)?reference:parent(reference)):roots;
+ const peers=children(host),id='@pixel'+(++pixelCount);
+ peers.splice(reference&&host!==reference?peers.indexOf(reference):0,0,id);
+ closed.delete(host);labels.set(id,'Layer '+pixelCount);select(id);edited();focusRow(id);
+};
+$('trash').onclick=()=>{
+ if(activeMask!==null){
+  const id=activeMask;masks.delete(id);activeMask=null;edited();focusRow(id);
+  $('feedback').textContent='Mask deleted. '+labels.get(id)+' is still in the stack.';return;
+ }
+ if(!selected.size)return;
+ const first=[...selected][0],host=parent(first),peers=children(host),position=peers.indexOf(first);
+ function discard(id){
+  for(const child of children(id))discard(child);
+  tree.delete(id);labels.delete(id);hidden.delete(id);closed.delete(id);masks.delete(id);clips.delete(id);
+ }
+ tree.set(host,peers.filter(id=>!selected.has(id)));for(const id of selected)discard(id);
+ selected.clear();anchor=null;
+ const next=children(host)[Math.min(position,children(host).length-1)]||(host!==roots?host:null);
+ if(next)select(next);edited();if(next)focusRow(next);
+};
 function maskTarget(){if(selected.size!==1)return;const [id]=selected;if(!tree.has(id)&&!masks.has(id))return id}
-$('addMask').onclick=()=>{const id=maskTarget();if(!id)return;masks.set(id,areaSelected?'diagonal':'white');areaSelected=false;edited();focusRow(id);$('feedback').textContent='Layer mask added to '+labels.get(id)+'.'};
-$('removeMask').onclick=()=>{masks.delete(menuId);$('menu').hidden=true;edited();focusRow(menuId)};
+$('addMask').onclick=()=>{const id=maskTarget();if(!id)return;masks.set(id,areaSelected?'diagonal':'white');areaSelected=false;activeMask=id;edited();focusRow(id);$('feedback').textContent='Layer mask added to '+labels.get(id)+'.'};
+$('removeMask').onclick=()=>{masks.delete(menuId);activeMask=null;$('menu').hidden=true;edited();focusRow(menuId)};
 $('restoreSelection').onclick=()=>{areaSelected=true;render()};
 function diagonal(c){c.beginPath();c.moveTo(0,0);c.lineTo(530,0);c.lineTo(0,360);c.closePath()}
 function polygon(ctx,points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
@@ -213,6 +251,7 @@ function drawCommission(name,c,r){
  }
 }
 function draw(name,ctx){
+ if(name.startsWith('@pixel'))return;
  if(rounds[round].audit){
   const c=ctx;
   if(name==='Backdrop'){c.fillStyle='#182c37';c.fillRect(0,0,640,440)}
@@ -287,7 +326,7 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
  if(kind!=='Pixel'){const badge=document.createElement('b');badge.className=['Type','Adjustment'].includes(kind)?'kind-full':'kind-corner';badge.textContent={Type:'T',Shape:'▱','Smart Object':'▣',Adjustment:'◐'}[kind];frame.append(badge)}
  row.insertBefore(frame,label)}
  if(clips.has(name)){label.dataset.clipped='true';label.title='Clipped to '+labels.get(clips.get(name));}
- if(masks.has(name)){const tile=document.createElement('span');tile.className='maskthumb';const white=masks.get(name)==='white';if(white)tile.style.background='white';tile.title=white?'Reveal-all layer mask':'Diagonal layer mask';tile.setAttribute('aria-label',tile.title);tile.setAttribute('role','img');row.insertBefore(tile,label)}
+ if(masks.has(name)){const tile=document.createElement('button');tile.className='maskthumb';const white=masks.get(name)==='white';if(white)tile.style.background='white';tile.title=white?'Reveal-all layer mask':'Diagonal layer mask';tile.setAttribute('aria-label',tile.title);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};row.insertBefore(tile,label)}
  for(const [step,icon,verb] of [[-1,'↑','Raise'],[1,'↓','Lower']]){
   const b=button(icon,()=>{if(!selected.has(name))select(name);tree.set(parent(name),shifted(name,step));edited()},false,verb);
   b.dataset.step=step;
@@ -300,10 +339,11 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(){const r=rounds[round];clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;document.querySelector("figcaption").textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+function start(){pixelCount=0;activeMask=null;const r=rounds[round];clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;document.querySelector("figcaption").textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=start;
 $('check').onclick=()=>{if(passed){if(round===sequence.at(-1)){shuffle();round=sequence[0]}else round=sequence[sequence.indexOf(round)+1];start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
- if(r.audit){message=auditFeedback(r);if(!message){passed=true;message='Layer check passed!';render()}}
+ if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Reset the round to restore it.';
+ else if(r.audit){message=auditFeedback(r);if(!message){passed=true;message='Layer check passed!';render()}}
  else if(target.some(invisible))message='Switch on each artwork layer named in the brief.';
  else if((round===1||r.guides)&&!invisible('Guides'))message='The cyan layout guides are still visible.';
  else if((!r.project||r.rename)&&target.some((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]))) {const i=target.findIndex((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]));message='Move '+labels.get(target[i-1])+' above '+labels.get(target[i])+'.'}
