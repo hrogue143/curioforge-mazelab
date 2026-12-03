@@ -4,11 +4,26 @@
 *{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
 
 body{background:#242424;color:#eee;font-family:"Segoe UI",Arial,sans-serif}header{background:#161616;border-bottom:1px solid #555;color:#c9dfff}main{max-width:1180px}h1{font:650 clamp(32px,5vw,48px)/1.2 "Segoe UI",sans-serif}h2{font-size:20px}small,figcaption{color:#bdcce0}.studio{grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);gap:3px;background:#171717;border:1px solid #121212}.panel,figure{background:#363636;border:0;border-radius:0;padding:0;min-width:0}figure{background:#202020;display:flex;flex-direction:column;justify-content:space-between}figcaption,.panel h2{background:#434343;border-bottom:1px solid #171717;margin:0;padding:10px 14px;font:600 14px "Segoe UI",sans-serif;color:white}figure canvas{width:92%;margin:22px auto;box-shadow:0 3px 12px #111;background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px}.docinfo,.panel>p,.actions,#maskLabel{margin:12px 14px}.docinfo{font-size:12px;color:#ccc}.panel>p{font-size:14px}.row{padding:6px;gap:7px;border-block:1px solid #282828;background:#393939}.row.selected{background:#425b79;box-shadow:inset 3px 0 #97c7ff}.row span{font-size:14px}.row .thumb{width:44px;height:32px;object-fit:contain;border:1px solid #aaa;background:repeating-conic-gradient(#999 0 25%,#ccc 0 50%) 0/8px 8px}.row .maskthumb{flex:none;width:28px;height:25px;background:linear-gradient(145deg,white 48%,black 49%);border:1px solid #bbb}.row button,button,select{background:#484848;color:white;border-color:#666}.row button{min-width:29px}.eye{padding:4px;background:transparent!important;border-color:transparent!important}.eye svg{width:20px;height:17px;vertical-align:middle}.primary{background:#2268a6;border-color:#76acd9}:focus-visible{outline:2px solid #b6dcff;outline-offset:-2px}#maskLabel:not([hidden]){display:block}@media(max-width:720px){.studio{grid-template-columns:1fr}figure{max-width:none}figure canvas{width:min(90%,480px);margin:12px auto}}
-.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row .folder,.row .kind-thumb{margin-inline-start:var(--layer-indent,0px)}.kind-thumb.clipped::before{content:"↳";position:absolute;right:100%;width:20px;text-align:center;font:700 17px/32px system-ui;color:#b9e0ff}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}.kind-thumb{position:relative;display:flex;flex:none}.kind-thumb b{position:absolute;display:grid;place-items:center;background:#363636;color:#fff;line-height:1}.kind-full{inset:1px;font:700 24px Georgia}.kind-corner{bottom:0;right:0;border:1px solid #eee;width:15px;height:15px;font:700 14px Arial}.row .layername:has(input)::before{display:none}.row .layername input{box-sizing:border-box;min-width:0}.maskthumb[aria-pressed=true]{outline:2px solid white;outline-offset:2px}.row .maskthumb{padding:0;min-width:28px;border-radius:0;min-height:0}.row.selected:not(.mask-active) .kind-thumb{outline:1px solid white}#layer-properties{background:#393939;border-bottom:1px solid #202020;padding:10px 12px;font-size:13px}
-.composite-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
-.composite-controls label{display:grid;gap:3px}.composite-controls select,.composite-controls label span{box-sizing:border-box;background:#292929;color:#eee;border:1px solid #666;border-radius:4px;padding:3px;min-height:29px}.composite-controls select{font-size:14px}
-.composite-controls input{font:inherit;background:transparent;color:inherit;border:0;width:4ch;padding:0}.composite-controls label span{display:flex;gap:2px;align-items:center}.composite-controls input:disabled,.composite-controls select:disabled{opacity:.5}
-.lock-controls{display:flex;align-items:center;gap:6px;margin-top:6px}.lock-controls button{padding:3px 5px;min-height:26px;border-color:transparent;background:transparent}.lock-controls button[aria-pressed=true]{border-color:#9fcfff;background:#345677}.lock-controls svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row .folder,.row .kind-thumb{margin-inline-start:var(--layer-indent,0px)}.kind-thumb.clipped::before{content:"↳";position:absolute;right:100%;width:20px;text-align:center;font:700 17px/32px system-ui;color:#b9e0ff}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}.kind-thumb{position:relative;display:flex;flex:none}.kind-thumb b{position:absolute;display:grid;place-items:center;background:#363636;color:#fff;line-height:1}.kind-full{inset:1px;font:700 24px Georgia}.kind-corner{bottom:0;right:0;border:1px solid #eee;width:15px;height:15px;font:700 14px Arial}.row .layername:has(input)::before{display:none}.row .layername input{box-sizing:border-box;min-width:0}.maskthumb[aria-pressed=true]{outline:2px solid white;outline-offset:2px}.row .maskthumb{padding:0;min-width:28px;border-radius:0;min-height:0}.row.selected:not(.mask-active) .kind-thumb{outline:1px solid white}#layer-properties{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;
+ background:#393939;border-bottom:1px solid #232323;padding:7px 10px 9px;
+ color:#f3f3f3;font-size:14px
+}
+#layer-mode{min-width:0;width:100%;height:32px;font:inherit;appearance:none;-webkit-appearance:none;color-scheme:dark;background-color:#292929;background-image:linear-gradient(45deg,transparent 50%,#e8edf2 50%),linear-gradient(135deg,#e8edf2 50%,transparent 50%);background-position:calc(100% - 12px) center,calc(100% - 8px) center;background-size:4px 4px;background-repeat:no-repeat;color:#f3f3f3;border:1px solid #696969;padding:2px 22px 2px 7px}
+.percent-control{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
+.percent-field{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;
+ min-width:70px;padding:3px 7px;min-height:32px;gap:2px;color:#fff;background:#292929;border:1px solid #707070;border-radius:4px;
+ font:600 15px/1.3 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.percent-field input{width:5ch;min-width:5ch;padding:0;margin:0;box-sizing:content-box;flex:none;
+ border:0;outline:none;border-radius:0;background:transparent;color:inherit;text-align:right;
+ font:inherit;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.percent-field input::-webkit-inner-spin-button,.percent-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.percent-field:focus-within{outline:2px solid #a6d3ff;outline-offset:1px}
+.percent-field:has(input:disabled){color:#c5c5c5;background:#343434}
+.lock-controls{display:flex;align-items:center;gap:4px;min-width:0}
+.lock-controls button{display:grid;place-items:center;width:28px;height:30px;min-height:0;padding:4px;background:transparent;border:1px solid transparent}
+.lock-controls button[aria-pressed=true]{border-color:#9fcfff;background:#345677}
+.lock-controls svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .row .lock-mark{color:#c9d7e3;font:600 15px/1 system-ui;flex:none}
 
 .row .layer-link-mark{flex:0 0 16px;width:16px;height:16px;color:#d6e7fa}
@@ -22,21 +37,31 @@ figure canvas.can-move{touch-action:none;cursor:move}
 main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;border-left:3px solid #82b8ed;border-radius:6px;padding:14px 18px;margin:0 0 18px}.assignment-meta{display:flex;justify-content:space-between;gap:12px;color:#bbd5ef;font-weight:650;font-size:13px}.assignment h2{font-size:22px;margin:4px 0}.assignment p{margin:0;max-width:95ch}
 #playGuide{color:#f0f0f0;background:#2d3034;border:1px solid #686e77;border-radius:9px;padding:0;width:min(660px,93vw);max-height:82vh;overflow:auto;box-shadow:0 20px 90px #0008}#playGuide::backdrop{background:#000a}.guide-heading{display:flex;position:sticky;top:0;align-items:center;justify-content:space-between;padding:12px 18px;background:#292d32;border-bottom:1px solid #50555b}.guide-heading h2{font-size:21px}.guide-body{padding:4px 20px 18px}.guide-body h3{font-size:16px;color:#b9dbff;margin:20px 0 8px}.guide-body dl{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:10px 16px;margin:0}.guide-body dt{font-weight:650}.guide-body dd{margin:0;color:#e0e3e5}.guide-body kbd{font:600 13px system-ui;background:#41474f;padding:1px 4px;border:1px solid #68717c;border-radius:4px}
 @media(max-width:520px){.guide-body dl{display:block}.guide-body dt{margin-top:8px}.guide-body dd{margin-top:2px}.game-header{font-size:13px}}
+
+#kindFilter{display:flex;align-items:center;gap:5px;background:#383838;padding:5px 10px;border-bottom:1px solid #272727;font-size:12px}
+#kindFilter svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.kind-label{display:flex;align-items:center;gap:4px;min-width:45px}.kind-label svg{width:13px}
+.kind-choices{display:flex;align-items:center;gap:1px}
+#kindFilter button{border:1px solid transparent;background:transparent;min-height:28px;padding:4px;border-radius:3px}
+#kindFilter button[aria-pressed=true]{border-color:#85a5c5;background:#344e68;color:#ecf6ff}
+#kindFilterPower{margin-inline-start:auto}#kindFilterPower span{box-sizing:border-box;display:block;position:relative;width:10px;height:17px;border:1px solid #aeb9c3;border-radius:6px}#kindFilterPower span::before{content:"";position:absolute;bottom:2px;left:1px;width:6px;height:6px;background:#b0bac4;border-radius:50%}#kindFilterPower[aria-pressed=true] span::before{bottom:7px;background:#a8d4ff}
+#kindEmpty{padding:10px 0;color:#cbd6e2}
 </style>
-<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><label class="picker">Challenge <select id="roundSelect"></select></label><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p></section><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="layer-properties" aria-label="Layer properties">
-<div class="composite-controls">
-<label>Blend mode <select id="layer-mode"></select></label>
-<label>Opacity <span><input id="layer-opacity" type="number" min="0" max="100" step="1" aria-label="Layer opacity percentage">%</span></label>
-<label>Fill <span><input id="layer-fill" type="number" min="0" max="100" step="1" aria-label="Layer fill percentage">%</span></label>
-</div><div class="lock-controls"><span>Lock</span>
+<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><label class="picker">Challenge <select id="roundSelect"></select></label><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p></section><div class="studio"><figure><figcaption>Game Night.psd · RGB/8</figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+<select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
+<label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
+<div class="lock-controls"><span>Lock</span>
 <button type="button" id="lock-position" aria-label="Lock position" title="Lock position" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M7 5l3-3 3 3M15 7l3 3-3 3M7 15l3 3 3-3M5 7l-3 3 3 3"/></svg></button>
 <button type="button" id="lock-all" aria-label="Lock all" title="Lock all" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2m-3 3v3"/></svg></button>
-</div></div><div id="rows"></div><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main><dialog id="playGuide" aria-labelledby="guideTitle">
+</div>
+<label class="percent-control">Fill<span class="percent-field"><input id="layer-fill" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer fill percentage"><span aria-hidden="true">%</span></span></label>
+</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button disabled title="Layer effects (reference only)" aria-label="Layer effects"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button disabled title="Adjustment layer (reference only)" aria-label="Adjustment layer"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="menu" hidden><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main><dialog id="playGuide" aria-labelledby="guideTitle">
   <div class="guide-heading"><h2 id="guideTitle">How to Play</h2><form method="dialog"><button autofocus aria-label="Close How to Play">Close</button></form></div>
   <div class="guide-body">
    <p>Read the challenge, edit the layer stack, then choose <strong>Check work</strong>. Layers higher in the stack appear in front of those below.</p>
    <h3>Selection and movement</h3>
    <dl>
+    <dt>Filter by kind</dt><dd>Click the icons above the layer controls to show matching layer types. Click the switch at the right to show the full stack again before reordering or clipping.</dd>
     <dt>Select layers</dt><dd>Click a row. Shift-click extends a range. Ctrl-click (⌘-click on Mac) adds or removes individual layers in the same folder.</dd>
     <dt>Reorder</dt><dd>Drag the selected rows or click their up and down buttons to change stacking order.</dd>
     <dt>Link and move together</dt><dd>Select two or more artwork layers and click the chain icon. Drag on the canvas to move the selected artwork. For precise movement, focus a layer row and use the arrow keys to move its artwork by one pixel. Shift + arrow moves it ten pixels. Select one linked layer and click the chain to unlink it.</dd>
@@ -228,6 +253,7 @@ function refreshLinkTools(){
 }
 $('linkLayers').onclick=toggleLayerLinks;
 function moveTargets(){
+ if(filterActive()&&[...selected].some(id=>!matchesKind(id)))return [];
  if(activeMask!==null)return [];
  const reached=new Set(selected);
  for(const id of reached){
@@ -296,6 +322,39 @@ const roots='@root';
 function children(id){return tree.get(id)||[]}
 function parent(id){return [...tree.keys()].find(key=>children(key).includes(id))}
 function descendants(id){return tree.has(id)?children(id).flatMap(descendants):[id]}
+const filterKinds=new Set();
+let filterEnabled=false;
+const filterActive=()=>filterEnabled&&filterKinds.size>0;
+const matchesKind=id=>!tree.has(id)&&filterKinds.has(layerKind(id));
+function filterRows(){
+ if(!filterActive())return visibleRows();
+ return stack.filter(matchesKind).map(id=>{
+  let depth=0;
+  for(let host=parent(id);host&&host!==roots;host=parent(host))depth++;
+  return [id,depth];
+ });
+}
+function syncKindFilter(){
+ $('kindFilterPower').setAttribute('aria-pressed',String(filterEnabled));
+ $('kindFilterPower').disabled=!filterKinds.size;
+ for(const btn of $('kindFilter').querySelectorAll('[data-filter-kind]')){
+  btn.setAttribute('aria-pressed',String(filterEnabled&&filterKinds.has(btn.dataset.filterKind)));
+ }
+}
+$('kindFilter').addEventListener('click',e=>{
+ const btn=e.target.closest('button');
+ if(!btn)return;
+ if(btn.id==='kindFilterPower')filterEnabled=!filterEnabled;
+ else{
+  const kind=btn.dataset.filterKind;
+  if(!filterEnabled){filterKinds.clear();filterKinds.add(kind)}
+  else if(filterKinds.has(kind))filterKinds.delete(kind);
+  else filterKinds.add(kind);
+  filterEnabled=!!filterKinds.size;
+ }
+ $('menu').hidden=true;
+ render();
+});
 function visibleRows(id=roots,depth=0){
  return children(id).flatMap(key=>[[key,depth],...(tree.has(key)&&!closed.has(key)?visibleRows(key,depth+1):[])])
 }
@@ -304,7 +363,8 @@ function select(id,event={}){
  if(rounds[round].audit&&passed)clearPass();
  const toggle=event.ctrlKey||event.metaKey;
  if(event.shiftKey&&parent(anchor)===parent(id)){
-  const peers=children(parent(id)),a=peers.indexOf(anchor),b=peers.indexOf(id);
+  const peers=children(parent(id)).filter(key=>!filterActive()||matchesKind(key)),a=peers.indexOf(anchor),b=peers.indexOf(id);
+  if(a<0){selected=new Set([id]);anchor=id;return}
   const range=peers.slice(Math.min(a,b),Math.max(a,b)+1);
   selected=new Set(toggle?[...selected,...range]:range);
  }else{
@@ -410,7 +470,7 @@ function refreshSelection(){
   const id=row.dataset.id;
   row.classList.toggle('selected',selected.has(id));row.classList.toggle('mask-active',activeMask===id);row.querySelector('.maskthumb')?.setAttribute('aria-pressed',String(activeMask===id));
   for(const btn of row.querySelectorAll('[data-step]')){
-   btn.disabled=shifted(id,Number(btn.dataset.step)).every((v,i)=>v===children(parent(id))[i]);
+   btn.disabled=filterActive()||shifted(id,Number(btn.dataset.step)).every((v,i)=>v===children(parent(id))[i]);
   }
  }
  $('trash').disabled=!selected.size||[...selected].some(containsLockedLayer);
@@ -418,6 +478,10 @@ function refreshSelection(){
  $('trash').title=action;$('trash').setAttribute('aria-label',action);
  $('newLayer').disabled=[...selected].some(id=>isFullyLocked(tree.has(id)?id:parent(id)));
  $('group').disabled=!selected.size||[...selected].some(containsLockedLayer);$('addMask').disabled=maskTarget()===undefined;$('restoreSelection').hidden=areaSelected||!(round===2||rounds[round].needsMask);
+ if(filterActive()&&[...selected].some(id=>!matchesKind(id))){
+  for(const el of document.querySelectorAll('#layer-properties input,#layer-properties select,#layer-properties button,.tools button'))el.disabled=true;
+  artworkCanvas.classList.remove('can-move');
+ }
  rememberEdit();
 }
 
@@ -523,7 +587,7 @@ function editName(id){
  let finished=false;
  function finish(save){
   if(finished)return;finished=true;writeName(save?(input.value.trim()||original):original);
-  label.textContent=labels.get(id);row.draggable=true;rememberEdit();
+  label.textContent=labels.get(id);row.draggable=!filterActive()&&!containsLockedLayer(id);rememberEdit();
  }
  input.onclick=e=>e.stopPropagation();input.ondblclick=e=>e.stopPropagation();
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Enter')}};
@@ -539,7 +603,7 @@ let round=0,stack,hidden,passed,drag,areaSelected=false;
 let activeMask=null,pixelCount=0;
 const masks=new Map();
 $('newLayer').onclick=()=>{
- const reference=visibleRows().find(([id])=>selected.has(id))?.[0];
+ const reference=filterRows().find(([id])=>selected.has(id))?.[0];
  const host=reference?(tree.has(reference)?reference:parent(reference)):roots;
  if(isFullyLocked(host))return;
  const peers=children(host),id='@pixel'+(++pixelCount);
@@ -656,10 +720,12 @@ function paint(){ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5
 }
 function edited(){validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
 function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)?'Play again':'Next round'):'Check work';$('rows').replaceChildren();
- visibleRows().forEach(([name,depth])=>{const row=document.createElement('div');row.className='row'+(selected.has(name)?' selected':'');row.tabIndex=0;row.dataset.id=name;row.style.setProperty('--layer-indent',((depth+Number(clips.has(name)))*20)+'px');
+ syncKindFilter();
+ const panelRows=filterRows();$('kindEmpty').hidden=!filterActive()||panelRows.length>0;
+ panelRows.forEach(([name,depth])=>{const row=document.createElement('div');row.className='row'+(selected.has(name)?' selected':'');row.tabIndex=0;row.dataset.id=name;row.style.setProperty('--layer-indent',((depth+Number(clips.has(name)))*20)+'px');
  function choose(e){select(name,e);refreshSelection();row.focus()}
  row.onclick=choose;row.onkeydown=e=>{if(e.target===row&&e.key==='F2'){e.preventDefault();editName(name);return}if(e.target===row&&[' ','Enter'].includes(e.key)){e.preventDefault();choose(e)}};
- row.draggable=!containsLockedLayer(name);row.ondragstart=e=>{if(containsLockedLayer(name)||(selected.has(name)&&[...selected].some(containsLockedLayer))){e.preventDefault();return}if(!selected.has(name))select(name);drag=true;refreshSelection();e.dataTransfer.setData('text/plain',name);e.dataTransfer.effectAllowed='move'};
+ row.draggable=!filterActive()&&!containsLockedLayer(name);row.ondragstart=e=>{if(containsLockedLayer(name)||(selected.has(name)&&[...selected].some(containsLockedLayer))){e.preventDefault();return}if(!selected.has(name))select(name);drag=true;refreshSelection();e.dataTransfer.setData('text/plain',name);e.dataTransfer.effectAllowed='move'};
  function below(e){const rect=row.getBoundingClientRect();return e.clientY>=rect.top+rect.height/2}
  function clearMark(){row.classList.remove('over-top','over-bottom')}
  row.ondragover=e=>{if(!drag||selected.has(name)||parent(name)!==parent(anchor))return;e.preventDefault();clearMark();row.classList.add(below(e)?'over-bottom':'over-top')};
@@ -669,7 +735,7 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
  row.oncontextmenu=e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();menuId=name;const locked=isFullyLocked(name);
  $('rename').disabled=locked;$('ungroup').disabled=containsLockedLayer(name);
  $('removeMask').disabled=locked;$('clipAction').disabled=locked;
- $('removeMask').hidden=!masks.has(name);$('clipAction').hidden=!canClip(name);$('clipAction').textContent=clips.has(name)?'Release clipping mask':'Create clipping mask';select(name);refreshSelection();$('ungroup').hidden=!tree.has(name);$('ungroup').style.display=tree.has(name)?'block':'none';const menu=$('menu');menu.hidden=false;menu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-menu.offsetWidth))+'px';menu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-menu.offsetHeight))+'px';$('rename').focus()};
+ $('removeMask').hidden=!masks.has(name);$('clipAction').hidden=filterActive()||!canClip(name);$('clipAction').textContent=clips.has(name)?'Release clipping mask':'Create clipping mask';select(name);refreshSelection();$('ungroup').hidden=!tree.has(name);$('ungroup').style.display=tree.has(name)?'block':'none';const menu=$('menu');menu.hidden=false;menu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-menu.offsetWidth))+'px';menu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-menu.offsetHeight))+'px';$('rename').focus()};
  
  function button(txt,action,disabled,aria){let b=document.createElement('button');b.textContent=txt;b.disabled=disabled;b.setAttribute('aria-label',aria+' '+name);b.onclick=e=>{e.stopPropagation();action();const next=Array.from($('rows').querySelectorAll('button')).find(el=>el.getAttribute('aria-label')===aria+' '+name&&!el.disabled);(next||$('check')).focus()};row.append(b);return b}
  button(hidden.has(name)?'Off':'On',()=>{hidden.has(name)?hidden.delete(name):hidden.add(name);edited()},false,'Toggle visibility of');const eye=row.lastElementChild;eye.className='eye';eye.setAttribute('aria-pressed',String(!hidden.has(name)));eye.title=hidden.has(name)?'Show layer':'Hide layer';
@@ -698,7 +764,7 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
   const b=button(icon,()=>{if(!selected.has(name))select(name);tree.set(parent(name),shifted(name,step));edited()},false,verb);
   b.dataset.step=step;
  }
- if(canClip(name)){
+ if(canClip(name)&&!filterActive()){
   const edge=document.createElement('div');edge.className='clip-edge';edge.setAttribute('aria-hidden','true');
   edge.title='Alt-click to '+(clips.has(name)?'release':'create')+' clipping mask';
   edge.onpointerdown=e=>{if(e.altKey){e.preventDefault();e.stopPropagation()}};
@@ -706,7 +772,7 @@ function render(){paint();$('check').textContent=passed?(round===sequence.at(-1)
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;document.querySelector("figcaption").textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+function start(keepHistory=false){filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();drag=false;document.querySelector("figcaption").textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;$('progress').textContent='ROUND '+(sequence.indexOf(round)+1)+' OF '+rounds.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){if(round===sequence.at(-1)){shuffle();round=sequence[0]}else round=sequence[sequence.indexOf(round)+1];start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
@@ -727,5 +793,6 @@ shuffle();round=sequence[0];
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
 start();
 </script></html>
+
 
 
