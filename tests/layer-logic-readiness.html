@@ -461,7 +461,7 @@ async function checkCatalog() {
   equalSequence(all.slice().sort(), expected, 'Every original challenge, print project and final must occur exactly once across the four paths.');
   equalSequence(read('rounds.map((_, i) => practiceKey(i)).sort()'), expected, 'The actual challenge menu must contain the same 100 challenges.');
   click('[data-open-path="layer-basics"]');
-  await until(() => roundKey() === course[0].keys[0] && !find('#learningPathDialog').open, 'Chooser failed to start Layer Basics.');
+  await until(() => read('activeLearningPath?.id') === course[0].id && roundKey() === course[0].keys[0] && !find('#learningPathDialog').open, 'Chooser failed to start Layer Basics.');
   equalSequence(sequence(), course[0].keys, 'The chooser must start in curriculum order.');
   // Finish Game night with the row movement controls and advance like a learner.
   assert(roundKey() === 'game-night', 'Layer Basics should begin with Game night.');
@@ -524,7 +524,7 @@ function aiMenu(id,label){
 }
 async function checkIllustratorSandwich(){
  await loadStudio('#project=sandwich',illustratorSource);click('#check');assert(read('grade().every(x=>!x)'),'Starter passed a sandwich instruction.');
- aiMenu('topBun','Bring to Front');aiClick('lettuce');aiClick('cheese','.row-name',{shiftKey:true});click('#groupTool');
+ aiMenu('topBun','Bring to Front');aiClick('lettuce');aiClick('cheese','.row-name',{shiftKey:true});click('#propGroup');
  const group=read('artSelection[0]');aiMenu(group,'Rename “Group”…');change('#nameValue','Fillings');click('#nameForm [type=submit]');
  click('[data-foot=newLayer]');const garnishLayer=read('active');click('#optionsButton');change('#layerName','Garnish');click('#optionsForm [type=submit]');
  aiClick('garnish','.square');click('[data-foot=saveSelection]');find('#menu button').click();
@@ -542,7 +542,7 @@ async function checkIllustratorSandwich(){
 }
 async function checkIllustratorSticker(){
  await loadStudio('#project=sticker',illustratorSource);
- aiMenu('shield','Bring to Front');aiClick('stripes');click('[data-foot=clip]');
+ aiMenu('shield','Bring to Front');aiClick('stripes');click('#propClip');
  assert(read("get('stripes').clip==='shield'")&&find('#artboard clipPath'),'Shield did not create a rendered clip.');
  aiClick('proofLayer','.eye');aiClick('proofLayer','.lock');aiClick('stickerLayer');click('#optionsButton');change('#layerColor','#ffdf00',['change']);click('#optionsForm [type=submit]');
  click('#check');assert(read('results.sticker.current'),'Completed sticker did not pass.');
@@ -555,6 +555,81 @@ async function checkIllustratorSticker(){
  click('#optionsButton');click('#optTemplate');click('#optPreview');click('#optDim');change('#dimAmount',35);click('#optionsForm [type=submit]');
  assert(read("!get('proofLayer').preview&&get('proofLayer').intensity===35"),'Layer Options lost preview or image intensity.');
 }
+function aiKey(key,modifiers={},target=find('#pasteboard')){
+ target.focus();target.dispatchEvent(new (app().KeyboardEvent)('keydown',{key,bubbles:true,cancelable:true,...modifiers}));
+}
+function aiMenuChoice(label){
+ const item=[...find('#menu').children].find(b=>b.textContent===label);
+ assert(item&&!item.disabled,'Missing Illustrator menu command '+label);item.click();
+}
+function aiSwatch(color){
+ click('#propFill');click('#swatches button[data-color="'+color+'"]');
+}
+async function checkIllustratorPoster(){
+ await loadStudio('#project=poster',illustratorSource);
+ assert(find('#project').options.length===5,'The project picker is missing a brief.');
+ aiClick('posterWaterHelmet','.target');change('#targetOpacity',30);click('#check');
+ assert(!read('results.poster.current')&&!read('grade()[0]'),'Fading only the helmet passed group targeting.');
+ click('#undo');aiClick('posterHeadline','.square');aiClick('watermark','.target');
+ assert(find('#propType').textContent==='Group'&&find('#targetName').textContent==='Watermark','Properties did not identify the targeted group.');
+ change('#targetOpacity',30);click('#check');
+ assert(read("results.poster.current&&artSelection[0]==='posterHeadline'&&get('posterHeadline').opacity===100"),'Targeting the group faded the headline or lost the selection.');
+ assert(find('#artboard [data-art="watermark"]').getAttribute('opacity')==='0.3'&&find('#artboard [data-art="posterWaterHelmet"]').getAttribute('opacity')==='1','Rendered watermark opacity was applied to the wrong element.');
+ aiClick('posterLayer','.target');change('#targetOpacity',50);assert(!read('grade().every(Boolean)'),'A faded headline passed.');click('#undo');click('#check');click('#check');
+ assert(find('#project').value==='pennant','Next project did not open the pennant.');
+}
+async function checkIllustratorPennant(){
+ await loadStudio('#project=pennant',illustratorSource);
+ aiClick('pennantGroup','.square');const oldX=Number(find('#propX').value);
+ change('#propX',oldX+34);assert(!read('grade()[2]'),'Moving all of the artwork left the preservation check passing.');click('#undo');
+ aiMenu('pennantGroup','Isolate Selected Group');
+ assert(!find('#isolationBar').hidden&&find('#isolationBar').textContent.includes('Pennant')&&!documentInStudio().querySelector('[data-id="pennantLayer"]'),'Isolation did not restrict Layers or show a breadcrumb.');
+ click('[data-tool=direct]');aiClick('pennantFabric','.square');
+ const tip=find('#artboard [data-anchor-id="pennantFabric"][data-anchor-index="1"]');aiKey('Enter',{},tip);
+ assert(find('#propType').textContent==='Anchor Point'&&find('#propX').value==='462','Direct Selection did not expose the single anchor in Properties.');
+ change('#propX',496);change('#propY',220);assert(!read('grade()[2]'),'The final step passed before leaving isolation.');
+ click('#undo');assert(find('#propY').value==='188','Undo did not restore the anchor.');click('#redo');
+ aiKey('Escape');click('#check');assert(read('results.pennant.current'),'The correctly repaired pennant failed.');
+ change('#project','poster',['change']);change('#project','pennant',['change']);assert(read('grade().every(Boolean)'),'Switching projects lost the repaired tip.');
+}
+async function checkIllustratorKeyTag(){
+ await loadStudio('#project=keytag',illustratorSource);
+ aiClick('proofPaper');aiSwatch('#0038a8');aiSwatch('#ffdf00');
+ assert(!read('grade()[1]'),'A white circle on the proof passed as a transparent hole.');
+ aiClick('tagPunch');aiClick('tagBody','.row-name',{ctrlKey:true});
+ click('#objectMenu');aiMenuChoice('Compound Path ›');aiMenuChoice('Make');
+ assert(read('grade()[0]')&&!read('grade()[1]'),'The compound shape or proof sequence was graded incorrectly.');
+ click('#propRelease');assert(!read('grade()[0]'),'Released paths still counted as a compound.');
+ aiKey('8',{code:'Digit8',ctrlKey:true});assert(read('grade()[0]'),'The compound path shortcut failed.');
+ aiClick('proofPaper');aiSwatch('#ffdf00');assert(!read('grade()[1]'),'Gold alone passed the proof.');
+ aiSwatch('#0038a8');aiSwatch('#ffdf00');assert(read('grade()[1]'),'Blue and gold proofing did not pass.');
+ const anchorPrototype=app().HTMLAnchorElement.prototype,originalClick=anchorPrototype.click;
+ let exported=null;
+ // Capture the actual Blob sent to the download link without saving a test file to the learner's computer.
+ anchorPrototype.click=function(){if(this.download){exported=fetch(this.href).then(r=>r.text());return}return originalClick.call(this)};
+ try{
+  aiClick('tagProofLayer');click('[data-foot=collect]');click('#exportItems button');await exported;
+  assert(!read('grade()[2]'),'Exporting the proof sheet passed the tag export.');click('#assetsDialog [data-close]');
+  aiClick('tagGroup');click('[data-foot=collect]');assert(!read('grade()[2]'),'Collecting artwork passed before export.');
+  const exportButton=[...find('#exportItems').querySelectorAll('button')].at(-1);exportButton.click();const svg=await exported;
+  const xml=new DOMParser().parseFromString(svg,'image/svg+xml'),root=xml.documentElement;
+  assert(root.localName==='svg'&&root.querySelector('[data-art="tagLettering"]')&&!root.querySelector('[data-art="proofPaper"]'),'Exported SVG includes an incorrect set of objects.');
+  const [x,y]=root.getAttribute('viewBox').split(' ').map(Number),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  try{
+   const image=new Image();image.src=url;await image.decode();
+   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d');
+   for(const [color,hole] of [[null,[0,0,0,0]],['#0038a8',[0,56,168,255]],['#ffdf00',[255,223,0,255]]]){
+    ctx.clearRect(0,0,canvas.width,canvas.height);if(color){ctx.fillStyle=color;ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.drawImage(image,0,0);
+    equalSequence([...ctx.getImageData(221-x,215-y,1,1).data],hole,'The hole pixel failed the '+(color||'transparent')+' proof.');
+    equalSequence([...ctx.getImageData(240-x,215-y,1,1).data],[240,235,221,255],'The material beside the hole lost its opaque cream fill.');
+   }
+  }finally{URL.revokeObjectURL(url)}
+ }finally{anchorPrototype.click=originalClick}
+ click('#assetsDialog [data-close]');click('#check');assert(read('results.keytag.current'),'A correctly proofed and exported key tag failed.');
+ const compound=read("get('tagGroup').children.find(n=>n.type==='compound').id");aiClick(compound);click('#propRelease');assert(!read('grade()[2]'),'A stale export passed after releasing the compound path.');
+ click('#undo');assert(read('grade().every(Boolean)'),'Undo did not restore the exported result.');
+}
+
 async function checkPhotoshopSave(){
  const route='#set=1&name=Saved+print&rounds=soften-the-lens,balance-two-overlays';
  await loadStudio(route);
@@ -639,6 +714,9 @@ async function runChecks() {
     for (const [label, test] of [
       ['Illustrator sandwich, panel commands and saved selections',checkIllustratorSandwich],
       ['Illustrator clipping, Layer Options and export',checkIllustratorSticker],
+      ['Illustrator poster, group targeting and independent headline',checkIllustratorPoster],
+      ['Illustrator pennant, isolation and single-anchor transforms',checkIllustratorPennant],
+      ['Illustrator key tag, compound paths and transparent SVG export',checkIllustratorKeyTag],
       ['Photoshop workspace layout and mask alignment across screen sizes',checkWorkspaceLayout],
       ['Photoshop save, reopen and redo-only pixels',checkPhotoshopSave],
       ['Original challenges, path catalog and chooser', checkCatalog],
