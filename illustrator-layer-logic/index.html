@@ -1222,7 +1222,7 @@
         color: #ffd0a5;
       }
       #artboard [data-anchor-index] {
-        cursor: crosshair;
+        cursor: inherit;
         outline: none;
       }
       #artboard [data-anchor-index]:focus-visible rect {
@@ -1309,6 +1309,40 @@
       /* Stable panel boundaries keep the Layers rows under the pointer during selection and dragging. */
       #properties {
         min-height: 265px;
+      }
+
+      #layerIsolation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 9px;
+        border-bottom: 1px solid #252527;
+        background: #424044;
+        font-size: 12px;
+      }
+      #layerIsolation > div {
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+        min-width: 0;
+      }
+      #layerIsolation span {
+        color: #f2d3b7;
+        white-space: nowrap;
+      }
+      #isolatedName {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      #leaveLayerIsolation {
+        flex-shrink: 0;
+        min-height: 25px;
+        padding: 2px 7px;
+        font-size: 12px;
       }
     </style>
   </head>
@@ -1468,6 +1502,12 @@
                 <i data-icon="menu"></i>
               </button>
             </div>
+            <div id="layerIsolation" hidden>
+              <div><span>Isolation Mode</span><strong id="isolatedName"></strong></div>
+              <button id="leaveLayerIsolation" type="button" title="Exit Isolation Mode (Esc)">
+                Exit isolation
+              </button>
+            </div>
             <div class="layer-search">
               <i data-icon="search"></i
               ><input
@@ -1610,10 +1650,11 @@
           </dd>
           <dt>Target appearance</dt>
           <dd>
-            Click a target circle to apply opacity to that item. A double ring identifies the target. Edit its
-            Opacity in Properties › Appearance. To change the fill of an editable path, click its Fill swatch
-            in that section. The Selection tool (V) picks groups. Direct Selection (A) picks individual
-            artwork inside a group.
+            Click a target circle to select its row and artwork. The colored square shows the selection. The
+            double ring identifies where the appearance edit will apply. Edit its Opacity in Properties ›
+            Appearance. To change the fill of an editable path, click its Fill swatch in that section. Use the
+            black Selection arrow (V) for groups and whole objects. Use the white Direct Selection arrow (A)
+            for individual artwork and anchor points.
           </dd>
           <dt>Visibility and locking</dt>
           <dd>
@@ -1641,10 +1682,12 @@
           </dd>
           <dt>Isolate and edit an anchor</dt>
           <dd>
-            With Selection (V), double-click or double-tap a group on the artboard. You can also select its
-            row and choose Isolate Selected Group from the menu. The breadcrumb shows the current group. With
-            Direct Selection (A), click a corner anchor. Drag it, nudge it with the arrow keys, or enter its X
-            and Y in Properties › Transform. Press Esc or use the breadcrumb arrow to leave isolation.
+            With the black Selection arrow (V), double-click or double-tap a group or object on the artboard
+            to isolate it. You can also select its row and choose the Isolate command in the Layers panel
+            menu. Layers shows the contents of the isolated group or the individual object. The breadcrumb
+            shows your place. With Direct Selection (A), click a corner anchor. Drag it, nudge it with the
+            arrow keys, or enter its X and Y in Properties › Transform. Choose a breadcrumb to step back one
+            level. Press Esc or click Exit isolation in Layers to return to the full project.
           </dd>
           <dt>Compound paths and transparent holes</dt>
           <dd>
@@ -2050,10 +2093,21 @@
         })
       }
 
+      const pointerOutline = 'M4 2.2v16.4l4.05-4.05 3.4 6.4 3.02-1.64-3.45-6.12 6.1-.7Z'
+      function arrowDrawing(fill, stroke) {
+        return (
+          '<path d="' +
+          pointerOutline +
+          '" fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.25" stroke-linejoin="round"/>'
+        )
+      }
       const drawing = {
-        select:
-          '<path d="m5 2 13 11-6 .5 3.2 6-2.8 1.5-3.1-6L5 19z" fill="currentColor" stroke-linejoin="round"/>',
-        direct: '<path d="m5 2 13 11-6 .5 3.2 6-2.8 1.5-3.1-6L5 19z" fill="none"/>',
+        select: arrowDrawing('#000', '#fff'),
+        direct: arrowDrawing('#fff', '#101012'),
         hand: '<path d="M6 11V6.5a1.2 1.2 0 0 1 2.4 0v3.7-6a1.3 1.3 0 0 1 2.6 0v5.5-6a1.3 1.3 0 0 1 2.6 0v6.1-4.2a1.3 1.3 0 0 1 2.6 0V13c0 4.2-1.3 6.5-5.3 6.5-2.6 0-4.1-1.4-5.6-3.8L2.7 11c-.6-1.4 1-2.4 2-1.2L6 11z"/>',
         eye: '<path d="M1.4 11S5.4 5.5 11 5.5s9.6 5.5 9.6 5.5-4.1 5.4-9.6 5.4S1.4 11 1.4 11Z"/><circle cx="11" cy="11" r="2.7" fill="currentColor" stroke="none"/>',
         lock: '<rect x="5" y="9.5" width="12" height="10" rx="1.3" fill="currentColor" stroke="none"/><path d="M7.5 9V6a3.5 3.5 0 0 1 7 0v3"/>',
@@ -2086,6 +2140,19 @@
           drawing[name] +
           '</svg>'
         )
+      }
+      function arrowCursor(name) {
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 22 22">' +
+          drawing[name] +
+          '</svg>'
+        return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 4 2, default'
+      }
+      const toolCursors = {
+        select: arrowCursor('select'),
+        direct: arrowCursor('direct'),
+        hand: 'grab',
+        zoom: 'zoom-in',
       }
       for (const placeholder of document.querySelectorAll('[data-icon]'))
         placeholder.outerHTML = icon(placeholder.dataset.icon)
@@ -2190,6 +2257,7 @@
         selectionSource = 'rows',
         openNodes = new Set()
       let isolation = [],
+        isolationViews = [],
         activePoint = null
       let undoStack = [],
         redoStack = [],
@@ -2227,6 +2295,17 @@
         const scope = isolation.at(-1),
           e = map.get(id)
         return !scope || e?.node.id === scope || e?.parents.some((p) => p.id === scope)
+      }
+      function scopeRows() {
+        const n = get(isolation.at(-1))
+        return n ? n.children || [n] : doc.root
+      }
+      function canIsolate(id) {
+        return !!id && canEdit(id) && !isolation.includes(id)
+      }
+      function isolateLabel(id) {
+        const type = get(id)?.type
+        return 'Isolate Selected ' + (type === 'group' ? 'Group' : type === 'layer' ? 'Layer' : 'Object')
       }
       function canEdit(id, map = indexed()) {
         const e = map.get(id)
@@ -2267,10 +2346,18 @@
         targetId = null
         if (focusId && map.has(focusId)) active = focusId
       }
+      function setTarget(id) {
+        if (!canEdit(id)) return
+        setArt(artForNode(id), id)
+        panelSelection = [id]
+        targetId = id
+        anchor = id
+      }
       function snapshot() {
         return {
           doc: copy(doc),
           isolation: [...isolation],
+          isolationViews: copy(isolationViews),
           activePoint: activePoint && { ...activePoint },
           tool,
           active,
@@ -2286,6 +2373,7 @@
         doc = copy(s.doc)
         doc.practice ||= {}
         isolation = s.isolation || []
+        isolationViews = isolation.map((_, i) => s.isolationViews?.[i] || { open: [...s.open], scroll: 0 })
         activePoint = s.activePoint || null
         tool = s.tool || 'select'
         active = s.active
@@ -2299,11 +2387,19 @@
       }
       function tidy() {
         const map = indexed()
-        isolation = isolation.filter((id) => map.has(id) && map.get(id).node.type === 'group')
+        const missing = isolation.findIndex(
+          (id, i) => !map.has(id) || (i > 0 && !map.get(id).parents.some((p) => p.id === isolation[i - 1])),
+        )
+        if (missing !== -1) {
+          if (isolationViews[missing]) openNodes = new Set(isolationViews[missing].open)
+          isolation = isolation.slice(0, missing)
+          isolationViews = isolationViews.slice(0, missing)
+        }
         if (!map.has(active) || !inScope(active, map)) active = isolation.at(-1) || doc.root[0].id
         panelSelection = panelSelection.filter((id) => map.has(id) && inScope(id, map))
         artSelection = artSelection.filter((id) => canEdit(id, map))
         if (!canEdit(targetId, map)) targetId = null
+        else setTarget(targetId)
         if (activePoint && (!artSelection.includes(activePoint.id) || !pointAtAddress() || tool !== 'direct'))
           activePoint = null
         for (const e of map.values())
@@ -2380,7 +2476,7 @@
       function availableItems(ids = actionIds()) {
         const map = indexed()
         return rootsOf(ids, map).filter(
-          (n) => canEdit(n.id, map) && !isolation.includes(n.id) && !blockInGroup(n),
+          (n) => canEdit(n.id, map) && (!n.children || !isolation.includes(n.id)) && !blockInGroup(n),
         )
       }
       function moveItems(ids, destId, where = 'inside') {
@@ -2899,7 +2995,7 @@
           intro:
             'The right tip slipped off its registration mark. Repair the fabric while preserving the printed design.',
           steps: [
-            'With Selection (V), double-click the pennant on the artboard to enter Isolation Mode. Switch to Direct Selection (A) and select the rightmost anchor on Pennant fabric.',
+            'Double-click the pennant with the black Selection arrow (V). Layers shows its lettering, trim, and fabric. With the white Direct Selection arrow (A), select the rightmost anchor on Pennant fabric.',
             'In Properties › Transform, set that anchor to X 496 px and Y 220 px. The tip should meet the registration mark.',
             'Leave both left anchors, the trim, and the SPARTANS lettering in place. Press Esc to exit Isolation Mode.',
           ],
@@ -3513,6 +3609,7 @@
             'col target',
           )
           target.dataset.action = 'target'
+          target.title = 'Select artwork and target the appearance of ' + n.name
           target.disabled = !canEdit(n.id, map)
           target.setAttribute('aria-pressed', String(targetId === n.id))
           const sq = button('Select artwork in ' + n.name, null, 'col square')
@@ -3526,11 +3623,19 @@
           if (n.children && (openNodes.has(n.id) || filtering))
             for (const child of n.children) append(child, depth + 1)
         }
-        for (const n of isolation.length ? [get(isolation.at(-1))] : doc.root) append(n, 0)
+        const roots = scopeRows()
+        for (const n of roots) append(n, 0)
+        if (!fragment.querySelector('[tabindex="0"]') && fragment.firstElementChild)
+          fragment.firstElementChild.tabIndex = 0
         area.replaceChildren(fragment)
         area.scrollTop = scroll
         $('empty').hidden = !!area.children.length
-        $('layerCount').textContent = doc.root.length + (doc.root.length === 1 ? ' Layer' : ' Layers')
+        $('empty').textContent =
+          !roots.length && isolation.length ? 'This container is empty' : 'No matching items'
+        $('layerCount').textContent = isolation.length
+          ? roots.length + (roots.length === 1 ? ' item' : ' items')
+          : doc.root.length + (doc.root.length === 1 ? ' Layer' : ' Layers')
+        $('search').placeholder = isolation.length ? 'Search isolated artwork' : 'Search All'
         $('filter').setAttribute('aria-pressed', String(typeFilter !== 'all'))
       }
       function setZoom(v) {
@@ -3553,7 +3658,7 @@
           zoom: 'Zoom',
         }[tool]
         for (const b of $all('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool))
-        $('artboard').style.cursor = tool === 'zoom' ? 'zoom-in' : tool === 'hand' ? 'grab' : 'default'
+        $('artboard').style.cursor = toolCursors[tool]
         const items = actionIds(),
           appearanceIds = targetId ? [targetId] : items,
           appearance = appearanceIds.map(get).filter(Boolean),
@@ -3652,6 +3757,7 @@
         project = key
         lastCanvasTap = null
         isolation = []
+        isolationViews = []
         activePoint = null
         undoStack = []
         redoStack = []
@@ -3726,44 +3832,52 @@
         $('recapDialog').showModal()
       }
 
-      function navigateScope(next, focusId) {
+      function navigateScope(next, focusId, scroll = 0) {
         isolation = next
         activePoint = null
         targetId = null
+        lastCanvasTap = null
         typeFilter = 'all'
         $('search').value = ''
         setArt(focusId ? [focusId] : [])
-        active = focusId || next.at(-1) || doc.root[0].id
-        for (const id of next) openNodes.add(id)
-        if (focusId) reveal(focusId)
+        active = focusId || scopeRows()[0]?.id || next.at(-1) || doc.root[0].id
+        anchor = active
         if (results[project].current && !grade().every(Boolean)) results[project].current = false
         render()
+        $('rows').scrollTop = scroll
         remember()
         $('pasteboard').focus({ preventScroll: true })
       }
       function enterIsolation(id) {
-        const n = get(id)
-        if (n?.type !== 'group' || !canEdit(id) || isolation.includes(id)) return
-        navigateScope([...isolation, id], null)
-        message('Isolating ' + n.name + '.')
+        if (!canIsolate(id)) return
+        const node = get(id)
+        isolationViews.push({ open: [...openNodes], scroll: $('rows').scrollTop })
+        navigateScope([...isolation, id], node.children ? null : id)
+        message('Isolating ' + node.name + '.')
       }
-      function exitIsolation(length = isolation.length - 1) {
+      function exitIsolation(level = 0) {
         if (!isolation.length) return
-        const leaving = isolation[Math.max(length, 0)]
-        navigateScope(isolation.slice(0, Math.max(length, 0)), leaving)
+        const leaving = isolation[level],
+          view = isolationViews[level]
+        if (view) openNodes = new Set(view.open)
+        isolationViews = isolationViews.slice(0, level)
+        navigateScope(isolation.slice(0, level), leaving, view?.scroll || 0)
         message(isolation.length ? 'Isolating ' + get(isolation.at(-1)).name + '.' : 'Exited Isolation Mode.')
       }
       function scopeBar() {
-        const bar = $('isolationBar')
-        bar.hidden = !isolation.length
+        const bar = $('isolationBar'),
+          scope = get(isolation.at(-1))
+        bar.hidden = !scope
+        $('layerIsolation').hidden = !scope
         bar.replaceChildren()
-        if (!isolation.length) return
+        if (!scope) return
+        $('isolatedName').textContent = scope.name
         const back = element('button', '', '←')
         back.setAttribute('aria-label', 'Exit one isolation level')
-        back.title = 'Exit one isolation level (Esc)'
-        back.onclick = () => exitIsolation()
+        back.title = 'Exit one isolation level'
+        back.onclick = () => exitIsolation(isolation.length - 1)
         const all = element('button', '', 'Artboard 1')
-        all.onclick = () => exitIsolation(0)
+        all.onclick = () => exitIsolation()
         bar.append(back, all)
         isolation.forEach((id, i) => {
           bar.append(element('span', '', '›'))
@@ -3775,13 +3889,17 @@
           bar.append(part)
         })
       }
+      $('leaveLayerIsolation').onclick = () => exitIsolation()
       function appearanceNodes() {
         return rootsOf(targetId ? [targetId] : actionIds())
       }
       function transformNodes() {
         const items = appearanceNodes()
         return items.length &&
-          items.every((n) => canEdit(n.id) && !blockInGroup(n) && !isolation.includes(n.id) && bounds(n))
+          items.every(
+            (n) =>
+              canEdit(n.id) && !blockInGroup(n) && (!n.children || !isolation.includes(n.id)) && bounds(n),
+          )
           ? items
           : []
       }
@@ -3949,12 +4067,12 @@
       $('propClip').onclick = () => clipAction()
       $('propRelease').onclick = releaseCompound
       function objectCommands() {
-        const group = availableItems(),
-          isolate = group.length === 1 && group[0].type === 'group'
+        const ids = targetId ? [targetId] : actionIds(),
+          id = ids.length === 1 ? ids[0] : null
         return [
           ['Group', groupItems, !$('groupTool').disabled],
           ['Ungroup', ungroup, !$('ungroupTool').disabled],
-          ['Isolate Selected Group', () => enterIsolation(group[0].id), isolate],
+          [isolateLabel(id), () => enterIsolation(id), canIsolate(id)],
           ['Compound Path ›', compoundMenu],
         ]
       }
@@ -4210,10 +4328,11 @@
         $('moveDialog').close()
         if (!moveItems(moveIds, id)) message('The selected items are already there or cannot be moved.')
       }
-      function artForNode(id) {
-        const n = get(id)
-        if (!n || !canEdit(id)) return []
-        if (n.type === 'layer') return n.children.flatMap((ch) => artForNode(ch.id))
+      function artForNode(id, map = indexed()) {
+        const n = map.get(id)?.node
+        if (!n || !canEdit(id, map)) return []
+        if (n.type === 'layer' || (n.children && leaves(n).some((leaf) => !canEdit(leaf.id, map))))
+          return n.children.flatMap((ch) => artForNode(ch.id, map))
         return [id]
       }
       function pickArtworkColumn(id, e) {
@@ -4249,11 +4368,7 @@
           ['Rename “' + (n?.name || 'item') + '”…', () => renameItem(id, false), !!n && canEdit(id)],
           ['Group', groupItems, !$('groupTool').disabled],
           ['Ungroup', ungroup, !$('ungroupTool').disabled],
-          [
-            'Isolate Selected Group',
-            () => enterIsolation(id),
-            n?.type === 'group' && canEdit(id) && !isolation.includes(id),
-          ],
+          [isolateLabel(id), () => enterIsolation(id), canIsolate(id)],
           ['Bring to Front', () => arrange(true), enabled],
           ['Send to Back', () => arrange(false), enabled],
           ['Move to Layer…', () => moveDialog(), enabled],
@@ -4289,11 +4404,10 @@
         if (!row || e.target.closest('input')) return
         e.preventDefault()
         const id = row.dataset.id
-        if (!actionIds().includes(id)) {
-          setPanel([id])
-          active = id
-          render()
-        }
+        if (!actionIds().includes(id) || (targetId && targetId !== id)) setPanel([id])
+        active = id
+        anchor = id
+        render()
         menuAt(layerCommands(), rowOf(id), [e.clientX, e.clientY])
       }
       function selectionMenu(el) {
@@ -4519,11 +4633,10 @@
           return
         }
         if (action === 'target') {
-          activePoint = null
-          targetId = id
-          active = id
+          setTarget(id)
           if (project === 'poster' && id === 'watermark') doc.practice.targetedWatermark = true
           render()
+          rowOf(id)?.querySelector('.target')?.focus({ preventScroll: true })
           remember()
           return
         }
@@ -4568,6 +4681,13 @@
       $('groupTool').onclick = groupItems
       $('ungroupTool').onclick = ungroup
       $('search').oninput = renderRows
+      $('search').addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isolation.length) {
+          e.preventDefault()
+          e.stopPropagation()
+          exitIsolation()
+        }
+      })
       $('multi').onclick = () => {
         multi = !multi
         render()
@@ -4582,6 +4702,7 @@
         edit('Restored project starter.', () => {
           doc = starter(project)
           isolation = []
+          isolationViews = []
           activePoint = null
           lastCanvasTap = null
           active = projectStart[project][0]
@@ -4720,6 +4841,7 @@
         if (!hit) return null
         const entry = lookup(hit.dataset.art)
         if (!entry || !canEdit(entry.node.id)) return null
+        if (isolation.at(-1) === entry.node.id) return entry.node.id
         const boundary = isolation.at(-1) || entry.layer.id,
           at = entry.parents.findIndex((p) => p.id === boundary)
         const group = tool === 'select' && entry.parents.slice(at + 1).find((p) => p.type === 'group')
@@ -4796,7 +4918,7 @@
             now - lastCanvasTap.time < 450 &&
             Math.hypot(e.clientX - lastCanvasTap.x, e.clientY - lastCanvasTap.y) < 8
         lastCanvasTap = null
-        if (double && (get(id)?.type === 'group' || (!id && isolation.length))) {
+        if (double && (canIsolate(id) || (!id && isolation.length))) {
           if (id) enterIsolation(id)
           else exitIsolation()
           e.preventDefault()
@@ -4907,9 +5029,7 @@
         }
         if (cmd && k === 'a') {
           e.preventDefault()
-          setArt(
-            (isolation.length ? get(isolation.at(-1)).children : doc.root).flatMap((n) => artForNode(n.id)),
-          )
+          setArt(scopeRows().flatMap((n) => artForNode(n.id)))
           render()
           return
         }

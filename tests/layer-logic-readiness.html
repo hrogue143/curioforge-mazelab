@@ -548,7 +548,7 @@ async function checkIllustratorSticker(){
  click('#check');assert(read('results.sticker.current'),'Completed sticker did not pass.');
  aiClick('stripes');click('[data-foot=collect]');assert(find('#exportItems svg clipPath')&&find('#exportItems button').textContent==='Export SVG','Export lost the clipping path.');click('#assetsDialog [data-close]');
  aiClick('stickerTitle','.square');aiClick('stripes','.target');change('#targetOpacity',40,['change']);
- assert(read("get('stripes').opacity===40&&get('stickerTitle').opacity===100&&artSelection[0]==='stickerTitle'"),'Targeting appearance changed the selected mark.');click('#undo');
+ assert(read("get('stripes').opacity===40&&get('stickerTitle').opacity===100&&artSelection.join()==='stripes'&&panelSelection.join()==='stripes'"),'Targeting the clip group did not select it and preserve the separate mark.');click('#undo');
  aiClick('stripes');click('[data-foot=clip]');assert(!read('grade()[0]'),'Releasing the mask still passed.');click('#undo');assert(read('grade()[0]'),'Undo did not restore the clip.');
  aiClick('proofLayer');click('#optionsButton');click('#optTemplate');click('#optionsForm [type=submit]');
  assert(read("get('proofLayer').locked&&!get('proofLayer').print&&get('proofLayer').dim&&get('proofLayer').visible"),'Template defaults failed.');
@@ -573,7 +573,7 @@ async function checkIllustratorPoster(){
  click('#undo');aiClick('posterHeadline','.square');aiClick('watermark','.target');
  assert(find('#propType').textContent==='Group'&&find('#targetName').textContent==='Watermark','Properties did not identify the targeted group.');
  change('#targetOpacity',30);click('#check');
- assert(read("results.poster.current&&artSelection[0]==='posterHeadline'&&get('posterHeadline').opacity===100"),'Targeting the group faded the headline or lost the selection.');
+ assert(read("results.poster.current&&artSelection.join()==='watermark'&&panelSelection.join()==='watermark'&&get('posterHeadline').opacity===100"),'Targeting the group failed to select it or faded the headline.');
  assert(find('#artboard [data-art="watermark"]').getAttribute('opacity')==='0.3'&&find('#artboard [data-art="posterWaterHelmet"]').getAttribute('opacity')==='1','Rendered watermark opacity was applied to the wrong element.');
  aiClick('posterLayer','.target');change('#targetOpacity',50);assert(!read('grade().every(Boolean)'),'A faded headline passed.');click('#undo');click('#check');click('#check');
  assert(find('#project').value==='pennant','Next project did not open the pennant.');
@@ -628,6 +628,78 @@ async function checkIllustratorKeyTag(){
  click('#assetsDialog [data-close]');click('#check');assert(read('results.keytag.current'),'A correctly proofed and exported key tag failed.');
  const compound=read("get('tagGroup').children.find(n=>n.type==='compound').id");aiClick(compound);click('#propRelease');assert(!read('grade()[2]'),'A stale export passed after releasing the compound path.');
  click('#undo');assert(read('grade().every(Boolean)'),'Undo did not restore the exported result.');
+}
+
+async function checkIsolationAndTargetSelection(){
+ await loadStudio('#project=keytag',illustratorSource);
+ const rowIds=()=>[...find('#rows').children].map(r=>r.dataset.id);
+ aiClick('tagProofLayer','.twist');
+ const fullTree=rowIds();
+ aiClick('tagPunch','.square');aiClick('tagGroup','.target');
+ assert(aiRow('tagGroup').getAttribute('aria-selected')==='true'&&find('.target',aiRow('tagGroup')).getAttribute('aria-pressed')==='true','The targeted group row was not selected.');
+ assert(read("targetId==='tagGroup'&&artSelection.join()==='tagGroup'&&panelSelection.join()==='tagGroup'"),'The target did not replace the old artwork selection.');
+ aiClick('tagPunch','.lock');aiClick('tagLayer','.target');
+ equalSequence(read('artSelection'),['tagLettering','tagBody'],'A targeted layer selected locked artwork or missed an editable object.');
+ assert(aiRow('tagLayer').getAttribute('aria-selected')==='true'&&find('.square',aiRow('tagLayer')).dataset.selection==='partial','A partly selectable layer lost its highlight or selection indicator.');
+ change('#targetOpacity',65);
+ assert(read("get('tagLayer').opacity===65&&get('tagGroup').opacity===100&&get('tagBody').opacity===100"),'The layer appearance was also applied to its children.');
+ click('#undo');aiClick('tagPunch','.lock');
+ aiMenu('tagGroup','Isolate Selected Group');
+ equalSequence(rowIds(),['tagLettering','tagPunch','tagBody'],'Group isolation should show exactly its contents.');
+ assert(rowIds().every(id=>aiRow(id).getAttribute('aria-level')==='1')&&find('#layerCount').textContent==='3 items','Isolated group rows did not start at the panel root.');
+ aiMenu('tagPunch','Isolate Selected Object');equalSequence(rowIds(),['tagPunch'],'Individual artwork was not isolated.');
+ aiKey('a',{ctrlKey:true});aiKey('ArrowRight');
+ assert(read("get('tagPunch').x===1&&get('tagBody').x===0&&artSelection.join()==='tagPunch'"),'Select All or movement escaped the isolated path.');
+ click('#isolationBar [aria-label="Exit one isolation level"]');
+ equalSequence(rowIds(),['tagLettering','tagPunch','tagBody'],'Stepping back lost the enclosing group.');
+ aiMenu('tagPunch','Isolate Selected Object');change('#search','Proof');
+ assert(!rowIds().length,'Searching in isolation exposed outside artwork.');aiKey('Escape');
+ equalSequence(rowIds(),fullTree,'Esc did not restore the entire project and prior disclosure states.');
+ aiMenu('tagLayer','Isolate Selected Layer');
+ assert(!rowIds().includes('tagProofLayer')&&!rowIds().includes('tagLayer')&&rowIds().includes('tagGroup'),'Layer isolation exposed neighboring layers.');
+ aiMenu('tagGroup','Isolate Selected Group');click('#leaveLayerIsolation');
+ equalSequence(rowIds(),fullTree,'Exit isolation did not restore the document.');
+ aiMenu('tagPunch','Isolate Selected Object');click('[data-foot=trash]');
+ assert(find('#layerIsolation').hidden&&!rowIds().includes('tagPunch'),'Deleting an isolated object left a stale scope.');
+ click('#undo');equalSequence(rowIds(),['tagPunch'],'Undo did not open the restored object in isolation.');click('#leaveLayerIsolation');
+ for(const [tool,color] of [['select','rgb(0, 0, 0)'],['direct','rgb(255, 255, 255)']]){
+  click('[data-tool="'+tool+'"]');
+  assert(app().getComputedStyle(find('[data-tool="'+tool+'"] path')).fill===color,'Incorrect toolbar pointer fill for '+tool);
+  const cursor=app().getComputedStyle(find('#artboard')).cursor;
+  assert(cursor.includes('data:image/svg+xml')&&decodeURIComponent(cursor).includes(tool==='select'?'fill="#000"':'fill="#fff"'),'The artboard cursor did not follow the selected arrow.');
+ }
+}
+
+async function checkPhotoshopHeader(){
+ const original=studio.style.cssText;
+ try{
+  studio.style.width='1366px';studio.style.height='768px';
+  await loadStudio('#path=layer-basics');
+  const header=find('header.workspace-header'),nav=find('#practiceUtilities',header),toggle=find('#practiceOptions',header);
+  const commands=['openLearningPaths','openSaveResume','openRecap','reset','openSets','helpOpen'];
+  for(const id of commands){
+   const button=find('#'+id,nav);
+   assert(documentInStudio().querySelectorAll('#'+id).length===1&&button.getBoundingClientRect().height>0,'Missing desktop header control '+id);
+  }
+  assert(find('a[data-illustrator]',header)&&header.getBoundingClientRect().bottom<=find('.workspace-options').getBoundingClientRect().top+1,'Header overlaps the tool options.');
+  assert(find('#check').closest('.brief-panel')&&find('#showTarget').closest('.brief-panel'),'Project actions moved away from the brief.');
+  for(const [opener,dialog,closer] of [['helpOpen','playGuide','[aria-label="Close How to Play"]'],['openRecap','recapDialog','#closeRecap'],['openSaveResume','saveResumeDialog','#closeSaveResume'],['openSets','practiceBuilder','#closeSets'],['openLearningPaths','learningPathDialog','#closeLearningPaths']]){
+   click('#'+opener,nav);assert(find('#'+dialog).open,'The header did not open '+dialog);
+   click(closer);
+  }
+  for(const w of [1201,1200,1100,844,390,320]){
+   studio.style.width=w+'px';
+   await until(()=>app().innerWidth===w,'Header width failed to update.');
+   assert(documentInStudio().documentElement.scrollWidth<=w+1,'Workspace header clips controls at '+w+' px.');
+  }
+  studio.style.width='390px';studio.style.height='844px';
+  await until(()=>app().innerWidth===390&&toggle.getBoundingClientRect().width>0,'The compact header did not appear.');
+  assert(!nav.getBoundingClientRect().height,'The mobile menu started open.');click('#practiceOptions');
+  assert(toggle.getAttribute('aria-expanded')==='true'&&commands.every(id=>find('#'+id,nav).getBoundingClientRect().height>=30),'The compact menu hides a workspace control.');
+  aiKey('Escape',{},toggle);assert(!nav.getBoundingClientRect().height&&documentInStudio().activeElement===toggle,'Esc did not dismiss the workspace menu.');
+  click('#practiceOptions');click('#openRecap');assert(find('#recapDialog').open&&!nav.getBoundingClientRect().height,'Opening a dialog left the compact menu open.');
+  click('#closeRecap');await until(()=>documentInStudio().activeElement===toggle,'Focus did not return to the header.');
+ }finally{studio.style.cssText=original}
 }
 
 async function checkPhotoshopSave(){
@@ -717,6 +789,8 @@ async function runChecks() {
       ['Illustrator poster, group targeting and independent headline',checkIllustratorPoster],
       ['Illustrator pennant, isolation and single-anchor transforms',checkIllustratorPennant],
       ['Illustrator key tag, compound paths and transparent SVG export',checkIllustratorKeyTag],
+      ['Illustrator isolation, target selection and pointer tools',checkIsolationAndTargetSelection],
+      ['Photoshop workspace controls in the responsive header',checkPhotoshopHeader],
       ['Photoshop workspace layout and mask alignment across screen sizes',checkWorkspaceLayout],
       ['Photoshop save, reopen and redo-only pixels',checkPhotoshopSave],
       ['Original challenges, path catalog and chooser', checkCatalog],
