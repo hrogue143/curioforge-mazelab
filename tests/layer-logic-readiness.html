@@ -7,7 +7,7 @@ button{font:inherit;padding:.35rem .85rem}li{padding:.2rem 0}li[data-result=fail
 iframe{width:100%;height:45rem;border:1px solid #777}code{overflow-wrap:anywhere}
 </style>
 <h1>Layer Logic curriculum readiness checks</h1>
-<p>From the repository root, run <code>python3 -m http.server 8000</code> and open <code>/tests/layer-logic-readiness.html</code>. The checks run the Photoshop app with temporary practice data in this tab.</p>
+<p>From the repository root, run <code>python3 -m http.server 8000</code> and open <code>/tests/layer-logic-readiness.html</code>. The checks run the Photoshop and Illustrator editions with temporary practice data in this tab.</p>
 <button id="run" type="button">Run checks</button> <output id="status" aria-live="polite"></output>
 <ol id="results"></ol>
 <iframe id="studio" title="Workspace under test"></iframe>
@@ -585,6 +585,39 @@ async function checkPhotoshopSave(){
  click('#historyRedo');assert(read('artworkCanvas.toDataURL()')===painted,'Redo-only raster pixels were lost.');
 }
 
+async function checkWorkspaceLayout(){
+ const original=studio.style.cssText;
+ const rect=selector=>find(selector).getBoundingClientRect();
+ const maskAligned=()=>{
+  const image=rect('#psArtwork'),mask=rect('#maskChannelOverlay');
+  return image.width>180 && ['left','top','width','height'].every(k=>Math.abs(image[k]-mask[k])<1);
+ };
+ try{
+  studio.style.width='1366px';
+  studio.style.height='768px';
+  await loadStudio('#path=production-repairs');
+  chooseProject('rescue-the-exhibit-window');
+  assert(rect('.project-rail').right<=rect('#artTools').left+1,'The project brief overlaps the desktop tools.');
+  assert(rect('#psArtwork').right<rect('.inspector-dock').left,'The image overlaps the panel dock.');
+  assert(rect('#transformProperties').bottom<=rect('.layer-panel-heading').top+1,'Properties overlaps the Layers tabs.');
+  assert(find('#check').closest('.brief-panel')&&find('#showTarget').closest('.brief-panel'),'Checking and comparing must be available at the brief.');
+  const name=find('#title').textContent,art=read('artworkCanvas.toDataURL()');
+  click('#showTarget');assert(find('#targetDialog').open,'Target comparison failed to open from the brief.');click('#closeTarget');
+  mouse(find('.maskthumb',row('Field image')),'click',{altKey:true});
+  await until(maskAligned,'The grayscale mask did not align with the artwork on desktop.');
+  for(const [w,h] of [[390,844],[844,390]]){
+   studio.style.width=w+'px';studio.style.height=h+'px';
+   await until(()=>app().innerWidth===w&&maskAligned(),'The mask moved out of register when the workspace resized.');
+   assert(documentInStudio().documentElement.scrollWidth<=w+1,'The workspace overflows horizontally.');
+  }
+  studio.style.width='390px';studio.style.height='844px';
+  await until(()=>app().innerWidth===390,'Unable to open the compact workspace.');
+  click('#practiceOptions');assert(rect('#openRecap').height>0,'Compact practice controls could not be opened.');
+  click('#openRecap');assert(find('#recapDialog').open,'Session recap failed from the compact controls.');click('#closeRecap');
+  assert(find('#title').textContent===name&&read('artworkCanvas.toDataURL()')===art,'Resizing or opening a panel altered the project.');
+ }finally{studio.style.cssText=original}
+}
+
 let instrumentedSource,illustratorSource;
 async function runChecks() {
   run.disabled = true;
@@ -606,6 +639,7 @@ async function runChecks() {
     for (const [label, test] of [
       ['Illustrator sandwich, panel commands and saved selections',checkIllustratorSandwich],
       ['Illustrator clipping, Layer Options and export',checkIllustratorSticker],
+      ['Photoshop workspace layout and mask alignment across screen sizes',checkWorkspaceLayout],
       ['Photoshop save, reopen and redo-only pixels',checkPhotoshopSave],
       ['Original challenges, path catalog and chooser', checkCatalog],
       ['Assignment precedence and shuffled mixed practice', checkModes],
