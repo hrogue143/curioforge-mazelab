@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layer Logic · CurioForge</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layer Logic · CurioForge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
 
@@ -30,6 +30,9 @@ body{background:#242424;color:#eee;font-family:"Segoe UI",Arial,sans-serif}heade
 .layer-link-mark svg{width:100%;height:100%;display:block}
 figure canvas{touch-action:pan-y}
 figure canvas.can-move{touch-action:none;cursor:move}
+figure canvas.can-brush{touch-action:none}
+.row button.maskthumb{padding:0;overflow:hidden;background:#080808}
+.maskthumb canvas{display:block;width:100%;height:100%}
 #linkLayers[aria-pressed=true]{background:#425b79}
 
 .game-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);border-bottom:1px solid #404247}
@@ -101,8 +104,83 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
  .recap-heading,.recap-content,.recap-content caption,.recap-note,#recapDetails{position:static;color:black;background:white}
  .print-title{display:block;margin:8px 0}.recap-content tr{break-inside:avoid}
 }
-</style>
-<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+
+.studio{grid-template-columns:52px minmax(0,1.75fr) minmax(295px,1fr)}
+#artTools{display:flex;flex-direction:column;min-width:0;background:#3c3c3c;border-right:1px solid #181818;color:#eee;padding:7px 0}
+.art-tool-stack{position:sticky;top:7px;flex:1;min-height:157px;max-height:min(55vh,490px);display:flex;align-items:center;flex-direction:column;gap:3px}
+#artTools button{border-radius:3px;color:#e3e3e3;min-height:0}
+.art-tool{display:grid;place-items:center;position:relative;width:38px;height:33px;padding:4px;background:transparent;border:1px solid transparent}
+.art-tool svg{width:22px;height:22px;display:block}
+.art-tool:hover,#artTools .ink-mini:hover{background-color:#505050}
+.art-tool[aria-pressed=true]{background:#262626;border-color:#1d1d1d;box-shadow:0 1px 0 #595959}
+.ink-stack{position:relative;flex:none;width:46px;height:62px;border-top:1px solid #575757;margin-top:auto}
+#artTools .ink-swatch{position:absolute;width:25px;height:25px;padding:0;border:1px solid #ececec;border-radius:0;box-shadow:0 0 0 1px #161616,inset 0 0 0 1px #737373}
+#foregroundSwatch{left:4px;top:21px;background:#000;z-index:2}
+#backgroundSwatch{left:18px;top:35px;background:#fff;z-index:1}
+#artTools .ink-mini{position:absolute;width:19px;height:19px;display:grid;place-items:center;background:transparent;border:0;padding:1px;z-index:3}
+.ink-mini svg{width:16px;height:16px;display:block}
+#swapInks{top:0;right:1px}#defaultInks{top:0;left:1px}
+#artTools button:focus-visible{z-index:4;outline:2px solid #99d5ff;outline-offset:1px}
+.artwork-heading{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#brushOptions:not([hidden]){grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:7px;margin-top:1px;border-top:1px solid #5d5d5d;font-size:12px}
+#brushOptions label,#brushReading{white-space:nowrap}
+#brushOptions input{accent-color:#afd6fd;width:clamp(54px,8vw,100px);margin:0;cursor:pointer}
+#brushReading{min-width:5ch;font-variant-numeric:tabular-nums}
+#inkEffect{font-weight:400;color:#e4e4e4}
+figure canvas.can-brush{cursor:crosshair}
+figure.tracks-brush canvas.can-brush{cursor:none}
+figure:not(:has(canvas.can-brush))>#maskBrushCursor{display:none}
+#maskBrushCursor{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #111}
+#inkPicker{box-sizing:border-box;width:min(290px,92vw);padding:14px;border-radius:6px;border:1px solid #777;background:#393939;color:#eee;box-shadow:0 10px 32px #151515a0}
+#inkPicker::backdrop{background:#0006}
+.ink-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.ink-heading h2{margin:0;font-size:17px}
+#closeInkPicker{font-size:13px;padding:4px 8px}
+.ink-choices{display:flex;gap:8px}
+.ink-choices button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px}
+.ink-choices button[aria-pressed=true]{border-color:#a9d5ff;background:#3e5367}
+.ink-chip{width:17px;height:17px;border:1px solid #b6b6b6}
+@media(max-width:720px){
+ .studio{grid-template-columns:52px minmax(0,1fr)}
+ .studio>.panel{grid-column:1/-1}
+ .art-tool-stack{position:static;max-height:none}
+ .artwork-heading{padding:8px;font-size:12px}
+ #brushOptions{gap:6px}
+}
+
+#practiceBuilder{width:min(590px,94vw);max-height:88vh;max-height:88dvh;padding:0;border:1px solid #687481;border-radius:8px;background:#2c3035;color:#f2f5f7;overflow:auto}
+#practiceBuilder::backdrop{background:#000a}
+.set-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#282c31;border-bottom:1px solid #505965}.set-header h2{font-size:21px;margin:0}
+.set-content{padding:16px}.set-content label{display:block;font-weight:600;margin-bottom:4px}.set-content input,.set-content select{display:block;min-width:0;width:100%;margin:0;padding:7px;color:#fff;border:1px solid #737981;border-radius:4px;background:#26292d;font:inherit}.set-content p{margin:4px 0 8px}.set-content .add-to-set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.set-content .set-field{margin-bottom:16px}.set-items{padding-left:30px;margin:8px 0 16px}.set-items li{padding:5px 0;border-bottom:1px solid #51575e}.set-item{display:flex;gap:8px;align-items:center;justify-content:space-between}.set-item span{min-width:0;overflow-wrap:anywhere}.set-item div{display:flex;gap:3px;flex-shrink:0}.set-item button{min-width:30px;font:600 17px/1 system-ui}.set-actions,.session-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.set-content [hidden],#assignedSet[hidden]{display:none}.set-content .set-feedback{font-size:14px;color:#d5e6fb}
+#assignedSet{margin:4px 0 12px;padding:8px 12px;border-left:3px solid #91bce2;background:#353d45;overflow-wrap:anywhere}#assignedSet strong{margin-right:8px}#assignedSet button{font-size:13px;padding:4px 8px}.session-navigation .picker select{max-width:min(95%,36em)}
+@media(max-width:520px){.set-content{padding:12px}.set-item{gap:4px}.session-navigation .picker{width:100%}}
+@media print{#recapSetName{color:black}}
+
+#roundSelect,#setChoice,#retrySkill{color-scheme:dark}
+</style></head><body>
+<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><div class="session-buttons"><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div></div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
+ <div class="art-tool-stack">
+  <button type="button" id="moveTool" class="art-tool" aria-label="Move tool" title="Move tool (V)" aria-keyshortcuts="V" aria-pressed="true">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2.5v14.8l4.1-4.2 3.1 5.9 2.5-1.4-3.2-5.7 5.7-.4z"/><path d="M17.3 3v8.1M13.3 7.1h8.1m-6-2.3L17.3 3l1.9 1.8m0 4.4-1.9 1.9-1.9-1.9M15 5.4l-1.7 1.7L15 8.8m4.7-3.4 1.7 1.7-1.7 1.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15"/></svg>
+  </button>
+  <button type="button" id="brushTool" class="art-tool" aria-label="Brush tool" title="Brush tool (B)" aria-keyshortcuts="B" aria-pressed="false" aria-controls="brushOptions" tabindex="-1">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M20.7 2.3c1.2-.9 2.1.1 1.2 1.4L12 16l-3.7-3.4z"/><path d="M8.6 14.4c-2.3-.5-3.9.6-4.3 3-.3 1.8-1.3 2.9-3.2 3.4 3.3 1.4 7.5.6 9.2-1.7.9-1.4.6-3.7-1.7-4.7z"/></g></svg>
+  </button>
+  <div class="ink-stack">
+   <button type="button" id="foregroundSwatch" class="ink-swatch" title="Foreground color: black" aria-label="Foreground color: black" aria-haspopup="dialog" aria-controls="inkPicker" tabindex="-1"></button>
+   <button type="button" id="backgroundSwatch" class="ink-swatch" title="Background color: white" aria-label="Background color: white" aria-haspopup="dialog" aria-controls="inkPicker" tabindex="-1"></button>
+   <button type="button" id="swapInks" class="ink-mini" title="Swap foreground and background colors (X)" aria-label="Swap foreground and background colors" aria-keyshortcuts="X" tabindex="-1">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5.5h5.3a5 5 0 0 1 5 5v4M5.4 2.7 2.5 5.5l2.9 2.8m4.5 3.6 2.9 2.8 2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   </button>
+   <button type="button" id="defaultInks" class="ink-mini" title="Default black and white colors (D)" aria-label="Restore default black and white colors" aria-keyshortcuts="D" tabindex="-1">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="white" stroke="#171717" d="M7.5 7.5h8v8h-8z"/><path fill="black" stroke="#ddd" d="M2.5 2.5h8v8h-8z"/></svg>
+   </button>
+  </div>
+ </div>
+</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button><div id="brushOptions" role="group" aria-label="Brush options" hidden>
+ <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
+ <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
+</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -111,11 +189,30 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 </div>
 <label class="percent-control">Fill<span class="percent-field"><input id="layer-fill" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer fill percentage"><span aria-hidden="true">%</span></span></label>
 </div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button id="addAdjustment" type="button" title="Create new adjustment layer" aria-label="Create new adjustment layer" aria-haspopup="true" aria-controls="adjustMenu" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="adjustMenu" hidden><button type="button" id="chooseBrightness">Brightness/Contrast…</button></div><div id="menu" hidden><button id="editAdjustment">Edit adjustment…</button><button id="rename">Rename…</button><button id="removeMask">Delete layer mask</button><button id="clipAction">Create clipping mask</button><button id="ungroup">Ungroup layers</button></div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main>
+<dialog id="inkPicker" aria-labelledby="inkPickerTitle">
+ <div class="ink-heading"><h2 id="inkPickerTitle">Foreground color</h2><button type="button" id="closeInkPicker">Close</button></div>
+ <div class="ink-choices">
+  <button type="button" data-ink="black" aria-pressed="true"><span aria-hidden="true" class="ink-chip" style="background:black"></span>Black</button>
+  <button type="button" data-ink="white" aria-pressed="false"><span aria-hidden="true" class="ink-chip" style="background:white"></span>White</button>
+ </div>
+</dialog>
+<dialog id="practiceBuilder" aria-labelledby="builderTitle">
+ <div class="set-header"><h2 id="builderTitle">Teacher practice sets</h2><button type="button" id="closeSets">Close</button></div>
+ <div class="set-content">
+  <div class="set-field"><label for="setName">Set name</label><input id="setName" maxlength="70" placeholder="e.g. Mask essentials"></div>
+  <label for="setChoice">Choose a challenge</label><div class="add-to-set"><select id="setChoice"></select><button type="button" id="addSetItem">Add</button></div>
+  <p id="emptySet">Add challenges in the order students should play them.</p>
+  <ol id="setItems" class="set-items" aria-label="Challenges in assignment order"></ol>
+  <div class="set-actions"><button type="button" class="primary" id="copySet">Copy student link</button><button type="button" id="playSet">Open set</button></div>
+  <p class="set-feedback" id="setStatus" role="status"></p>
+  <div id="manualSetLink" hidden><label for="setLinkText">Student link</label><input id="setLinkText" readonly></div>
+ </div>
+</dialog>
 <dialog id="recapDialog" aria-labelledby="recapTitle">
  <div class="recap-heading"><h2 id="recapTitle">Session recap</h2><button type="button" id="closeRecap" autofocus>Close</button></div>
  <div class="recap-content">
   <div class="print-title">CurioForge Layer Logic</div>
-  <p id="recapSummary"></p><p id="recapDetails"></p>
+  <p id="recapSetName" hidden></p><p id="recapSummary"></p><p id="recapDetails"></p>
   <section id="recapBreakdown" aria-label="Results by skill">
    <table><caption>Challenges by main skill</caption><thead><tr><th scope="col">Skill</th><th scope="col">First try</th><th scope="col">After practice</th><th scope="col">In progress</th><th scope="col">Checks</th></tr></thead><tbody id="recapSkills"></tbody></table>
    <p class="recap-note">First try and after practice count completed challenges. Each challenge appears under its main skill.</p>
@@ -205,6 +302,8 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
    <dl>
     <dt>Clip a layer</dt><dd>Hold Alt (Option on Mac) over the boundary between two artwork rows. Click when the clipping cursor appears. Repeat to release. The right-click menu also offers this action.</dd>
     <dt>Brightness/Contrast</dt><dd>Select a layer and click the half-filled circle at the bottom of the panel. Choose Brightness/Contrast, adjust the preview, and click Create layer. Double-click the new layer’s adjustment thumbnail to edit it later. Clip it to restrict the effect to one layer. An active canvas selection becomes its mask. To replace a wrong mask, delete its thumbnail, choose Reselect diagonal area in a masking challenge, then add the mask again.</dd>
+    <dt>Paint a mask</dt><dd>Click the mask thumbnail and choose the Brush tool (<kbd>B</kbd>) on the left. Drag on the artwork with black to hide the layer or white to reveal it. Change the brush size above the canvas, or press <kbd>[</kbd> for smaller and <kbd>]</kbd> for larger. Choose Move (<kbd>V</kbd>) to return to moving artwork.</dd>
+    <dt>Foreground and background</dt><dd>The front square holds the foreground color used by the brush. Click either square to choose black or white. Use the curved arrow (<kbd>X</kbd>) to swap them. Click the miniature swatches (<kbd>D</kbd>) to restore a black foreground and white background.</dd>
     <dt>Add a layer mask</dt><dd>Select a layer and click the rectangle-with-circle icon. A canvas selection becomes the visible area of the mask. With no canvas selection, the new mask is white and reveals the whole layer.</dd>
     <dt>Delete</dt><dd>Select the mask thumbnail and click the trash can to delete just the mask. Select the artwork thumbnail or layer row to delete the layer.</dd>
    </dl>
@@ -214,6 +313,7 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
     <dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> on Mac.</dd>
     <dt>Compare your artwork</dt><dd>Click Show Target above the canvas for a side-by-side view of your work and the finished artwork. Choose Back to editing to continue.</dd>
     <dt>Fix the File</dt><dd>Compare the damaged file with Show Target and decide what to repair. After your first unsuccessful check, choose Diagnostic hint if you want a clue.</dd>
+    <dt>Teacher practice sets</dt><dd>Name a set, add challenges, and arrange them with the arrow buttons. Copy student link shares that order and opens a recap for the assignment. Open set lets you try it in this browser.</dd>
     <dt>Session recap</dt><dd>See results by skill, print an exit ticket, or retry challenges that needed another check. Starting focused practice opens fresh copies of those challenges. Use New session for a fresh set of results.</dd>
     <dt>Choose a challenge</dt><dd>Use the Challenge menu to jump into a project. Reset round restores its starting artwork.</dd>
    </dl>
@@ -221,6 +321,142 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 </dialog>
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
+
+// Foreground is always the ink used to paint; the rear swatch holds the spare color.
+const maskBrushTools = {tool:'move', foreground:'black', background:'white', size:40};
+const inkPicker = $('inkPicker');
+let editingInk = 'foreground';
+
+function syncArtTools(){
+ const brushing = maskBrushTools.tool === 'brush';
+ $('moveTool').setAttribute('aria-pressed',String(!brushing));
+ $('brushTool').setAttribute('aria-pressed',String(brushing));
+ $('brushOptions').hidden = !brushing;
+ for(const slot of ['foreground','background']){
+  const swatch = $(slot+'Swatch'), color = maskBrushTools[slot];
+  const label = (slot==='foreground'?'Foreground':'Background')+' color: '+color;
+  swatch.style.backgroundColor = color;
+  swatch.title = label;
+  swatch.setAttribute('aria-label',label);
+ }
+ $('brushDiameter').value = maskBrushTools.size;
+ $('brushDiameter').setAttribute('aria-valuetext',maskBrushTools.size+' pixels');
+ $('brushReading').textContent = maskBrushTools.size+' px';
+ $('inkEffect').textContent = maskBrushTools.foreground==='black'?'Black hides':'White reveals';
+ document.dispatchEvent(new CustomEvent('maskbrushchange'));
+}
+
+function selectArtTool(tool){
+ if(maskBrushTools.tool===tool)return;
+ maskBrushTools.tool = tool;
+ syncArtTools();
+}
+function swapArtInks(){
+ const previous = maskBrushTools.foreground;
+ maskBrushTools.foreground = maskBrushTools.background;
+ maskBrushTools.background = previous;
+ syncArtTools();
+}
+function resetArtInks(){
+ maskBrushTools.foreground = 'black';
+ maskBrushTools.background = 'white';
+ syncArtTools();
+}
+function changeBrushSize(size){
+ maskBrushTools.size = Math.max(4,Math.min(160,size));
+ syncArtTools();
+}
+function openInkPicker(slot){
+ editingInk = slot;
+ $('inkPickerTitle').textContent = slot==='foreground'?'Foreground color':'Background color';
+ for(const choice of inkPicker.querySelectorAll('[data-ink]')){
+  choice.setAttribute('aria-pressed',String(choice.dataset.ink===maskBrushTools[slot]));
+ }
+ inkPicker.showModal();
+ inkPicker.querySelector('[aria-pressed=true]').focus();
+}
+
+$('moveTool').onclick = ()=>selectArtTool('move');
+$('brushTool').onclick = ()=>selectArtTool('brush');
+$('brushDiameter').oninput = event=>changeBrushSize(event.target.valueAsNumber);
+$('swapInks').onclick = swapArtInks;
+$('defaultInks').onclick = resetArtInks;
+$('foregroundSwatch').onclick = ()=>openInkPicker('foreground');
+$('backgroundSwatch').onclick = ()=>openInkPicker('background');
+$('closeInkPicker').onclick = ()=>inkPicker.close();
+inkPicker.querySelectorAll('[data-ink]').forEach(choice=>{
+ choice.onclick = ()=>{
+  maskBrushTools[editingInk] = choice.dataset.ink;
+  syncArtTools();
+  inkPicker.close();
+ };
+});
+
+const artworkToolButtons = Array.from($('artTools').querySelectorAll('button'));
+$('artTools').addEventListener('focusin',event=>{
+ if(!artworkToolButtons.includes(event.target))return;
+ for(const button of artworkToolButtons)button.tabIndex = button===event.target?0:-1;
+});
+$('artTools').addEventListener('keydown',event=>{
+ const index = artworkToolButtons.indexOf(event.target);
+ if(index<0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey)return;
+ let next;
+ switch(event.key){
+  case 'ArrowDown': next=(index+1)%artworkToolButtons.length;break;
+  case 'ArrowUp': next=(index-1+artworkToolButtons.length)%artworkToolButtons.length;break;
+  case 'Home': next=0;break;
+  case 'End': next=artworkToolButtons.length-1;break;
+  default: return;
+ }
+ event.preventDefault();
+ artworkToolButtons[next].focus();
+});
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+    event.isComposing || document.querySelector('dialog[open]') || event.target.isContentEditable ||
+    event.target.closest?.('input:not(#brushDiameter),textarea,select,[role=textbox]'))return;
+ switch(event.key.toLowerCase()){
+  case 'v': selectArtTool('move');break;
+  case 'b': selectArtTool('brush');break;
+  case 'x': if(!event.repeat)swapArtInks();break;
+  case 'd': resetArtInks();break;
+  case '[': if(maskBrushTools.tool!=='brush')return;changeBrushSize(maskBrushTools.size-4);break;
+  case ']': if(maskBrushTools.tool!=='brush')return;changeBrushSize(maskBrushTools.size+4);break;
+  default: return;
+ }
+ event.preventDefault();
+});
+
+// Match the on-canvas brush outline to the document pixel diameter at the current zoom.
+const brushCursor = $('maskBrushCursor');
+const brushSurface = document.querySelector('.studio>figure>canvas');
+let brushHover = null;
+function updateBrushCursor(){
+ const eligible = brushHover && maskBrushTools.tool==='brush' && brushSurface.classList.contains('can-brush');
+ const rect = brushSurface.getBoundingClientRect();
+ const visible = eligible && brushHover.x>=rect.left && brushHover.x<=rect.right &&
+                 brushHover.y>=rect.top && brushHover.y<=rect.bottom;
+ brushCursor.hidden = !visible;
+ brushSurface.parentElement.classList.toggle('tracks-brush',!!visible);
+ if(!visible)return;
+ brushCursor.style.left = brushHover.x+'px';
+ brushCursor.style.top = brushHover.y+'px';
+ brushCursor.style.width = Math.max(2,maskBrushTools.size*rect.width/brushSurface.width)+'px';
+ brushCursor.style.height = Math.max(2,maskBrushTools.size*rect.height/brushSurface.height)+'px';
+}
+function clearBrushCursor(){brushHover=null;updateBrushCursor()}
+brushSurface.addEventListener('pointermove',event=>{
+ if(event.pointerType==='touch'){if(brushHover)clearBrushCursor();return}
+ brushHover = {x:event.clientX,y:event.clientY};
+ updateBrushCursor();
+});
+brushSurface.addEventListener('pointerleave',clearBrushCursor);
+brushSurface.addEventListener('pointercancel',clearBrushCursor);
+window.addEventListener('blur',clearBrushCursor);
+window.addEventListener('scroll',clearBrushCursor,{passive:true});
+window.addEventListener('resize',clearBrushCursor);
+document.addEventListener('maskbrushchange',()=>queueMicrotask(updateBrushCursor));
+
 const playGuide=$('playGuide');
 $('helpOpen').onclick=()=>playGuide.showModal();
 playGuide.addEventListener('click',event=>{
@@ -339,7 +575,7 @@ function repairIsComplete(r){
  switch(r.fixId){
   case 'outline':return !effectsFeedback(r);
   case 'clip':return clips.size===1&&clips.get(r.ink)===r.base;
-  case 'mask':return masks.size===1&&masks.get('Sleeve art')==='diagonal';
+  case 'mask':return masks.size===1&&maskMatchesTemplate(masks.get('Sleeve art'),'diagonal');
   case 'position':{
    const pos=layerOffsets.get('Player');
    return !isPositionLocked('Player')&&(!pos||(!pos.x&&!pos.y));
@@ -385,8 +621,82 @@ for(const [i,challenge] of adjustRounds.entries()){
  if(i===2)layers.splice(layers.indexOf('Disc'),0,'@adjust1');
  rounds.push({...challenge,skill:'Adjustment layers',layers});
 }
+const maskLessons=[
+ {maskLesson:'hide',title:'Paint the Mask / Game Night cutout',
+  brief:'Give the player the spotlight. Add a layer mask to Headline. Select its mask thumbnail and use a black Brush to hide the lettering over the player’s head. Preserve the lettering on both sides and keep the Type layer editable.'},
+ {maskLesson:'restore',title:'Paint the Mask / Restore the headline',
+  brief:'Someone hid too much of GAME on the right side of the player’s head. Select the Headline mask and paint with white to bring the missing letters back. Keep the player’s head clear and the Type layer editable.'}
+];
+for(const lesson of maskLessons){
+ rounds.push({...lesson,skill:'Painting layer masks',layers:['Headline','Player','Gym wall']});
+}
+
+// The player's hair and face form the cutout. The target and scoring share this geometry.
+const playerHeadCircles=[[332,151,42],[331,141,40]];
+function targetHeadlineMask(){
+ return {base:'white',strokes:playerHeadCircles.map(([x,y,r])=>({color:'black',size:2*r,points:[[x,y]]}))};
+}
+function initialHeadlineMask(){
+ const mask=targetHeadlineMask();
+ mask.strokes.push({color:'black',size:110,points:[[345,151],[449,148]]});
+ return mask;
+}
+function drawMaskLessonHeadline(c){
+ c.save();
+ c.fillStyle='#fff4d8';
+ c.font='900 141px system-ui';
+ // Anchor M over the head consistently, including on devices with different default fonts.
+ const gaWidth=c.measureText('GA').width,mWidth=c.measureText('M').width,wordWidth=c.measureText('GAME').width;
+ const midM=gaWidth+mWidth/2;
+ const stretch=Math.min(294/midM,276/(wordWidth-midM));
+ c.translate(332-stretch*midM,0);c.scale(stretch,1);
+ c.fillText('GAME',0,187);
+ c.restore();
+ c.save();
+ c.fillStyle='#fff4d8';c.font='900 88px system-ui';c.fillText('NIGHT',28,357,360);
+ c.restore();
+}
+
+function maskLessonFeedback(r){
+ const mask=masks.get('Headline');
+ if(!mask)return 'The editable Headline needs its own layer mask. Select Headline and click Add layer mask.';
+ if(r.layers.some(invisible))return 'Show the headline, player, and gym wall.';
+ if(r.layers.some((id,i)=>i>0&&stack.indexOf(id)<stack.indexOf(r.layers[i-1])))return 'Keep Headline above Player so its mask controls where the lettering appears.';
+ if(r.layers.some(id=>layerOffsets.get(id)?.x||layerOffsets.get(id)?.y))return 'Return the poster layers to their starting positions so the letters line up with the player.';
+ if(clips.size||masks.size!==1)return 'Keep the mask on Headline and leave the other artwork unmasked.';
+ if(r.layers.some(id=>{
+  const p=getLayerProps(id);
+  return p.opacity!==100||p.fill!==100||p.mode!=='source-over'||p.stroke||p.shadow;
+ }))return 'Restore the poster’s original layer appearance so only the Headline mask changes its lettering.';
+ if(!Array.isArray(mask.strokes)||!mask.strokes.length)return 'Select the Headline mask thumbnail and use the Brush on the poster.';
+ if(r.maskLesson==='restore'&&!mask.strokes.some(stroke=>stroke.color==='white'))return 'Choose white as your foreground color and brush across the missing lettering on the right.';
+ const type=layerSurface(artworkCanvas).getContext('2d');
+ drawMaskLessonHeadline(type);
+ const w=type.canvas.width,h=type.canvas.height;
+ const ink=type.getImageData(0,0,w,h).data;
+ const reveal=rasterMask(mask).getContext('2d').getImageData(0,0,w,h).data;
+ // Inspect coverage of actual letter pixels. Empty areas and a soft band at the hairline
+ // are intentionally ungraded so different brush sizes and paths can produce a correct edit.
+ const total=[0,0,0,0],good=[0,0,0,0];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const a=4*(y*w+x)+3;
+  if(ink[a]<180)continue;
+  const edge=Math.min(...playerHeadCircles.map(([cx,cy,r])=>Math.hypot(x+.5-cx,y+.5-cy)-r));
+  if(edge>=-4&&edge<=5)continue;
+  const region=edge<0?0:edge<90?(x<332?1:2):3;
+  total[region]++;
+  good[region]+=region===0?1-reveal[a]/255:reveal[a]/255;
+ }
+ const ratios=good.map((n,i)=>total[i]?n/total[i]:1);
+ if(ratios[0]<.91)return 'Some lettering still covers the player’s head. Paint black there on the Headline mask.';
+ if(ratios[1]<.89||ratios[2]<.89||ratios[3]<.97)return 'Some lettering outside the head is hidden. Switch to white and brush it back, using Show Target to check the edges.';
+ return '';
+}
+
 let sequence=[];
-const resultsKey='curioforge.layerlogic.session.v1';
+const mixedResultsKey='curioforge.layerlogic.session.v1';
+const practiceResultsCache=new Map();
+let resultsKey=mixedResultsKey,assignedPractice=null;
 const sessionResults=new Map();
 const skillByAudit={
  fxOutline:'Opacity, fill & effects',fxFade:'Opacity, fill & effects',fxShadow:'Opacity, fill & effects',
@@ -404,15 +714,19 @@ function mainSkill(id){
 }
 function readResults(){
  try{
-  const saved=JSON.parse(sessionStorage.getItem(resultsKey)||'[]');
+  let cached=practiceResultsCache.get(resultsKey);
+  if(!cached)cached=sessionStorage.getItem(resultsKey);
+  const saved=JSON.parse(cached||'[]');
   for(const [title,r] of saved){
-   if(!rounds.some(round=>round.title===title)||!r||!Number.isSafeInteger(r.checks)||r.checks<1)continue;
+   if(!rounds.some((round,id)=>round.title===title&&(!assignedPractice||assignedPractice.ids.includes(id)))||!r||!Number.isSafeInteger(r.checks)||r.checks<1)continue;
    if(['first','done','retry','hint'].every(k=>typeof r[k]==='boolean'))sessionResults.set(title,r);
   }
  }catch{/* A browser can disable session storage for downloaded files. */}
 }
 function saveResults(){
- try{sessionStorage.setItem(resultsKey,JSON.stringify([...sessionResults]))}catch{/* The current session remains available in memory. */}
+ const serialized=JSON.stringify([...sessionResults]);
+ practiceResultsCache.set(resultsKey,serialized);
+ try{sessionStorage.setItem(resultsKey,serialized)}catch{/* The current session remains available in memory. */}
 }
 let visitChecks=0,focusedPractice=false,mixedOrder=[],retryCompleted=new Set();
 function sessionChecks(id){return sessionResults.get(rounds[id].title)?.checks||0}
@@ -450,7 +764,10 @@ function checkCaption(){
 function drawRecap(){
  const values=[...sessionResults.values()];
  const completed=values.filter(r=>r.done).length,checks=values.reduce((n,r)=>n+r.checks,0),hintCount=values.filter(r=>r.hint).length;
- $('recapSummary').textContent=completed+' of '+rounds.length+' challenges completed';
+ $('recapSetName').hidden=!assignedPractice;
+ $('recapSetName').textContent=assignedPractice?'Practice set · '+assignedPractice.name:'';
+ $('mixedPractice').textContent=assignedPractice?'Return to assigned set':'Return to mixed practice';
+ $('recapSummary').textContent=completed+' of '+(assignedPractice?.ids.length??rounds.length)+' challenges completed';
  $('recapDetails').textContent=values.length?'Checked '+values.length+' distinct challenges · '+checks+' total checks'+(hintCount?' · Hint used on '+hintCount+' '+(hintCount===1?'challenge':'challenges'):''):'Choose Check work in a challenge to start your recap.';
  const skills=new Map(), retryIds=[];
  for(let id=0;id<rounds.length;id++){
@@ -498,11 +815,10 @@ $('mixedPractice').onclick=()=>{
  round=nextUnfinished()??sequence[0];start();
 };
 $('newSession').onclick=()=>{
- if(sessionResults.size&&!window.confirm('Clear this session’s recap and start a new shuffled set?'))return;
+ if(sessionResults.size&&!window.confirm(assignedPractice?'Clear the recap for this set and restart it in the assigned order?':'Clear this session’s recap and start a new shuffled set?'))return;
  sessionResults.clear();saveResults();focusedPractice=false;mixedOrder=[];retryCompleted.clear();
- $('recapDialog').close();shuffle();round=sequence[0];start();
+ $('recapDialog').close();setPracticeOrder();round=sequence[0];start();
 };
-readResults();
 function syncChallengeMenu(){
  $('roundSelect').replaceChildren(...sequence.map((id,i)=>new Option((i+1)+'. '+rounds[id].title,id)));
 }
@@ -512,6 +828,140 @@ function shuffle(){
  if(sequence[0]===previous)sequence.push(sequence.shift());
  syncChallengeMenu();
 }
+
+// A published challenge can keep its existing share link after a title change by setting practiceKey.
+function practiceKey(id){
+ const r=rounds[id];
+ return r.practiceKey||r.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+function normalizeSetName(name){return (name||'').trim().slice(0,70)||'Layer practice'}
+function practiceFragment(set){
+ const header=new URLSearchParams({set:'1',name:normalizeSetName(set.name)});
+ return header.toString()+'&rounds='+set.ids.map(practiceKey).join(',');
+}
+function readPracticeLink(hash){
+ const params=new URLSearchParams(hash.replace(/^#/,''));
+ if(!params.has('set'))return {set:null,invalid:false};
+ const keys=(params.get('rounds')||'').split(',');
+ const lookup=new Map(rounds.map((_,id)=>[practiceKey(id),id]));
+ const ids=keys.map(key=>lookup.get(key));
+ if(params.get('set')!=='1'||keys.length>rounds.length||ids.some(id=>id===undefined)||new Set(ids).size!==ids.length)
+  return {set:null,invalid:true};
+ return {set:{name:normalizeSetName(params.get('name')),ids},invalid:false};
+}
+function setPracticeOrder(){
+ if(assignedPractice){sequence=assignedPractice.ids.slice();syncChallengeMenu()}
+ else shuffle();
+}
+function activatePracticeLink(){
+ const {set,invalid}=readPracticeLink(location.hash);
+ assignedPractice=set;resultsKey=set?mixedResultsKey+'.'+practiceFragment(set):mixedResultsKey;
+ sessionResults.clear();readResults();focusedPractice=false;mixedOrder=[];retryCompleted.clear();
+ setPracticeOrder();
+ round=sequence.find(id=>!completedHere(id))??sequence[0];
+ $('assignedSet').hidden=!set&&!invalid;
+ $('assignedSetName').textContent=set?'Practice set · '+set.name:invalid?'This practice link contains an unavailable challenge. Mixed practice is open.':'';
+ $('leaveSet').hidden=!set;
+}
+window.addEventListener('hashchange',()=>{activatePracticeLink();start()});
+function changePractice(fragment){
+ const hash=fragment?'#'+fragment:'';
+ if(location.hash===hash)return;
+ location.hash=hash;
+}
+$('leaveSet').onclick=()=>changePractice('');
+
+let draftSet=null;
+const draftKey='curioforge.layerlogic.teacher-draft.v1';
+function currentDraft(){return {name:normalizeSetName($('setName').value),ids:draftSet.ids.slice()}}
+function saveDraft(){
+ draftSet.name=$('setName').value;
+ try{localStorage.setItem(draftKey,JSON.stringify({name:draftSet.name,keys:draftSet.ids.map(practiceKey)}))}catch{}
+ $('setStatus').textContent='';$('manualSetLink').hidden=true;
+}
+function readDraft(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(draftKey));
+  if(typeof saved?.name==='string'&&Array.isArray(saved.keys)){
+   const byKey=new Map(rounds.map((_,id)=>[practiceKey(id),id]));
+   return {name:saved.name.slice(0,70),ids:Array.from(new Set(saved.keys.map(key=>byKey.get(key)).filter(id=>id!==undefined)))};
+  }
+ }catch{}
+ return {name:'',ids:[]};
+}
+function renderBuilder(){
+ const choices=$('setChoice'),prior=choices.value,groups=new Map();
+ rounds.forEach((r,id)=>{
+  if(draftSet.ids.includes(id))return;
+  const skill=mainSkill(id);
+  if(!groups.has(skill))groups.set(skill,[]);
+  groups.get(skill).push(id);
+ });
+ choices.replaceChildren();
+ for(const [skill,ids] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
+  const group=document.createElement('optgroup');group.label=skill;
+  for(const id of ids)group.append(new Option(rounds[id].title,id));
+  choices.append(group);
+ }
+ if(prior&&[...choices.options].some(o=>o.value===prior))choices.value=prior;
+ choices.disabled=$('addSetItem').disabled=choices.options.length===0;
+ $('emptySet').hidden=draftSet.ids.length>0;
+ $('copySet').disabled=$('playSet').disabled=!draftSet.ids.length;
+ const list=$('setItems');list.replaceChildren();
+ draftSet.ids.forEach((id,i)=>{
+  const item=document.createElement('li'),row=document.createElement('div'),label=document.createElement('span'),actions=document.createElement('div');
+  row.className='set-item';label.textContent=rounds[id].title;
+  for(const [op,symbol,description,disabled] of [
+   ['up','↑','Move up',i===0],['down','↓','Move down',i===draftSet.ids.length-1],['remove','×','Remove',false]
+  ]){
+   const button=document.createElement('button');button.type='button';button.textContent=symbol;button.disabled=disabled;
+   button.dataset.id=String(id);button.dataset.action=op;button.title=description;
+   button.setAttribute('aria-label',description+' · '+rounds[id].title);
+   actions.append(button);
+  }
+  row.append(label,actions);item.append(row);list.append(item);
+ });
+}
+$('setItems').onclick=e=>{
+ const button=e.target.closest('button');if(!button)return;
+ const id=Number(button.dataset.id),action=button.dataset.action,i=draftSet.ids.indexOf(id);
+ if(i<0)return;
+ if(action==='remove')draftSet.ids.splice(i,1);
+ else {const dest=i+(action==='up'?-1:1);if(dest<0||dest>=draftSet.ids.length)return;[draftSet.ids[dest],draftSet.ids[i]]=[id,draftSet.ids[dest]]}
+ saveDraft();renderBuilder();
+ const focusId=action==='remove'?draftSet.ids[Math.min(i,draftSet.ids.length-1)]:id;
+ const buttons=[...$('setItems').querySelectorAll('button')].filter(el=>el.dataset.id===String(focusId)&&!el.disabled);
+ (buttons.find(el=>el.dataset.action===action)||buttons[0]||$('addSetItem')).focus();
+};
+$('addSetItem').onclick=()=>{
+ if(!$('setChoice').options.length)return;
+ draftSet.ids.push(Number($('setChoice').value));saveDraft();renderBuilder();
+ $('setStatus').textContent='Added '+rounds[draftSet.ids.at(-1)].title+' as challenge '+draftSet.ids.length+'.';
+};
+$('setName').oninput=saveDraft;
+$('openSets').onclick=()=>{
+ draftSet=assignedPractice?{name:assignedPractice.name,ids:assignedPractice.ids.slice()}:(draftSet||readDraft());
+ $('setName').value=draftSet.name;$('manualSetLink').hidden=true;$('setStatus').textContent='';
+ renderBuilder();$('practiceBuilder').showModal();
+};
+$('closeSets').onclick=()=>$('practiceBuilder').close();
+$('playSet').onclick=()=>{
+ const set=currentDraft();
+ $('practiceBuilder').close();changePractice(practiceFragment(set));
+};
+$('copySet').onclick=async()=>{
+ const url=new URL(location.protocol==='file:'?'https://hrogue143.github.io/curioforge-mazelab/layer-logic/':location.href);
+ url.search='';url.hash=practiceFragment(currentDraft());
+ const link=$('setLinkText');link.value=url.href;
+ try{
+  if(!navigator.clipboard?.writeText)throw Error();
+  await navigator.clipboard.writeText(url.href);
+  $('manualSetLink').hidden=true;$('setStatus').textContent='Student link copied.';
+ }catch{
+  $('manualSetLink').hidden=false;link.focus();link.select();
+  $('setStatus').textContent='Copy the selected student link.';
+ }
+};
 function layerKind(id){
  const r=rounds[round];
  if(isBrightnessLayer(id))return 'Adjustment';
@@ -552,8 +1002,8 @@ function auditFeedback(r){
   if(lowerPeer(id)!==goal.below)return 'Place the adjustment directly above '+goal.below+'.';
   if((clips.get(id)||null)!==goal.base)return goal.base?'Clip the adjustment to '+goal.base+'.':'Release the clipping mask so the whole sleeve is adjusted.';
   if(p.brightness!==goal.brightness||p.contrast!==goal.contrast)return 'Open the adjustment thumbnail and check both values.';
-  if(goal.mask==='diagonal'&&masks.get(id)!=='diagonal')return masks.has(id)?'Delete the adjustment’s current mask, reselect the diagonal area, and add a layer mask.':'Use the diagonal selection and Add layer mask on the adjustment.';
-  if(goal.mask==='white'&&masks.get(id)==='diagonal')return 'Use the adjustment across its full area.';
+  if(goal.mask==='diagonal'&&!maskMatchesTemplate(masks.get(id),'diagonal'))return masks.has(id)?'Delete the adjustment’s current mask, reselect the diagonal area, and add a layer mask.':'Use the diagonal selection and Add layer mask on the adjustment.';
+  if(goal.mask==='white'&&masks.has(id)&&!maskMatchesTemplate(masks.get(id),'white'))return 'Use the adjustment across its full area.';
   if(p.fill!==100||p.opacity!==100)return 'Restore Fill and Opacity on the adjustment to 100%.';
   return '';
  }
@@ -642,7 +1092,8 @@ function refreshLinkTools(){
  const mode=linkAction(),button=$('linkLayers');
  button.disabled=!mode;button.title=mode==='unlink'?'Unlink layers':'Link layers';
  button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(mode==='unlink'));
- artworkCanvas.classList.toggle('can-move',selected.size>0&&activeMask===null);
+ artworkCanvas.classList.toggle('can-move',maskBrushTools.tool==='move'&&selected.size>0&&activeMask===null);
+ artworkCanvas.classList.toggle('can-brush',maskBrushTools.tool==='brush'&&canPaintMask());
 }
 $('linkLayers').onclick=toggleLayerLinks;
 function moveTargets(){
@@ -680,7 +1131,7 @@ $('rows').addEventListener('keydown',event=>{
  moveArtwork(moveTargets(),step*dir[0],step*dir[1]);focusRow(id);
 });
 artworkCanvas.addEventListener('pointerdown',event=>{
- if(!event.isPrimary||event.button!==0||canvasMove)return;
+ if(maskBrushTools.tool!=='move'||!event.isPrimary||event.button!==0||canvasMove)return;
  const ids=moveTargets();
  if(!ids.length)return;
  event.preventDefault();
@@ -705,6 +1156,153 @@ artworkCanvas.addEventListener('pointerup',event=>{
 artworkCanvas.addEventListener('lostpointercapture',event=>{
  if(canvasMove?.pointer===event.pointerId){canvasMove=null;paint()}
 });
+
+// A document stores painted masks as their original reveal area plus local brush paths.
+// Black removes coverage, while white puts coverage back even on a diagonal mask.
+const maskTemplates=new Map();
+const compiledMasks=new WeakMap();
+let maskStroke=null,maskPaintFrame=0;
+
+function strokePath(c,stroke){
+ const points=stroke.points;
+ if(!points.length)return;
+ c.save();
+ if(stroke.selectionOffset){
+  const [x,y]=stroke.selectionOffset;c.translate(x,y);diagonal(c);c.clip();c.translate(-x,-y);
+ }
+ c.globalCompositeOperation=stroke.color==='black'?'destination-out':'source-over';
+ c.fillStyle=c.strokeStyle='#fff';c.lineWidth=stroke.size;c.lineCap='round';c.lineJoin='round';
+ c.beginPath();
+ if(points.length===1){
+  c.arc(points[0][0],points[0][1],stroke.size/2,0,2*Math.PI);c.fill();
+ }else{
+  c.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);
+  c.stroke();
+ }
+ c.restore();
+}
+function rasterMask(mask){
+ if(typeof mask!=='object'||!mask){
+  const base=mask==='diagonal'?'diagonal':'white';
+  if(!maskTemplates.has(base)){
+   const result=layerSurface(artworkCanvas),c=result.getContext('2d');
+   c.fillStyle='#fff';
+   if(base==='diagonal'){diagonal(c);c.fill()}else c.fillRect(0,0,result.width,result.height);
+   maskTemplates.set(base,result);
+  }
+  return maskTemplates.get(base);
+ }
+ if(maskStroke?.preview===mask){
+  if(maskStroke.dirty){
+   const c=maskStroke.surface.getContext('2d');
+   c.clearRect(0,0,c.canvas.width,c.canvas.height);
+   c.drawImage(rasterMask(maskStroke.original),0,0);
+   strokePath(c,maskStroke.path);maskStroke.dirty=false;
+  }
+  return maskStroke.surface;
+ }
+ if(!compiledMasks.has(mask)){
+  const surface=layerSurface(artworkCanvas),c=surface.getContext('2d');
+  c.drawImage(rasterMask(mask.base),0,0);
+  for(const path of mask.strokes)strokePath(c,path);
+  compiledMasks.set(mask,surface);
+ }
+ return compiledMasks.get(mask);
+}
+function maskMatchesTemplate(mask,base){
+ if(typeof mask!=='object'||!mask)return mask===base;
+ const actual=rasterMask(mask),expected=rasterMask(base);
+ const a=actual.getContext('2d').getImageData(0,0,actual.width,actual.height).data;
+ const b=expected.getContext('2d').getImageData(0,0,actual.width,actual.height).data;
+ for(let i=3;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>2)return false;
+ return true;
+}
+function paintMaskThumbnail(tile,mask){
+ const c=tile.firstElementChild.getContext('2d');
+ c.fillStyle='#000';c.fillRect(0,0,c.canvas.width,c.canvas.height);
+ c.drawImage(rasterMask(mask),0,0,c.canvas.width,c.canvas.height);
+ tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':'Painted layer mask';
+ tile.setAttribute('aria-label',tile.title);
+}
+function canPaintMask(){
+ return activeMask!==null&&selected.size===1&&selected.has(activeMask)&&masks.has(activeMask)&&
+  !isFullyLocked(activeMask)&&(!filterActive()||matchesKind(activeMask));
+}
+function paintStrokeView(){
+ maskPaintFrame=0;paint();
+ if(!maskStroke)return;
+ const row=Array.from($('rows').children).find(el=>el.dataset.id===maskStroke.id);
+ const tile=row?.querySelector('.maskthumb');
+ if(tile)paintMaskThumbnail(tile,maskStroke.preview);
+}
+function cancelMaskStroke(redraw=true){
+ if(!maskStroke)return;
+ const {id,pointer}=maskStroke;
+ maskStroke=null;
+ if(maskPaintFrame){cancelAnimationFrame(maskPaintFrame);maskPaintFrame=0}
+ if(artworkCanvas.hasPointerCapture(pointer))artworkCanvas.releasePointerCapture(pointer);
+ if(redraw){
+  paint();
+  const row=Array.from($('rows').children).find(el=>el.dataset.id===id);
+  const tile=row?.querySelector('.maskthumb');
+  if(tile&&masks.has(id))paintMaskThumbnail(tile,masks.get(id));
+ }
+}
+function appendMaskPoints(event){
+ const box=artworkCanvas.getBoundingClientRect(),pos=layerOffsets.get(maskStroke.id)||{x:0,y:0};
+ const events=event.getCoalescedEvents?.()||[];
+ const points=maskStroke.path.points;
+ for(const sample of [...events,event]){
+  const x=Math.round((sample.clientX-box.left)*artworkCanvas.width/box.width-pos.x);
+  const y=Math.round((sample.clientY-box.top)*artworkCanvas.height/box.height-pos.y);
+  const last=points.at(-1);
+  if(!last||last[0]!==x||last[1]!==y){points.push([x,y]);maskStroke.dirty=true}
+ }
+}
+artworkCanvas.addEventListener('pointerdown',event=>{
+ if(maskBrushTools.tool!=='brush'||!event.isPrimary||event.button!==0||maskStroke)return;
+ if(!canPaintMask()){
+  $('feedback').textContent=activeMask!==null&&isFullyLocked(activeMask)?
+   'Unlock the layer to paint its mask.':'Select a layer mask thumbnail in the Layers panel to paint. Use Add layer mask if the layer needs one.';
+  return;
+ }
+ event.preventDefault();
+ const id=activeMask,original=masks.get(id);
+ const path={color:maskBrushTools.foreground,size:maskBrushTools.size,points:[]};
+ if(areaSelected){const pos=layerOffsets.get(id);path.selectionOffset=[-(pos?.x||0),-(pos?.y||0)]}
+ const preview={base:original.base||original,strokes:[...(original.strokes||[]),path]};
+ maskStroke={id,original,path,preview,pointer:event.pointerId,surface:layerSurface(artworkCanvas),dirty:true};
+ appendMaskPoints(event);
+ artworkCanvas.setPointerCapture(event.pointerId);
+ maskPaintFrame=requestAnimationFrame(paintStrokeView);
+});
+artworkCanvas.addEventListener('pointermove',event=>{
+ if(maskStroke?.pointer!==event.pointerId)return;
+ appendMaskPoints(event);
+ if(!maskPaintFrame)maskPaintFrame=requestAnimationFrame(paintStrokeView);
+});
+artworkCanvas.addEventListener('pointerup',event=>{
+ if(maskStroke?.pointer!==event.pointerId)return;
+ if(!canPaintMask()||activeMask!==maskStroke.id||masks.get(activeMask)!==maskStroke.original){cancelMaskStroke();return}
+ appendMaskPoints(event);
+ const {id,preview}=maskStroke;
+ const surface=rasterMask(preview);
+ cancelMaskStroke(false);
+ compiledMasks.set(preview,surface);
+ // Coalesce a fully restored mask to its preset, retaining the original vector clip edges.
+ const restored=maskMatchesTemplate(preview,preview.base);
+ masks.set(id,restored?preview.base:preview);edited();
+});
+for(const eventName of ['pointercancel','lostpointercapture']){
+ artworkCanvas.addEventListener(eventName,event=>{if(maskStroke?.pointer===event.pointerId)cancelMaskStroke()});
+}
+window.addEventListener('blur',()=>cancelMaskStroke());
+document.addEventListener('maskbrushchange',()=>{cancelMaskStroke();refreshLinkTools()});
+document.addEventListener('keydown',event=>{
+ if(maskStroke&&event.key==='Escape'){event.preventDefault();cancelMaskStroke()}
+});
+
 function setAlt(on){document.body.classList.toggle('alt-down',on)}
 window.addEventListener('keydown',e=>setAlt(e.altKey));
 window.addEventListener('keyup',e=>setAlt(e.altKey));
@@ -966,6 +1564,7 @@ function rememberEdit(){
 }
 
 function travelHistory(redo){
+ cancelMaskStroke();
  const from = redo ? redoSteps : undoSteps;
  if(!from.length){
   $('feedback').textContent = redo ? 'Nothing to redo.' : 'Nothing to undo.';
@@ -1221,6 +1820,7 @@ function draw(name,ctx){
   return;
  }
  if(name==='Gym wall'){ctx.fillStyle='#eba844';ctx.fillRect(0,0,640,440);ctx.strokeStyle='#d59436';for(let y=0;y<440;y+=40){ctx.strokeRect(-2,y,645,40);for(let x=y%80;x<640;x+=120)ctx.strokeRect(x,y,120,40)}ctx.fillStyle='#244439';ctx.font='bold 18px monospace';ctx.fillText('FIELDHOUSE   /   FRIDAY NIGHT',24,38);ctx.fillRect(0,396,640,44);ctx.fillStyle='white';ctx.fillText('HOME COURT                         7 PM',24,424)}
+ if(name==='Headline'&&rounds[round].maskLesson){drawMaskLessonHeadline(ctx);return}
  if(name==='Headline'){ctx.fillStyle='#fff4d8';ctx.font='1000 110px system-ui';ctx.fillText('GAME',20,158);ctx.fillText('NIGHT',20,258)}
  if(name==='Player'){polygon(ctx,[[280,209],[317,184],[359,192],[398,214],[450,164],[474,181],[409,267],[374,255],[391,394],[250,394],[268,278],[218,323],[191,301]],'#825039');circle(ctx,332,151,42,'#825039');ctx.fillStyle='#25302a';ctx.beginPath();ctx.arc(331,141,40,Math.PI,2*Math.PI);ctx.fill();polygon(ctx,[[284,204],[309,190],[319,218],[343,220],[358,191],[378,206],[366,255],[389,391],[248,391],[268,254]],'#126459');ctx.font='bold 58px monospace';ctx.fillStyle='#ffdf91';ctx.fillText('24',281,304);circle(ctx,466,150,40,'#da652f');ctx.strokeStyle='#633824';ctx.lineWidth=3;ctx.beginPath();ctx.arc(466,150,40,0,Math.PI*2);ctx.moveTo(426,150);ctx.lineTo(506,150);ctx.moveTo(466,110);ctx.quadraticCurveTo(441,154,466,190);ctx.stroke();ctx.lineWidth=1}
  if(name==='Guides'){ctx.strokeStyle='#00e5f5';ctx.lineWidth=3;ctx.strokeRect(40,45,560,346);ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,440);ctx.stroke();ctx.lineWidth=1}
@@ -1329,8 +1929,13 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset})
   if(!invisible(name)){
    c.save();
    applyLayerOffset(c,name);
-   if(masks.get(name)==='diagonal'){diagonal(c);c.clip()}
-   draw(name,c);c.restore();
+   const mask=masks.get(name);
+   if(mask==='diagonal'){diagonal(c);c.clip()}
+   draw(name,c);
+   if(mask&&typeof mask==='object'){
+    c.globalCompositeOperation='destination-in';c.drawImage(rasterMask(mask),0,0);
+   }
+   c.restore();
    if(clips.has(name)){
     let base=clips.get(name);while(clips.has(base))base=clips.get(base);
     c.globalCompositeOperation='destination-in';c.globalAlpha=getLayerProps(base).fill/100;c.drawImage(raster(base),0,0);
@@ -1343,7 +1948,8 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset})
 function rawLayerForFx(id){return makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset})(id)}
 // The working canvas and the target use the same painter and separate layer states.
 function paint(){
- paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,areaSelected});
+ const workingMasks=maskStroke ? new Map(masks).set(maskStroke.id,maskStroke.preview) : masks;
+ paintComposition(ctx,{stack,clips,masks:workingMasks,invisible,getLayerProps,applyLayerOffset,areaSelected});
 }
 function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,areaSelected}){
  ctx.clearRect(0,0,640,440);if(round===3){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset});
@@ -1368,9 +1974,11 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
   const lut=new Uint8ClampedArray(256);
   for(let i=0;i<256;i++)lut[i]=(i-127.5)*gain+127.5+brightness;
   let coverage=null;
-  if(masks.get(id)==='diagonal'){
+  const layerMask=masks.get(id);
+  if(layerMask&&layerMask!=='white'){
    const mask=layerSurface(dest.canvas).getContext('2d');
-   applyLayerOffset(mask,id);diagonal(mask);mask.fill();
+   applyLayerOffset(mask,id);
+   if(layerMask==='diagonal'){diagonal(mask);mask.fill()}else mask.drawImage(rasterMask(layerMask),0,0);
    coverage=mask.getImageData(0,0,width,height).data;
   }
   let blended=null;
@@ -1428,7 +2036,9 @@ function targetComposition(r){
  const targetClips = new Map();
  const props = {...r.targetProps};
  const offsets = new Map();
- if(r.adjustmentGoal){
+ if(r.maskLesson){
+  targetMasks.set('Headline',targetHeadlineMask());
+ }else if(r.adjustmentGoal){
   const g=r.adjustmentGoal, id='@adjust1';
   order=order.filter(n=>n!==id);
   order.splice(order.indexOf(g.below),0,id);
@@ -1477,7 +2087,7 @@ $('showTarget').onclick=()=>{
    :'Compare the artwork, then return to the Layers panel to make your edits.';
  $('targetDialog').showModal();
 };
-function edited(){validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
+function edited(){cancelMaskStroke(false);validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
 function render(){paint();$('check').textContent=checkCaption();$('rows').replaceChildren();
  syncKindFilter();
  const panelRows=filterRows();$('kindEmpty').hidden=!filterActive()||panelRows.length>0;
@@ -1528,7 +2138,7 @@ function render(){paint();$('check').textContent=checkCaption();$('rows').replac
   badge.append($('linkLayers').querySelector('svg').cloneNode(true));
   row.append(badge);
  }
- if(masks.has(name)){const tile=document.createElement('button');tile.className='maskthumb';const white=masks.get(name)==='white';if(white)tile.style.background='white';tile.title=white?'Reveal-all layer mask':'Diagonal layer mask';tile.setAttribute('aria-label',tile.title);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};row.insertBefore(tile,label)}
+ if(masks.has(name)){const tile=document.createElement('button');tile.className='maskthumb';tile.type='button';const maskPreview=document.createElement('canvas');maskPreview.width=72;maskPreview.height=50;maskPreview.setAttribute('aria-hidden','true');tile.append(maskPreview);paintMaskThumbnail(tile,masks.get(name));tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};row.insertBefore(tile,label)}
  if(isFullyLocked(name)||isPositionLocked(name)){
   const mark=document.createElement('span');mark.className='lock-mark';mark.textContent=isFullyLocked(name)?'🔒':'✥';
   mark.title=isFullyLocked(name)?'Locked':'Position locked';mark.setAttribute('aria-label',mark.title);row.append(mark);
@@ -1545,12 +2155,16 @@ function render(){paint();$('check').textContent=checkCaption();$('rows').replac
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
+function start(keepHistory=false){cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;openDiagnostic(r);$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
+ else if(r.maskLesson){
+  message=maskLessonFeedback(r);
+  if(!message){passed=true;message=r.maskLesson==='restore'?'Lettering restored. Your Type layer is still editable!':'Cutout approved. Your Type layer is still editable!';render()}
+ }
  else if(r.fixId){
   passed=!!repairIsComplete(r)&&matchesRepairArtwork(r);
   message=passed?'Repair approved.':'The file still needs a repair. Compare it with the target and check the Layers panel.';
@@ -1561,12 +2175,12 @@ $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefin
  else if((round===1||r.guides)&&!invisible('Guides'))message='The cyan layout guides are still visible.';
  else if((!r.project||r.rename)&&target.some((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]))) {const i=target.findIndex((n,i)=>i&&stack.indexOf(n)<stack.indexOf(target[i-1]));message='Move '+labels.get(target[i-1])+' above '+labels.get(target[i])+'.'}
  else if((round===2||r.needsMask)&&[...masks].some(([id])=>id!==(round===2?'Gold grain':r.ink)))message='Right-click the extra masked layer and choose Delete layer mask.';
- else if(round===2&&masks.get('Gold grain')!=='diagonal')message='Attach the diagonal mask to the texture layer.';
+ else if(round===2&&!maskMatchesTemplate(masks.get('Gold grain'),'diagonal'))message='Attach the diagonal mask to the texture layer.';
  else if(round===3&&![...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()==='fillings'&&descendants(id).join('|')==='Lettuce|Tomato|Cheese'))message='Group just the lettuce, tomato, and cheese. Rename that folder Fillings.';
  else if(r.project&&(clips.get(r.ink)!==r.base||clips.size!==1))message='Use one clipping mask: hold Alt (Option on Mac) and click the boundary directly below '+labels.get(r.ink)+', above '+labels.get(r.base)+'.';
  else if(!r.project&&clips.size)message='Release the extra clipping masks to restore the artwork.';
  else if(r.rename&&labels.get(r.ink).toLowerCase()!==r.rename.toLowerCase())message='Rename the texture layer '+r.rename+'.';
- else if(r.needsMask&&masks.get(r.ink)!=='diagonal')message='Apply the diagonal layer mask to Print texture.';
+ else if(r.needsMask&&!maskMatchesTemplate(masks.get(r.ink),'diagonal'))message='Apply the diagonal layer mask to Print texture.';
  else if(r.needsMask&&![...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()===r.folder.toLowerCase()&&descendants(id).join('|')===[r.ink,r.shape].join('|')))message='Group just Print texture and '+r.shape+' and name their folder '+r.folder+'.';
  else {passed=true;message=round===sequence.at(-1)?'Final print approved!':round===3?'Sandwich built!':'Poster matched!';render()}if(r.fixId)$('repairHint').hidden=passed;$('feedback').textContent=message};
 const gradeChallenge=$('check').onclick;
@@ -1575,12 +2189,7 @@ $('check').onclick=()=>{
  gradeChallenge();
  if(submitting){recordCheck(passed);$('check').textContent=checkCaption()}
 };
-shuffle();round=sequence[0];
+activatePracticeLink();
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
 start();
-</script></html>
-
-
-
-
-
+</script></body></html>
