@@ -474,6 +474,54 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #pathSteps li button:hover{background:#414a54}
 @media(max-width:520px){.path-cards{grid-template-columns:1fr;gap:6px}.path-dialog-body{padding:10px}.path-dialog-heading{padding:10px}.path-dialog-heading h2{font-size:19px}#learningPathDialog .path-card,#learningPathDialog .path-mixed-card{padding:9px}.session-navigation .session-buttons .picker{order:-1}.path-meter progress{display:none}}
 
+@media(hover:hover) and (pointer:fine){
+ .row [data-step]{opacity:0}
+ .row:hover [data-step],.row:focus-within [data-step]{opacity:1}
+}
+.row.selected{background:#595959;box-shadow:inset 2px 0 #bdbdbd}
+.row .full-lock rect{fill:currentColor}
+.lock-controls{gap:0;min-width:0}
+.lock-controls button{width:23px;padding:3px}
+.workspace-options input[type=checkbox]{color-scheme:dark}
+
+/* Desktop workspace chrome stays in document order when the dock stacks on touch screens. */
+.studio{gap:1px;background:#1b1b1b}
+.workspace-options{grid-column:1/-1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:39px;padding:4px 8px;background:#353535;color:#e8e8e8;border-bottom:1px solid #181818;box-shadow:inset 0 1px #4c4c4c}
+.workspace-options :is(#moveOptions,#transformOptions,#brushOptions,#selectionOptions,#quickMaskOptions):not([hidden]){min-width:0;max-width:100%;border-top:0;margin:0;padding:0}
+.workspace-options #moveOptions,.workspace-options #transformOptions{font-size:12px;gap:4px 9px}
+.workspace-options #moveOptions>strong{display:flex;align-items:center;padding:1px 8px 1px 3px;border-right:1px solid #606060}
+.workspace-options #moveOptions>strong svg{width:22px;height:22px;fill:currentColor}
+.workspace-options .move-pref{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;color:#ededed;cursor:pointer}
+.workspace-options .move-pref input{width:13px;height:13px;margin:0;accent-color:#a7c9ea}
+.workspace-options select{color-scheme:dark;font:inherit;background:#454545;color:#eee;border:1px solid #626262;border-radius:3px;padding:3px 4px}
+.workspace-options #freeTransform{font-size:11px}
+.artwork-heading{background:#292929;border-bottom:1px solid #181818;padding:0 7px 0 0;color:#ddd;gap:5px}
+#documentName{background:#424242;border-right:1px solid #242424;padding:7px 12px;line-height:1.35;font:500 12px/1.35 'Segoe UI',Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;max-width:100%}
+.artwork-heading #showTarget{font-size:11px;line-height:1.3;min-height:24px;padding:3px 8px}
+.studio>.inspector-dock{background:#373737}
+.studio #artTools{background:#414141}
+.layer-panel-heading{background:#303030}
+.layer-panel-heading h2{background:#414141;color:#f2f2f2;align-self:stretch;border-right:1px solid #282828}
+.row.clip-base .layername:not(:has(input)){text-decoration:underline;text-underline-offset:2px}
+.row .folder{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:#d3d3d3;white-space:nowrap}
+.row .folder svg{width:20px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
+.row .folder::before{content:'';display:block;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5px solid currentColor}
+.row .folder[aria-expanded=true]::before{transform:rotate(90deg)}
+.row .kind-thumb b svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.55}
+.row .kind-full svg{max-width:23px;max-height:23px}
+.row .kind-corner{box-sizing:border-box;width:12px;height:12px;padding:0;background:#3b3b3b;border:1px solid #eee}
+.row .lock-mark{display:inline-flex;align-items:center;color:#cecece}
+.row .lock-mark svg{width:13px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7}
+.row .eye[aria-pressed=false]:not(:focus-visible):not(:hover) svg{visibility:hidden}
+#transformOverlay[data-idle]{pointer-events:none}
+#transformOverlay[data-idle] #transformBox{pointer-events:none;stroke:#65a9f0}
+#transformOverlay[data-idle] :is(#transformStem,#transformPivotMark,[data-transform-handle=rotate]){display:none}
+@media(max-width:720px){
+ .workspace-options{padding:5px 6px}
+ .workspace-options #moveOptions,.workspace-options #transformOptions{gap:5px 7px}
+ .workspace-options .move-pref{min-height:28px}
+}
+
 </style></head><body>
 <main><div class="session-navigation">
  <h1>Layer Logic</h1>
@@ -485,7 +533,46 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
  <summary><span id="pathName"></span><span class="path-meter"><progress id="pathCompletion" aria-label="Path completion"></progress><span id="pathCompletionText"></span></span></summary>
  <ol id="pathSteps" aria-label="Challenges in learning order"></ol>
 </details>
-<div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
+<div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div class="workspace-options" role="region" aria-label="Tool options"><div id="moveOptions" role="group" aria-label="Move tool options" hidden><strong aria-label="Move tool" title="Move tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l4.1 4.7h-2.9v4.6h4.6V7.9l4.7 4.1-4.7 4.1v-2.9h-4.6v4.6h2.9L12 22.5l-4.1-4.7h2.9v-4.6H6.2v2.9L1.5 12l4.7-4.1v2.9h4.6V6.2H7.9z"/></svg></strong>
+ <label class="move-pref"><input type="checkbox" id="moveAutoSelect"> Auto-Select</label> <select id="movePickKind" aria-label="Auto-Select target"><option value="group">Group</option><option value="layer" selected>Layer</option></select>
+ <label class="move-pref"><input type="checkbox" id="moveShowBounds"> Show Transform Controls</label>
+ <button type="button" id="freeTransform" aria-keyshortcuts="Control+T Meta+T" aria-controls="transformOptions"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4h10m1 1v10M15 16H5m-1-1V5"/><path d="M2 2h4v4H2zM14 2h4v4h-4zM2 14h4v4H2zM14 14h4v4h-4z"/></svg>Free Transform</button>
+<label class="align-reference">Align To <select id="layoutReference" aria-label="Align To"><option value="selection">Selection</option><option value="canvas">Canvas</option></select></label>
+<span class="arrange-tools" role="group" aria-label="Align selected layers"><button type="button" data-layout="left" aria-label="Align left edges" title="Align left edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 2v16"/><path class="bars" d="M6 4h7v4H6zm0 7h11v4H6z"/></svg></button><button type="button" data-layout="center-x" aria-label="Align horizontal centers" title="Align horizontal centers" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16"/><path class="bars" d="M6 4h8v4H6zm-3 7h14v4H3z"/></svg></button><button type="button" data-layout="right" aria-label="Align right edges" title="Align right edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 2v16"/><path class="bars" d="M7 4h7v4H7zM3 11h11v4H3z"/></svg></button></span><span class="arrange-tools" role="group" aria-label="Align selected layers vertically"><button type="button" data-layout="top" aria-label="Align top edges" title="Align top edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.5h16"/><path class="bars" d="M4 6h4v7H4zm7 0h4v11h-4z"/></svg></button><button type="button" data-layout="center-y" aria-label="Align vertical centers" title="Align vertical centers" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16"/><path class="bars" d="M4 6h4v8H4zm7-3h4v14h-4z"/></svg></button><button type="button" data-layout="bottom" aria-label="Align bottom edges" title="Align bottom edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16.5h16"/><path class="bars" d="M4 7h4v7H4zm7-4h4v11h-4z"/></svg></button></span><span class="arrange-tools" role="group" aria-label="Distribute selected layers"><button type="button" data-layout="gap-x" aria-label="Distribute horizontal spacing" title="Distribute horizontal spacing" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M2 4h2v12H2zm14 0h2v12h-2z"/><path d="M6 10h8m-6-2-2 2 2 2m4-4 2 2-2 2"/></svg></button><button type="button" data-layout="gap-y" aria-label="Distribute vertical spacing" title="Distribute vertical spacing" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M4 2h12v2H4zm0 14h12v2H4z"/><path d="M10 6v8m-2-6 2-2 2 2m-4 4 2 2 2-2"/></svg></button></span><label class="smart-guides-toggle" title="Snap to layer and canvas edges or centers while dragging"><input id="smartGuides" type="checkbox">Smart Guides</label></div>
+<div id="transformOptions" role="group" aria-label="Free Transform controls" hidden><strong>Free Transform</strong>
+ <div id="transformReference" role="radiogroup" aria-label="Transform reference point" title="Transform reference point"><button type="button" role="radio" data-ref="nw" title="Top left reference point" aria-label="Top left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="n" title="Top center reference point" aria-label="Top center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="ne" title="Top right reference point" aria-label="Top right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="w" title="Middle left reference point" aria-label="Middle left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="c" title="Center reference point" aria-label="Center" aria-checked="true" tabindex="0"></button><button type="button" role="radio" data-ref="e" title="Middle right reference point" aria-label="Middle right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="sw" title="Bottom left reference point" aria-label="Bottom left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="s" title="Bottom center reference point" aria-label="Bottom center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="se" title="Bottom right reference point" aria-label="Bottom right" aria-checked="false" tabindex="-1"></button></div>
+ <div class="transform-fields">
+  <label title="Horizontal position of the selected reference point">X <span><input id="transformX" aria-label="Reference point X" type="number" inputmode="decimal" step="any" required>px</span></label>
+  <label title="Vertical position of the selected reference point">Y <span><input id="transformY" aria-label="Reference point Y" type="number" inputmode="decimal" step="any" required>px</span></label>
+  <label title="Width relative to the starting size">W <span><input id="transformW" aria-label="Transform width percentage" type="number" inputmode="decimal" min="1" max="1600" step="any" required>%</span></label>
+  <button type="button" id="transformLink" aria-label="Link width and height" title="Link width and height" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 12 4-4M8 7l2-2a3.4 3.4 0 0 1 5 5l-2 2M12 13l-2 2a3.4 3.4 0 0 1-5-5l2-2"/></svg></button>
+  <label title="Height relative to the starting size">H <span><input id="transformH" aria-label="Transform height percentage" type="number" inputmode="decimal" min="1" max="1600" step="any" required>%</span></label>
+  <label title="Clockwise rotation in degrees">Angle <span><input id="transformAngle" aria-label="Transform angle in degrees" type="number" inputmode="decimal" step="any" required>°</span></label>
+  <div class="skew-pair" role="group" aria-label="Skew angles"><label class="skew-field" title="Horizontal skew in degrees (−85 to 85)"><svg aria-hidden="true" viewBox="0 0 20 20"><g><path d="M3 15.5h9L16 7H7zM4 3.5h10m-2.5-2.4L14 3.5 11.5 6"/></g></svg>H skew <span><input id="transformSkewX" aria-label="Horizontal skew in degrees" type="number" inputmode="text" min="-85" max="85" step="any" required>°</span></label>
+  <label class="skew-field" title="Vertical skew in degrees (−85 to 85)"><svg aria-hidden="true" viewBox="0 0 20 20"><g transform="rotate(90 10 10)"><path d="M3 15.5h9L16 7H7zM4 3.5h10m-2.5-2.4L14 3.5 11.5 6"/></g></svg>V skew <span><input id="transformSkewY" aria-label="Vertical skew in degrees" type="number" inputmode="text" min="-85" max="85" step="any" required>°</span></label>
+ </div></div><div class="transform-actions"><button type="button" id="transformCancel">Cancel</button><button type="button" id="transformApply">Apply</button></div>
+</div><div id="selectionOptions" class="selection-options" role="group" aria-label="Selection tool options" hidden>
+ <div class="selection-option-row"><strong id="selectionToolName"></strong>
+  <div class="selection-modes" role="group" aria-label="Selection mode"><button type="button" data-select-mode="replace" title="New selection" aria-label="New selection" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg><span>New</span></button>
+<button type="button" data-select-mode="add" title="Add to selection (Shift)" aria-label="Add to selection (Shift)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h10v6h7v11H10v-6H3z"/></svg><span>Add</span></button>
+<button type="button" data-select-mode="subtract" title="Subtract from selection (Alt or Option)" aria-label="Subtract from selection (Alt or Option)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h12v7H9v5H3z"/><path opacity=".6" stroke-dasharray="2 2" d="M9 10h11v10H9z"/></svg><span>Subtract</span></button>
+<button type="button" data-select-mode="intersect" title="Intersect with selection (Shift + Alt or Option)" aria-label="Intersect with selection (Shift + Alt or Option)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path opacity=".7" stroke-dasharray="2 2" d="M3 3h12v12H3zm6 6h12v12H9z"/><path fill="currentColor" d="M9 9h6v6H9z"/></svg><span>Intersect</span></button></div>
+ </div>
+ <div id="smartSelectOptions" hidden>
+  <div id="wandSettings" hidden>
+   <label>Tolerance <input id="wandTolerance" type="number" min="0" max="255" step="1" value="32" inputmode="numeric"></label>
+   <label><input id="wandContiguous" type="checkbox" checked> Contiguous</label>
+   <label><input id="wandSampleAll" type="checkbox" checked> Sample All Layers</label>
+  </div>
+  <button type="button" id="selectSubject">Select Subject</button>
+ </div>
+ <span id="selectionToolHint"></span>
+ <span id="selectionMoveHint" hidden>Drag inside the selection to move its outline. Arrow keys nudge 1 px, or 10 px with Shift.</span>
+ <div id="polygonControls" hidden><button type="button" id="finishPolygon" disabled>Finish polygon</button><button type="button" id="cancelPolygon" disabled>Cancel</button></div>
+</div><div id="quickMaskOptions" role="group" aria-label="Quick Mask controls" hidden><strong>Quick Mask</strong><span>Red shows protected areas.</span><button type="button" id="quickMaskDone">Finish (Q)</button><button type="button" id="quickMaskCancel">Cancel</button></div><div id="brushOptions" role="group" aria-label="Brush options" hidden>
+ <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
+ <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
+</div></div><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
  <div class="art-tool-stack">
   <button type="button" id="moveTool" class="art-tool" aria-label="Move tool" title="Move tool (V)" aria-keyshortcuts="V" aria-pressed="true">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l4.1 4.7h-2.9v4.6h4.6V7.9l4.7 4.1-4.7 4.1v-2.9h-4.6v4.6h2.9L12 22.5l-4.1-4.7h2.9v-4.6H6.2v2.9L1.5 12l4.7-4.1v2.9h4.6V6.2H7.9z"/></svg>
@@ -528,44 +615,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.5 5h19v14h-19zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width=".85" stroke-dasharray="1.6 1.4"/></svg>
   </button>
  </div>
-</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button><div id="moveOptions" role="group" aria-label="Move tool options" hidden><strong>Move</strong>
- <button type="button" id="freeTransform" aria-keyshortcuts="Control+T Meta+T" aria-controls="transformOptions"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4h10m1 1v10M15 16H5m-1-1V5"/><path d="M2 2h4v4H2zM14 2h4v4h-4zM2 14h4v4H2zM14 14h4v4h-4z"/></svg>Free Transform</button>
-<label class="align-reference">Align To <select id="layoutReference" aria-label="Align To"><option value="selection">Selection</option><option value="canvas">Canvas</option></select></label>
-<span class="arrange-tools" role="group" aria-label="Align selected layers"><button type="button" data-layout="left" aria-label="Align left edges" title="Align left edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 2v16"/><path class="bars" d="M6 4h7v4H6zm0 7h11v4H6z"/></svg></button><button type="button" data-layout="center-x" aria-label="Align horizontal centers" title="Align horizontal centers" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16"/><path class="bars" d="M6 4h8v4H6zm-3 7h14v4H3z"/></svg></button><button type="button" data-layout="right" aria-label="Align right edges" title="Align right edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 2v16"/><path class="bars" d="M7 4h7v4H7zM3 11h11v4H3z"/></svg></button></span><span class="arrange-tools" role="group" aria-label="Align selected layers vertically"><button type="button" data-layout="top" aria-label="Align top edges" title="Align top edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.5h16"/><path class="bars" d="M4 6h4v7H4zm7 0h4v11h-4z"/></svg></button><button type="button" data-layout="center-y" aria-label="Align vertical centers" title="Align vertical centers" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16"/><path class="bars" d="M4 6h4v8H4zm7-3h4v14h-4z"/></svg></button><button type="button" data-layout="bottom" aria-label="Align bottom edges" title="Align bottom edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16.5h16"/><path class="bars" d="M4 7h4v7H4zm7-4h4v11h-4z"/></svg></button></span><span class="arrange-tools" role="group" aria-label="Distribute selected layers"><button type="button" data-layout="gap-x" aria-label="Distribute horizontal spacing" title="Distribute horizontal spacing" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M2 4h2v12H2zm14 0h2v12h-2z"/><path d="M6 10h8m-6-2-2 2 2 2m4-4 2 2-2 2"/></svg></button><button type="button" data-layout="gap-y" aria-label="Distribute vertical spacing" title="Distribute vertical spacing" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M4 2h12v2H4zm0 14h12v2H4z"/><path d="M10 6v8m-2-6 2-2 2 2m-4 4 2 2 2-2"/></svg></button></span><label class="smart-guides-toggle" title="Snap to layer and canvas edges or centers while dragging"><input id="smartGuides" type="checkbox">Smart Guides</label></div>
-<div id="transformOptions" role="group" aria-label="Free Transform controls" hidden><strong>Free Transform</strong>
- <div id="transformReference" role="radiogroup" aria-label="Transform reference point" title="Transform reference point"><button type="button" role="radio" data-ref="nw" title="Top left reference point" aria-label="Top left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="n" title="Top center reference point" aria-label="Top center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="ne" title="Top right reference point" aria-label="Top right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="w" title="Middle left reference point" aria-label="Middle left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="c" title="Center reference point" aria-label="Center" aria-checked="true" tabindex="0"></button><button type="button" role="radio" data-ref="e" title="Middle right reference point" aria-label="Middle right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="sw" title="Bottom left reference point" aria-label="Bottom left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="s" title="Bottom center reference point" aria-label="Bottom center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="se" title="Bottom right reference point" aria-label="Bottom right" aria-checked="false" tabindex="-1"></button></div>
- <div class="transform-fields">
-  <label title="Horizontal position of the selected reference point">X <span><input id="transformX" aria-label="Reference point X" type="number" inputmode="decimal" step="any" required>px</span></label>
-  <label title="Vertical position of the selected reference point">Y <span><input id="transformY" aria-label="Reference point Y" type="number" inputmode="decimal" step="any" required>px</span></label>
-  <label title="Width relative to the starting size">W <span><input id="transformW" aria-label="Transform width percentage" type="number" inputmode="decimal" min="1" max="1600" step="any" required>%</span></label>
-  <button type="button" id="transformLink" aria-label="Link width and height" title="Link width and height" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 12 4-4M8 7l2-2a3.4 3.4 0 0 1 5 5l-2 2M12 13l-2 2a3.4 3.4 0 0 1-5-5l2-2"/></svg></button>
-  <label title="Height relative to the starting size">H <span><input id="transformH" aria-label="Transform height percentage" type="number" inputmode="decimal" min="1" max="1600" step="any" required>%</span></label>
-  <label title="Clockwise rotation in degrees">Angle <span><input id="transformAngle" aria-label="Transform angle in degrees" type="number" inputmode="decimal" step="any" required>°</span></label>
-  <div class="skew-pair" role="group" aria-label="Skew angles"><label class="skew-field" title="Horizontal skew in degrees (−85 to 85)"><svg aria-hidden="true" viewBox="0 0 20 20"><g><path d="M3 15.5h9L16 7H7zM4 3.5h10m-2.5-2.4L14 3.5 11.5 6"/></g></svg>H skew <span><input id="transformSkewX" aria-label="Horizontal skew in degrees" type="number" inputmode="text" min="-85" max="85" step="any" required>°</span></label>
-  <label class="skew-field" title="Vertical skew in degrees (−85 to 85)"><svg aria-hidden="true" viewBox="0 0 20 20"><g transform="rotate(90 10 10)"><path d="M3 15.5h9L16 7H7zM4 3.5h10m-2.5-2.4L14 3.5 11.5 6"/></g></svg>V skew <span><input id="transformSkewY" aria-label="Vertical skew in degrees" type="number" inputmode="text" min="-85" max="85" step="any" required>°</span></label>
- </div></div><div class="transform-actions"><button type="button" id="transformCancel">Cancel</button><button type="button" id="transformApply">Apply</button></div>
-</div><div id="selectionOptions" class="selection-options" role="group" aria-label="Selection tool options" hidden>
- <div class="selection-option-row"><strong id="selectionToolName"></strong>
-  <div class="selection-modes" role="group" aria-label="Selection mode"><button type="button" data-select-mode="replace" title="New selection" aria-label="New selection" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg><span>New</span></button>
-<button type="button" data-select-mode="add" title="Add to selection (Shift)" aria-label="Add to selection (Shift)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h10v6h7v11H10v-6H3z"/></svg><span>Add</span></button>
-<button type="button" data-select-mode="subtract" title="Subtract from selection (Alt or Option)" aria-label="Subtract from selection (Alt or Option)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h12v7H9v5H3z"/><path opacity=".6" stroke-dasharray="2 2" d="M9 10h11v10H9z"/></svg><span>Subtract</span></button>
-<button type="button" data-select-mode="intersect" title="Intersect with selection (Shift + Alt or Option)" aria-label="Intersect with selection (Shift + Alt or Option)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path opacity=".7" stroke-dasharray="2 2" d="M3 3h12v12H3zm6 6h12v12H9z"/><path fill="currentColor" d="M9 9h6v6H9z"/></svg><span>Intersect</span></button></div>
- </div>
- <div id="smartSelectOptions" hidden>
-  <div id="wandSettings" hidden>
-   <label>Tolerance <input id="wandTolerance" type="number" min="0" max="255" step="1" value="32" inputmode="numeric"></label>
-   <label><input id="wandContiguous" type="checkbox" checked> Contiguous</label>
-   <label><input id="wandSampleAll" type="checkbox" checked> Sample All Layers</label>
-  </div>
-  <button type="button" id="selectSubject">Select Subject</button>
- </div>
- <span id="selectionToolHint"></span>
- <span id="selectionMoveHint" hidden>Drag inside the selection to move its outline. Arrow keys nudge 1 px, or 10 px with Shift.</span>
- <div id="polygonControls" hidden><button type="button" id="finishPolygon" disabled>Finish polygon</button><button type="button" id="cancelPolygon" disabled>Cancel</button></div>
-</div><div id="quickMaskOptions" role="group" aria-label="Quick Mask controls" hidden><strong>Quick Mask</strong><span>Red shows protected areas.</span><button type="button" id="quickMaskDone">Finish (Q)</button><button type="button" id="quickMaskCancel">Cancel</button></div><div id="brushOptions" role="group" aria-label="Brush options" hidden>
- <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
- <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
-</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="smartGuideOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true"><path id="smartGuideLines"/></svg><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-edge="n"><title>Top edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="e"><title>Right edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="s"><title>Bottom edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="w"><title>Left edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><path class="corner-turn" data-rotate-corner="nw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="ne" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="se" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="sw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><aside class="inspector-dock" aria-label="Document panels"><details id="transformProperties" open>
+</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="smartGuideOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true"><path id="smartGuideLines"/></svg><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-edge="n"><title>Top edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="e"><title>Right edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="s"><title>Bottom edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="w"><title>Left edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><path class="corner-turn" data-rotate-corner="nw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="ne" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="se" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="sw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><aside class="inspector-dock" aria-label="Document panels"><details id="transformProperties" open>
   <summary class="properties-tab" title="Expand or collapse Properties"><h2>Properties</h2></summary>
   <div class="property-body"><svg aria-hidden="true" width="0" height="0" class="property-symbols"><defs><symbol viewBox="0 0 20 20" id="propertySymbol-pixel"><rect x="2" y="2.5" width="16" height="15" rx="1"/><path d="m3 14 4.5-6 3 4 2.5-3 4 5"/><circle cx="13.6" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-shape"><path d="M4.5 4.5h11v11h-11z"/><path fill="currentColor" d="M2.5 2.5h4v4h-4zm11 0h4v4h-4zm0 11h4v4h-4zm-11 0h4v4h-4z"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-type"><path d="M3 4h14v4h-1.4l-.7-2.4h-3.5v10l2.2.5v1.1H6.3v-1.1l2.3-.5v-10H5.2l-.8 2.4H3Z" fill="currentColor" stroke="none"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-smart"><rect x="2" y="3" width="14" height="13" rx="1"/><path d="m3.5 13 4-5 3.1 3.5 2-2.4"/><path fill="#444" d="M11 11h5l2.5 2.5v5H11z"/><path d="M15.5 11v3h3"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-group"><path d="M2 5h6l2 2h8v9H2z"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-multiple"><path d="M2 6l8-3 8 3-8 3zM2 10l8 3 8-3M2 14l8 3 8-3"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-mask"><rect x="1.5" y="4" width="17" height="12" rx="1"/><circle cx="10" cy="10" r="3.4" fill="currentColor"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-adjustment"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-document"><path d="M4 1.5h8l4 4v13H4zM12 1.5v4h4"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-selection"><rect x="2" y="4" width="16" height="12" stroke-dasharray="2.7 1.7"/></symbol></defs></svg>
    <div class="properties-context"><svg class="property-context-icon" viewBox="0 0 20 20" aria-hidden="true"><use id="propertiesGlyphUse" href="#propertySymbol-document"/></svg><strong id="propertiesType">Document</strong><span id="propertiesName"></span></div>
@@ -629,11 +679,13 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
+<button type="button" id="lock-transparent" aria-label="Lock transparent pixels" title="Lock transparent pixels" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 2.5h15v15h-15z"/><path fill="currentColor" stroke="none" d="M3 3h5v5H3zm10 0h4v5h-4zM8 8h5v5H8zm-5 5h5v4H3zm10 0h4v4h-4z"/></svg></button>
+<button type="button" id="lock-image" aria-label="Lock image pixels" title="Lock image pixels" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 11 6.8-8c1.4-1.6 3.7.2 2.3 1.9L10 13z"/><path d="M9.6 13c-.7 4.3-4.1 4.6-7.1 3.5C5 16 3.9 12.7 6.3 12z" fill="currentColor"/></svg></button>
 <button type="button" id="lock-position" aria-label="Lock position" title="Lock position" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M7 5l3-3 3 3M15 7l3 3-3 3M7 15l3 3 3-3M5 7l-3 3 3 3"/></svg></button>
 <button type="button" id="lock-all" aria-label="Lock all" title="Lock all" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2m-3 3v3"/></svg></button>
 </div>
 <label class="percent-control">Fill<span class="percent-field"><input id="layer-fill" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer fill percentage"><span aria-hidden="true">%</span></span></label>
-</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button id="addAdjustment" type="button" title="Create new adjustment layer" aria-label="Create new adjustment layer" aria-haspopup="true" aria-controls="adjustMenu" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="adjustMenu" hidden><button type="button" id="chooseBrightness">Brightness/Contrast…</button></div><div id="menu" role="menu" tabindex="-1" aria-label="Layer commands" hidden>
+</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button id="addAdjustment" type="button" title="Create new adjustment layer" aria-label="Create new adjustment layer" aria-haspopup="true" aria-controls="adjustMenu" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button aria-keyshortcuts="Control+G Meta+G" id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="adjustMenu" hidden><button type="button" id="chooseBrightness">Brightness/Contrast…</button></div><div id="menu" role="menu" tabindex="-1" aria-label="Layer commands" hidden>
  <div id="layerContextItems" role="group" aria-label="Layer">
   <button role="menuitem" id="editAdjustment">Edit adjustment…</button><button role="menuitem" id="rename">Rename…</button>
   <button role="menuitem" id="duplicateLayer" type="button">Duplicate Layer</button>
@@ -665,10 +717,10 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 <dialog id="learningPathDialog" aria-labelledby="pathDialogTitle" aria-describedby="pathIntro">
  <div class="path-dialog-heading"><h2 id="pathDialogTitle">Choose a learning path</h2><button type="button" id="closeLearningPaths">Close</button></div>
  <div class="path-dialog-body">
-   <p id="pathIntro">New to layers? Start with Layer Basics. Each path opens with guided challenges and ends with an independent final.</p>
+   <p id="pathIntro">New to layers? Start with Layer Basics. Each of the four paths has 25 projects and ends with an independent final.</p>
    <p id="pathChoiceNotice" role="status" hidden>This path is unavailable. Choose another path or open Mixed Review.</p>
    <div id="pathCards" class="path-cards"></div>
-   <button type="button" class="path-mixed-card" data-open-path="mixed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 11 12h3m-3-3 3 3-3 3M3 18h3c2.4 0 3.7-2.6 5.1-5.2M13 8.2c1.2-1.4 2.5-2.2 4-2.2h3m-3-3 3 3-3 3"/></svg><span><strong>Mixed Review</strong><span>Shuffle challenges from across the workspace.</span></span></button>
+   <button type="button" class="path-mixed-card" data-open-path="mixed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 11 12h3m-3-3 3 3-3 3M3 18h3c2.4 0 3.7-2.6 5.1-5.2M13 8.2c1.2-1.4 2.5-2.2 4-2.2h3m-3-3 3 3-3 3"/></svg><span><strong>Mixed Review</strong><span>Shuffle all 100 projects.</span></span></button>
  </div>
 </dialog>
 <dialog id="practiceBuilder" aria-labelledby="builderTitle">
@@ -765,6 +817,11 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
    <p>Layer Logic models Adobe Photoshop 2025 for desktop (v26.x). Read the challenge, edit the artwork or layers, then choose <strong>Check work</strong>. Layers higher in the stack appear in front of those below.</p>
    <h3>Selection and movement</h3>
    <dl>
+    <dt>Move tool options</dt><dd>Turn on Auto-Select and choose Layer or Group to pick visible artwork on the canvas. Hold Ctrl (⌘ on Mac) to temporarily toggle Auto-Select. Show Transform Controls displays handles. Drag a handle to start Free Transform, then press Enter to apply or Escape to cancel.</dd>
+    <dt>Group, clip and arrange</dt><dd>Ctrl+G groups selected layers. Ctrl+Shift+G ungroups the selected folder. Ctrl+Alt+G creates or releases a clipping mask. Ctrl+] raises the selected layers and Ctrl+[ lowers them. On Mac use ⌘ for Ctrl and Option for Alt. A clipping set has an underlined base name.</dd>
+    <dt>Folder blending</dt><dd>A new group uses Pass Through. Its adjustment layers can affect artwork below the folder. Choose Normal to confine those adjustments to the group. Group Opacity fades the combined result.</dd>
+    <dt>Paint and protect pixels</dt><dd>Choose the Brush and select a pixel layer thumbnail to paint with the foreground color. On a mask thumbnail, black hides and white reveals. Lock transparent pixels preserves the existing silhouette while you paint. Lock image pixels protects the artwork while its mask can still be edited.</dd>
+    <dt>Adjust several layers</dt><dd>Select two or more unlocked artwork layers, then change Opacity, Fill or blend mode once to apply the setting to all of them. A dash or Mixed indicates different current settings.</dd>
     <dt>Filter by kind</dt><dd>Click the icons above the layer controls to show matching layer types. Click the switch at the right to show the full stack again before reordering or clipping.</dd>
     <dt>Select layers</dt><dd>Click a row. Shift-click extends a range. Ctrl-click (⌘-click on Mac) adds or removes individual layers in the same folder. On touch, turn on Select multiple in the Layers heading and tap layer names to add or remove them. Tap Select multiple again to return to single selection.</dd>
     <dt>Reorder</dt><dd>Drag the selected rows or click their up and down buttons to change stacking order.</dd>
@@ -2364,6 +2421,7 @@ function drawGateProof(c,id){
  c.restore();
 }
 function drawWorkshopArt(c,id,r,style){
+ if(r.pressProof){drawPressArt(c,id,r,style);return true}
  if(r.finalStudio){drawStudioFinal(c,id,r,style);return true}
  if(r.moveStudy){drawMoveStudy(c,id,r,style);return true}
  if(r.transformLesson==='lineup'){drawLineupPoster(c,id);return true}
@@ -2401,6 +2459,7 @@ function drawWorkshopArt(c,id,r,style){
 }
 
 function workshopTarget(r){
+ if(r.pressProof)return pressTarget(r);
  if(r.finalStudio)return studioFinalTarget(r);
  if(r.moveStudy)return moveStudyTarget(r);
  if(r.transformLesson==='lineup')return lineupTarget(r);
@@ -2431,6 +2490,7 @@ function workshopAlphaDifference(actual,goal){
  return difference/Math.max(1,area);
 }
 function workshopFeedback(r){
+ if(r.pressProof)return pressFeedback(r);
  if(r.finalStudio)return r.finalStudio==='guest'?guestFinalFeedback(r):broadcastFinalFeedback(r);
  if(r.moveStudy)return moveStudyFeedback(r);
  if(r.transformLesson==='lineup')return lineupFeedback(r);
@@ -2495,6 +2555,660 @@ function workshopFeedback(r){
  if(Math.abs(box.cx-targetX)>10||Math.abs(box.cy-targetY)>8)return 'Move the center of the copy near X '+targetX+', Y '+targetY+' in Free Transform.';
  return '';
 }
+
+// Print projects share a document vocabulary. Starters, proofs and checks all use
+// document coordinates; a proof never reads the learner's current layer state.
+const pressEditions={
+ flora:  {desk:'Natural history collection',credit:'EA Herbarium',paper:'#f2edda',ink:'#183b34',accent:'#297761',spot:'#e2a84d',motif:'leaf'},
+ stage:  {desk:'Performing arts series',credit:'Spartan Theatre',paper:'#f9ebdc',ink:'#402b42',accent:'#944367',spot:'#e8a053',motif:'star'},
+ trail:  {desk:'Outdoor field service',credit:'Trail Crew',paper:'#f1eedc',ink:'#273e38',accent:'#357976',spot:'#e8b34e',motif:'ridge'},
+ press:  {desk:'Student print journal',credit:'Student Editions',paper:'#f0ebe2',ink:'#292f49',accent:'#43599a',spot:'#e98864',motif:'nib'},
+ sound:  {desk:'Campus sound archive',credit:'East Ascension Ensemble',paper:'#f3e6d6',ink:'#3c2937',accent:'#963e4b',spot:'#e7a84f',motif:'record'},
+ signal: {desk:'Visual communications',credit:'Signal Workshop',paper:'#f2ebd7',ink:'#26394b',accent:'#3a618a',spot:'#eea75b',motif:'flight'},
+ night:  {desk:'After dark collection',credit:'Night Studio',paper:'#e9e7e5',ink:'#292e49',accent:'#505491',spot:'#ecaa76',motif:'moon'},
+ print:  {desk:'Two-color print lab',credit:'Campus Print Shop',paper:'#f3ead4',ink:'#203d45',accent:'#337879',spot:'#ef9d6e',motif:'bolt'}
+};
+const pressBoxes={oval:[380,140,542,288],first:[348,148,506,264],next:[378,158,536,274],register:[236,117,420,283]};
+function registerPressProject(project){
+ const s=project.pressProof,starter=s.start||{},layers=[...(s.guides?['Print guides']:[]),'Title','Byline',...(s.textures||[]),...(s.photo?['Field image','Oval die']:['Emblem']),'Paper'];
+ const kinds=Object.fromEntries(layers.map(id=>[id,({Title:'Type',Byline:'Type',Emblem:s.kind||'Shape','Oval die':'Shape','Field image':'Smart Object'})[id]||'Pixel']));
+ const initialProps={...starter.props};
+ for(const [id,style] of Object.entries(starter.styles||{}))initialProps[id]={...initialProps[id],authoredStyle:style};
+ rounds.push({...project,transformLesson:'press',layers,kinds,initialProps,startLayer:s.startLayer||(s.photo?'Field image':'Emblem')});
+}
+function pressSelection(key,source){
+ const [x,y,right,bottom]=pressBoxes[key];
+ return {parts:[{kind:key==='oval'?'ellipse':'rect',points:[[x,y],[right,bottom]],op:'replace',source:source||'registration'}]};
+}
+function pressCharacter(id,r){
+ const p=pressEditions[r.pressProof.series];
+ if(id==='Title')return {family:'system-ui',weight:700,size:38,textColor:p.ink};
+ if(id==='Byline')return {family:'Georgia',weight:400,size:18,textColor:p.ink};
+ return null;
+}
+function pressCorners(c,box,color){
+ const [l,t,r,b]=box;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();
+ for(const [x,sx] of [[l,-1],[r,1]])for(const [y,sy] of [[t,-1],[b,1]]){
+  c.moveTo(x+sx*9,y);c.lineTo(x,y);c.lineTo(x,y+sy*9);
+ }
+ c.stroke();
+}
+function drawPressEmblem(c,p,fill){
+ c.save();c.translate(461,214);
+ // The silhouette and inset artwork remain distinguishable after rotation or skew.
+ const paper='#fff6db',ink=p.ink;
+ const commands={
+  leaf(){c.fillStyle=fill;c.beginPath();c.moveTo(-66,45);c.bezierCurveTo(-65,-16,-32,-62,63,-61);c.bezierCurveTo(58,-6,27,55,-56,50);c.fill();c.strokeStyle=paper;c.lineWidth=4;c.beginPath();c.moveTo(-53,39);c.quadraticCurveTo(-2,5,48,-46);for(let k=0;k<4;k++){const x=-32+k*17,y=24-k*14;c.moveTo(x,y);c.lineTo(x-4,y-20);c.moveTo(x,y);c.lineTo(x+22,y+1)}c.stroke()},
+  star(){const pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-1.23,n=i%2?36:69;pts.push([Math.cos(a)*n,Math.sin(a)*n])}polygon(c,pts,fill);polygon(c,[[0,-24],[8,-6],[27,-4],[12,8],[14,26],[-1,14],[-20,20],[-14,2],[-25,-11],[-6,-11]],paper);circle(c,4,3,5,p.spot)},
+  ridge(){polygon(c,[[-75,45],[-10,-58],[14,-19],[33,-44],[77,45]],fill);polygon(c,[[-28,-27],[-10,-58],[9,-27],[-2,-32],[-11,-22],[-18,-30]],paper);polygon(c,[[14,-18],[33,-44],[47,-21],[35,-26],[29,-16],[24,-23]],paper);polygon(c,[[-61,36],[60,36],[67,43],[-65,43]],ink)},
+  nib(){polygon(c,[[-62,53],[-35,-18],[35,-62],[64,-30],[14,39]],fill);polygon(c,[[-54,45],[-5,-7],[0,-1]],paper);circle(c,0,-5,9,paper);polygon(c,[[25,-52],[34,-57],[56,-33],[48,-29]],p.spot)},
+  record(){circle(c,0,0,61,fill);c.strokeStyle=paper;c.lineWidth=1.6;for(const rad of [36,43,51]){c.beginPath();c.arc(0,0,rad,2.7,5.3);c.stroke()}circle(c,0,0,17,p.spot);circle(c,0,0,4,ink);polygon(c,[[32,-58],[54,-64],[59,-52],[40,-48]],paper)},
+  flight(){polygon(c,[[-76,-29],[76,-51],[16,59],[-8,16],[-44,29],[-34,1]],fill);polygon(c,[[-34,1],[62,-43],[-8,16],[-15,29],[-16,10]],paper);polygon(c,[[11,30],[26,11],[16,51]],p.spot)},
+  moon(){circle(c,0,0,60,fill);c.save();c.beginPath();c.arc(0,0,55,0,7);c.clip();circle(c,-13,-5,44,p.spot);circle(c,-26,-16,36,fill);c.restore();for(const [x,y,r] of [[28,-32,3],[42,-17,2],[20,25,3],[38,17,1.5]])circle(c,x,y,r,paper)},
+  bolt(){polygon(c,[[-40,-61],[57,-61],[15,-6],[54,-6],[-45,66],[-17,15],[-62,15]],fill);polygon(c,[[-28,-52],[34,-52],[29,-45],[-32,-45]],paper)}
+ };
+ commands[p.motif]();c.restore();
+}
+function drawPressArt(c,id,r,style){
+ const s=r.pressProof,p=pressEditions[s.series],wide=s.layout==='wide',ticket=['stage','sound'].includes(s.series)&&!wide;
+ c.save();
+ if(id==='Paper'){
+  c.fillStyle=p.paper;c.fillRect(0,0,640,440);
+  c.fillStyle=p.ink;
+  if(ticket){c.fillRect(0,0,20,440);c.fillRect(0,0,640,8);c.setLineDash([3,6]);c.strokeStyle=p.ink;c.beginPath();c.moveTo(599,20);c.lineTo(599,415);c.stroke();c.setLineDash([])}
+  else{c.fillRect(24,24,592,3);c.fillRect(24,382,592,1)}
+  c.font='700 13px monospace';c.fillText(p.desk.toUpperCase(),39,58);
+  if(!ticket){c.textAlign='right';c.fillText('EA  /  '+String(s.number).padStart(2,'0'),601,58);c.textAlign='left'}
+  const field=wide?[34,86,568,233]:[325,84,263,251];
+  c.globalAlpha=.08;c.fillRect(...field);c.globalAlpha=1;
+  c.strokeStyle=p.ink;c.lineWidth=1;c.globalAlpha=.25;c.strokeRect(field[0]+.5,field[1]+.5,field[2]-1,field[3]-1);c.globalAlpha=1;
+  if(!wide){c.fillStyle=p.accent;c.fillRect(39,139,30,5);c.font='12px monospace';c.fillText('SERIES   '+String(s.number).padStart(2,'0'),39,166)}
+  c.fillStyle=p.ink;c.font='700 12px monospace';c.fillText(ticket?'ADMIT ONE  /  ARTS SERIES':'ARCHIVE EDITION  /  EAST ASCENSION',39,407);
+  for(let i=0;i<27;i++)c.fillRect(486+3*i,391,1+(i%4===0),18);
+  if(s.selectionGuide){const box=pressBoxes[s.selectionGuide];pressCorners(c,box,p.ink);
+   if(s.selectionGuide==='oval'){c.strokeStyle=p.ink;c.lineWidth=1;c.beginPath();c.ellipse(461,214,81,74,0,0,7);c.stroke()}}
+  if(s.registration){const b=pressEmblemBounds(r);pressCorners(c,[b.left,b.top,b.right,b.bottom],p.ink)}
+ }else if(id==='Title'||id==='Byline'){
+  const d=pressCharacter(id,r);
+  characterBrush(c,d.weight+' '+d.size+'px '+d.family,d.textColor,style);
+  if(id==='Title')c.fillText(s.headline,39,wide?365:220,wide?345:276);
+  else c.fillText(p.credit,wide?398:41,wide?361:254,wide?190:265);
+ }else if(id==='Emblem'||id==='@press-copy'){
+  drawPressEmblem(c,p,style?.shapeFill||p.accent);
+ }else if(id==='Dots'||id==='Hatch'){
+  c.beginPath();c.rect(326,86,261,246);c.clip();
+  if(id==='Hatch'){c.strokeStyle=s.series==='print'?'#f3d17c':'#fff1c8';c.lineWidth=3;
+   for(let x=130;x<740;x+=15){c.beginPath();c.moveTo(x,340);c.lineTo(x+120,80);c.stroke()}}
+  else{for(let y=91;y<335;y+=13)for(let x=329+(y%2)*5;x<590;x+=14)circle(c,x,y,2.6,'#e98c72')}
+ }else if(id==='Field image'){
+  c.beginPath();c.rect(338,100,240,216);c.clip();
+  c.fillStyle=p.accent;c.fillRect(338,100,240,216);circle(c,498,151,31,'#f8dc9d');
+  for(let k=0;k<3;k++){
+   c.beginPath();c.moveTo(330,206+k*29);c.bezierCurveTo(370,153+k*36,420,227+k*10,474,181+k*30);
+   c.bezierCurveTo(514,151+k*23,550,190+k*29,590,158+k*42);c.lineTo(590,323);c.lineTo(330,323);c.closePath();
+   c.fillStyle=[p.spot,p.ink,p.accent][k];c.fill();
+  }
+  c.strokeStyle='#fff1c8';c.lineWidth=1.4;
+  for(let i=0;i<6;i++){c.beginPath();c.moveTo(345,274+i*5);c.bezierCurveTo(421,234+i*6,457,300+i*3,572,237+i*7);c.stroke()}
+ }else if(id==='Oval die'){
+  c.fillStyle=p.spot;c.beginPath();c.ellipse(461,214,81,74,0,0,2*Math.PI);c.fill();
+ }else if(id==='Print guides'){
+  c.strokeStyle='#d02a7a';c.lineWidth=2;c.setLineDash([6,4]);c.strokeRect(33,73,565,286);
+  c.beginPath();c.moveTo(320,36);c.lineTo(320,377);c.stroke();
+ }
+ c.restore();
+}
+const pressExtents=new Map();
+function pressEmblemBounds(r){
+ const key=r.pressProof.series;
+ if(!pressExtents.has(key)){
+  const p=pressEditions[key];
+  pressExtents.set(key,layerAlphaBounds(workshopCanvas(c=>drawPressEmblem(c,p,p.accent))));
+ }
+ return pressExtents.get(key);
+}
+function pressMatrix(r,pose){
+ const identity=new DOMMatrix();
+ if(!pose)return identity;
+ const [action,value,dy]=pose,b=pressEmblemBounds(r),cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2;
+ if(action==='move')return identity.translate(value,dy);
+ if(action==='canvas-x')return identity.translate(320-cx,0);
+ if(action==='selection-center'){
+  const [l,t,x,y]=pressBoxes.register;return identity.translate((l+x)/2-cx,(t+y)/2-cy);
+ }
+ if(action==='scale-nw')return identity.translate(b.left,b.top).scale(value).translate(-b.left,-b.top);
+ const frame=action==='rotate'?identity.rotate(value):transformFrame(0,action==='skew-x'?value:0,action==='skew-y'?value:0);
+ return identity.translate(cx,cy).multiply(frame).translate(-cx,-cy);
+}
+function makePressGroup(name,members){
+ const id='@group'+(++groupCount),peers=children(roots),index=peers.indexOf(members[0]);
+ tree.set(roots,peers.filter(item=>!members.includes(item)));children(roots).splice(index,0,id);
+ tree.set(id,members.slice());labels.set(id,name);
+}
+function openPressProof(r){
+ const s=r.pressProof,a=s.start||{};
+ if(a.group)makePressGroup(...a.group);
+ for(const id of a.hidden||[])hidden.add(id);
+ for(const [id,base] of a.clips||[])clips.set(id,base);
+ if(a.mask){
+  masks.set('Field image',maskFromSelection(pressSelection('oval')));
+  if(a.mask[0]!==100||a.mask[1]!==0)maskTunings.set('Field image',{density:a.mask[0],feather:a.mask[1]});
+ }
+ if(a.pose){
+  const m=pressMatrix(r,a.pose);layerOffsets.set('Emblem',{linear:[m.a,m.b,m.c,m.d],x:m.e,y:m.f});
+ }
+ areaSelected=a.selection?pressSelection(a.selection,'press-start'):false;
+}
+const pressMaskProofs=new Map();
+function pressMaskProof(density,feather){
+ const key=density+','+feather;
+ if(!pressMaskProofs.has(key)){
+  const surface=workshopCanvas(c=>c.drawImage(rasterSelection(pressSelection('oval')),0,0));
+  if(feather)softenMaskPixels(surface,feather);
+  if(density<100){const c=surface.getContext('2d');c.globalAlpha=1-density/100;c.fillStyle='white';c.fillRect(0,0,640,440);c.globalAlpha=1}
+  pressMaskProofs.set(key,maskFromSelection({parts:[selectionBitmapPart(surface)]}));
+ }
+ return pressMaskProofs.get(key);
+}
+function pressTarget(r){
+ const g=r.pressProof.goal,order=r.layers.slice();
+ if(g.copy)order.splice(order.indexOf('Emblem'),0,'@press-copy');
+ const pose=pressMatrix(r,g.pose);
+ return {stack:order,clips:new Map(g.clips||[]),masks:new Map(g.mask?[['Field image',pressMaskProof(...g.mask)]]:[]),
+  areaSelected:g.selection?pressSelection(g.selection):false,useEditedPixels:false,documentBackdrop:false,
+  invisible:id=>(g.hidden||[]).includes(id),
+  getLayerProps:id=>({...defaultProps,...g.props?.[id],authoredStyle:g.styles?.[id]}),
+  applyLayerOffset(c,id){if(id==='Emblem')c.transform(...affineValues(pose))}};
+}
+function pressFeedback(r){
+ const s=r.pressProof,g=s.goal,copy=stack.filter(id=>!r.layers.includes(id)),folders=[...tree.keys()].filter(id=>id!==roots);
+ if(layerTransformSession||quickMaskActive)return 'Finish the active edit, then check the proof.';
+ if(soloLayerId)return 'Exit Solo Layer to check the entire print.';
+ if(g.copy){
+  const id=copy[0];
+  if(copy.length!==1||layerArtRecords.get(id)?.origin!=='Emblem'||layerKind(id)!=='Smart Object')return 'Duplicate the complete Emblem Smart Object so the original and its editable copy both remain.';
+  if(labels.get(id)!==g.copy||invisible(id)||stack.indexOf(id)>stack.indexOf('Emblem'))return 'Show the duplicate above Emblem and name it '+g.copy+'.';
+ }else if(copy.length)return 'Keep only the original artwork layers for this proof.';
+ if(g.group){
+  const [name,members]=g.group,folder=folders[0];
+  if(folders.length!==1||labels.get(folder)!==name||children(folder).length!==members.length||!members.every(id=>parent(id)===folder))return 'Group just '+members.join(' and ')+' and name the folder '+name+'.';
+  if(getLayerProps(folder).opacity!==100||getLayerProps(folder).mode!=='pass-through')return 'Keep the Masthead folder at full opacity in Pass Through mode.';
+ }else if(folders.length)return 'Ungroup the folder so the artwork layers sit at the top level.';
+ for(const id of stack){
+  const origin=copy.includes(id)?'Emblem':id,expectedName=g.names?.[id]||(copy.includes(id)?g.copy:id);
+  if(labels.get(id)!==expectedName)return 'Rename '+labels.get(id)+' to '+expectedName+'.';
+  const shouldHide=(g.hidden||[]).includes(id);
+  if(invisible(id)!==shouldHide)return (shouldHide?'Hide ':'Show ')+expectedName+' using its eye in Layers.';
+  const kind=id==='Emblem'&&g.kind?g.kind:r.kinds[origin];
+  if(layerKind(id)!==kind)return 'Keep '+expectedName+' as '+(kind==='Adjustment'?'an ':'a ')+kind+' layer.';
+  const props=getLayerProps(id),expected={...defaultProps,...g.props?.[id]};
+  for(const [key,label] of [['opacity','Opacity'],['fill','Fill'],['mode','blend mode'],['lockPosition','Lock position'],['lockAll','Lock all']]){
+   if(props[key]!==expected[key]){
+    if(key.startsWith('lock'))return (expected[key]?'Turn on ':'Turn off ')+label+' for '+expectedName+'.';
+    const value=key==='mode'?blendModes[expected[key]]:expected[key]+'%';
+    return 'Set '+label+' on '+expectedName+' to '+value+' in Layers.';
+   }
+  }
+  const base=pressCharacter(origin,r)||(kind==='Shape'&&origin==='Emblem'?{shapeFill:pressEditions[s.series].accent}:{});
+  for(const key of Object.keys({...base,...g.styles?.[id],...props.authoredStyle})){
+   const actual=props.authoredStyle?.[key]??base[key],value=g.styles?.[id]?.[key]??base[key];
+   if(actual!==value)return 'Set '+({family:'font family',size:'type size',weight:'font weight',textColor:'type color',shapeFill:'shape Fill'}[key]||key)+' on '+expectedName+' to '+value+(key==='size'?' pt':'')+' in Properties.';
+  }
+  const record=layerArtRecords.get(id);
+  if(kind==='Smart Object'&&r.kinds[origin]==='Smart Object'&&record?.asset)return 'Restore the editable source of '+expectedName+'.';
+  if(record?.asset&&kind==='Pixel'){
+   const actualInk=workshopCanvas(c=>drawStoredLayerContent(id,c)),originalInk=workshopCanvas(c=>drawPressArt(c,origin,r,g.styles?.[id]));
+   if(platePixelError(platePixels(actualInk),platePixels(originalInk))>.0005)return 'Restore the original printed artwork on '+expectedName+'.';
+  }
+  if(props.stroke||props.shadow||record?.cuts?.length)return 'Restore the original artwork and effects on '+expectedName+'.';
+  const actual=layerDocumentMatrix(id,false),desired=origin==='Emblem'?pressMatrix(r,g.pose):new DOMMatrix();
+  const b=origin==='Emblem'?pressEmblemBounds(r):{left:0,top:0,right:640,bottom:440};
+  const error=Math.max(...[[b.left,b.top],[b.right,b.top],[b.right,b.bottom],[b.left,b.bottom]].map(([x,y])=>{
+   const a=actual.transformPoint({x,y}),d=desired.transformPoint({x,y});return Math.hypot(d.x-a.x,d.y-a.y);
+  }));
+  if(error>(g.pose&&id==='Emblem'?2.25:0.85))return id==='Emblem'&&(g.pose||s.start?.pose)?'Check the position, size and angle of Emblem against the registration proof. '+r.brief:'Return '+expectedName+' to its original position and size.';
+ }
+ const targetClips=g.clips||[];
+ if(clips.size!==targetClips.length||targetClips.some(([a,b])=>clips.get(a)!==b))return targetClips.length?'Check the clipping set in Layers. '+targetClips.map(([id,base])=>id+' clips directly above '+base).join('. ')+'.':'Release the extra clipping mask.';
+ if(masks.size!==(g.mask?1:0)||(g.mask&&!masks.has('Field image')))return g.mask?'Add the oval layer mask to Field image.':'Remove the extra layer mask.';
+ if(g.mask){
+  const tuning=maskTuningFor('Field image')||defaultMaskTuning;
+  if(tuning.density!==g.mask[0]||tuning.feather!==g.mask[1])return 'Select the Field image mask thumbnail and set Density to '+g.mask[0]+'% and Feather to '+g.mask[1]+' px.';
+  const mask=masks.get('Field image');
+  if(workshopAlphaDifference(rasterMask(mask),rasterSelection(pressSelection('oval')))>.035||!maskDocumentMatrix('Field image',false).isIdentity)return 'Use the full Oval die silhouette for the Field image mask and keep the window in place.';
+  if(!s.start?.mask&&!selectionToolEvidence(mask.selection).some(p=>p.source==='art-thumbnail:Oval die'))return 'Load the Oval die artwork thumbnail, select Field image, then click Add layer mask.';
+ }
+ if(g.selection){
+  if(!areaSelected)return 'Leave the specified selection active on the print.';
+  if(g.toolEvidence&&!selectionToolEvidence(areaSelected).some(p=>p.kind===g.toolEvidence))return 'Use the Elliptical Marquee to make the oval selection.';
+  if(s.start?.selection==='first'&&!selectionToolEvidence(areaSelected).some(p=>p.source==='press-start'))return 'Move the original outline from its starting marks.';
+  if(workshopAlphaDifference(rasterSelection(areaSelected),rasterSelection(pressSelection(g.selection)))>(g.toolEvidence ? .05 : .022))return 'Match the selection outline to the four registration corners shown in the target.';
+ }
+ return '';
+}
+
+[
+ {
+  "practiceKey": "archive-the-field-mark",
+  "title": "Archive the field mark",
+  "skill": "Rename a Smart Object",
+  "workshopDocument": "Field Notes",
+  "brief": "The herbarium is handing off its field card. Rename the Emblem layer Botanical master and keep it as a Smart Object.",
+  "targetHint": "The card looks the same. In Layers, the botanical mark has its new name and Smart Object badge.",
+  "approved": "The botanical master is named and editable.",
+  "pressProof": {
+   "series": "flora",
+   "headline": "Field Notes",
+   "kind": "Smart Object",
+   "goal": {"names": {"Emblem": "Botanical master"}},
+   "number": 1
+  }
+ },
+ {
+  "practiceKey": "set-the-playbill-title",
+  "title": "Set the playbill title",
+  "skill": "Character properties",
+  "workshopDocument": "Curtain Call",
+  "brief": "Set Title to Georgia, 44 pt in Properties. Keep the playbill title editable and leave the small Byline at its original size.",
+  "targetHint": "The masthead uses a bold serif face. The small lettering beneath it is unchanged.",
+  "approved": "The playbill uses a live 44 pt Georgia title.",
+  "pressProof": {
+   "series": "stage",
+   "headline": "Curtain Call",
+   "startLayer": "Title",
+   "goal": {"styles": {"Title": {"family": "Georgia", "size": 44}}},
+   "number": 2
+  }
+ },
+ {
+  "practiceKey": "color-the-trail-marker",
+  "title": "Color the trail marker",
+  "skill": "Live shape fill",
+  "workshopDocument": "Trail Atlas",
+  "brief": "Give the Emblem shape the trail team’s vermilion fill, #C84932, in Properties. Preserve the editable shape.",
+  "targetHint": "The trail mark is vermilion. Its cream details and the surrounding paper keep their colors.",
+  "approved": "The trail marker has its new fill and remains a shape.",
+  "pressProof": {
+   "series": "trail",
+   "headline": "Trail Atlas",
+   "goal": {"styles": {"Emblem": {"shapeFill": "#c84932"}}},
+   "number": 3
+  }
+ },
+ {
+  "practiceKey": "file-the-masthead",
+  "title": "File the masthead",
+  "skill": "Group and name layers",
+  "workshopDocument": "Art Journal",
+  "brief": "Place Title and Byline in one folder named Masthead. The journal emblem and Paper stay outside the folder.",
+  "targetHint": "The printed cover stays the same. Expanding Masthead reveals its two editable type layers.",
+  "approved": "The masthead contains both type layers.",
+  "pressProof": {
+   "series": "press",
+   "headline": "Art Journal",
+   "startLayer": "Title",
+   "goal": {"group": ["Masthead", ["Title", "Byline"]]},
+   "number": 4
+  }
+ },
+ {
+  "practiceKey": "unpack-the-program",
+  "title": "Unpack the program",
+  "skill": "Ungroup and lock",
+  "workshopDocument": "Set List",
+  "brief": "Ungroup the Lettering folder so Title and Byline sit at the top level. Lock all on Paper to protect the printed stock.",
+  "targetHint": "Title and Byline appear as separate rows at the top level. Paper has a closed padlock.",
+  "approved": "The lettering is unpacked and the stock is locked.",
+  "pressProof": {
+   "series": "sound",
+   "headline": "Set List",
+   "start": {"group": ["Lettering", ["Title", "Byline"]]},
+   "goal": {"props": {"Paper": {"lockAll": true}}},
+   "number": 5
+  }
+ },
+ {
+  "practiceKey": "embed-the-signal",
+  "title": "Embed the signal mark",
+  "skill": "Convert to Smart Object",
+  "workshopDocument": "Signal Lab",
+  "brief": "Convert the single Emblem shape to a Smart Object so the signal mark can be reused. Keep it in place at its original size.",
+  "targetHint": "The mark has the Smart Object corner badge. Its size, colors and position stay the same.",
+  "approved": "The signal mark is embedded at its original size.",
+  "pressProof": {
+   "series": "signal",
+   "headline": "Signal Lab",
+   "goal": {"kind": "Smart Object"},
+   "number": 6
+  }
+ },
+ {
+  "practiceKey": "keep-a-retouch-copy",
+  "title": "Keep a retouch copy",
+  "skill": "Duplicate and preserve",
+  "workshopDocument": "Night Shift",
+  "brief": "Duplicate the entire Emblem Smart Object, name the copy Retouch copy, and hide the original Emblem. Leave the copy visible and editable.",
+  "targetHint": "One visible Smart Object copy sits above the hidden original. Together they produce the same single mark.",
+  "approved": "The retouch copy is visible and the original is preserved.",
+  "pressProof": {
+   "series": "night",
+   "headline": "Night Shift",
+   "kind": "Smart Object",
+   "goal": {"copy": "Retouch copy", "hidden": ["Emblem"]},
+   "number": 7
+  }
+ },
+ {
+  "practiceKey": "balance-two-overlays",
+  "title": "Balance two overlays",
+  "skill": "Multi-layer opacity",
+  "workshopDocument": "Ink Study",
+  "brief": "Select Hatch and Dots together in Layers. Set their Opacity to 60% and keep Fill at 100% on both layers.",
+  "targetHint": "Both textures fade evenly across the print field. The solid Emblem and type stay at full opacity.",
+  "approved": "Both screens print at 60% opacity.",
+  "pressProof": {
+   "series": "print",
+   "headline": "Ink Study",
+   "textures": ["Dots", "Hatch"],
+   "goal": {"props": {"Hatch": {"opacity": 60}, "Dots": {"opacity": 60}}},
+   "number": 8
+  }
+ },
+ {
+  "practiceKey": "cut-an-oval-window",
+  "title": "Cut an oval window",
+  "skill": "Mask from a thumbnail",
+  "workshopDocument": "Field Window",
+  "brief": "Load the Oval die artwork as a selection, select Field image and click Add layer mask. Keep the entire original Smart Object inside the masked layer.",
+  "targetHint": "The field illustration shows through a crisp oval window. Its rectangular corners disappear.",
+  "approved": "The oval mask preserves the complete field image.",
+  "pressProof": {
+   "series": "flora",
+   "headline": "Field Window",
+   "photo": true,
+   "startLayer": "Field image",
+   "goal": {"mask": [100, 0]},
+   "number": 9
+  }
+ },
+ {
+  "practiceKey": "print-a-ghost-edge",
+  "title": "Print a ghost edge",
+  "skill": "Layer mask density",
+  "workshopDocument": "Ghost Light",
+  "brief": "Select the layer mask thumbnail on Field image and set Density to 65% in Properties. Keep Feather at 0 px.",
+  "targetHint": "The oval stays clear while some of the rectangular image returns outside it.",
+  "approved": "The field window prints at 65% mask density.",
+  "pressProof": {
+   "series": "stage",
+   "headline": "Ghost Light",
+   "photo": true,
+   "start": {"mask": [100, 0]},
+   "goal": {"mask": [65, 0]},
+   "number": 10
+  }
+ },
+ {
+  "practiceKey": "soften-the-lens",
+  "title": "Soften the lens edge",
+  "skill": "Layer mask feather",
+  "workshopDocument": "Soft Focus",
+  "brief": "Give the Field image mask an 8 px Feather at 100% Density. Keep the Smart Object and the underlying oval intact.",
+  "targetHint": "The field illustration fades softly into the oval border.",
+  "approved": "The lens has an 8 px feather.",
+  "pressProof": {
+   "series": "night",
+   "headline": "Soft Focus",
+   "photo": true,
+   "start": {"mask": [100, 0]},
+   "goal": {"mask": [100, 8]},
+   "number": 11
+  }
+ },
+ {
+  "practiceKey": "overprint-two-inks",
+  "title": "Overprint two inks",
+  "skill": "Clipping sets",
+  "workshopDocument": "Overprint",
+  "brief": "Build one clipping set above Emblem. Clip Hatch to Emblem and Dots above Hatch so both contrasting inks print only inside the emblem.",
+  "targetHint": "The coral dots and light hatch stop at the emblem edge. Both texture rows are indented above their underlined base.",
+  "approved": "Both overprint inks stop at the emblem edge.",
+  "pressProof": {
+   "series": "print",
+   "headline": "Overprint",
+   "textures": ["Dots", "Hatch"],
+   "goal": {"clips": [["Hatch", "Emblem"], ["Dots", "Hatch"]]},
+   "number": 12
+  }
+ },
+ {
+  "practiceKey": "release-the-dot-screen",
+  "title": "Release the dot screen",
+  "skill": "Release a clipping mask",
+  "workshopDocument": "Halftone",
+  "brief": "Release Dots from the clipping set and set its Opacity to 40%. Keep Hatch clipped to Emblem at full strength.",
+  "targetHint": "The light hatch stays inside the emblem. The faint dots continue across the rectangular print field.",
+  "approved": "Only the dot screen extends beyond the emblem.",
+  "pressProof": {
+   "series": "press",
+   "headline": "Halftone",
+   "textures": ["Dots", "Hatch"],
+   "start": {"clips": [["Hatch", "Emblem"], ["Dots", "Hatch"]]},
+   "goal": {"clips": [["Hatch", "Emblem"]], "props": {"Dots": {"opacity": 40}}},
+   "number": 13
+  }
+ },
+ {
+  "practiceKey": "select-the-oval-die",
+  "title": "Select the oval die",
+  "skill": "Elliptical Marquee",
+  "workshopDocument": "Lens Index",
+  "brief": "Use the Elliptical Marquee to select the oval inside the four registration corners. Leave the marching ants active and all artwork in place.",
+  "targetHint": "The selection follows the oval precisely, from the upper-left to the lower-right crop marks.",
+  "approved": "The oval die is selected.",
+  "pressProof": {
+   "series": "night",
+   "headline": "Lens Index",
+   "selectionGuide": "oval",
+   "goal": {"selection": "oval", "toolEvidence": "ellipse"},
+   "number": 14
+  }
+ },
+ {
+  "practiceKey": "advance-the-trim-window",
+  "title": "Advance the trim window",
+  "skill": "Nudge a selection outline",
+  "workshopDocument": "Trim Pass",
+  "brief": "With a marquee tool active, shift the existing rectangular selection 30 px right and 10 px down into the second set of crop marks. Keep the artwork stationary.",
+  "targetHint": "The marching ants sit on the darker crop marks. The printed emblem stays at its original location.",
+  "approved": "The trim outline is registered and the printed art stayed in place.",
+  "pressProof": {
+   "series": "print",
+   "headline": "Trim Pass",
+   "selectionGuide": "next",
+   "start": {"selection": "first"},
+   "goal": {"selection": "next"},
+   "number": 15
+  }
+ },
+ {
+  "practiceKey": "move-the-route-stamp",
+  "title": "Move the route stamp",
+  "skill": "Move tool and nudge",
+  "workshopDocument": "Route Card",
+  "brief": "Move Emblem 40 px right and 20 px up. Try the Move tool with Auto-Select set to Layer, then use Shift and the arrow keys for 10 px steps.",
+  "targetHint": "The trail mark shifts four large steps right and two up. The printed stock and lettering stay fixed.",
+  "approved": "The route stamp is in position.",
+  "pressProof": {
+   "series": "trail",
+   "headline": "Route Card",
+   "startLayer": "Paper",
+   "goal": {"pose": ["move", 40, -20]},
+   "number": 16
+  }
+ },
+ {
+  "practiceKey": "center-the-festival-seal",
+  "title": "Center the festival seal",
+  "skill": "Align to Canvas",
+  "workshopDocument": "Festival Seal",
+  "brief": "Use the Move tool. Select Emblem, choose Align To Canvas, and align horizontal centers. Preserve the original vertical position.",
+  "targetHint": "The seal is centered left to right on the entire sheet.",
+  "approved": "The seal is centered on the canvas.",
+  "pressProof": {
+   "series": "sound",
+   "headline": "Festival Seal",
+   "layout": "wide",
+   "goal": {"pose": ["canvas-x"]},
+   "number": 17
+  }
+ },
+ {
+  "practiceKey": "register-the-entry-mark",
+  "title": "Register the entry mark",
+  "skill": "Align to Selection",
+  "workshopDocument": "Entry Pass",
+  "brief": "Center Emblem horizontally and vertically within the active rectangular selection. Keep the selection active for the print operator.",
+  "targetHint": "The seal is centered between the four registration marks inside the rectangular selection.",
+  "approved": "The emblem is centered within the active selection.",
+  "pressProof": {
+   "series": "stage",
+   "headline": "Entry Pass",
+   "layout": "wide",
+   "selectionGuide": "register",
+   "start": {"selection": "register"},
+   "goal": {"selection": "register", "pose": ["selection-center"]},
+   "number": 18
+  }
+ },
+ {
+  "practiceKey": "turn-the-wayfinder",
+  "title": "Turn the wayfinder",
+  "skill": "Rotate around center",
+  "workshopDocument": "Wayfinder",
+  "brief": "Use Free Transform to rotate Emblem 25° clockwise about its center. Apply the transform and preserve its size.",
+  "targetHint": "The direction mark leans clockwise while its center holds steady.",
+  "approved": "The wayfinder turns 25° about its center.",
+  "pressProof": {
+   "series": "signal",
+   "headline": "Wayfinder",
+   "goal": {"pose": ["rotate", 25]},
+   "number": 19
+  }
+ },
+ {
+  "practiceKey": "size-the-pocket-badge",
+  "title": "Size the pocket badge",
+  "skill": "Reference-point scaling",
+  "workshopDocument": "Pocket Badge",
+  "brief": "In Free Transform choose the top-left reference point. Scale Emblem to 75% width and height while keeping its original top-left point fixed. Apply the transform.",
+  "targetHint": "The badge shrinks toward its upper-left corner. Its left and top edges stay registered.",
+  "approved": "The three-quarter badge retains its top-left registration.",
+  "pressProof": {
+   "series": "flora",
+   "headline": "Pocket Badge",
+   "goal": {"pose": ["scale-nw", 0.75]},
+   "number": 20
+  }
+ },
+ {
+  "practiceKey": "shear-the-speed-mark",
+  "title": "Shear the speed mark",
+  "skill": "Horizontal skew",
+  "workshopDocument": "Speed Trials",
+  "brief": "From the center reference point, set the horizontal skew of Emblem to 15° in Free Transform and apply. Keep the vertical skew at 0°.",
+  "targetHint": "The top and bottom shift sideways relative to each other. The emblem’s center stays fixed.",
+  "approved": "The speed mark has its horizontal shear.",
+  "pressProof": {
+   "series": "trail",
+   "headline": "Speed Trials",
+   "goal": {"pose": ["skew-x", 15]},
+   "number": 21
+  }
+ },
+ {
+  "practiceKey": "shear-the-signal",
+  "title": "Shear the signal",
+  "skill": "Vertical skew",
+  "workshopDocument": "Air Signal",
+  "brief": "Free Transform Emblem about its center. Apply a vertical skew of −12° and leave the horizontal skew at 0°.",
+  "targetHint": "The right side rises while the left side falls. The center stays registered.",
+  "approved": "The signal has its vertical shear.",
+  "pressProof": {
+   "series": "signal",
+   "headline": "Air Signal",
+   "goal": {"pose": ["skew-y", -12]},
+   "number": 22
+  }
+ },
+ {
+  "practiceKey": "repair-the-overprint",
+  "title": "Repair the overprint",
+  "skill": "Clipping and blend repair",
+  "workshopDocument": "Ink Register",
+  "brief": "The hatch spills onto the stock and its ink prints too brightly. Clip Hatch to Emblem, set its blend mode to Multiply, and set Opacity to 70%.",
+  "targetHint": "The darkened hatch is confined to the emblem. The stock around the emblem is clean.",
+  "approved": "The hatch prints only inside the emblem at 70% Multiply.",
+  "pressProof": {
+   "series": "print",
+   "headline": "Ink Register",
+   "textures": ["Hatch"],
+   "goal": {"clips": [["Hatch", "Emblem"]], "props": {"Hatch": {"mode": "multiply", "opacity": 70}}},
+   "number": 23
+  }
+ },
+ {
+  "practiceKey": "restore-the-concert-credit",
+  "title": "Restore the concert credit",
+  "skill": "Type and visibility repair",
+  "workshopDocument": "Encore",
+  "brief": "The concert credit is missing. Show Byline, restore its type size to 20 pt, and rename it Artist credit. Keep it as editable type.",
+  "targetHint": "The small artist credit reads clearly below the headline. Its row is visible and named Artist credit.",
+  "approved": "The artist credit is visible, legible and editable.",
+  "pressProof": {
+   "series": "sound",
+   "headline": "Encore",
+   "start": {"hidden": ["Byline"], "styles": {"Byline": {"size": 9}}},
+   "goal": {"names": {"Byline": "Artist credit"}, "styles": {"Byline": {"size": 20}}},
+   "number": 24
+  }
+ },
+ {
+  "practiceKey": "rescue-the-exhibit-window",
+  "title": "Rescue the exhibit window",
+  "skill": "Mask and guide repair",
+  "workshopDocument": "Specimen 08",
+  "brief": "The exhibit window is washed out and its guides are printing. Restore the Field image mask to 100% Density and 2 px Feather. Hide Print guides.",
+  "targetHint": "The artwork has a clean oval edge and no magenta guides.",
+  "approved": "The exhibit window is clear and the print guides are hidden.",
+  "pressProof": {
+   "series": "flora",
+   "headline": "Specimen 08",
+   "photo": true,
+   "guides": true,
+   "start": {"mask": [48, 14]},
+   "goal": {"mask": [100, 2], "hidden": ["Print guides"]},
+   "number": 25
+  }
+ },
+ {
+  "practiceKey": "repair-the-flight-register",
+  "title": "Repair the flight register",
+  "skill": "Lock and position repair",
+  "workshopDocument": "Flight Plan",
+  "brief": "Emblem has slipped in the proof and its position is locked. Unlock its position, move it 30 px left and 20 px down, then lock its position again. Keep Lock all off.",
+  "targetHint": "The folded mark returns to the four printed registration corners and is protected against further movement.",
+  "approved": "The flight mark is registered and its position is locked.",
+  "pressProof": {
+   "series": "signal",
+   "headline": "Flight Plan",
+   "start": {"props": {"Emblem": {"lockPosition": true}}, "pose": ["move", 30, -20]},
+   "registration": true,
+   "goal": {"props": {"Emblem": {"lockPosition": true}}},
+   "number": 26
+  }
+ }
+].forEach(registerPressProject);
 
 let sequence=[];
 const mixedResultsKey='curioforge.layerlogic.session.v1';
@@ -2929,9 +3643,15 @@ function clearPass(){passed=false;$('feedback').textContent='';$('check').textCo
 let clips=new Map();
 function lowerPeer(id){const peers=children(parent(id));return peers[peers.indexOf(id)+1]}
 function canClip(id){const lower=lowerPeer(id);return !!lower&&(!isBrightnessLayer(lower)||clips.has(lower))&&!tree.has(id)&&!tree.has(lower)}
-function toggleClip(id){
+function toggleClip(id,releaseAbove=true){
  if(!canClip(id)||isFullyLocked(id))return;
- if(clips.has(id))clips.delete(id);else clips.set(id,lowerPeer(id));
+ if(clips.has(id)){
+  if(releaseAbove){
+   const peers=children(parent(id));
+   for(let j=peers.indexOf(id)-1;j>=0&&clips.get(peers[j])===peers[j+1];j--)clips.delete(peers[j]);
+  }
+  clips.delete(id);
+ }else clips.set(id,lowerPeer(id));
  edited();focusRow(id);
 }
 function validClips(){pruneLayerLinks();for(const [id,base] of clips)if(!canClip(id)||lowerPeer(id)!==base)clips.delete(id)}
@@ -3103,7 +3823,9 @@ function refreshLinkTools(){
  button.disabled=!mode;button.title=mode==='unlink'?'Unlink layers':'Link layers';
  button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(mode==='unlink'));
  artworkCanvas.classList.toggle('can-move',maskBrushTools.tool==='move'&&selected.size>0&&(!activeMask||!isPositionLocked(activeMask)));
- artworkCanvas.classList.toggle('can-brush',maskBrushTools.tool==='brush'&&(quickMaskActive||canPaintMask()));
+ const brushPixel=pixelBrushLayer();
+ artworkCanvas.classList.toggle('can-brush',maskBrushTools.tool==='brush'&&(quickMaskActive||canPaintMask()||!!brushPixel));
+ if(maskBrushTools.tool==='brush')$('inkEffect').textContent=(!quickMaskActive&&brushPixel)?'Paint with '+maskBrushTools.foreground:(maskBrushTools.foreground==='black'?'Black hides':'White reveals');
 }
 $('linkLayers').onclick=toggleLayerLinks;
 function moveTargets(){
@@ -3475,7 +4197,7 @@ function commitPixelRegionTransform(s){
 
 function layerTransformUnavailable(wholeLayer=false){
  if(quickMaskActive)return 'Finish Quick Mask to transform a layer.';
- if(selectionGesture||maskStroke||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
+ if(selectionGesture||maskStroke||pixelBrush||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
  if(activeMask!==null&&!maskIsLinked(activeMask)){
   if(isPositionLocked(activeMask))return 'Unlock the layer position to transform its mask.';
   if(filterActive()&&!matchesKind(activeMask))return 'Choose a mask displayed in the Layers panel.';
@@ -3486,6 +4208,7 @@ function layerTransformUnavailable(wholeLayer=false){
  const pixelTarget=wholeLayer?null:regionPixelTarget();
  if(pixelTarget){
   if(isPositionLocked(pixelTarget))return 'Unlock the layer before transforming selected pixels.';
+  if(getLayerProps(pixelTarget).lockTransparent||getLayerProps(pixelTarget).lockImage)return 'Unlock the pixel layer before transforming selected pixels.';
   if((soloLayerId?!viewEyeVisible(pixelTarget):invisible(pixelTarget)))return 'Choose a visible pixel layer.';
   if(filterActive()&&!matchesKind(pixelTarget))return 'Choose a pixel layer displayed in the Layers panel.';
   return '';
@@ -3555,8 +4278,8 @@ function previewLayerTransform(changes){
   .scale(session.scaleX*(session.flipX?-1:1),session.scaleY*(session.flipY?-1:1)).multiply(baseFrame.inverse()).translate(-box.cx,-box.cy);
  paint();return true;
 }
-function layerTransformCorners(){
- const s=layerTransformSession;if(!s)return [];
+function layerTransformCorners(s=layerTransformSession){
+ if(!s)return [];
  const w=s.width*s.scaleX/2,h=s.height*s.scaleY/2;
  const frame=new DOMMatrix().translate(s.cx,s.cy).multiply(transformFrame(s.angle,s.skewX,s.skewY,s.residualX));
  return [[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>{
@@ -3663,9 +4386,10 @@ artworkCanvas.addEventListener('pointerdown',event=>{
 },true);
 artworkCanvas.addEventListener('pointerdown',event=>{
  if(maskBrushTools.tool!=='move'||!event.isPrimary||event.button!==0||canvasMove)return;
+ pickMoveLayer(event);
  const maskOnly=independentMoveMask(),ids=maskOnly?[]:moveTargets();
  if(!ids.length&&!maskOnly)return;
- event.preventDefault();
+ event.preventDefault();artworkCanvas.focus({preventScroll:true});
  canvasMove={ids,maskOnly,pointer:event.pointerId,startX:event.clientX,startY:event.clientY,dx:0,dy:0};
  artworkCanvas.setPointerCapture(event.pointerId);
 });
@@ -3674,6 +4398,7 @@ function updateCanvasMove(event){
  canvasMove.dx=Math.round((event.clientX-canvasMove.startX)*artworkCanvas.width/box.width);
  canvasMove.dy=Math.round((event.clientY-canvasMove.startY)*artworkCanvas.height/box.height);
  snapCanvasMove(box);
+ if(transformOverlay.hasAttribute('data-idle'))transformOverlay.style.transform='translate('+canvasMove.dx*box.width/artworkCanvas.width+'px,'+canvasMove.dy*box.height/artworkCanvas.height+'px)';
 }
 artworkCanvas.addEventListener('pointermove',event=>{
  if(canvasMove?.pointer!==event.pointerId)return;
@@ -3682,11 +4407,11 @@ artworkCanvas.addEventListener('pointermove',event=>{
 artworkCanvas.addEventListener('pointerup',event=>{
  if(canvasMove?.pointer!==event.pointerId)return;
  updateCanvasMove(event);
- const {ids,maskOnly,dx,dy}=canvasMove;canvasMove=null;
+ const {ids,maskOnly,dx,dy}=canvasMove;canvasMove=null;transformOverlay.style.transform='';
  if(maskOnly)moveIndependentMask(maskOnly,dx,dy);else moveArtwork(ids,dx,dy);paint();
 });
 function cancelCanvasMove(event){
- if(canvasMove?.pointer===event.pointerId){canvasMove=null;paint()}
+ if(canvasMove?.pointer===event.pointerId){canvasMove=null;transformOverlay.style.transform='';paint()}
 }
 artworkCanvas.addEventListener('pointercancel',cancelCanvasMove);
 artworkCanvas.addEventListener('lostpointercapture',cancelCanvasMove);
@@ -3925,7 +4650,7 @@ function activeOutlineTransform(){
 function selectionBoundaryTransformUnavailable(){
  if(!areaSelected)return 'Make a selection on the artwork first.';
  if(quickMaskActive)return 'Finish Quick Mask to transform the selection.';
- if(selectionGesture||maskStroke||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
+ if(selectionGesture||maskStroke||pixelBrush||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
  return '';
 }
 function beginSelectionBoundaryTransform(){
@@ -4669,6 +5394,73 @@ function paintMaskThumbnail(tile,mask,id){
  tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':mask?.selection?'Mask from selection':'Painted layer mask';
  tile.setAttribute('aria-label',tile.title);
 }
+// Edit the active pixel layer at document resolution, keeping its original
+// off-canvas extent and its live layer mask. One completed stroke is one edit.
+let pixelBrush=null,pixelBrushFrame=0;
+function pixelBrushLayer(){
+ const id=propertyLayer();
+ return id&&activeMask===null&&!tree.has(id)&&layerKind(id)==='Pixel'&&!isFullyLocked(id)&&!getLayerProps(id).lockImage&&
+  !invisible(id)&&(!filterActive()||matchesKind(id))?id:null;
+}
+function samplePixelBrush(event){
+ const box=artworkCanvas.getBoundingClientRect(),points=pixelBrush.path.points;
+ for(const sample of [...(event.getCoalescedEvents?.()||[]),event]){
+  const x=Math.round((sample.clientX-box.left)*640/box.width),y=Math.round((sample.clientY-box.top)*440/box.height),last=points.at(-1);
+  if(!last||last[0]!==x||last[1]!==y)points.push([x,y]);
+ }
+ pixelBrush.dirty=true;
+}
+function renderPixelBrush(stroke){
+ if(!stroke.dirty)return;
+ const c=stroke.image.getContext('2d'),brush=stroke.stamp.getContext('2d');
+ brush.clearRect(0,0,640,440);drawMaskStrokeInk(brush,stroke.path,'source-over');
+ if(stroke.selection){brush.save();brush.globalCompositeOperation='destination-in';brush.drawImage(rasterSelection(stroke.selection),0,0);brush.restore()}
+ brush.save();brush.globalCompositeOperation='source-in';brush.fillStyle=stroke.ink;brush.fillRect(0,0,640,440);brush.restore();
+ c.clearRect(0,0,stroke.image.width,stroke.image.height);c.drawImage(stroke.base,0,0);
+ c.save();c.globalCompositeOperation=stroke.preserve?'source-atop':'source-over';c.drawImage(stroke.stamp,-stroke.x,-stroke.y);c.restore();
+ stroke.dirty=false;
+}
+function beginPixelBrush(event,id){
+ const matrix=layerDocumentMatrix(id,false),src=regionSourceBounds(id,matrix);
+ const x=Math.floor(Math.min(0,src[0])),y=Math.floor(Math.min(0,src[1]));
+ const w=Math.ceil(Math.max(640,src[2]))-x,h=Math.ceil(Math.max(440,src[3]))-y;
+ if(!regionCanvasFits(w,h)){ $('feedback').textContent='This layer exceeds the browser’s pixel limit at its current size.';return }
+ const base=document.createElement('canvas');base.width=w;base.height=h;
+ const c=base.getContext('2d');c.translate(-x,-y);c.transform(...affineValues(matrix));drawStoredLayerContent(id,c);c.resetTransform();
+ event.preventDefault();
+ pixelBrush={id,pointer:event.pointerId,base,image:layerSurface(base),stamp:layerSurface(artworkCanvas),x,y,toLocal:affineValues(matrix.inverse()),
+  dirty:true,ink:maskBrushTools.foreground,path:{points:[],size:maskBrushTools.size},selection:areaSelected,preserve:!!getLayerProps(id).lockTransparent};
+ samplePixelBrush(event);artworkCanvas.setPointerCapture(event.pointerId);paint();
+}
+function cancelPixelBrush(redraw=true){
+ if(!pixelBrush)return;
+ const id=pixelBrush.pointer;pixelBrush=null;
+ if(pixelBrushFrame){cancelAnimationFrame(pixelBrushFrame);pixelBrushFrame=0}
+ if(artworkCanvas.hasPointerCapture(id))artworkCanvas.releasePointerCapture(id);
+ if(redraw)paint();
+}
+artworkCanvas.addEventListener('pointermove',event=>{
+ if(!pixelBrush||pixelBrush.pointer!==event.pointerId)return;
+ samplePixelBrush(event);
+ if(!pixelBrushFrame)pixelBrushFrame=requestAnimationFrame(()=>{pixelBrushFrame=0;if(pixelBrush)paint()});
+});
+artworkCanvas.addEventListener('pointerup',event=>{
+ if(!pixelBrush||pixelBrush.pointer!==event.pointerId)return;
+ if(pixelBrush.id!==pixelBrushLayer()){cancelPixelBrush();return}
+ samplePixelBrush(event);const s=pixelBrush;renderPixelBrush(s);
+ const before=s.base.getContext('2d').getImageData(-s.x,-s.y,640,440).data,after=s.image.getContext('2d').getImageData(-s.x,-s.y,640,440).data;
+ cancelPixelBrush(false);
+ if(!after.some((v,i)=>v!==before[i])){paint();return}
+ const asset=cropLayerPixels(s.image);
+ if(!asset){paint();return}
+ asset.x+=s.x;asset.y+=s.y;asset.toLocal=s.toLocal;
+ storeRasterizedContent(s.id,asset);edited();
+});
+for(const name of ['pointercancel','lostpointercapture'])artworkCanvas.addEventListener(name,event=>{if(pixelBrush?.pointer===event.pointerId)cancelPixelBrush()});
+window.addEventListener('blur',()=>cancelPixelBrush());
+document.addEventListener('maskbrushchange',()=>cancelPixelBrush());
+document.addEventListener('keydown',event=>{if(pixelBrush&&event.key==='Escape'){event.preventDefault();cancelPixelBrush()}});
+
 function canPaintMask(){
  return activeMask!==null&&selected.size===1&&selected.has(activeMask)&&masks.has(activeMask)&&
   !isFullyLocked(activeMask)&&(!filterActive()||matchesKind(activeMask));
@@ -4706,10 +5498,12 @@ function appendMaskPoints(event){
  }
 }
 artworkCanvas.addEventListener('pointerdown',event=>{
- if(maskBrushTools.tool!=='brush'||!event.isPrimary||event.button!==0||maskStroke)return;
+ if(maskBrushTools.tool!=='brush'||!event.isPrimary||event.button!==0||maskStroke||pixelBrush)return;
+ const pixelId=pixelBrushLayer();
+ if(pixelId){beginPixelBrush(event,pixelId);return}
  if(!canPaintMask()){
   $('feedback').textContent=activeMask!==null&&isFullyLocked(activeMask)?
-   'Unlock the layer to paint its mask.':'Select a layer mask thumbnail in the Layers panel to paint. Use Add layer mask if the layer needs one.';
+   'Unlock the layer to paint its mask.':activeMask===null&&propertyLayer()&&(getLayerProps(propertyLayer()).lockImage||isFullyLocked(propertyLayer()))?'Unlock the image pixels to paint this layer.':'Select an unlocked pixel layer to paint, or select a layer mask thumbnail to hide or reveal artwork.';
   return;
  }
  event.preventDefault();
@@ -4813,6 +5607,7 @@ document.addEventListener('pointerdown',function detectLayerTouch(event){
  }
 },true);
 function select(id,event={}){
+ if(pixelBrush)cancelPixelBrush();
  activeMask=null;
  if(rounds[round].audit&&passed)clearPass();
  const toggle=event.ctrlKey||event.metaKey;
@@ -4875,9 +5670,9 @@ function viewEyeVisible(id){
  return soloDescendant(soloLayerId,id)||(soloDescendant(id,soloLayerId)&&!soloMemberHidden(id));
 }
 function workingComposition(workingMasks=masks,selectedArea=areaSelected){
- const state={stack,clips,masks:workingMasks,invisible,getLayerProps,applyLayerOffset,areaSelected:selectedArea};
+ const state={stack,groups:tree,rootNodes:children(roots),clips,masks:workingMasks,invisible,getLayerProps,applyLayerOffset,areaSelected:selectedArea};
  if(soloLayerId){
-  state.stack=descendants(soloLayerId);
+  state.stack=descendants(soloLayerId);state.rootNodes=[soloLayerId];
   // A clipped layer still needs its base's alpha; only the selected branch is composited.
   state.invisible=soloMemberHidden;state.documentBackdrop=false;
  }
@@ -4936,15 +5731,65 @@ for(const [button,what] of [['loadArtworkSelection','art'],['loadMaskSelection',
 }
 $('exitSolo').onclick=()=>{const id=soloLayerId;toggleLayerSolo(id);focusRow(id)};
 function focusRow(id){Array.from($('rows').children).find(row=>row.dataset.id===id)?.focus()}
-const blendModes = {
- 'source-over':'Normal',darken:'Darken',multiply:'Multiply','color-burn':'Color Burn',
- lighten:'Lighten',screen:'Screen','color-dodge':'Color Dodge',overlay:'Overlay',
- 'soft-light':'Soft Light','hard-light':'Hard Light',difference:'Difference',exclusion:'Exclusion',
- hue:'Hue',saturation:'Saturation',color:'Color',luminosity:'Luminosity'
-};
+// The native canvas implements the standard compositing operators. The remaining
+// desktop RGB modes operate on straight colors, followed by source-over alpha.
+const desktopBlendGroups=[
+ [['source-over','Normal'],['dissolve','Dissolve']],
+ [['darken','Darken'],['multiply','Multiply'],['color-burn','Color Burn'],['linear-burn','Linear Burn'],['darker-color','Darker Color']],
+ [['lighten','Lighten'],['screen','Screen'],['color-dodge','Color Dodge'],['linear-dodge','Linear Dodge (Add)'],['lighter-color','Lighter Color']],
+ [['overlay','Overlay'],['soft-light','Soft Light'],['hard-light','Hard Light'],['vivid-light','Vivid Light'],['linear-light','Linear Light'],['pin-light','Pin Light'],['hard-mix','Hard Mix']],
+ [['difference','Difference'],['exclusion','Exclusion'],['subtract','Subtract'],['divide','Divide']],
+ [['hue','Hue'],['saturation','Saturation'],['color','Color'],['luminosity','Luminosity']]
+];
+const blendModes=Object.fromEntries(desktopBlendGroups.flat());
+const extendedModes=new Set(['dissolve','linear-burn','darker-color','linear-dodge','lighter-color','vivid-light','linear-light','pin-light','hard-mix','subtract','divide']);
+function blendChannel(mode,b,s){
+ switch(mode){
+  case 'linear-burn':return Math.max(0,b+s-255);
+  case 'linear-dodge':return Math.min(255,b+s);
+  case 'linear-light':return Math.min(255,Math.max(0,b+2*s-255));
+  case 'pin-light':return s<128?Math.min(b,2*s):Math.max(b,2*s-255);
+  case 'hard-mix':return b+s<255?0:255;
+  case 'vivid-light':return s<128?(b===255?255:s===0?0:Math.max(0,255-(255-b)*255/(s*2))):(b===0?0:s===255?255:Math.min(255,b*255/(510-2*s)));
+  case 'subtract':return Math.max(0,b-s);
+  case 'divide':return s===0?255:Math.min(255,b*255/s);
+ }
+ return s;
+}
+function dissolveNoise(index){
+ let v=Math.imul(index+1,0x45d9f3b);
+ v=Math.imul(v^(v>>>16),0x45d9f3b);
+ return ((v^(v>>>16))>>>0)/4294967296;
+}
+function compositeBlended(dest,source,opacity,mode){
+ if(!opacity)return;
+ if(!extendedModes.has(mode)){
+  dest.save();dest.globalAlpha=opacity/100;dest.globalCompositeOperation=mode;
+  dest.drawImage(source,0,0);dest.restore();return;
+ }
+ const w=dest.canvas.width,h=dest.canvas.height;
+ const frame=dest.getImageData(0,0,w,h),out=frame.data,src=source.getContext('2d').getImageData(0,0,w,h).data;
+ for(let i=0;i<src.length;i+=4){
+  if(!src[i+3])continue;
+  let a=src[i+3]*opacity/25500;
+  if(mode==='dissolve'){if(dissolveNoise(i/4)>=a)continue;a=1}
+  const b=out[i+3]/255,alpha=a+b*(1-a);
+  const compare=mode==='lighter-color'||mode==='darker-color';
+  const total=compare?src[i]+src[i+1]+src[i+2]-out[i]-out[i+1]-out[i+2]:0;
+  const keepSource=mode==='lighter-color'?total>0:total<0;
+  for(let k=i;k<i+3;k++){
+   const mixed=compare?(keepSource?src[k]:out[k]):blendChannel(mode,out[k],src[k]);
+   out[k]=(src[k]*a*(1-b)+out[k]*b*(1-a)+mixed*a*b)/alpha;
+  }
+  out[i+3]=255*alpha;
+ }
+ dest.putImageData(frame,0,0);
+}
+
 let propertyState = new Map();
-const defaultProps = Object.freeze({mode:'source-over',opacity:100,fill:100,lockPosition:false,lockAll:false});
-function getLayerProps(id){return propertyState.get(id)||defaultProps}
+const defaultProps = Object.freeze({mode:'source-over',opacity:100,fill:100,lockTransparent:false,lockImage:false,lockPosition:false,lockAll:false});
+const defaultFolderProps=Object.freeze({...defaultProps,mode:'pass-through'});
+function getLayerProps(id){return propertyState.get(id)||(tree.has(id)?defaultFolderProps:defaultProps)}
 function isFullyLocked(id){
  for(let node=id;node&&node!==roots;node=parent(node))if(getLayerProps(node).lockAll)return true;
  return false;
@@ -4957,29 +5802,49 @@ function isPositionLocked(id){
  return false;
 }
 function containsLockedLayer(id){return isFullyLocked(id)||children(id).some(containsLockedLayer)}
-const propControls={mode:$('layer-mode'),opacity:$('layer-opacity'),fill:$('layer-fill'),lockAll:$('lock-all'),lockPosition:$('lock-position')};
-for(const [value,label] of Object.entries(blendModes))propControls.mode.add(new Option(label,value));
+const propControls={mode:$('layer-mode'),opacity:$('layer-opacity'),fill:$('layer-fill'),lockTransparent:$('lock-transparent'),lockImage:$('lock-image'),lockAll:$('lock-all'),lockPosition:$('lock-position')};
+for(const choices of desktopBlendGroups){
+ const section=document.createElement('optgroup');section.label=choices[0][1];
+ for(const [value,label] of choices)section.append(new Option(label,value));
+ propControls.mode.append(section);
+}
+propControls.mode.prepend(new Option('Pass Through','pass-through'));
+if(!propControls.mode.querySelector('[value=""]')){const mixed=new Option('','');mixed.disabled=true;propControls.mode.prepend(mixed)}
 function propertyLayer(){return selected.size===1?[...selected][0]:null}
 function propertyEnabled(id,key){
  if(!id||activeMask!==null||isFullyLocked(parent(id)))return false;
  if(key==='lockAll')return true;
  if(isFullyLocked(id))return false;
- return key==='lockPosition'||!tree.has(id);
+ if(key==='lockTransparent'||key==='lockImage')return !tree.has(id)&&layerKind(id)==='Pixel';
+ return key==='lockPosition'||!tree.has(id)||key==='mode'||key==='opacity';
+}
+function panelPropertyTargets(key){
+ if(selected.size===1){const id=propertyLayer();return propertyEnabled(id,key)?[id]:[]}
+ if(!['mode','opacity','fill'].includes(key)||![...selected].every(id=>propertyEnabled(id,key)&&(!filterActive()||matchesKind(id))))return [];
+ return [...selected];
 }
 function syncProperties(){
- const id=propertyLayer(),p=getLayerProps(id);
+ const id=propertyLayer(),p=getLayerProps(id),groupsOnly=selected.size>0&&[...selected].every(key=>tree.has(key));
+ const passMode=propControls.mode.querySelector('[value="pass-through"]');
+ passMode.hidden=passMode.disabled=!groupsOnly;
  for(const [key,control] of Object.entries(propControls)){
-  control.disabled=!propertyEnabled(id,key);
-  if(key==='lockAll'||key==='lockPosition')control.setAttribute('aria-pressed',String(!!id&&p[key]));
-  else control.value=id&&!tree.has(id)?p[key]:'';
+  const targets=panelPropertyTargets(key);
+  control.disabled=!targets.length;
+  if(key.startsWith('lock'))control.setAttribute('aria-pressed',String(!!id&&p[key]));
+  else{
+   const values=selected.size===1&&id&&(!tree.has(id)||key==='mode'||key==='opacity')?[p[key]]:targets.map(layer=>getLayerProps(layer)[key]);
+   const mixed=values.some(value=>value!==values[0]);
+   control.value=mixed?'':values[0]??'';
+   if(control.tagName==='INPUT')control.placeholder=mixed?'—':'';
+   else if(key==='mode')control.querySelector('[value=""]').textContent=mixed?'Mixed':'';
+  }
  }
 }
 function updateProperty(key,value){
- const id=propertyLayer();
- if(!propertyEnabled(id,key))return;
- const props=getLayerProps(id);
- if(props[key]===value)return;
- propertyState.set(id,{...props,[key]:value});edited();
+ const ids=panelPropertyTargets(key);
+ if(!ids.some(id=>getLayerProps(id)[key]!==value))return;
+ for(const id of ids)propertyState.set(id,{...getLayerProps(id),[key]:value});
+ edited();
 }
 propControls.mode.onchange=e=>updateProperty('mode',e.target.value);
 for(const key of ['opacity','fill']){
@@ -4990,7 +5855,7 @@ for(const key of ['opacity','fill']){
   input.value=value;updateProperty(key,value);
  };
 }
-for(const key of ['lockPosition','lockAll']){
+for(const key of ['lockTransparent','lockImage','lockPosition','lockAll']){
  propControls[key].onclick=()=>updateProperty(key,!getLayerProps(propertyLayer())[key]);
 }
 
@@ -4999,7 +5864,7 @@ const shadowDefaults={color:'#000000',opacity:70,blur:8,dx:8,dy:8};
 let fxLayer=null, fxSource=null, fxFrame=0;
 
 function fxEditable(id){
- return id!==null&&!isBrightnessLayer(id)&&propertyEnabled(id,'mode')&&(!filterActive()||matchesKind(id));
+ return id!==null&&!tree.has(id)&&!isBrightnessLayer(id)&&propertyEnabled(id,'mode')&&(!filterActive()||matchesKind(id));
 }
 function draftEffects(){
  return {
@@ -5121,6 +5986,7 @@ function rememberEdit(){
 
 function travelHistory(redo){
  if(quickMaskActive){quickHistory(redo);return}
+ if(pixelBrush){cancelPixelBrush();return}
  if(objectGesture){cancelObjectGesture();return}
  if(selectionGesture){cancelSelectionGesture();return}
  cancelMaskStroke();
@@ -5169,13 +6035,59 @@ document.addEventListener('keydown', e=>{
  if(e.defaultPrevented || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z')return;
  if(document.querySelector('dialog[open]') || e.target.isContentEditable ||
     e.target.matches?.('textarea,input:not([type=range]):not([type=number]):not([type=checkbox]):not([type=button])'))return;
- if(e.target.type === 'number'){
-  const key = e.target.id === 'layer-opacity' ? 'opacity' : 'fill';
-  if(e.target.value !== String(getLayerProps(propertyLayer())[key]))return;
+ if(e.target.type==='number'){
+  const key=e.target.id==='layer-opacity'?'opacity':e.target.id==='layer-fill'?'fill':null;
+  if(!key)return;
+  const ids=panelPropertyTargets(key);
+  if(!ids.length||ids.some(id=>e.target.value!==String(getLayerProps(id)[key])))return;
  }
  e.preventDefault();
  travelHistory(e.shiftKey);
 });
+
+// Auto-Select samples rendered ink, including document transforms, clipping and masks.
+function pickMoveLayer(event){
+ const temporary=macLayerShortcuts?event.metaKey:event.ctrlKey;
+ if($('moveAutoSelect').checked===Boolean(temporary))return;
+ const [px,py]=positionInDocument(event),x=Math.min(px,artworkCanvas.width-1),y=Math.min(py,artworkCanvas.height-1);
+ const scene=workingComposition(),raster=makeLayerRaster(scene);
+ let hit=scene.stack.find(id=>{
+  const p=getLayerProps(id);
+  if(scene.invisible(id)||layerKind(id)==='Adjustment'||!p.fill||!p.opacity)return false;
+  let base=id;while(clips.has(base))base=clips.get(base);
+  if(!getLayerProps(base).opacity)return false;
+  for(let host=parent(id);host&&host!==roots;host=parent(host))if(!getLayerProps(host).opacity)return false;
+  return raster(id).getContext('2d').getImageData(x,y,1,1).data[3]>8;
+ });
+ if(hit&&$('movePickKind').value==='group')while(parent(hit)&&parent(hit)!==roots)hit=parent(hit);
+ if(hit&&filterActive()&&!matchesKind(hit))return;
+ if(!hit){if(!event.shiftKey){activeMask=null;anchor=null;selected.clear()}}
+ else if(event.shiftKey&&(!anchor||parent(anchor)===parent(hit))){select(hit,{ctrlKey:true})}
+ else if(!selected.has(hit)||activeMask!==null){select(hit)}
+ refreshSelection();artworkCanvas.focus({preventScroll:true});
+}
+function layerBadgeIcon(kind){
+ const symbol={Type:'type',Shape:'shape','Smart Object':'smart',Adjustment:'adjustment',Group:'group'}[kind];
+ return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#propertySymbol-'+symbol+'"/></svg>';
+}
+function layerCommandShortcut(event){
+ if(event.defaultPrevented||event.isComposing||!(event.metaKey||event.ctrlKey)||layerTransformSession||quickMaskActive||
+    document.querySelector('dialog[open]')||event.target.isContentEditable||
+    event.target.closest?.('input,textarea,select,[role=textbox]')||filterActive())return;
+ const key=event.key.toLowerCase(),id=propertyLayer();
+ if(key==='g'){
+  if(event.altKey&&event.shiftKey)return;
+  event.preventDefault();
+  if(event.repeat)return;
+  if(event.altKey){if(id&&canClip(id))toggleClip(id)}
+  else if(event.shiftKey){if(id&&tree.has(id))ungroup(id)}
+  else if(!$('group').disabled)makeGroup();
+ }else if(!event.shiftKey&&!event.altKey&&(key==='['||key===']')&&selected.size){
+  event.preventDefault();const member=[...selected][0],host=parent(member),next=shifted(member,key==='['?1:-1);
+  if(next.some((value,i)=>value!==children(host)[i])){tree.set(host,next);edited();focusRow(member)}
+ }
+}
+document.addEventListener('keydown',layerCommandShortcut);
 
 function editName(id){
  if(isFullyLocked(id))return;
@@ -5414,7 +6326,9 @@ function updateAdjustmentPreview(){
   const peers=children(host),above=peers[at-1];
   if(above&&previewClips.has(above))previewClips.delete(above);
  }
- paintComposition($('adjustPreview').getContext('2d'),{stack:order,clips:previewClips,masks:previewMasks,
+ const previewGroups=new Map(tree);
+ if(creating){const members=children(host).slice();members.splice(at,0,id);previewGroups.set(host,members)}
+ paintComposition($('adjustPreview').getContext('2d'),{stack:order,groups:previewGroups,rootNodes:previewGroups.get(roots),clips:previewClips,masks:previewMasks,
   invisible:key=>creating&&key===id?invisible(host):invisible(key),applyLayerOffset,areaSelected:false,
   getLayerProps:key=>key===id?props:getLayerProps(key)});
 }
@@ -5641,6 +6555,10 @@ const copiedPixelAssets=new Map();
 let nextPixelAsset=0;
 
 function drawLayerContent(id,context){
+ if(pixelBrush?.id===id){
+  renderPixelBrush(pixelBrush);context.save();context.transform(...pixelBrush.toLocal);
+  context.drawImage(pixelBrush.image,pixelBrush.x,pixelBrush.y);context.restore();return;
+ }
  drawStoredLayerContent(id,context);
  const session=layerTransformSession;
  if(session?.mode==='pixels'&&session.id===id)paintPixelRegion(context,session);
@@ -5691,12 +6609,13 @@ function cropLayerPixels(surface){
 
 function layerCopyUnavailable(command){
  if(quickMaskActive)return 'Finish Quick Mask before copying layers.';
- if(layerTransformSession||selectionGesture||objectGesture||canvasMove||maskStroke)return 'Finish the current edit before copying layers.';
+ if(layerTransformSession||selectionGesture||objectGesture||canvasMove||maskStroke||pixelBrush)return 'Finish the current edit before copying layers.';
  const ids=[...selected];
  if(!ids.length)return 'Select a layer in the Layers panel first.';
  if(filterActive()&&ids.some(id=>!matchesKind(id)))return 'Select a layer displayed in the Layers panel.';
  if(ids.some(id=>isFullyLocked(parent(id))))return 'Unlock the containing group before adding a layer.';
  if(command==='duplicate'||(command==='copy'&&!areaSelected))return '';
+ if(command==='cut'&&ids.length===1&&layerKind(ids[0])==='Pixel'&&(getLayerProps(ids[0]).lockTransparent||getLayerProps(ids[0]).lockImage))return 'Unlock the pixel layer before removing selected pixels.';
  if(!areaSelected)return 'Make a selection on the artwork before using Layer via Cut.';
  if(ids.length!==1||tree.has(ids[0])||layerKind(ids[0])==='Adjustment')return 'Choose one artwork layer to copy selected pixels.';
  if(activeMask!==null)return 'Click the artwork thumbnail to copy selected pixels.';
@@ -5706,7 +6625,7 @@ function layerCopyUnavailable(command){
 }
 
 function multiRasterUnavailable(){
- if(layerTransformSession||quickMaskActive||selectionGesture||objectGesture||canvasMove||maskStroke)return 'Finish the current edit first.';
+ if(layerTransformSession||quickMaskActive||selectionGesture||objectGesture||canvasMove||maskStroke||pixelBrush)return 'Finish the current edit first.';
  const ids=[...selected];
  if(ids.some(key=>tree.has(key)||!convertibleKinds.has(layerKind(key))))return 'Select artwork layers to rasterize.';
  if(ids.some(key=>layerKind(key)!=='Pixel'&&isFullyLocked(key)))return 'Unlock the selected artwork first.';
@@ -5731,7 +6650,7 @@ function smartBundleMembers(id){
 function smartBundleUnavailable(id){
  const members=smartBundleMembers(id);
  if(!members)return 'Select layers or a group to combine.';
- if(layerTransformSession||quickMaskActive||selectionGesture||maskStroke)return 'Finish the current edit first.';
+ if(layerTransformSession||quickMaskActive||selectionGesture||maskStroke||pixelBrush)return 'Finish the current edit first.';
  if(members.some(containsLockedLayer))return 'Unlock the selected layers and their group before converting them.';
  return '';
 }
@@ -5794,7 +6713,7 @@ function convertSmartBundle(id){
  const h=documentFrame?artworkCanvas.height:Math.max(1,Math.ceil(bottomEdge)-oy);
  if(!Number.isFinite(w*h)||w*h>8388608||Math.max(w,h)>16384){$('feedback').textContent='The selected layers span too large an area. Move them closer together or reduce their size.';return false}
  const surface=document.createElement('canvas');surface.width=w;surface.height=h;
- const scope={stack:inside,clips:localClips,masks,invisible:hiddenInside,getLayerProps,rasterSize:surface,
+ const scope={stack:inside,groups:tree,rootNodes:members,clips:localClips,masks,invisible:hiddenInside,getLayerProps,rasterSize:surface,
   applyLayerOffset(c,key){c.translate(-ox,-oy);applyLayerOffset(c,key)},
   applyMaskPlacement(c,key){c.translate(-ox,-oy);applyMaskOffset(c,key)}};
  paintComposition(surface.getContext('2d'),{...scope,areaSelected:false,documentBackdrop:false});
@@ -5915,7 +6834,7 @@ function layerTypeUnavailable(command,id){
  if(command==='rasterize'&&selected?.size>1&&selected.has(id))return multiRasterUnavailable();
  if(!id||!labels.has(id)||tree.has(id)||!convertibleKinds.has(layerKind(id)))return 'Choose an artwork layer.';
  if(isFullyLocked(id))return 'Unlock the layer first.';
- if((typeof layerTransformSession!=='undefined'&&layerTransformSession)||quickMaskActive||selectionGesture||objectGesture||canvasMove||maskStroke)return 'Finish the current edit first.';
+ if((typeof layerTransformSession!=='undefined'&&layerTransformSession)||quickMaskActive||selectionGesture||objectGesture||canvasMove||maskStroke||pixelBrush)return 'Finish the current edit first.';
  const kind=layerKind(id);
  if(command==='smart'&&kind==='Smart Object')return 'This layer is already a Smart Object.';
  if(command==='rasterize'&&kind==='Pixel')return 'This layer already contains pixels.';
@@ -6076,7 +6995,7 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,a
     applyMaskPlacement(c,name);diagonal(c);c.clip();c.resetTransform();
    }
    applyLayerOffset(c,name);
-   if(useEditedPixels)drawLayerContent(name,c);else draw(name,c);
+   if(useEditedPixels)drawLayerContent(name,c);else draw(name,c,getLayerProps(name).authoredStyle);
    if(tuned){
     c.resetTransform();c.globalCompositeOperation='destination-in';
     c.drawImage(renderedMaskAppearance(name,mask,surface,applyMaskPlacement),0,0);
@@ -6103,12 +7022,8 @@ function paint(){
  const workingMasks=maskStroke ? new Map(masks).set(maskStroke.id,maskStroke.preview) : masks;
  paintComposition(ctx,workingComposition(workingMasks));
 }
-function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement=defaultMaskPlacement(applyLayerOffset),areaSelected,useEditedPixels=true,documentBackdrop=true}){
+function paintComposition(ctx,{stack,groups,rootNodes,clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement=defaultMaskPlacement(applyLayerOffset),areaSelected,useEditedPixels=true,documentBackdrop=true}){
  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);if(documentBackdrop&&(round===3)){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement,useEditedPixels,rasterSize:ctx.canvas});
- function composite(dest,source,opacity,mode){
-  dest.save();dest.globalAlpha=opacity/100;dest.globalCompositeOperation=mode;
-  dest.drawImage(source,0,0);dest.restore();
- }
  function artwork(id){
   const p=getLayerProps(id);
   return compositeLayerEffects(raster(id),p.fill,p.stroke,p.shadow);
@@ -6136,7 +7051,7 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
    coverage=mask.getImageData(0,0,width,height).data;
   }
   let blended=null;
-  if(p.mode!=='source-over'){
+  if(p.mode!=='source-over'&&p.mode!=='dissolve'){
    // Perform the color blend on opaque RGB copies before mixing in the mask.
    const original=layerSurface(dest.canvas).getContext('2d');
    const adjusted=layerSurface(dest.canvas).getContext('2d');
@@ -6144,12 +7059,12 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
    rgb.data.set(data);for(let i=3;i<data.length;i+=4)rgb.data[i]=255;
    original.putImageData(rgb,0,0);
    for(let i=0;i<data.length;i+=4)for(let c=0;c<3;c++)rgb.data[i+c]=lut[data[i+c]];
-   adjusted.putImageData(rgb,0,0);original.globalCompositeOperation=p.mode;
-   original.drawImage(adjusted.canvas,0,0);
+   adjusted.putImageData(rgb,0,0);compositeBlended(original,adjusted.canvas,100,p.mode);
    blended=original.getImageData(0,0,width,height).data;
   }
   for(let i=0;i<data.length;i+=4){
-   const weight=coverage?strength*coverage[i+3]/255:strength;
+   let weight=coverage?strength*coverage[i+3]/255:strength;
+   if(p.mode==='dissolve')weight=dissolveNoise(i/4)<weight?1:0;
    if(!data[i+3]||!weight)continue;
    for(let c=0;c<3;c++){
     const before=data[i+c],after=blended?blended[i+c]:lut[before];
@@ -6158,30 +7073,45 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
   }
   dest.putImageData(image,0,0);
  }
- // Clipped adjustments operate on an isolated base and its clipped artwork.
+ // The base and its clipped layers share the base opacity and blend mode.
  // Apply the base's blend and opacity when returning the set to the document.
- const backToFront=stack.slice().reverse();
- for(let i=0;i<backToFront.length;i++){
-  const base=backToFront[i];
-  if(base.startsWith('@adjust')){adjust(ctx,base);continue}
-  const p=getLayerProps(base);
-  let end=i;
-  while(end+1<backToFront.length&&clips.get(backToFront[end+1])===backToFront[end])end++;
-  const hasClippedAdjustment=backToFront.slice(i+1,end+1).some(id=>{
-   if(!id.startsWith('@adjust')||invisible(id))return false;
-   const style=getLayerProps(id);
-   return (style.brightness||style.contrast)&&style.opacity>0&&style.fill>0;
-  });
-  if(!hasClippedAdjustment){composite(ctx,artwork(base),p.opacity,p.mode);continue}
-  const group=layerSurface(ctx.canvas).getContext('2d');
-  group.drawImage(artwork(base),0,0);
-  for(let j=i+1;j<=end;j++){
-   const id=backToFront[j],style=getLayerProps(id);
-   if(id.startsWith('@adjust'))adjust(group,id);
-   else composite(group,artwork(id),style.opacity,style.mode);
-  }
-  composite(ctx,group.canvas,p.opacity,p.mode);i=end;
+ function paintFolder(dest,id){
+  if(invisible(id))return;
+  const p=getLayerProps(id),members=groups.get(id);
+  if(!p.opacity)return;
+  if(p.mode==='pass-through'&&p.opacity===100){paintNodes(dest,members);return}
+  const surface=layerSurface(dest.canvas),group=surface.getContext('2d');
+  if(p.mode==='pass-through'){
+   // Group opacity interpolates the complete result with the original backdrop,
+   // so an adjustment inside the folder can still affect layers below the folder.
+   group.drawImage(dest.canvas,0,0);paintNodes(group,members);
+   dest.save();dest.globalAlpha=p.opacity/100;dest.globalCompositeOperation='destination-out';
+   dest.fillRect(0,0,surface.width,surface.height);dest.globalCompositeOperation='lighter';
+   dest.drawImage(surface,0,0);dest.restore();
+  }else{paintNodes(group,members);compositeBlended(dest,surface,p.opacity,p.mode)}
  }
+ function paintNodes(dest,nodes){
+  const backToFront=nodes.slice().reverse();
+  for(let i=0;i<backToFront.length;i++){
+   const base=backToFront[i];
+   if(groups?.has(base)){paintFolder(dest,base);continue}
+   if(base.startsWith('@adjust')){adjust(dest,base);continue}
+   const p=getLayerProps(base);
+   let end=i;
+   while(end+1<backToFront.length&&clips.get(backToFront[end+1])===backToFront[end])end++;
+   const ordinary=p.opacity===100&&p.mode==='source-over'&&backToFront.slice(i+1,end+1).every(id=>!id.startsWith('@adjust')&&getLayerProps(id).mode==='source-over');
+   if(end===i||ordinary){compositeBlended(dest,artwork(base),p.opacity,p.mode);continue}
+   const group=layerSurface(dest.canvas).getContext('2d');
+   group.drawImage(artwork(base),0,0);
+   for(let j=i+1;j<=end;j++){
+    const id=backToFront[j],style=getLayerProps(id);
+    if(id.startsWith('@adjust'))adjust(group,id);
+    else compositeBlended(group,artwork(id),style.opacity,style.mode);
+   }
+   compositeBlended(dest,group.canvas,p.opacity,p.mode);i=end;
+  }
+ }
+ paintNodes(ctx,rootNodes||stack);
  if(areaSelected===true&&!(ctx.canvas===artworkCanvas&&
     (activeOutlineTransform()||(selectionGesture?.kind==='boundary'&&selectionGesture.dragged)||(typeof quickMaskActive!=='undefined'&&quickMaskActive)))){
   ctx.save();diagonal(ctx);ctx.lineWidth=3;ctx.strokeStyle='#161616';ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='white';ctx.stroke();ctx.restore()}
@@ -6253,7 +7183,7 @@ $('showTarget').onclick=()=>{
    :'Compare the artwork, then return to the Layers panel to make your edits.';
  $('targetDialog').showModal();
 };
-function edited(){cancelMaskStroke(false);validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
+function edited(){cancelPixelBrush(false);cancelMaskStroke(false);validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
 function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  $('soloStatus').hidden=!soloLayerId;$('soloName').textContent=soloLayerId?'Solo · '+labels.get(soloLayerId):'';
  paint();$('check').textContent=checkCaption();$('rows').replaceChildren();
@@ -6294,11 +7224,11 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  eye.setAttribute('aria-pressed',String(visibleEye));eye.title=(visibleEye?'Hide layer':'Show layer')+' · Alt/Option-click to '+(soloLayerId===name?'restore visibility':'solo');
  eye.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9Q12 -3 22 9Q12 21 2 9Z"/><circle cx="12" cy="9" r="3"/>'+(!visibleEye?'<path d="M2 1l20 16" stroke-width="3"/>':'')+'</svg>';
  row.prepend(eye);if(tree.has(name)){
- const fold=document.createElement('button');fold.className='folder';fold.textContent=closed.has(name)?'▸ 📁':'▾ 📂';fold.setAttribute('aria-expanded',String(!closed.has(name)));fold.setAttribute('aria-label','Toggle '+labels.get(name));fold.onclick=e=>{e.stopPropagation();if(closed.has(name))closed.delete(name);else closed.add(name);select(name);render();focusRow(name)};row.insertBefore(fold,label)
+ const fold=document.createElement('button');fold.className='folder';fold.innerHTML=layerBadgeIcon('Group');fold.setAttribute('aria-expanded',String(!closed.has(name)));fold.setAttribute('aria-label','Toggle '+labels.get(name));fold.onclick=e=>{e.stopPropagation();if(closed.has(name))closed.delete(name);else closed.add(name);select(name);render();focusRow(name)};row.insertBefore(fold,label)
  }else{const thumb=document.createElement('canvas');thumb.className='thumb';thumb.width=88;thumb.height=64;thumb.setAttribute('aria-hidden','true');const mini=thumb.getContext('2d');mini.scale(88/640,64/440);applyLayerOffset(mini,name);drawLayerContent(name,mini);const kind=layerKind(name),frame=document.createElement(isBrightnessLayer(name)?'button':'div');frame.className=clips.has(name)?'kind-thumb clipped':'kind-thumb';frame.title=kind+' layer';frame.setAttribute('role','img');frame.setAttribute('aria-label',frame.title);if(kind!=='Adjustment')frame.title+=' · Ctrl/⌘-click to load artwork selection';frame.append(thumb);
  const bundle=layerArtRecords.get(name)?.embedded;
  if(bundle){frame.title='Smart Object · '+bundle.rows.filter(row=>!row.children).map(row=>row.label).join(', ');frame.setAttribute('aria-label',frame.title)}
- if(kind!=='Pixel'){const badge=document.createElement('b');badge.className=['Type','Adjustment'].includes(kind)?'kind-full':'kind-corner';badge.textContent={Type:'T',Shape:'▱','Smart Object':'▣',Adjustment:'◐'}[kind];frame.append(badge)}
+ if(kind!=='Pixel'){const badge=document.createElement('b');badge.className=['Type','Adjustment'].includes(kind)?'kind-full':'kind-corner';badge.innerHTML=layerBadgeIcon(kind);frame.append(badge)}
  if(isBrightnessLayer(name)){
   frame.classList.add('adjust-thumb');frame.type='button';frame.title='Edit Brightness/Contrast';
   frame.removeAttribute('role');frame.setAttribute('aria-label',frame.title);frame.disabled=isFullyLocked(name);
@@ -6306,6 +7236,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   frame.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openAdjustment(name)}};
  }
  row.insertBefore(frame,label)}
+ if(!clips.has(name)&&[...clips.values()].includes(name))row.classList.add('clip-base');
  if(clips.has(name)){label.dataset.clipped='true';label.title='Clipped to '+labels.get(clips.get(name));}
  const styles=getLayerProps(name);
  if(styles.stroke||styles.shadow){
@@ -6325,9 +7256,11 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   row.append(badge);
  }
  if(masks.has(name)){row.insertBefore(maskLinkButton(name),label);const tile=document.createElement('button');tile.className='maskthumb';tile.type='button';activateButtonOnTap(tile);const maskPreview=document.createElement('canvas');maskPreview.width=72;maskPreview.height=50;maskPreview.setAttribute('aria-hidden','true');tile.append(maskPreview);paintMaskThumbnail(tile,masks.get(name),name);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};tile.title+=' · Ctrl/⌘-click to load mask selection';row.insertBefore(tile,label)}
- if(isFullyLocked(name)||isPositionLocked(name)){
-  const mark=document.createElement('span');mark.className='lock-mark';mark.textContent=isFullyLocked(name)?'🔒':'✥';
-  mark.title=isFullyLocked(name)?'Locked':'Position locked';mark.setAttribute('aria-label',mark.title);row.append(mark);
+ const lockFlags=[['lockPosition','Position'],['lockTransparent','Transparent pixels'],['lockImage','Image pixels']].filter(([key])=>getLayerProps(name)[key]).map(([,title])=>title);
+ if(isFullyLocked(name)||isPositionLocked(name)||lockFlags.length){
+  const mark=document.createElement('span');mark.className='lock-mark';mark.append($('lock-all').querySelector('svg').cloneNode(true));
+  if(isFullyLocked(name))mark.classList.add('full-lock');
+  mark.title=isFullyLocked(name)?'Locked':(lockFlags.join(', ')||'Position')+' locked';mark.setAttribute('aria-label',mark.title);row.append(mark);
  }
  for(const [step,icon,verb] of [[-1,'↑','Raise'],[1,'↓','Lower']]){
   const b=button(icon,()=>{if(!selected.has(name))select(name);tree.set(parent(name),shifted(name,step));edited()},false,verb);
@@ -6337,13 +7270,13 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   const edge=document.createElement('div');edge.className='clip-edge';edge.setAttribute('aria-hidden','true');
   edge.title='Alt-click to '+(clips.has(name)?'release':'create')+' clipping mask';
   edge.onpointerdown=e=>{if(e.altKey){e.preventDefault();e.stopPropagation()}};
-  edge.onclick=e=>{e.stopPropagation();if(e.altKey)toggleClip(name)};
+  edge.onclick=e=>{e.stopPropagation();if(e.altKey)toggleClip(name,false)};
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
 function start(keepHistory=false){layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.pressProof)openPressProof(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
@@ -6578,11 +7511,30 @@ $('transformReference').addEventListener('click',event=>chooseTransformReference
 const transformHelp='Drag a corner to scale or drag just outside it to rotate. Drag inside to move.';
 let transformDrag=null,transformInert=[];
 
+let moveBoundsFrame=0;
+function syncMoveBounds(){
+ if(layerTransformSession)return;
+ const wanted=$('moveShowBounds').checked&&maskBrushTools.tool==='move'&&!quickMaskActive&&!layerTransformUnavailable(true);
+ const mask=wanted?independentMoveMask():null,box=wanted?(mask?layerTransformBox([],mask):wholeTransformBox(moveTargets())):null;
+ transformOverlay.toggleAttribute('hidden',!box);
+ transformOverlay.toggleAttribute('data-idle',!!box);
+ if(box){
+  transformOverlay.setAttribute('aria-label','Move tool transform controls. Drag a handle to begin Free Transform.');
+  displayTransformFrame({...box,scaleX:1,scaleY:1},null,false);
+ }
+}
+function scheduleMoveBounds(){
+ if(moveBoundsFrame||layerTransformSession)return;
+ moveBoundsFrame=requestAnimationFrame(()=>{moveBoundsFrame=0;syncMoveBounds()});
+}
+$('moveShowBounds').addEventListener('change',syncMoveBounds);
 function transformAvailability(){
  const active=!!layerTransformSession;
  $('moveOptions').hidden=active||maskBrushTools.tool!=='move'||quickMaskActive;
  $('transformOptions').hidden=!active;
- transformOverlay.toggleAttribute('hidden',!active);
+ if(active){transformOverlay.removeAttribute('data-idle');transformOverlay.removeAttribute('hidden')}
+ else if(!$('moveShowBounds').checked||$('moveOptions').hidden){transformOverlay.removeAttribute('data-idle');transformOverlay.setAttribute('hidden','')}
+ else scheduleMoveBounds();
  if(active||$('moveOptions').hidden)return;
  syncLayoutButtons();
  const reason=layerTransformUnavailable();
@@ -6590,11 +7542,15 @@ function transformAvailability(){
  $('freeTransform').title=reason||'Free Transform (Ctrl or Command + T)';
 }
 function syncTransformBounds(skipInput){
- const t=layerTransformSession;if(!t)return;
+ const t=layerTransformSession;
+ if(!t){syncMoveBounds();return}
+ displayTransformFrame(t,skipInput,true);
+}
+function displayTransformFrame(t,skipInput,editing){
  const box=artworkCanvas.getBoundingClientRect(),host=artworkCanvas.parentElement.getBoundingClientRect();
  Object.assign(transformOverlay.style,{left:(box.left-host.left)+'px',top:(box.top-host.top)+'px',width:box.width+'px',height:box.height+'px'});
  const sx=artworkCanvas.width/box.width,sy=artworkCanvas.height/box.height;
- const points=layerTransformCorners(),coords=points.map(p=>p.join(',')).join(' ');
+ const points=layerTransformCorners(t),coords=points.map(p=>p.join(',')).join(' ');
  $('transformBox').setAttribute('points',coords);
  transformOverlay.querySelector('.transform-under').setAttribute('points',coords);
  positionTransformEdges(points,sx,sy);
@@ -6631,6 +7587,7 @@ function syncTransformBounds(skipInput){
  }
  for(const [attr,value] of Object.entries({x1:edge[0],y1:edge[1],x2:x,y2:y}))$('transformStem').setAttribute(attr,value);
  handle('rotate',x,y);
+ if(!editing)return;
  const reference=transformReferencePoint(t),chosen=t.reference||'c';
  $('transformPivotMark').setAttribute('transform','translate('+reference[0]+' '+reference[1]+') scale('+sx+' '+sy+')');
  for(const dot of referenceButtons){
@@ -6817,6 +7774,7 @@ function transformPoint(event){
  return [(event.clientX-rect.left)*artworkCanvas.width/rect.width,(event.clientY-rect.top)*artworkCanvas.height/rect.height];
 }
 transformOverlay.addEventListener('pointerdown',event=>{
+ if(!layerTransformSession&&transformOverlay.hasAttribute('data-idle')&&event.isPrimary&&event.button===0)startTransformUI('layer');
  const t=layerTransformSession;
  if(!t||transformDrag||!event.isPrimary||event.button!==0)return;
  const edge=event.target.closest('[data-transform-edge]');
@@ -7124,6 +8082,7 @@ for(const event of ['transformavailabilitychange','maskbrushchange','layertransf
 
 
 function characterDefaults(origin,r){
+ if(r.pressProof)return pressCharacter(origin,r);
  if(r.finalStudio==='broadcast'&&origin==='Guest name')return {family:'system-ui',weight:900,size:35,textColor:'#fff8e8'};
  if(r.firstFinal==='basic'&&origin==='Type 1')return {family:'Georgia',weight:700,size:54,textColor:'#fff0cc'};
  if(r.firstFinal==='mask'&&origin==='Profile headline')return {family:'Georgia',weight:700,size:58,textColor:'#273c3d'};
@@ -7134,6 +8093,7 @@ function characterDefaults(origin,r){
  return null;
 }
 function shapeFillDefaults(origin,r){
+ if(r.pressProof&&origin==='Emblem')return [pressEditions[r.pressProof.series].accent];
  if(r.finalStudio==='broadcast'&&origin==='Nameplate')return ['#16478e'];
  if(r.firstFinal==='basic'&&origin==='Moon')return ['#eeb772'];
  if(r.firstFinal==='basic'&&origin==='Dome')return ['#31566a'];
@@ -7415,18 +8375,26 @@ const learningPaths=[
    "ready-for-print",
    "building-a-sandwich",
    "find-the-lettering",
+   "archive-the-field-mark",
    "find-the-placed-artwork",
    "name-the-adjustment",
    "prepare-a-retouch-layer",
    "clear-the-edition-line",
+   "set-the-playbill-title",
    "organize-the-geometry",
+   "color-the-trail-marker",
    "pin-the-backdrop",
+   "file-the-masthead",
    "keep-the-lettering-together",
+   "unpack-the-program",
    "separate-the-lettering",
+   "embed-the-signal",
    "soften-the-beam",
+   "keep-a-retouch-copy",
    "ink-proof",
    "brighten-the-sleeve",
    "outline-the-headline",
+   "balance-two-overlays",
    "final-layer-basics"
   ],
   "capstone": "final-layer-basics"
@@ -7441,20 +8409,25 @@ const learningPaths=[
    "after-hours-emblem",
    "reveal-the-full-sleeve",
    "trail-club-emblem",
+   "cut-an-oval-window",
    "paint-the-mask-game-night-cutout",
    "citrus-stand-emblem",
    "mask-the-helmet-foil",
    "after-hours-lettering",
    "reuse-the-helmet-mask",
+   "print-a-ghost-edge",
    "moon-watch-emblem",
    "paint-the-mask-restore-the-headline",
    "trail-club-lettering",
    "spotlight-the-record",
+   "soften-the-lens",
    "citrus-stand-lettering",
    "frame-the-yearbook-portrait",
    "moon-watch-lettering",
+   "overprint-two-inks",
    "shape-the-light",
    "after-hours-final-print",
+   "release-the-dot-screen",
    "final-masks-clipping"
   ],
   "capstone": "final-masks-clipping"
@@ -7465,20 +8438,29 @@ const learningPaths=[
   "description": "Select by shape or color, move an outline or its pixels, and size, rotate, or align artwork precisely.",
   "keys": [
    "select-canyon-print",
+   "select-the-oval-die",
    "move-the-ticket-selection",
    "mask-trail-patch",
+   "advance-the-trim-window",
    "wand-one-pennant",
    "wand-the-blue-set",
    "select-the-spartan-helmet",
+   "move-the-route-stamp",
    "cut-out-the-pennant",
    "combine-the-decals",
    "repair-the-helmet-selection",
+   "center-the-festival-seal",
    "transform-ticket-outline",
+   "register-the-entry-mark",
    "transform-ticket-pixels",
    "swing-the-pennant",
+   "turn-the-wayfinder",
    "copy-the-fourth-pennant",
+   "size-the-pocket-badge",
    "pep-rally-lineup",
    "transform-the-second-tomato",
+   "shear-the-speed-mark",
+   "shear-the-signal",
    "final-selections-transforms"
   ],
   "capstone": "final-selections-transforms"
@@ -7501,13 +8483,17 @@ const learningPaths=[
    "citrus-stand-final-print",
    "greenhouse-lettering",
    "fix-the-file-the-runaway-grooves",
+   "repair-the-overprint",
    "moon-watch-final-print",
    "fix-the-file-the-missing-headline",
+   "restore-the-concert-credit",
    "sound-check-final-print",
    "cut-and-inspect-the-ticket",
    "tide-pool-final-print",
+   "rescue-the-exhibit-window",
    "fix-the-file-the-sliced-record",
    "greenhouse-final-print",
+   "repair-the-flight-register",
    "final-production-repairs"
   ],
   "capstone": "final-production-repairs"

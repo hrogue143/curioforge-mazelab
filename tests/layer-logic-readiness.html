@@ -40,6 +40,150 @@ pep-rally-lineup frame-the-yearbook-portrait transform-ticket-outline transform-
 swing-the-pennant
 `.trim().split(/\s+/);
 
+const pressKeys = [
+ ['archive-the-field-mark','set-the-playbill-title','color-the-trail-marker','file-the-masthead','unpack-the-program','embed-the-signal','keep-a-retouch-copy','balance-two-overlays'],
+ ['cut-an-oval-window','print-a-ghost-edge','soften-the-lens','overprint-two-inks','release-the-dot-screen'],
+ ['select-the-oval-die','advance-the-trim-window','move-the-route-stamp','center-the-festival-seal','register-the-entry-mark','turn-the-wayfinder','size-the-pocket-badge','shear-the-speed-mark','shear-the-signal'],
+ ['repair-the-overprint','restore-the-concert-credit','rescue-the-exhibit-window','repair-the-flight-register']
+];
+function chooseProject(key){
+ const index=read('rounds.findIndex((r,i)=>practiceKey(i)==='+JSON.stringify(key)+')');
+ assert(index>=0,'No project '+key);
+ change('#roundSelect',index,['change']);
+}
+const selectRow=id=>mouse(row(id),'click');
+function rowMenu(id,command){ mouse(row(id),'contextmenu',{button:2,clientX:200,clientY:160});click(command); }
+async function see(selector){
+ await until(()=>!find(selector).closest('[hidden]')&&!find(selector).disabled,'Unable to edit '+selector);
+}
+async function tuneMask(density,feather){
+ click('.maskthumb',row('Field image'));await see('#maskProperties2025');
+ if(density!==null)change('#maskDensity',density);
+ if(feather!==null)change('#maskFeather',feather);
+}
+function marquee(kind){click('#marqueeTool');click('[data-select-tool="'+kind+'"]')}
+function nudge(key,count){for(let i=0;i<count;i++)shortcut(key,{shiftKey:true})}
+function canvasGesture(points,modifiers={}){
+ const canvas=find('figure canvas'),rect=canvas.getBoundingClientRect();
+ // Native pointer capture requires trusted hardware input. All synthetic samples already
+ // target the same canvas, so capture only needs a stand-in for this synchronous gesture.
+ const capture=canvas.setPointerCapture;
+ canvas.setPointerCapture=()=>{};
+ try{
+  for(const [type,x,y] of points)canvas.dispatchEvent(new (app().PointerEvent)(type,{
+   bubbles:true,cancelable:true,pointerId:91,pointerType:'mouse',isPrimary:true,button:0,buttons:type==='pointerup'?0:1,
+   clientX:rect.left+x*rect.width/canvas.width,clientY:rect.top+y*rect.height/canvas.height,...modifiers
+  }));
+ }finally{canvas.setPointerCapture=capture}
+}
+function useMove(){click('#moveTool')}
+function align(ref,...buttons){useMove();selectRow('Emblem');change('#layoutReference',ref);for(const b of buttons)click('[data-layout="'+b+'"]')}
+function setTransform(field,value,point='c'){
+ useMove();selectRow('Emblem');shortcut('t',{ctrlKey:true});click('[data-ref="'+point+'"]');
+ change(field,value);click('#transformApply');
+}
+const pressActions={
+ 'archive-the-field-mark':()=>rename(row('Emblem'),'Botanical master'),
+ 'set-the-playbill-title':async()=>{selectRow('Title');await see('#characterFamily');change('#characterFamily','Georgia');change('#characterSize',44)},
+ 'color-the-trail-marker':async()=>{selectRow('Emblem');await see('#shapeFillColor');change('#shapeFillColor','#c84932')},
+ 'file-the-masthead':()=>{selectRow('Title');mouse(row('Byline'),'click',{shiftKey:true});shortcut('g',{ctrlKey:true});rename(find('#rows .selected'),'Masthead')},
+ 'unpack-the-program':()=>{mouse(find('.folder').closest('.row'),'click');shortcut('g',{ctrlKey:true,shiftKey:true});selectRow('Paper');click('#lock-all')},
+ 'embed-the-signal':()=>rowMenu('Emblem','#convertSmartLayer'),
+ 'keep-a-retouch-copy':()=>{rowMenu('Emblem','#duplicateLayer');rename(find('#rows .selected'),'Retouch copy');click('.eye',row('Emblem'))},
+ 'balance-two-overlays':()=>{selectRow('Hatch');change('#layer-opacity',80);mouse(row('Dots'),'click',{ctrlKey:true});assert(find('#layer-opacity').placeholder==='—','Mixed opacity is not indicated.');change('#layer-opacity',60)},
+ 'cut-an-oval-window':()=>{mouse(find('.kind-thumb',row('Oval die')),'click',{ctrlKey:true});selectRow('Field image');click('#addMask')},
+ 'print-a-ghost-edge':()=>tuneMask(65,null),
+ 'soften-the-lens':()=>tuneMask(null,8),
+ 'overprint-two-inks':()=>{selectRow('Hatch');shortcut('g',{ctrlKey:true,altKey:true});clip('Dots');assert(row('Emblem').classList.contains('clip-base'),'Clipping base is not underlined.');},
+ 'release-the-dot-screen':()=>{selectRow('Dots');shortcut('g',{ctrlKey:true,altKey:true});change('#layer-opacity',40)},
+ 'select-the-oval-die':()=>{marquee('ellipse');canvasGesture([['pointerdown',380,140],['pointermove',542,288],['pointerup',542,288]])},
+ 'advance-the-trim-window':()=>{marquee('rect');nudge('ArrowRight',3);nudge('ArrowDown',1)},
+ 'move-the-route-stamp':()=>{useMove();selectRow('Paper');if(!find('#moveAutoSelect').checked)click('#moveAutoSelect');change('#movePickKind','layer');canvasGesture([['pointerdown',462,196],['pointerup',462,196]]);assert(row('Emblem').classList.contains('selected'),'Canvas click failed to pick Emblem.');nudge('ArrowRight',4);nudge('ArrowUp',2)},
+ 'center-the-festival-seal':()=>align('canvas','center-x'),
+ 'register-the-entry-mark':()=>align('selection','center-x','center-y'),
+ 'turn-the-wayfinder':()=>setTransform('#transformAngle',25),
+ 'size-the-pocket-badge':()=>setTransform('#transformW',75,'nw'),
+ 'shear-the-speed-mark':()=>setTransform('#transformSkewX',15),
+ 'shear-the-signal':()=>setTransform('#transformSkewY',-12),
+ 'repair-the-overprint':()=>{clip('Hatch');selectRow('Hatch');change('#layer-mode','multiply');change('#layer-opacity',70)},
+ 'restore-the-concert-credit':async()=>{click('.eye',row('Byline'));selectRow('Byline');await see('#characterSize');change('#characterSize',20);rename(row('Byline'),'Artist credit')},
+ 'rescue-the-exhibit-window':async()=>{await tuneMask(100,2);click('.eye',row('Print guides'))},
+ 'repair-the-flight-register':()=>{useMove();selectRow('Emblem');click('#lock-position');nudge('ArrowLeft',3);nudge('ArrowDown',2);click('#lock-position')}
+};
+async function checkPrintProjects(index){
+ await loadStudio('#path='+paths[index]);
+ for(const key of pressKeys[index]){
+  try{
+   chooseProject(key);click('#check');assert(!read('passed'),'Accepted the untouched starter.');
+   click('#showTarget');assert(find('#targetDialog').open,'Target proof failed to open.');click('#closeTarget');
+   await pressActions[key]();
+   click('#check');assert(read('passed'),find('#feedback').textContent);
+   click('#showTarget');
+   const error=read("platePixelError(platePixels($('compareWork')),platePixels($('compareTarget')))");
+   assert(error<.003,'Target does not match completed work. Pixel error '+error);
+   click('#closeTarget');
+   click('#historyUndo');click('#check');assert(!read('passed'),'Accepted a partial solution after Undo.');
+   click('#historyRedo');click('#check');assert(read('passed'),'Redo lost the completed solution.');
+   click('#reset');click('#check');assert(!read('passed'),'Reset failed to restore the starter.');
+  }catch(e){throw new Error(key+' — '+e.message)}
+ }
+}
+
+async function checkDesktopPanels(){
+ await loadStudio('#path=mixed');chooseProject('balance-two-overlays');
+ const options=find('.workspace-options'),tools=find('#artTools'),dock=find('.inspector-dock');
+ assert(options.getBoundingClientRect().bottom<=tools.getBoundingClientRect().top+2&&options.getBoundingClientRect().top<dock.getBoundingClientRect().top,'Options bar must span the top of the workspace.');
+ const mode=find('#layer-mode');
+ assert([...mode.options].filter(o=>o.value&&o.value!=='pass-through').length===27,'Expected the 27 RGB layer blend modes.');
+ const expectedColors={
+  'linear-burn':[25,0,0],'linear-dodge':[255,224,140],'darker-color':[80,160,40],'lighter-color':[200,64,100],
+  'vivid-light':[167,86,0],'linear-light':[105,129,0],'pin-light':[160,65,80],'hard-mix':[255,0,0],subtract:[120,0,60],divide:[255,102,255]
+ };
+ // A one-pixel reference checks the RGB result independently of the layer menu.
+ const colors=read("(()=>{const surface=()=>{const c=document.createElement('canvas');c.width=c.height=1;return c.getContext('2d')};const result={};for(const mode of extendedModes){const dest=surface(),src=surface();dest.fillStyle='rgb(200,64,100)';dest.fillRect(0,0,1,1);src.fillStyle='rgb(80,160,40)';src.fillRect(0,0,1,1);compositeBlended(dest,src.canvas,100,mode);result[mode]=Array.from(dest.getImageData(0,0,1,1).data).slice(0,3)}return result})()");
+ for(const [key,rgb] of Object.entries(expectedColors))equalSequence(colors[key],rgb,key+' RGB result differs from the reference.');
+ equalSequence(colors.dissolve,[80,160,40],'Dissolve at full coverage must use the source color.');
+ const original=read('artworkCanvas.toDataURL()');
+ selectRow('Hatch');mouse(row('Dots'),'click',{ctrlKey:true});shortcut('g',{ctrlKey:true});
+ assert(mode.value==='pass-through'&&!find('#layer-opacity').disabled&&find('#layer-fill').disabled,'Folder did not open in Pass Through with group opacity.');
+ change('#layer-opacity',0);
+ assert(read('artworkCanvas.toDataURL()')!==original,'Reducing folder opacity did not change the composition.');
+ change('#layer-opacity',100);assert(read('artworkCanvas.toDataURL()')===original,'100% group opacity did not restore the proof.');
+ change('#layer-mode','multiply');selectRow('Dots');change('#layer-mode','linear-light');
+ assert(mode.value==='linear-light','Extended blend mode was not applied.');
+ click('#reset');selectRow('Dots');click('#lock-transparent');click('#brushTool');
+ const tap=(x,y)=>canvasGesture([['pointerdown',x,y],['pointerup',x,y]]);
+ const pixel=(x,y)=>read("Array.from(rawLayerForFx('Dots').getContext('2d').getImageData("+x+","+y+",1,1).data)");
+ const red=pixel(334,91);tap(334,91);
+ assert(pixel(334,91)[0]===0&&pixel(334,91)[3]===255&&pixel(340,91)[3]===0,'Transparency lock did not protect the dot silhouette.');
+ click('#historyUndo');equalSequence(pixel(334,91),red,'Undo failed to restore pixel color.');
+ click('#historyRedo');assert(pixel(334,91)[0]===0,'Redo failed to restore pixel ink.');
+ selectRow('Dots');click('#lock-transparent');click('#lock-image');tap(340,91);
+ assert(pixel(340,91)[3]===0,'Locked image pixels accepted brush ink.');
+ click('#addMask');tap(334,91);
+ assert(read("documentMaskCoverage('Dots').getContext('2d').getImageData(334,91,1,1).data[3]")===0,'Mask painting was blocked by an image pixel lock.');
+ // The base shares its opacity with all clipped layers, including when there is no adjustment layer.
+ chooseProject('overprint-two-inks');clip('Hatch');clip('Dots');selectRow('Emblem');change('#layer-opacity',0);
+ const transparent=read('artworkCanvas.toDataURL()');
+ click('.eye',row('Hatch'));click('.eye',row('Dots'));
+ assert(transparent===read('artworkCanvas.toDataURL()'),'Clipped artwork survived zero opacity on its base.');
+ click('#reset');clip('Hatch');clip('Dots');selectRow('Hatch');shortcut('g',{ctrlKey:true,altKey:true});
+ assert(read('clips.size')===0,'Releasing the lowest clip left part of the set attached.');
+}
+async function checkGroupAdjustments(){
+ await loadStudio('#path=mixed');chooseProject('repair-the-overprint');
+ selectRow('Hatch');click('#addAdjustment');click('#chooseBrightness');
+ change('#adjustBrightness',45);click('#adjustApply');
+ const correct=read('artworkCanvas.toDataURL()');
+ click('#group');
+ assert(find('#layer-mode').value==='pass-through'&&read('artworkCanvas.toDataURL()')===correct,'Pass Through failed to preserve an adjustment on the underlying sheet.');
+ change('#layer-mode','source-over');const isolated=read('artworkCanvas.toDataURL()');
+ assert(isolated!==correct,'Normal on a folder failed to isolate its adjustment.');
+ change('#layer-mode','pass-through');change('#layer-opacity',50);const partial=read('artworkCanvas.toDataURL()');
+ assert(partial!==correct&&partial!==isolated,'The folder did not fade the pass-through adjustment.');
+ change('#layer-opacity',100);assert(read('artworkCanvas.toDataURL()')===correct,'Restoring folder opacity did not restore the adjustment.');
+}
+
 let sourceURL;
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -201,11 +345,12 @@ async function checkCatalog() {
   const all = course.flatMap(path => path.keys);
   for (const path of course) {
     find('[data-open-path="' + path.id + '"]');
-    assert(path.keys.length > 1 && path.keys.at(-1) === path.capstone && path.capstone === 'final-' + path.id, 'Missing end-of-path final in ' + path.id);
+    assert(path.keys.length === 25 && path.keys.at(-1) === path.capstone && path.capstone === 'final-' + path.id, 'Missing end-of-path final in ' + path.id);
   }
-  const expected = originals.concat(finalKeys).sort();
-  equalSequence(all.slice().sort(), expected, 'Every original challenge and each new final must occur exactly once across the four paths.');
-  equalSequence(read('rounds.map((_, i) => practiceKey(i)).sort()'), expected, 'The actual challenge menu must contain the same 74 challenges.');
+  const expected = originals.concat(finalKeys,pressKeys.flat()).sort();
+  assert(all.length === 100 && new Set(all).size === 100, 'Expected 100 distinct projects.');
+  equalSequence(all.slice().sort(), expected, 'Every original challenge, print project and final must occur exactly once across the four paths.');
+  equalSequence(read('rounds.map((_, i) => practiceKey(i)).sort()'), expected, 'The actual challenge menu must contain the same 100 challenges.');
   click('[data-open-path="layer-basics"]');
   await until(() => roundKey() === course[0].keys[0] && !find('#learningPathDialog').open, 'Chooser failed to start Layer Basics.');
   equalSequence(sequence(), course[0].keys, 'The chooser must start in curriculum order.');
@@ -228,7 +373,7 @@ async function checkModes() {
   assert(roundKey() === requested[0], 'Assignment started at the wrong challenge.');
   await loadStudio('#path=mixed');
   assert(!find('#learningPathDialog').open, 'Explicit mixed practice should open directly.');
-  equalSequence(sequence().sort(), originals.concat(paths.map(id => 'final-' + id)).sort(), 'Mixed practice lost or duplicated a challenge.');
+  equalSequence(sequence().sort(), originals.concat(paths.map(id => 'final-' + id),pressKeys.flat()).sort(), 'Mixed practice lost or duplicated a challenge.');
   const previous = sequence()[0];
   click('#openRecap');
   click('#newSession');
@@ -276,6 +421,9 @@ async function runChecks() {
     for (const [label, test] of [
       ['Original challenges, path catalog and chooser', checkCatalog],
       ['Assignment precedence and shuffled mixed practice', checkModes],
+      ['Desktop panel controls, clipping and pixel locks', checkDesktopPanels],
+      ['Pass Through and isolated group adjustments', checkGroupAdjustments],
+      ...paths.map((id,i) => ['New projects, targets and history · ' + id, () => checkPrintProjects(i)]),
       ...paths.map(id => ['Final, Undo, Redo and recap · ' + id, () => checkFinal(id)])
     ]) {
       statusLine.textContent = 'Running ' + label;
