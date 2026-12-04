@@ -3003,6 +3003,11 @@ function clearMenuHold(){
  menuHold=null;
 }
 document.addEventListener('pointerdown',event=>{
+ // Some touch engines emit a second mouse pointer while the finger is still down.
+ if(event.pointerType==='mouse'&&menuHold&&Math.hypot(event.clientX-menuHold.x,event.clientY-menuHold.y)<4){
+  if(menuHold.target===artworkCanvas||menuHold.shown){event.preventDefault();event.stopImmediatePropagation()}
+  return;
+ }
  clearMenuHold();suppressHoldClick=false;
  if(event.pointerType!=='touch'||!event.isPrimary||event.button!==0)return;
  const row=event.target.closest?.('.row');
@@ -3035,7 +3040,7 @@ for(const name of ['pointerup','pointercancel'])document.addEventListener(name,e
  clearMenuHold();
 },true);
 document.addEventListener('click',event=>{
- if(suppressHoldClick&&event.detail>0){suppressHoldClick=false;event.preventDefault();event.stopImmediatePropagation()}
+ if((suppressHoldClick||menuHold?.shown)&&event.detail>0){suppressHoldClick=false;event.preventDefault();event.stopImmediatePropagation()}
 },true);
 window.addEventListener('blur',clearMenuHold);
 artworkCanvas.addEventListener('keydown',event=>{
