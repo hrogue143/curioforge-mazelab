@@ -107,7 +107,7 @@ const pressActions={
  'shear-the-signal':()=>setTransform('#transformSkewY',-12),
  'repair-the-overprint':()=>{clip('Hatch');selectRow('Hatch');change('#layer-mode','multiply');change('#layer-opacity',70)},
  'restore-the-concert-credit':async()=>{click('.eye',row('Byline'));selectRow('Byline');await see('#characterSize');change('#characterSize',20);rename(row('Byline'),'Artist credit')},
- 'rescue-the-exhibit-window':async()=>{await tuneMask(100,2);click('.eye',row('Print guides'))},
+ 'rescue-the-exhibit-window':async()=>{mouse(find('.maskthumb',row('Field image')),'click',{shiftKey:true});await tuneMask(100,2);click('.eye',row('Print guides'))},
  'repair-the-flight-register':()=>{useMove();selectRow('Emblem');click('#lock-position');nudge('ArrowLeft',3);nudge('ArrowDown',2);click('#lock-position')}
 };
 async function checkPrintProjects(index){
@@ -170,6 +170,111 @@ async function checkDesktopPanels(){
  click('#reset');clip('Hatch');clip('Dots');selectRow('Hatch');shortcut('g',{ctrlKey:true,altKey:true});
  assert(read('clips.size')===0,'Releasing the lowest clip left part of the set attached.');
 }
+async function checkMaskInspection(){
+ await loadStudio('#path=mixed');chooseProject('rescue-the-exhibit-window');
+ const tile=()=>find('.maskthumb',row('Field image'));
+ const composite=()=>read('artworkCanvas.toDataURL()');
+ const channel=()=>find('#maskChannelOverlay');
+ const tone=(x,y)=>[...channel().getContext('2d').getImageData(x,y,1,1).data];
+ const original=read("JSON.stringify(masks.get('Field image'))"),disabledArt=composite();
+ assert(tile().classList.contains('mask-disabled'),'Exhibit must start with a crossed-out mask.');
+ click('#check');assert(!read('passed')&&/disabled/i.test(find('#feedback').textContent),'Bypassed mask passed the repair or provided no diagnosis.');
+ mouse(tile(),'click',{altKey:true});await see('#maskProperties2025');
+ assert(!channel().hidden&&find('#maskPropertiesFrame').classList.contains('mask-disabled'),'Inspecting the disabled mask lost its view or disabled indicator.');
+ const outside=tone(5,5),center=tone(455,209);
+ assert(outside[0]===outside[1]&&outside[1]===outside[2]&&outside[0]>0&&center[0]>outside[0]&&center[3]===255,'Grayscale did not reflect the starter mask and its lower density.');
+ assert(composite()===disabledArt&&read('undoSteps.length')===0,'Viewing a mask changed pixels or consumed undo.');
+ click('#showTarget');
+ const target=read("$('compareTarget').toDataURL()");
+ assert(read("$('compareWork').toDataURL()!==$('maskChannelOverlay').toDataURL()"),'Artwork comparison showed the mask channel.');
+ click('#closeTarget');mouse(tile(),'click',{shiftKey:true});
+ assert(!tile().classList.contains('mask-disabled')&&composite()!==disabledArt&&!channel().hidden,'Enabling the mask failed to update the print in the inspection view.');
+ assert(read("JSON.stringify(masks.get('Field image'))")===original&&read('undoSteps.length')===1,'Enabling rewrote the mask or added extra history states.');
+ shortcut('z',{ctrlKey:true});assert(tile().classList.contains('mask-disabled')&&composite()===disabledArt,'Undo did not restore the disabled mask.');
+ shortcut('z',{ctrlKey:true,shiftKey:true});assert(!tile().classList.contains('mask-disabled'),'Redo did not enable the mask.');
+ click('#showTarget');assert(target===read("$('compareTarget').toDataURL()"),'Mask changes altered the reference proof.');click('#closeTarget');
+ if(channel().hidden)mouse(tile(),'click',{altKey:true});
+ click('#exitMaskView');assert(channel().hidden,'Show artwork did not leave inspection.');
+ mouse(tile(),'click',{ctrlKey:true,altKey:true});assert(channel().hidden&&!tile().classList.contains('mask-disabled'),'Selection subtraction triggered a mask toggle.');
+ mouse(tile(),'click',{ctrlKey:true});assert(read('!!areaSelected')&&channel().hidden,'Ctrl-click failed to load mask coverage.');
+ shortcut('d',{ctrlKey:true});
+ mouse(tile(),'contextmenu',{button:2,clientX:220,clientY:160});click('#menuMaskView');
+ assert(!channel().hidden,'Mask context menu did not open the grayscale view.');
+ click('#maskActions2025 summary');click('#maskToggleEnabled');
+ assert(tile().classList.contains('mask-disabled'),'Properties failed to disable mask.');click('#maskToggleView');assert(channel().hidden,'Properties failed to leave mask view.');
+ chooseProject('soften-the-lens');mouse(tile(),'click',{altKey:true});
+ assert(tone(10,10)[0]===0&&tone(455,209)[0]===255,'The fully dense oval lacks black and white regions.');
+ click('#brushTool');canvasGesture([['pointerdown',455,209],['pointerup',455,209]]);
+ assert(tone(455,209)[0]===0&&!channel().hidden,'Mask painting did not update the inspected channel.');
+ shortcut('z',{ctrlKey:true});assert(tone(455,209)[0]===255,'Undo failed to repair the painted spot.');
+ selectRow('Field image');assert(channel().hidden,'Targeting artwork left its mask view on screen.');
+ mouse(tile(),'click',{shiftKey:true});rowMenu('Field image','#duplicateLayer');
+ const duplicate=read('propertyLayer()');
+ assert(duplicate!=='Field image'&&find('.maskthumb',row(duplicate)).classList.contains('mask-disabled'),'Duplicated mask lost its enabled state.');
+ click('.maskthumb',row(duplicate));click('#trash');assert(!row(duplicate).querySelector('.maskthumb'),'Deleting the targeted mask failed.');
+ click('#addMask');assert(!find('.maskthumb',row(duplicate)).classList.contains('mask-disabled'),'Fresh mask inherited a deleted mask’s disabled state.');
+ shortcut('z',{ctrlKey:true});shortcut('z',{ctrlKey:true});assert(find('.maskthumb',row(duplicate)).classList.contains('mask-disabled'),'History lost the disabled state on a restored mask.');
+ // An identical replacement cannot satisfy the repair that calls for the original mask.
+ chooseProject('rescue-the-exhibit-window');click('.maskthumb',row('Field image'));click('#trash');
+ mouse(find('.kind-thumb',row('Oval die')),'click',{ctrlKey:true});selectRow('Field image');click('#addMask');
+ await tuneMask(100,2);click('.eye',row('Print guides'));click('#check');
+ assert(!read('passed')&&/existing Field image mask/.test(find('#feedback').textContent),'The repair accepted a discarded original mask.');
+ click('#historyTab');click('#historyList [data-state="0"]');click('#layersTab');
+ await pressActions['rescue-the-exhibit-window']();click('#check');assert(read('passed'),'Returning to Open could not recover the original exhibit mask.');
+ // A masked adjustment spreads across the print when its mask is disabled.
+ chooseProject('balance-two-overlays');selectRow('Hatch');marquee('rect');
+ canvasGesture([['pointerdown',380,140],['pointermove',480,235],['pointerup',480,235]]);
+ click('#addAdjustment');click('#chooseBrightness');change('#adjustBrightness',48);click('#adjustApply');
+ const adjustment=read('propertyLayer()'),pixel=()=>read("Array.from(artworkCanvas.getContext('2d').getImageData(24,28,1,1).data)");
+ const unaffected=pixel();
+ mouse(find('.maskthumb',row(adjustment)),'click',{shiftKey:true});assert(pixel()[0]!==unaffected[0]||pixel()[1]!==unaffected[1]||pixel()[2]!==unaffected[2],'Disabled adjustment mask still limited the adjustment.');
+ shortcut('z',{ctrlKey:true});equalSequence(pixel(),unaffected,'Restoring the adjustment mask failed to protect pixels outside the selection.');
+}
+const historyTitles=()=>[...find('#historyList').children].map(e=>find('.history-action',e).textContent);
+const historyKey=key=>find('#historyList [aria-selected=true]').dispatchEvent(new (app().KeyboardEvent)('keydown',{key,bubbles:true,cancelable:true}));
+async function checkHistoryPanel(){
+ await loadStudio('#path=mixed');chooseProject('move-the-route-stamp');
+ assert(find('#historyPane').hidden,'Layers should open first.');
+ const initial=read('artworkCanvas.toDataURL()');
+ useMove();selectRow('Emblem');nudge('ArrowRight',1);const moved=read('artworkCanvas.toDataURL()');
+ assert(moved!==initial,'The first move did not change the artwork.');
+ marquee('rect');canvasGesture([['pointerdown',80,72],['pointermove',160,120],['pointerup',160,120]]);
+ const beforeOutline=read('JSON.stringify(areaSelected)');nudge('ArrowDown',1);
+ const afterOutline=read('JSON.stringify(areaSelected)');
+ click('#historyTab');
+ equalSequence(historyTitles(),['Open','Move Layer','Rectangular Marquee','Move Selection'],'History did not distinguish artwork and selection edits: '+historyTitles());
+ assert(find('#historyList [aria-selected=true] .history-action').textContent==='Move Selection','History did not highlight the current state.');
+ historyKey('Home');
+ assert(read('artworkCanvas.toDataURL()')===initial&&!read('areaSelected')&&find('#historyList').querySelectorAll('[data-future]').length===3,'Returning to Open lost the redo branch or failed to restore the original artwork.');
+ historyKey('ArrowDown');assert(read('artworkCanvas.toDataURL()')===moved&&!read('areaSelected'),'The Move Layer state did not restore the layer alone.');
+ click('#historyList [data-state="2"]');
+ assert(read('JSON.stringify(areaSelected)')===beforeOutline,'Jumping to the marquee state restored the wrong selection.');
+ shortcut('z',{ctrlKey:true,shiftKey:true});assert(read('JSON.stringify(areaSelected)')===afterOutline&&find('#historyList [aria-selected=true]').dataset.state==='3','Keyboard Redo and History disagree.');
+ historyKey('Home');historyKey('End');assert(read('JSON.stringify(areaSelected)')===afterOutline,'End did not restore the latest state.');
+ click('#historyList [data-state="1"]');click('#layersTab');
+ rename(row('Emblem'),'Route stamp');click('#historyTab');
+ equalSequence(historyTitles(),['Open','Move Layer','Rename Layer'],'Editing an earlier state did not replace the old future.');
+ assert(find('#historyRedo').disabled&&find('#historyList [aria-selected=true] .history-detail').textContent==='Route stamp','Branch redo or renamed layer detail is incorrect.');
+ click('#reset');assert(historyTitles().at(-1)==='Reset Project','An explicit reset should be undoable.');
+ historyKey('ArrowUp');assert(read("labels.get('Emblem')")==='Route stamp','Jumping back across Reset lost the renamed layer.');
+ click('#layersTab');chooseProject('soften-the-lens');click('#historyTab');
+ equalSequence(historyTitles(),['Open'],'Switching projects kept the old document history.');
+ click('#layersTab');chooseProject('advance-the-trim-window');
+ shortcut('q');canvasGesture([['pointerdown',410,180],['pointermove',423,190],['pointerup',423,190]]);
+ click('#historyTab');equalSequence(historyTitles(),['Enter Quick Mask','Brush Tool'],'Quick Mask strokes did not appear as local states.');
+ historyKey('Home');assert(read('quickSession.index')===0,'Quick Mask history cannot revisit its starting state.');
+ historyKey('End');assert(read('quickSession.index')===1,'Quick Mask stroke redo failed.');
+ click('#quickMaskDone');
+ equalSequence(historyTitles(),['Open','Edit in Quick Mask'],'Applying Quick Mask should add one document selection edit.');
+ click('#layersTab');chooseProject('turn-the-wayfinder');setTransform('#transformAngle',25);
+ click('#historyTab');equalSequence(historyTitles(),['Open','Free Transform'],'Free Transform was missing or included uncommitted previews.');
+ click('#layersTab');chooseProject('advance-the-trim-window');
+ const box=find('figure canvas').getBoundingClientRect();
+ mouse(find('figure canvas'),'contextmenu',{button:2,clientX:box.x+410*box.width/640,clientY:box.y+178*box.height/440});
+ click('#transformSelection');change('#transformAngle',12);click('#transformApply');click('#historyTab');
+ equalSequence(historyTitles(),['Open','Transform Selection'],'Transforming only the outline was grouped with content transforms.');
+}
+
 async function checkGroupAdjustments(){
  await loadStudio('#path=mixed');chooseProject('repair-the-overprint');
  selectRow('Hatch');click('#addAdjustment');click('#chooseBrightness');
@@ -422,6 +527,8 @@ async function runChecks() {
       ['Original challenges, path catalog and chooser', checkCatalog],
       ['Assignment precedence and shuffled mixed practice', checkModes],
       ['Desktop panel controls, clipping and pixel locks', checkDesktopPanels],
+      ['Layer mask inspection, disabling, painting and deletion', checkMaskInspection],
+      ['Named history, branches and Quick Mask', checkHistoryPanel],
       ['Pass Through and isolated group adjustments', checkGroupAdjustments],
       ...paths.map((id,i) => ['New projects, targets and history · ' + id, () => checkPrintProjects(i)]),
       ...paths.map(id => ['Final, Undo, Redo and recap · ' + id, () => checkFinal(id)])

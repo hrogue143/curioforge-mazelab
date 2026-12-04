@@ -522,6 +522,29 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
  .workspace-options .move-pref{min-height:28px}
 }
 
+.layer-panel-heading .panel-tabs{display:flex;align-self:stretch;min-width:0}
+.layer-panel-heading .panel-tab{padding:7px 12px;border:0;border-radius:0;border-right:1px solid #262626;background:#303030;color:#bbb;font:600 13px/1.35 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.layer-panel-heading .panel-tab[aria-selected=true]{background:#414141;color:white;box-shadow:inset 0 2px #888}
+.layer-panel-heading .panel-tab:focus-visible,.history-state:focus-visible{outline:2px solid #9acfff;outline-offset:-2px}
+#layersPane[hidden],#historyPane[hidden],#layerMultiSelect[hidden],#maskChannelOverlay[hidden],#maskViewStatus[hidden]{display:none}
+#historyPane{background:#373737;min-width:0;border-bottom:1px solid #232323}
+#historyList{max-height:clamp(140px,36vh,334px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.history-state{display:flex;align-items:center;gap:7px;width:100%;min-height:28px;margin:0;padding:4px 8px;text-align:left;border:0;border-radius:0;border-bottom:1px solid #2d2d2d;background:#3a3a3a;color:#e2e2e2;font:12px/1.45 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.history-state[aria-selected=true]{background:#565656;color:#fff}
+.history-state[data-future]{background:#333;color:#b5b5b5}
+.history-state:hover{background:#4a4a4a}
+.history-state .history-marker{flex:0 0 6px}
+.history-state[aria-selected=true] .history-marker{border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid #b0d8ff}
+.history-state .history-detail{margin-left:auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c4c4c4;font-size:11px}
+.history-state .history-action{min-width:0}
+#maskChannelOverlay{position:absolute;display:block;z-index:1;pointer-events:none;margin:0;max-width:none;border:0;box-shadow:none;background:#000}
+#maskViewStatus:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin-left:9px}
+#maskViewStatus button{padding:3px 7px;font-size:12px}
+.mask-property-thumb,.row .maskthumb{position:relative;flex:none}
+.mask-property-thumb{display:inline-flex}
+.mask-disabled::after{content:'';position:absolute;inset:1px;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1.2px),#fa4545 calc(50% - 1px),#fa4545 calc(50% + 1px),transparent calc(50% + 1.2px)),linear-gradient(to bottom right,transparent calc(50% - 1.2px),#fa4545 calc(50% - 1px),#fa4545 calc(50% + 1px),transparent calc(50% + 1.2px))}
+@media(pointer:coarse){.history-state{min-height:37px}.layer-panel-heading .panel-tab{min-height:38px}}
+
 </style></head><body>
 <main><div class="session-navigation">
  <h1>Layer Logic</h1>
@@ -615,17 +638,18 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.5 5h19v14h-19zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width=".85" stroke-dasharray="1.6 1.4"/></svg>
   </button>
  </div>
-</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="smartGuideOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true"><path id="smartGuideLines"/></svg><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-edge="n"><title>Top edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="e"><title>Right edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="s"><title>Bottom edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="w"><title>Left edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><path class="corner-turn" data-rotate-corner="nw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="ne" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="se" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="sw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><aside class="inspector-dock" aria-label="Document panels"><details id="transformProperties" open>
+</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><canvas width="640" height="440" id="maskChannelOverlay" role="img" aria-label="Layer mask in grayscale" hidden></canvas><svg id="smartGuideOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true"><path id="smartGuideLines"/></svg><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-edge="n"><title>Top edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="e"><title>Right edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="s"><title>Bottom edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="w"><title>Left edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><path class="corner-turn" data-rotate-corner="nw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="ne" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="se" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="sw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="maskViewStatus" hidden><span id="maskViewName"></span><button type="button" id="exitMaskView">Show artwork</button></span><span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><aside class="inspector-dock" aria-label="Document panels"><details id="transformProperties" open>
   <summary class="properties-tab" title="Expand or collapse Properties"><h2>Properties</h2></summary>
   <div class="property-body"><svg aria-hidden="true" width="0" height="0" class="property-symbols"><defs><symbol viewBox="0 0 20 20" id="propertySymbol-pixel"><rect x="2" y="2.5" width="16" height="15" rx="1"/><path d="m3 14 4.5-6 3 4 2.5-3 4 5"/><circle cx="13.6" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-shape"><path d="M4.5 4.5h11v11h-11z"/><path fill="currentColor" d="M2.5 2.5h4v4h-4zm11 0h4v4h-4zm0 11h4v4h-4zm-11 0h4v4h-4z"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-type"><path d="M3 4h14v4h-1.4l-.7-2.4h-3.5v10l2.2.5v1.1H6.3v-1.1l2.3-.5v-10H5.2l-.8 2.4H3Z" fill="currentColor" stroke="none"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-smart"><rect x="2" y="3" width="14" height="13" rx="1"/><path d="m3.5 13 4-5 3.1 3.5 2-2.4"/><path fill="#444" d="M11 11h5l2.5 2.5v5H11z"/><path d="M15.5 11v3h3"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-group"><path d="M2 5h6l2 2h8v9H2z"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-multiple"><path d="M2 6l8-3 8 3-8 3zM2 10l8 3 8-3M2 14l8 3 8-3"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-mask"><rect x="1.5" y="4" width="17" height="12" rx="1"/><circle cx="10" cy="10" r="3.4" fill="currentColor"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-adjustment"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-document"><path d="M4 1.5h8l4 4v13H4zM12 1.5v4h4"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-selection"><rect x="2" y="4" width="16" height="12" stroke-dasharray="2.7 1.7"/></symbol></defs></svg>
    <div class="properties-context"><svg class="property-context-icon" viewBox="0 0 20 20" aria-hidden="true"><use id="propertiesGlyphUse" href="#propertySymbol-document"/></svg><strong id="propertiesType">Document</strong><span id="propertiesName"></span></div>
    <div id="maskProperties2025" hidden>
-    <div class="mask-property-summary"><canvas id="maskPropertiesThumb" width="64" height="48" aria-hidden="true"></canvas><span>Layer Mask</span></div>
+    <div class="mask-property-summary"><span class="mask-property-thumb" id="maskPropertiesFrame"><canvas id="maskPropertiesThumb" width="64" height="48" aria-hidden="true"></canvas></span><span id="maskPropertiesLabel">Layer Mask</span></div>
     <div class="mask-property-row"><label for="maskDensity">Density</label><span><input id="maskDensity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Mask density">%</span>
      <input id="maskDensitySlider" type="range" min="0" max="100" step="1" aria-label="Mask density slider"></div>
     <div class="mask-property-row"><label for="maskFeather">Feather</label><span><input id="maskFeather" type="number" inputmode="decimal" min="0" max="1000" step="0.1" aria-label="Mask feather">px</span>
      <input id="maskFeatherSlider" type="range" min="0" max="1000" step="1" aria-label="Mask feather slider"></div>
     <details id="maskActions2025"><summary>Mask actions</summary><div class="mask-action-controls">
+     <button type="button" id="maskToggleEnabled">Disable Layer Mask</button><button type="button" id="maskToggleView">View Layer Mask</button>
      <button type="button" id="propertiesMaskLink" hidden>Unlink mask</button><button type="button" id="propertiesPaintMask" hidden>Paint mask</button>
      <button id="maskTransformDisclosure" type="button" aria-expanded="false">Transform mask</button>
     </div></details>
@@ -675,7 +699,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     
    </div>
    <div id="propertiesActions" hidden><button type="button" id="propertiesCancel">Cancel</button><button type="button" class="primary" id="propertiesApply">Apply</button></div>
-  </div></details><section class="panel"><div class="layer-panel-heading"><h2>Layers</h2><button id="layerMultiSelect" type="button" aria-label="Select multiple layers" aria-pressed="false" title="Tap layer names to add or remove them">Select multiple</button></div><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+  </div></details><section class="panel"><div class="layer-panel-heading"><div class="panel-tabs" role="tablist" aria-label="Layer panels"><button type="button" class="panel-tab" id="layersTab" role="tab" aria-controls="layersPane" aria-selected="true">Layers</button><button type="button" class="panel-tab" id="historyTab" role="tab" aria-controls="historyPane" aria-selected="false" tabindex="-1">History</button></div><button id="layerMultiSelect" type="button" aria-label="Select multiple layers" aria-pressed="false" title="Tap layer names to add or remove them">Select multiple</button></div><div id="layersPane" role="tabpanel" aria-labelledby="layersTab"><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -685,13 +709,16 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 <button type="button" id="lock-all" aria-label="Lock all" title="Lock all" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2m-3 3v3"/></svg></button>
 </div>
 <label class="percent-control">Fill<span class="percent-field"><input id="layer-fill" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer fill percentage"><span aria-hidden="true">%</span></span></label>
-</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button id="addAdjustment" type="button" title="Create new adjustment layer" aria-label="Create new adjustment layer" aria-haspopup="true" aria-controls="adjustMenu" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button aria-keyshortcuts="Control+G Meta+G" id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div><div id="adjustMenu" hidden><button type="button" id="chooseBrightness">Brightness/Contrast…</button></div><div id="menu" role="menu" tabindex="-1" aria-label="Layer commands" hidden>
+</div><div id="rows"></div><p id="kindEmpty" hidden>No layers match. Switch off the filter to show all layers.</p><button id="restoreSelection" hidden>Reselect diagonal area</button><div class="tools" aria-label="Layer controls"><button id="linkLayers" title="Link layers" aria-label="Link layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="m9 14 6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2M8 9l-3 3a4 4 0 0 0 6 6l2-2"/></svg></button><button id="layerFx" type="button" title="Layer effects" aria-label="Layer effects" aria-haspopup="dialog" aria-controls="styleDialog"><svg viewBox="0 0 22 22" aria-hidden="true"><text x="2" y="17" fill="currentColor" stroke="none" font-style="italic" font-size="18">fx</text></svg></button><button id="addMask" title="Add layer mask" aria-label="Add layer mask"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="13" rx="1"/><circle cx="11" cy="11.5" r="3"/></svg></button><button id="addAdjustment" type="button" title="Create new adjustment layer" aria-label="Create new adjustment layer" aria-haspopup="true" aria-controls="adjustMenu" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path fill="currentColor" d="M11 3a8 8 0 0 1 0 16Z"/></svg></button><button aria-keyshortcuts="Control+G Meta+G" id="group" title="Group selected layers" aria-label="Group selected layers"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h7l2 2h9v10H2Z"/></svg></button><button id="newLayer" title="Create a new layer" aria-label="New layer"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="4" width="14" height="14"/><path d="M7 11h8m-4-4v8"/></svg></button><button id="trash" title="Delete selected layer" aria-label="Delete layer"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M8 6V4h6v2M6 7l1 12h8l1-12"/></svg></button></div></div>
+<div role="tabpanel" id="historyPane" aria-labelledby="historyTab" hidden><div id="historyList" role="listbox" aria-label="Document history"></div></div>
+<div id="adjustMenu" hidden><button type="button" id="chooseBrightness">Brightness/Contrast…</button></div><div id="menu" role="menu" tabindex="-1" aria-label="Layer commands" hidden>
  <div id="layerContextItems" role="group" aria-label="Layer">
   <button role="menuitem" id="editAdjustment">Edit adjustment…</button><button role="menuitem" id="rename">Rename…</button>
   <button role="menuitem" id="duplicateLayer" type="button">Duplicate Layer</button>
   <button role="menuitem" id="loadArtworkSelection" type="button">Load Artwork Selection</button><button role="menuitem" id="loadMaskSelection" type="button">Load Mask Selection</button><button role="menuitem" id="soloLayer" type="button">Solo Layer</button>
   <button role="menuitem" id="convertSmartLayer" type="button">Convert to Smart Object</button>
   <button role="menuitem" id="rasterizeLayer" type="button">Rasterize Layer</button>
+  <button role="menuitem" type="button" id="menuMaskEnabled" hidden>Disable Layer Mask</button><button role="menuitem" type="button" id="menuMaskView" hidden>View Layer Mask</button>
   <button role="menuitem" id="removeMask">Delete layer mask</button><button role="menuitem" id="clipAction">Create clipping mask</button><button role="menuitem" id="ungroup">Ungroup layers</button>
  </div>
  <div id="selectionContextItems" role="group" aria-label="Selected area" hidden>
@@ -822,6 +849,8 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Folder blending</dt><dd>A new group uses Pass Through. Its adjustment layers can affect artwork below the folder. Choose Normal to confine those adjustments to the group. Group Opacity fades the combined result.</dd>
     <dt>Paint and protect pixels</dt><dd>Choose the Brush and select a pixel layer thumbnail to paint with the foreground color. On a mask thumbnail, black hides and white reveals. Lock transparent pixels preserves the existing silhouette while you paint. Lock image pixels protects the artwork while its mask can still be edited.</dd>
     <dt>Adjust several layers</dt><dd>Select two or more unlocked artwork layers, then change Opacity, Fill or blend mode once to apply the setting to all of them. A dash or Mixed indicates different current settings.</dd>
+    <dt>Inspect a layer mask</dt><dd>Shift-click its thumbnail to disable or enable the mask. A red X means it is disabled. Alt-click (Option-click on Mac) to see the mask in grayscale. White reveals the layer, black hides it and gray partially reveals it. Repeat to return to the artwork. You can also find both actions in Properties under Mask actions or by right-clicking the mask.</dd>
+    <dt>Revisit an edit</dt><dd>Open the History tab beside Layers. Click a state to restore it, or move through states with the arrow keys. Later states stay available until you make a new edit. Each project opens its own history.</dd>
     <dt>Filter by kind</dt><dd>Click the icons above the layer controls to show matching layer types. Click the switch at the right to show the full stack again before reordering or clipping.</dd>
     <dt>Select layers</dt><dd>Click a row. Shift-click extends a range. Ctrl-click (⌘-click on Mac) adds or removes individual layers in the same folder. On touch, turn on Select multiple in the Layers heading and tap layer names to add or remove them. Tap Select multiple again to return to single selection.</dd>
     <dt>Reorder</dt><dd>Drag the selected rows or click their up and down buttons to change stacking order.</dd>
@@ -2691,7 +2720,10 @@ function openPressProof(r){
  for(const id of a.hidden||[])hidden.add(id);
  for(const [id,base] of a.clips||[])clips.set(id,base);
  if(a.mask){
-  masks.set('Field image',maskFromSelection(pressSelection('oval')));
+  if(a.maskDisabled)disabledMasks.add('Field image');
+  const mask=maskFromSelection(pressSelection('oval'));
+  if(a.maskDisabled)mask.exhibitOriginal=true;
+  masks.set('Field image',mask);
   if(a.mask[0]!==100||a.mask[1]!==0)maskTunings.set('Field image',{density:a.mask[0],feather:a.mask[1]});
  }
  if(a.pose){
@@ -2775,6 +2807,10 @@ function pressFeedback(r){
   const tuning=maskTuningFor('Field image')||defaultMaskTuning;
   if(tuning.density!==g.mask[0]||tuning.feather!==g.mask[1])return 'Select the Field image mask thumbnail and set Density to '+g.mask[0]+'% and Feather to '+g.mask[1]+' px.';
   const mask=masks.get('Field image');
+  if(s.start?.maskDisabled){
+   let original=mask;while(original?.base)original=original.base;
+   if(!original?.exhibitOriginal)return 'Restore the existing Field image mask. Use History to return to the original mask, then enable it.';
+  }
   if(workshopAlphaDifference(rasterMask(mask),rasterSelection(pressSelection('oval')))>.035||!maskDocumentMatrix('Field image',false).isIdentity)return 'Use the full Oval die silhouette for the Field image mask and keep the window in place.';
   if(!s.start?.mask&&!selectionToolEvidence(mask.selection).some(p=>p.source==='art-thumbnail:Oval die'))return 'Load the Oval die artwork thumbnail, select Field image, then click Add layer mask.';
  }
@@ -3178,15 +3214,15 @@ function pressFeedback(r){
   "title": "Rescue the exhibit window",
   "skill": "Mask and guide repair",
   "workshopDocument": "Specimen 08",
-  "brief": "The exhibit window is washed out and its guides are printing. Restore the Field image mask to 100% Density and 2 px Feather. Hide Print guides.",
-  "targetHint": "The artwork has a clean oval edge and no magenta guides.",
+  "brief": "The Field image still has its oval mask, but the rectangular corners and magenta guides are printing. Find out why the mask is bypassed, re-enable it, and restore it to 100% Density and 2 px Feather. Hide Print guides.",
+  "targetHint": "The Field image shows through a soft oval window. Its mask is enabled, and the magenta print guides are hidden.",
   "approved": "The exhibit window is clear and the print guides are hidden.",
   "pressProof": {
    "series": "flora",
    "headline": "Specimen 08",
    "photo": true,
    "guides": true,
-   "start": {"mask": [48, 14]},
+   "start": {"mask": [48, 14], "maskDisabled": true},
    "goal": {"mask": [100, 2], "hidden": ["Print guides"]},
    "number": 25
   }
@@ -3652,7 +3688,7 @@ function toggleClip(id,releaseAbove=true){
   }
   clips.delete(id);
  }else clips.set(id,lowerPeer(id));
- edited();focusRow(id);
+ edited(clips.has(id)?'Create Clipping Mask':'Release Clipping Mask',labels.get(id));focusRow(id);
 }
 function validClips(){pruneLayerLinks();for(const [id,base] of clips)if(!canClip(id)||lowerPeer(id)!==base)clips.delete(id)}
 let linkSets=[];
@@ -3683,6 +3719,78 @@ function refreshMaskTransformThumb(id){
 }
 function applyMaskOffset(context,id){context.transform(...affineValues(maskDocumentMatrix(id)))}
 function defaultMaskPlacement(artPlacement){return artPlacement===applyLayerOffset?applyMaskOffset:artPlacement}
+
+// Mask contents, their enabled state and the current channel view are independent.
+// The view is a display overlay so comparisons, grading and copies still use artwork.
+let disabledMasks=new Set();
+let maskViewId=null;
+function appliedMask(source,id,live=true){
+ return live&&disabledMasks.has(id)?null:source.get(id);
+}
+function maskViewIsCurrent(){
+ return maskViewId!==null&&activeMask===maskViewId&&selected?.size===1&&selected.has(maskViewId)&&masks.has(maskViewId)&&!quickMaskActive;
+}
+function positionMaskChannel(){
+ const channel=$('maskChannelOverlay');if(channel.hidden)return;
+ const box=artworkCanvas.getBoundingClientRect(),host=artworkCanvas.parentElement.getBoundingClientRect();
+ Object.assign(channel.style,{left:(box.left-host.left)+'px',top:(box.top-host.top)+'px',width:box.width+'px',height:box.height+'px'});
+}
+function paintMaskChannel(c,id,mask){
+ c.save();c.fillStyle='#000';c.fillRect(0,0,c.canvas.width,c.canvas.height);
+ c.drawImage(renderedMaskAppearance(id,mask,artworkCanvas,applyMaskOffset),0,0,c.canvas.width,c.canvas.height);c.restore();
+}
+function syncMaskChannel(paintChannel=true){
+ const channel=$('maskChannelOverlay'),show=maskViewIsCurrent();
+ if(!show)maskViewId=null;
+ channel.hidden=$('maskViewStatus').hidden=!show;
+ if(!show)return;
+ $('maskViewName').textContent='Layer Mask · '+labels.get(maskViewId);
+ if(paintChannel){
+  const mask=maskStroke?.id===maskViewId?maskStroke.preview:masks.get(maskViewId);
+  paintMaskChannel(channel.getContext('2d'),maskViewId,mask);positionMaskChannel();
+ }
+}
+function focusMaskThumb(id){
+ const tile=Array.from($('rows').children).find(row=>row.dataset.id===id)?.querySelector('.maskthumb');
+ if(tile)tile.focus({preventScroll:true});
+}
+function toggleMaskView(id){
+ if(!masks.has(id)||quickMaskActive||layerTransformSession)return;
+ const showing=maskViewId===id&&maskViewIsCurrent();
+ if(activeMask!==id||!selected.has(id)){select(id);activeMask=id}
+ maskViewId=showing?null:id;
+ hideObjectPreview();refreshSelection(undefined,undefined,true);syncMaskChannel();
+ syncMaskProperties();
+}
+function toggleMaskEnabled(id){
+ if(!masks.has(id)||quickMaskActive||layerTransformSession)return;
+ if(isFullyLocked(id)){$('feedback').textContent='Unlock the layer to change its mask.';return}
+ if(activeMask!==id||!selected.has(id)){select(id);activeMask=id}
+ const enable=disabledMasks.has(id);
+ if(enable)disabledMasks.delete(id);else disabledMasks.add(id);
+ scenePickCache=null;
+ edited(enable?'Enable Layer Mask':'Disable Layer Mask',labels.get(id));
+ $('feedback').textContent='Layer mask '+(enable?'enabled':'disabled')+' on '+labels.get(id)+'.';
+}
+function maskActionsFor(id,enableButton,viewButton){
+ const enabled=!disabledMasks.has(id),viewing=maskViewId===id&&maskViewIsCurrent();
+ enableButton.textContent=enabled?'Disable Layer Mask':'Enable Layer Mask';
+ viewButton.textContent=viewing?'Show Artwork':'View Layer Mask';
+ enableButton.disabled=isFullyLocked(id)||!!layerTransformSession||quickMaskActive;
+ viewButton.disabled=!!layerTransformSession||quickMaskActive;
+}
+$('exitMaskView').onclick=()=>{const id=maskViewId;if(id){toggleMaskView(id);focusMaskThumb(id)}};
+$('maskToggleEnabled').onclick=()=>toggleMaskEnabled(activeMask);
+$('maskToggleView').onclick=()=>toggleMaskView(activeMask);
+for(const [button,action] of [['menuMaskEnabled',toggleMaskEnabled],['menuMaskView',toggleMaskView]]){
+ $(button).onclick=()=>{const id=menuId;closeLayerContextMenu(false);restoreInspectionPanel();action(id);focusMaskThumb(id)};
+}
+for(const button of ['maskToggleEnabled','maskToggleView','exitMaskView','menuMaskEnabled','menuMaskView'])activateButtonOnTap($(button));
+if(typeof ResizeObserver!=='undefined'){
+ const maskViewLayout=new ResizeObserver(positionMaskChannel);
+ maskViewLayout.observe(artworkCanvas);maskViewLayout.observe(artworkCanvas.parentElement);
+}
+window.addEventListener('resize',positionMaskChannel);
 
 const defaultMaskTuning={density:100,feather:0};
 let maskTunings=new Map(),maskTuningDraft=null;
@@ -3755,7 +3863,7 @@ function independentMoveMask(){
 function moveIndependentMask(id,dx,dy){
  if(!dx&&!dy)return;
  const matrix=new DOMMatrix().translate(dx,dy).multiply(maskDocumentMatrix(id,false));
- maskPlacements.set(id,{...maskPlacements.get(id),linked:false,matrix:affineValues(matrix)});edited();
+ maskPlacements.set(id,{...maskPlacements.get(id),linked:false,matrix:affineValues(matrix)});edited('Move Layer Mask',labels.get(id));
 }
 function toggleMaskLink(id){
  if(!masks.has(id)||isFullyLocked(id))return;
@@ -3768,7 +3876,7 @@ function toggleMaskLink(id){
  const pose=prior?.transformAxes&&sameAxes?{transformAxes:prior.transformAxes,axesLinear:linear}:{};
  if(!linked&&next.isIdentity&&!bounded&&!pose.transformAxes)maskPlacements.delete(id);
  else maskPlacements.set(id,{linked:!linked,matrix:affineValues(next),bounded,...pose});
- edited();
+ edited(linked?'Unlink Layer Mask':'Link Layer Mask',labels.get(id));
  const control=Array.from($('rows').children).find(row=>row.dataset.id===id)?.querySelector('.mask-link-toggle');
  control?.focus({preventScroll:true});
  $('feedback').textContent=linked?'Mask unlinked. Choose a thumbnail to move the artwork or mask independently.':'Mask linked. The artwork and mask move together.';
@@ -3787,8 +3895,10 @@ function maskLinkButton(id){
 
 function linkSetFor(id){return linkSets.find(set=>set.includes(id))}
 function pruneLayerLinks(){
+ for(const id of disabledMasks)if(!masks.has(id))disabledMasks.delete(id);
  for(const id of maskPlacements.keys())if(!masks.has(id))maskPlacements.delete(id);
- for(const id of maskTunings.keys())if(!masks.has(id)){maskTunings.delete(id);maskAppearanceCache.delete(id)}
+ for(const id of maskTunings.keys())if(!masks.has(id))maskTunings.delete(id);
+ for(const id of maskAppearanceCache.keys())if(!masks.has(id))maskAppearanceCache.delete(id);
  linkSets=linkSets.map(set=>set.filter(id=>parent(id)!==undefined)).filter(set=>set.length>1);
  for(const id of layerOffsets.keys())if(!parent(id))layerOffsets.delete(id);
 }
@@ -3814,7 +3924,7 @@ function toggleLayerLinks(){
   }
   linkSets=[...other,[...merged]];
  }
- edited();
+ edited(mode==='link'?'Link Layers':'Unlink Layers');
  const first=[...selected][0];focusRow(first);
  $('feedback').textContent=mode==='link'?'Layers linked.':'Layers unlinked.';
 }
@@ -3937,7 +4047,7 @@ function applyLayoutCommand(command){
  }
  const changes=plans.filter(([,distance])=>Math.abs(distance)>1e-8);
  for(const [ids,distance] of changes)moveArtwork(ids,horizontal?distance:0,horizontal?0:distance,false);
- if(changes.length)edited();
+ if(changes.length)edited(spread?'Distribute Layers':'Align Layers',document.querySelector('[data-layout="'+command+'"]').title);
  $('feedback').textContent=(spread?'Equal spacing':'Alignment')+(changes.length?' applied.':' already matches.');
 }
 $('moveOptions').addEventListener('click',event=>{
@@ -4006,14 +4116,14 @@ function applyLayerOffset(c,id){
 
 function layerLocalBounds(id){
  const record=layerArtRecords.get(id);
- if(record?.asset&&!masks.has(id)&&!record.cuts?.length){
+ if(record?.asset&&!appliedMask(masks,id)&&!record.cuts?.length){
   const {x,y,canvas,toLocal}=copiedPixelAssets.get(record.asset);
   if(!toLocal&&(record.embedded||x<0||y<0||x+canvas.width>artworkCanvas.width||y+canvas.height>artworkCanvas.height))
    return {left:x,top:y,right:x+canvas.width,bottom:y+canvas.height};
  }
  const canvas=layerSurface(artworkCanvas),c=canvas.getContext('2d',{willReadFrequently:true});
  drawLayerContent(id,c);
- const mask=masks.get(id);
+ const mask=appliedMask(masks,id);
  if(mask&&maskTuningFor(id)&&maskIsLinked(id)){
   c.globalCompositeOperation='destination-in';
   c.drawImage(renderedMaskAppearance(id,mask,canvas,brush=>{if(maskPlacements.has(id))brush.transform(...maskPlacements.get(id).matrix)}),0,0);
@@ -4296,14 +4406,14 @@ function finishLayerTransform(commit){
    const id=session.maskId,matrix=session.delta.multiply(maskDocumentMatrix(id,false));
    const transformAxes={angle:session.angle,skewX:session.skewX,skewY:session.skewY,residualX:session.residualX||0};
    maskPlacements.set(id,{linked:false,matrix:affineValues(matrix),transformAxes,bounded:true});
-   edited();
+   edited('Transform Layer Mask',labels.get(id));
   }else paint();
   refreshMaskTransformThumb(session.maskId);
   document.dispatchEvent(new Event('layertransformend'));
   return !!(commit&&changed);
  }
  if(session.mode==='selection'){
-  if(commit&&changed){areaSelected=transformedSelection(session.sourceSelection,session.delta);edited()}
+  if(commit&&changed){areaSelected=transformedSelection(session.sourceSelection,session.delta);edited('Transform Selection','Selection outline')}
   else paint();
   document.dispatchEvent(new Event('layertransformend'));
   return !!(commit&&changed);
@@ -4311,7 +4421,7 @@ function finishLayerTransform(commit){
  if(session.mode==='pixels'){
   if(commit&&changed){
    if(!commitPixelRegionTransform(session)){layerTransformSession=session;paint();return false}
-   edited();
+   edited('Free Transform',labels.get(session.id)+' · selected pixels');
   }else paint();
   updateSelectionOverlay();document.dispatchEvent(new Event('layertransformend'));
   return !!(commit&&changed);
@@ -4351,7 +4461,7 @@ function finishLayerTransform(commit){
    }
    for(const [id,asset] of rasters)storeRasterizedContent(id,asset);
   }
-  edited();
+  edited('Free Transform');
  }else paint();
  document.dispatchEvent(new Event('layertransformend'));
  return !!(commit&&changed);
@@ -4362,7 +4472,7 @@ function moveArtwork(ids,dx,dy,commit=true){
   const pos=layerOffsets.get(id)||{x:0,y:0};
   layerOffsets.set(id,{...pos,x:pos.x+dx,y:pos.y+dy});
  }
- if(commit)edited();
+ if(commit)edited(ids.length===1?'Move Layer':'Move Layers',ids.length===1?labels.get(ids[0]):ids.length+' layers');
 }
 function nudgeMoveTarget(event,id){
  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
@@ -4535,7 +4645,9 @@ function combineCanvasSelection(surface,op='replace',source='bitmap',prior=null)
   if(!result.filled||op!=='replace'||previous.at(-1)?.source===source)return false;
  }
  areaSelected=result.filled?next:false;
- edited();return true;
+ const name=source.startsWith('mask-thumbnail:')?'Load Mask Selection':source.startsWith('art-thumbnail:')?'Load Artwork Selection':
+  ({quick:'Edit in Quick Mask',wand:'Magic Wand',subject:'Select Subject',object:'Object Selection'})[source]||'Object Selection';
+ edited(name,'Selection');return true;
 }
 function translatedSelection(selection,dx,dy){
  if(!selection||(!dx&&!dy))return selection;
@@ -4726,6 +4838,10 @@ function selectionContour(selection){
 
 // A wand samples clean artwork; guides drawn by the interface and marching ants never affect the match.
 function wandSampleSurface(){
+ if(maskViewIsCurrent()){
+  const surface=layerSurface(artworkCanvas);
+  paintMaskChannel(surface.getContext('2d'),maskViewId,masks.get(maskViewId));return surface;
+ }
  if($('wandSampleAll').checked){
   const surface=layerSurface(artworkCanvas);
   paintComposition(surface.getContext('2d'),workingComposition(masks,false));
@@ -4873,7 +4989,7 @@ function clearCanvasSelection(){
  if(quickMaskActive){$('feedback').textContent='Finish Quick Mask before deselecting.';return}
  cancelSelectionGesture(false);
  if(!areaSelected){syncCanvasSelection();return}
- areaSelected=false;edited();
+ areaSelected=false;edited('Deselect','Selection');
 }
 function commitSelectionGesture(){
  const gesture=selectionGesture;if(!gesture)return;
@@ -4887,7 +5003,7 @@ function commitSelectionGesture(){
  const result=changedSelectionShape(next);
  if(!result.changed){syncCanvasSelection();return}
  areaSelected=result.filled?next:false;
- edited();
+ edited(({rect:'Rectangular Marquee',ellipse:'Elliptical Marquee',lasso:'Lasso',polygon:'Polygonal Lasso'})[kind],'Selection');
 }
 function finishSelectionPolygon(){
  if(selectionGesture?.kind==='polygon'&&selectionGesture.points.length>=3)commitSelectionGesture();
@@ -4946,7 +5062,7 @@ function updateBoundaryCursor(){
 function moveBoundaryBy(dx,dy){
  if(!dx&&!dy)return;
  areaSelected=translatedSelection(areaSelected,dx,dy);
- edited();
+ edited('Move Selection','Selection outline');
 }
 // Use capture so that a drag inside an active region takes priority over starting another shape.
 artworkCanvas.addEventListener('pointerdown',event=>{
@@ -5392,7 +5508,10 @@ function paintMaskThumbnail(tile,mask,id){
  c.restore();
  paintMaskInspectorThumbnail(id,mask);
  tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':mask?.selection?'Mask from selection':'Painted layer mask';
- tile.setAttribute('aria-label',tile.title);
+ tile.classList.toggle('mask-disabled',disabledMasks.has(id));
+ const state=disabledMasks.has(id)?' disabled':'';
+ tile.setAttribute('aria-label',tile.title+state+' on '+labels.get(id));
+ tile.title+=state+' · Shift-click to '+(state?'enable':'disable')+' · Alt/Option-click to view mask · Ctrl/⌘-click to load selection';
 }
 // Edit the active pixel layer at document resolution, keeping its original
 // off-canvas extent and its live layer mask. One completed stroke is one edit.
@@ -5454,7 +5573,7 @@ artworkCanvas.addEventListener('pointerup',event=>{
  const asset=cropLayerPixels(s.image);
  if(!asset){paint();return}
  asset.x+=s.x;asset.y+=s.y;asset.toLocal=s.toLocal;
- storeRasterizedContent(s.id,asset);edited();
+ storeRasterizedContent(s.id,asset);edited('Brush Tool',labels.get(s.id));
 });
 for(const name of ['pointercancel','lostpointercapture'])artworkCanvas.addEventListener(name,event=>{if(pixelBrush?.pointer===event.pointerId)cancelPixelBrush()});
 window.addEventListener('blur',()=>cancelPixelBrush());
@@ -5538,7 +5657,7 @@ artworkCanvas.addEventListener('pointerup',event=>{
  compiledMasks.set(preview,surface);
  // Coalesce a fully restored mask to its preset, retaining the original vector clip edges.
  const restored=maskMatchesTemplate(preview,preview.base);
- masks.set(id,restored?preview.base:preview);edited();
+ masks.set(id,restored?preview.base:preview);edited('Brush Tool',labels.get(id)+' · layer mask');
 });
 for(const eventName of ['pointercancel','lostpointercapture']){
  artworkCanvas.addEventListener(eventName,event=>{if(maskStroke?.pointer===event.pointerId)cancelMaskStroke()});
@@ -5628,14 +5747,14 @@ function makeGroup(){
  const host=parent([...selected][0]), peers=children(host), members=peers.filter(id=>selected.has(id));
  const id='@group'+(++groupCount),remaining=peers.filter(key=>!selected.has(key));
  remaining.splice(peers.indexOf(members[0]),0,id);tree.set(host,remaining);tree.set(id,members);
- labels.set(id,'Group '+groupCount);select(id);edited();focusRow(id);
+ labels.set(id,'Group '+groupCount);select(id);edited('Group Layers',labels.get(id));focusRow(id);
 }
 function ungroup(id){
  if(containsLockedLayer(id))return;
  const peers=children(parent(id)), members=children(id);
  peers.splice(peers.indexOf(id),1,...members);tree.delete(id);closed.delete(id);
  if(hidden.delete(id))members.forEach(key=>hidden.add(key));
- selected.clear();anchor=null;if(members.length)select(members[0]);edited();if(members.length)focusRow(members[0]);
+ selected.clear();anchor=null;if(members.length)select(members[0]);edited('Ungroup Layers',labels.get(id));if(members.length)focusRow(members[0]);
 }
 function shifted(id,step){
  const result=children(parent(id)).slice(),group=selected.has(id)?selected:new Set([id]);
@@ -5650,7 +5769,7 @@ function dropAt(id,after){
  if([...selected].some(containsLockedLayer))return;
  const host=parent(id);if(selected.has(id)||host!==parent(anchor))return;
  const peers=children(host),moving=peers.filter(key=>selected.has(key)),rest=peers.filter(key=>!selected.has(key));
- rest.splice(rest.indexOf(id)+Number(after),0,...moving);tree.set(host,rest);edited();
+ rest.splice(rest.indexOf(id)+Number(after),0,...moving);tree.set(host,rest);edited('Reorder Layers');
 }
 function invisible(id){while(id&&id!==roots){if(hidden.has(id))return true;id=parent(id)}return false}
 // Solo is a reversible view of the layer stack. The original eye settings stay on the document.
@@ -5680,7 +5799,7 @@ function workingComposition(workingMasks=masks,selectedArea=areaSelected){
 }
 function toggleLayerSolo(id){
  if(!id||!labels.has(id))return;
- soloLayerId=soloLayerId===id?null:id;hideObjectPreview();edited();
+ soloLayerId=soloLayerId===id?null:id;hideObjectPreview();edited(soloLayerId?'Solo Layer':'Restore Layer Visibility',labels.get(id));
  $('feedback').textContent=soloLayerId?'Solo · '+labels.get(id):'Previous visibility restored.';
 }
 function loadLayerSelection(id,isMask=false,op='replace'){
@@ -5700,14 +5819,14 @@ function restoreInspectionPanel(){
  if(!panelBeforeInspection)return;
  const before=panelBeforeInspection;panelBeforeInspection=null;
  if(currentSnapshot?.documentState!==before.snapshot?.documentState)return;
- selected=new Set(before.panel.selected);anchor=before.panel.anchor;activeMask=before.panel.activeMask;
+ selected=new Set(before.panel.selected);anchor=before.panel.anchor;activeMask=before.panel.activeMask;maskViewId=before.panel.maskViewId;syncMaskChannel();
  undoSteps.splice(0,undoSteps.length,...before.undo);redoSteps.splice(0,redoSteps.length,...before.redo);
  currentSnapshot=before.snapshot;passed=before.passed;
  refreshSelection();
 }
 $('rows').addEventListener('contextmenu',e=>{
  if(!e.target.closest('.row')||e.target.tagName==='INPUT')return;
- panelBeforeInspection={panel:{selected:[...selected],anchor,activeMask},snapshot:currentSnapshot,undo:undoSteps.slice(),redo:redoSteps.slice(),passed};
+ panelBeforeInspection={panel:{selected:[...selected],anchor,activeMask,maskViewId},snapshot:currentSnapshot,undo:undoSteps.slice(),redo:redoSteps.slice(),passed};
 },true);
 $('rows').addEventListener('click',e=>{
  const row=e.target.closest('.row');
@@ -5716,6 +5835,11 @@ $('rows').addEventListener('click',e=>{
  const tile=e.target.closest('.kind-thumb,.maskthumb');
  if(eye&&e.altKey){
   e.preventDefault();e.stopPropagation();toggleLayerSolo(id);focusRow(id);return;
+ }
+ if(tile?.matches('.maskthumb')&&!e.ctrlKey&&!e.metaKey&&e.altKey!==e.shiftKey){
+  e.preventDefault();e.stopPropagation();
+  if(e.altKey)toggleMaskView(id);else toggleMaskEnabled(id);
+  focusMaskThumb(id);return;
  }
  if(!tile||!(e.ctrlKey||e.metaKey))return;
  e.preventDefault();e.stopPropagation();
@@ -5844,7 +5968,8 @@ function updateProperty(key,value){
  const ids=panelPropertyTargets(key);
  if(!ids.some(id=>getLayerProps(id)[key]!==value))return;
  for(const id of ids)propertyState.set(id,{...getLayerProps(id),[key]:value});
- edited();
+ const setting={opacity:'Layer Opacity',fill:'Layer Fill',mode:'Blending Mode',brightness:'Brightness',contrast:'Contrast',lockPosition:'Lock Position',lockImage:'Lock Image Pixels',lockTransparent:'Lock Transparent Pixels',lockAll:'Lock All'}[key];
+ edited(key.startsWith('lock')&&!value?setting.replace('Lock','Unlock'):setting);
 }
 propControls.mode.onchange=e=>updateProperty('mode',e.target.value);
 for(const key of ['opacity','fill']){
@@ -5913,11 +6038,12 @@ $('fxForm').onsubmit=e=>{
  const props=getLayerProps(fxLayer),draft=draftEffects();
  if(JSON.stringify(props.stroke||null)!==JSON.stringify(draft.stroke)||
     JSON.stringify(props.shadow||null)!==JSON.stringify(draft.shadow)){
-  propertyState.set(fxLayer,{...props,...draft});edited();
+  propertyState.set(fxLayer,{...props,...draft});edited('Layer Style',labels.get(fxLayer));
  }
  $('styleDialog').close();
 };
-function refreshSelection(){
+function refreshSelection(historyAction,detail,viewOnly=false){
+ syncMaskChannel(false);
  document.dispatchEvent(new Event('transformavailabilitychange'));
  syncCanvasSelection();
  $('addAdjustment').disabled=[...selected].some(id=>isFullyLocked(tree.has(id)?id:parent(id)));
@@ -5940,7 +6066,7 @@ function refreshSelection(){
   for(const el of document.querySelectorAll('#layer-properties input,#layer-properties select,#layer-properties button,.tools button'))el.disabled=true;
   artworkCanvas.classList.remove('can-move');
  }
- rememberEdit();
+ rememberEdit(historyAction,detail,viewOnly);
 }
 
 // Store document and panel state together. Moving focus between layers usually
@@ -5948,10 +6074,81 @@ function refreshSelection(){
 const undoSteps = [], redoSteps = [];
 let currentSnapshot = null;
 
-function rememberEdit(){
+// The panel and the keyboard navigate the same snapshots. A state id survives
+// ordinary row selection, which only updates that snapshot's panel settings.
+let nextHistoryId=0,historyListKey='';
+function selectedHistoryName(){
+ const ids=[...selected];
+ return ids.length===1?(labels.get(ids[0])||''):ids.length>1?ids.length+' layers':'';
+}
+function historyStates(){return [...undoSteps,currentSnapshot,...redoSteps.slice().reverse()]}
+function showDockPanel(history,focusTab=false){
+ const tab=history?$('historyTab'):$('layersTab'),other=history?$('layersTab'):$('historyTab');
+ tab.setAttribute('aria-selected','true');tab.tabIndex=0;
+ other.setAttribute('aria-selected','false');other.tabIndex=-1;
+ $('layersPane').hidden=layerMultiSelect.hidden=history;$('historyPane').hidden=!history;
+ closeLayerContextMenu(false);closeAdjustmentMenu();
+ if(history)syncHistoryPanel();
+ if(focusTab)tab.focus({preventScroll:true});
+}
+for(const tab of [$('layersTab'),$('historyTab')]){
+ activateButtonOnTap(tab);tab.onclick=()=>showDockPanel(tab.id==='historyTab');
+ tab.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  showDockPanel(e.key==='End'||(e.key!=='Home'&&tab.id==='layersTab'),true);
+ });
+}
+function syncHistoryPanel(){
+ if($('historyPane').hidden||!currentSnapshot)return;
+ const quick=quickMaskActive&&quickSession;
+ const rows=quick?[{title:'Enter Quick Mask',detail:''},...quick.strokes.map(stroke=>({title:'Brush Tool',detail:'Quick Mask · '+stroke.color}))]:historyStates();
+ const index=quick?quick.index:undoSteps.length;
+ const key=(quick?'q:'+rows.map(r=>r.detail).join('|'):'d:'+rows.map(r=>r.historyId).join(','))+'/'+index;
+ if(historyListKey===key)return;
+ historyListKey=key;
+ const list=$('historyList'),hadFocus=list.contains(document.activeElement);
+ const items=document.createDocumentFragment();
+ for(const [i,state] of rows.entries()){
+  const entry=document.createElement('button');entry.type='button';entry.className='history-state';
+  activateButtonOnTap(entry);entry.dataset.state=String(i);entry.setAttribute('role','option');entry.setAttribute('aria-selected',String(i===index));
+  entry.tabIndex=i===index?0:-1;entry.toggleAttribute('data-future',i>index);
+  const marker=document.createElement('span');marker.className='history-marker';marker.setAttribute('aria-hidden','true');
+  const action=document.createElement('span');action.className='history-action';action.textContent=state.title;
+  entry.append(marker,action);
+  if(state.detail){const detail=document.createElement('span');detail.className='history-detail';detail.textContent=state.detail;entry.append(detail)}
+  items.append(entry);
+ }
+ list.replaceChildren(items);list.setAttribute('aria-label',quick?'Quick Mask history':'Document history');
+ const chosen=list.children[index];
+ if(hadFocus)chosen.focus({preventScroll:true});
+ const viewport=list.getBoundingClientRect(),item=chosen.getBoundingClientRect();
+ if(item.top<viewport.top)list.scrollTop+=item.top-viewport.top;
+ else if(item.bottom>viewport.bottom)list.scrollTop+=item.bottom-viewport.bottom;
+}
+function chooseHistoryState(index){
+ if(quickMaskActive){setQuickHistoryState(index);return}
+ if(layerTransformSession){$('feedback').textContent='Apply or cancel the current transform to use History.';return}
+ cancelPixelBrush(false);cancelMaskStroke(false);cancelSelectionGesture(false);cancelObjectGesture();
+ restoreHistoryState(index);
+}
+$('historyList').onclick=e=>{
+ const entry=e.target.closest('[data-state]');if(!entry)return;
+ chooseHistoryState(Number(entry.dataset.state));
+ $('historyList').querySelector('[aria-selected=true]')?.focus({preventScroll:true});
+};
+$('historyList').addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey)return;
+ e.preventDefault();e.stopPropagation();
+ const last=$('historyList').children.length-1,i=quickMaskActive?quickSession.index:undoSteps.length;
+ const next=e.key==='Home'?0:e.key==='End'?last:i+(e.key==='ArrowUp'?-1:1);
+ chooseHistoryState(Math.max(0,Math.min(last,next)));
+});
+
+function rememberEdit(action,detail,viewOnly=false){
  const documentState = JSON.stringify({
    ...(rounds[round].transformLesson==='yearbook'?{yearbookMove:yearbookEvidence()}:{}),
-   tree: [...tree], labels: [...labels], hidden: [...hidden], soloLayerId, masks: [...masks],
+   tree: [...tree], labels: [...labels], hidden: [...hidden], soloLayerId, masks: [...masks], disabledMasks: [...disabledMasks],
    clips: [...clips], layerArt: [...layerArtRecords], areaSelected, pixelCount, groupCount,
    propertyState: [...propertyState],
    linkSets: linkSets,
@@ -5959,9 +6156,11 @@ function rememberEdit(){
  });
  const panel = {selected: [...selected], closed: [...closed], activeMask, anchor};
  const selectionExercise = ['Type', 'Smart Object', 'mask'].includes(rounds[round].audit);
- const selectionChanged = currentSnapshot && selectionExercise &&
+ const selectionChanged = !viewOnly && currentSnapshot && selectionExercise &&
      JSON.stringify(currentSnapshot.panel.selected) !== JSON.stringify(panel.selected);
- if(!mergingBoundaryNudges && currentSnapshot && (currentSnapshot.documentState !== documentState || selectionChanged)){
+ const previous=currentSnapshot;
+ const newStep=previous&&(previous.documentState!==documentState||selectionChanged)&&!mergingBoundaryNudges;
+ if(newStep){
   undoSteps.push(currentSnapshot);
   if(undoSteps.length > 100)undoSteps.shift();
   redoSteps.length = 0;
@@ -5973,7 +6172,10 @@ function rememberEdit(){
  }
  for(const record of layerArtRecords.values())retain(record);
  const assets=[...usedAssets];
- currentSnapshot = {documentState, panel, assets};
+ const title=!previous?'Open':newStep?(action||(selectionChanged?'Select Layers':'Edit')):previous.title;
+ const subject=!previous?(rounds[round].workshopDocument||$('documentName').textContent.split('.psd')[0]):newStep?(detail??selectedHistoryName()):previous.detail;
+ const historyId=!previous||newStep?++nextHistoryId:previous.historyId;
+ currentSnapshot={documentState,panel,assets,title,detail:subject,historyId};
  if(copiedPixelAssets.size){
   const retained=new Set(assets);
   for(const snapshot of [...undoSteps,...redoSteps])for(const key of snapshot.assets||[])retained.add(key);
@@ -5981,11 +6183,12 @@ function rememberEdit(){
  }
  $('historyUndo').disabled = !undoSteps.length;
  $('historyRedo').disabled = !redoSteps.length;
- if(quickMaskActive)updateQuickHistory();
+ if(quickMaskActive)updateQuickHistory();else syncHistoryPanel();
 }
 
 function travelHistory(redo){
  if(quickMaskActive){quickHistory(redo);return}
+ if(layerTransformSession){$('feedback').textContent='Apply or cancel the current transform to use History.';return}
  if(pixelBrush){cancelPixelBrush();return}
  if(objectGesture){cancelObjectGesture();return}
  if(selectionGesture){cancelSelectionGesture();return}
@@ -5995,9 +6198,14 @@ function travelHistory(redo){
   $('feedback').textContent = redo ? 'Nothing to redo.' : 'Nothing to undo.';
   return;
  }
- const to = redo ? undoSteps : redoSteps;
- to.push(currentSnapshot);
- currentSnapshot = from.pop();
+ restoreHistoryState(undoSteps.length+(redo?1:-1),redo?'Redid the last action.':'Undid the last action.');
+}
+function restoreHistoryState(index,message){
+ const states=historyStates();
+ if(!Number.isInteger(index)||index<0||index>=states.length||index===undoSteps.length)return;
+ undoSteps.splice(0,undoSteps.length,...states.slice(0,index));
+ redoSteps.splice(0,redoSteps.length,...states.slice(index+1).reverse());
+ currentSnapshot=states[index];
  const data = JSON.parse(currentSnapshot.documentState), panel = currentSnapshot.panel;
  tree = new Map(data.tree);
  labels = new Map(data.labels);
@@ -6007,6 +6215,7 @@ function travelHistory(redo){
  layerArtRecords=new Map(data.layerArt||[]);
  masks.clear();
  for(const [id, mask] of data.masks)masks.set(id, mask);
+ disabledMasks=new Set(data.disabledMasks||[]);scenePickCache=null;
  areaSelected = data.areaSelected;
  pixelCount = data.pixelCount;
  groupCount = data.groupCount;
@@ -6025,7 +6234,7 @@ function travelHistory(redo){
  stack = descendants(roots);
  clearPass();
  render();
- $('feedback').textContent = redo ? 'Redid the last action.' : 'Undid the last action.';
+ $('feedback').textContent=message||'Restored '+currentSnapshot.title+'.';
 }
 
 $('historyUndo').onclick = ()=>travelHistory(false);
@@ -6084,7 +6293,7 @@ function layerCommandShortcut(event){
   else if(!$('group').disabled)makeGroup();
  }else if(!event.shiftKey&&!event.altKey&&(key==='['||key===']')&&selected.size){
   event.preventDefault();const member=[...selected][0],host=parent(member),next=shifted(member,key==='['?1:-1);
-  if(next.some((value,i)=>value!==children(host)[i])){tree.set(host,next);edited();focusRow(member)}
+  if(next.some((value,i)=>value!==children(host)[i])){tree.set(host,next);edited('Reorder Layers');focusRow(member)}
  }
 }
 document.addEventListener('keydown',layerCommandShortcut);
@@ -6113,7 +6322,7 @@ function editName(id){
  let finished=false;
  function finish(save){
   if(finished)return;finished=true;writeName(save?(input.value.trim()||original):original);
-  label.textContent=labels.get(id);row.draggable=!filterActive()&&!containsLockedLayer(id);rememberEdit();
+  label.textContent=labels.get(id);row.draggable=!filterActive()&&!containsLockedLayer(id);rememberEdit('Rename Layer',labels.get(id));
  }
  input.onclick=e=>e.stopPropagation();input.ondblclick=e=>e.stopPropagation();
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Enter')}};
@@ -6347,7 +6556,7 @@ $('adjustForm').onsubmit=e=>{
  }
  const old=getLayerProps(id);
  propertyState.set(id,props);select(id);
- if(creating||old.brightness!==props.brightness||old.contrast!==props.contrast)edited();else render();
+ if(creating||old.brightness!==props.brightness||old.contrast!==props.contrast)edited(creating?'New Adjustment Layer':'Brightness/Contrast',labels.get(id));else render();
  $('adjustDialog').close();focusRow(id);
 };
 $('newLayer').onclick=()=>{
@@ -6356,16 +6565,16 @@ $('newLayer').onclick=()=>{
  if(isFullyLocked(host))return;
  const peers=children(host),id='@pixel'+(++pixelCount);
  peers.splice(reference&&host!==reference?peers.indexOf(reference):0,0,id);
- closed.delete(host);labels.set(id,'Layer '+pixelCount);select(id);edited();focusRow(id);
+ closed.delete(host);labels.set(id,'Layer '+pixelCount);select(id);edited('New Layer',labels.get(id));focusRow(id);
 };
 $('trash').onclick=()=>{
  if([...selected].some(containsLockedLayer))return;
  if(activeMask!==null){
-  const id=activeMask;masks.delete(id);activeMask=null;edited();focusRow(id);
+  const id=activeMask;masks.delete(id);activeMask=null;edited('Delete Layer Mask',labels.get(id));focusRow(id);
   $('feedback').textContent='Mask deleted. '+labels.get(id)+' is still in the stack.';return;
  }
  if(!selected.size)return;
- const first=[...selected][0],host=parent(first),peers=children(host),position=peers.indexOf(first);
+ const removed=selectedHistoryName(),removedCount=selected.size,first=[...selected][0],host=parent(first),peers=children(host),position=peers.indexOf(first);
  function discard(id){
   for(const child of children(id))discard(child);
   layerArtRecords.delete(id);propertyState.delete(id);tree.delete(id);labels.delete(id);hidden.delete(id);closed.delete(id);masks.delete(id);clips.delete(id);
@@ -6373,12 +6582,12 @@ $('trash').onclick=()=>{
  tree.set(host,peers.filter(id=>!selected.has(id)));for(const id of selected)discard(id);
  selected.clear();anchor=null;
  const next=children(host)[Math.min(position,children(host).length-1)]||(host!==roots?host:null);
- if(next)select(next);edited();if(next)focusRow(next);
+ if(next)select(next);edited(removedCount===1?'Delete Layer':'Delete Layers',removed);if(next)focusRow(next);
 };
 function maskTarget(){if(selected.size!==1)return;const [id]=selected;if(!isFullyLocked(id)&&!tree.has(id)&&!masks.has(id))return id}
-$('addMask').onclick=()=>{const id=maskTarget();if(!id)return;masks.set(id,maskFromSelection(areaSelected,layerOffsets.get(id)));areaSelected=false;activeMask=id;edited();focusRow(id);$('feedback').textContent='Layer mask added to '+labels.get(id)+'.'};
-$('removeMask').onclick=()=>{if(isFullyLocked(menuId))return;masks.delete(menuId);activeMask=null;$('menu').hidden=true;edited();focusRow(menuId)};
-$('restoreSelection').onclick=()=>{areaSelected=true;render()};
+$('addMask').onclick=()=>{const id=maskTarget();if(!id)return;masks.set(id,maskFromSelection(areaSelected,layerOffsets.get(id)));areaSelected=false;activeMask=id;edited('Add Layer Mask',labels.get(id));focusRow(id);$('feedback').textContent='Layer mask added to '+labels.get(id)+'.'};
+$('removeMask').onclick=()=>{if(isFullyLocked(menuId))return;masks.delete(menuId);activeMask=null;$('menu').hidden=true;edited('Delete Layer Mask',labels.get(menuId));focusRow(menuId)};
+$('restoreSelection').onclick=()=>{areaSelected=true;edited('Reselect','Selection')};
 function diagonal(c){c.beginPath();c.moveTo(0,0);c.lineTo(530,0);c.lineTo(0,360);c.closePath()}
 function polygon(ctx,points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
 function circle(ctx,x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
@@ -6638,7 +6847,7 @@ function rasterizeSelectedLayers(){
  if(assets.some(asset=>!asset))return false;
  ids.forEach((key,i)=>storeRasterizedContent(key,assets[i]));
  if(filterActive()&&!filterKinds.has('Pixel')){filterEnabled=false;filterKinds.clear()}
- activeMask=null;edited();focusRow(anchor);$('feedback').textContent='Rasterized '+ids.length+' selected '+(ids.length===1?'layer.':'layers.');
+ activeMask=null;edited('Rasterize Layers');focusRow(anchor);$('feedback').textContent='Rasterized '+ids.length+' selected '+(ids.length===1?'layer.':'layers.');
  return true;
 }
 function smartBundleMembers(id){
@@ -6664,6 +6873,7 @@ function convertSmartBundle(id){
   const row={id:key,label:labels.get(key),hidden:hidden.has(key),kind:tree.has(key)?'Group':layerKind(key)};
   if(propertyState.has(key))row.properties=propertyState.get(key);
   if(masks.has(key))row.mask=masks.get(key);
+  if(disabledMasks.has(key))row.maskDisabled=true;
   if(maskPlacements.has(key))row.maskPlacement=maskPlacements.get(key);
   if(maskTunings.has(key))row.maskTuning=maskTunings.get(key);
   if(layerOffsets.has(key))row.transform=layerOffsets.get(key);
@@ -6752,7 +6962,7 @@ function convertSmartBundle(id){
  if(whollyHidden)hidden.add(replacement);
  if(soloLayerId&&all.has(soloLayerId))soloLayerId=replacement;
  if(filterActive()&&!filterKinds.has('Smart Object')){filterEnabled=false;filterKinds.clear()}
- $('menu').hidden=true;select(replacement);edited();focusRow(replacement);
+ $('menu').hidden=true;select(replacement);edited('Convert to Smart Object',labels.get(replacement));focusRow(replacement);
  $('feedback').textContent='Converted '+label+' to a Smart Object with '+inside.length+' embedded '+(inside.length===1?'layer.':'layers.');
  return true;
 }
@@ -6778,6 +6988,7 @@ function duplicateSelectedLayers(commit=true){
   if(propertyState.has(id))propertyState.set(copy,structuredClone(propertyState.get(id)));
   if(layerOffsets.has(id))layerOffsets.set(copy,{...layerOffsets.get(id)});
   if(masks.has(id))masks.set(copy,structuredClone(masks.get(id)));
+  if(disabledMasks.has(id))disabledMasks.add(copy);
   if(maskPlacements.has(id))maskPlacements.set(copy,structuredClone(maskPlacements.get(id)));
   if(maskTunings.has(id))maskTunings.set(copy,{...maskTunings.get(id)});
   if(hidden.has(id))hidden.add(copy);
@@ -6820,7 +7031,7 @@ function duplicateSelectedLayers(commit=true){
  const result=[...originals].map(id=>copies.get(id));
  selected=new Set(result);anchor=result[0];activeMask=null;
  if(!commit)return true;
- edited();focusRow(anchor);
+ edited('Duplicate Layer');focusRow(anchor);
  $('feedback').textContent=result.length===1?'Duplicated '+labels.get([...originals][0])+'.':'Duplicated '+result.length+' layers.';
  return true;
 }
@@ -6914,7 +7125,7 @@ function runLayerTypeCommand(command,id){
   layerArtRecords.set(id,{...record,kind:'Smart Object',embeddedKind:kind});
  }else return false;
  if(filterActive()&&!matchesKind(id)){filterEnabled=false;filterKinds.clear()}
- select(id);edited();focusRow(id);
+ select(id);edited(command==='smart'?'Convert to Smart Object':'Rasterize Layer',labels.get(id));focusRow(id);
  $('feedback').textContent=labels.get(id)+(command==='smart'?' converted to a Smart Object.':' rasterized to a pixel layer.');
  return true;
 }
@@ -6976,7 +7187,7 @@ function runLayerCopyCommand(command,editableCut=null){
  peers.splice(at,0,copy);closed.delete(host);labels.set(copy,'Layer '+pixelCount);
  areaSelected=false;
  if(filterActive()&&!filterKinds.has('Pixel')){filterEnabled=false;filterKinds.clear()}
- select(copy);edited();focusRow(copy);
+ select(copy);edited(command==='cut'?'Layer via Cut':'Layer via Copy',labels.get(copy));focusRow(copy);
  const converted=command==='cut'&&kind!=='Pixel';
  $('feedback').textContent=(command==='cut'?'Cut':'Copied')+' the selected pixels to '+labels.get(copy)+'.'+
   (converted?' '+labels.get(id)+' is now a pixel layer.':'');
@@ -6990,7 +7201,7 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,a
   const c=surface.getContext('2d');
   if(!invisible(name)){
    c.save();
-   const mask=masks.get(name),tuned=mask&&useEditedPixels&&maskTuningFor(name);
+   const mask=appliedMask(masks,name,useEditedPixels),tuned=mask&&useEditedPixels&&maskTuningFor(name);
    if(mask==='diagonal'&&!tuned){
     applyMaskPlacement(c,name);diagonal(c);c.clip();c.resetTransform();
    }
@@ -7021,6 +7232,7 @@ function paint(){
  if(layerTransformSession?.mode==='mask')refreshMaskTransformThumb(layerTransformSession.maskId);
  const workingMasks=maskStroke ? new Map(masks).set(maskStroke.id,maskStroke.preview) : masks;
  paintComposition(ctx,workingComposition(workingMasks));
+ syncMaskChannel();
 }
 function paintComposition(ctx,{stack,groups,rootNodes,clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement=defaultMaskPlacement(applyLayerOffset),areaSelected,useEditedPixels=true,documentBackdrop=true}){
  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);if(documentBackdrop&&(round===3)){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement,useEditedPixels,rasterSize:ctx.canvas});
@@ -7041,7 +7253,7 @@ function paintComposition(ctx,{stack,groups,rootNodes,clips,masks,invisible,getL
   const lut=new Uint8ClampedArray(256);
   for(let i=0;i<256;i++)lut[i]=(i-127.5)*gain+127.5+brightness;
   let coverage=null;
-  const layerMask=masks.get(id);
+  const layerMask=appliedMask(masks,id,useEditedPixels);
   if(layerMask&&useEditedPixels&&maskTuningFor(id)){
    coverage=renderedMaskAppearance(id,layerMask,dest.canvas,applyMaskPlacement).getContext('2d').getImageData(0,0,width,height).data;
   }else if(layerMask&&(layerMask!=='white'||(useEditedPixels&&transformedWhiteMask(id)))){
@@ -7183,8 +7395,8 @@ $('showTarget').onclick=()=>{
    :'Compare the artwork, then return to the Layers panel to make your edits.';
  $('targetDialog').showModal();
 };
-function edited(){cancelPixelBrush(false);cancelMaskStroke(false);validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render()}
-function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
+function edited(action,detail){cancelPixelBrush(false);cancelMaskStroke(false);validClips();stack=descendants(roots);passed=false;$('feedback').textContent='';render(action,detail)}
+function render(action,detail){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  $('soloStatus').hidden=!soloLayerId;$('soloName').textContent=soloLayerId?'Solo · '+labels.get(soloLayerId):'';
  paint();$('check').textContent=checkCaption();$('rows').replaceChildren();
  syncKindFilter();
@@ -7208,9 +7420,13 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  row.oncontextmenu=e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();menuId=name;$('editAdjustment').hidden=!isBrightnessLayer(name);$('editAdjustment').disabled=isFullyLocked(name);const locked=isFullyLocked(name);
  $('rename').disabled=locked;$('ungroup').disabled=containsLockedLayer(name);
  $('removeMask').disabled=locked;$('clipAction').disabled=locked;
- $('removeMask').hidden=!masks.has(name);$('clipAction').hidden=filterActive()||!canClip(name);$('clipAction').textContent=clips.has(name)?'Release clipping mask':'Create clipping mask';if(!selected.has(name)||selected.size===1)select(name);refreshSelection();$('ungroup').hidden=!tree.has(name);$('ungroup').style.display=tree.has(name)?'block':'none';$('layerContextItems').hidden=false;$('selectionContextItems').hidden=true;
+ $('removeMask').hidden=!masks.has(name);$('clipAction').hidden=filterActive()||!canClip(name);$('clipAction').textContent=clips.has(name)?'Release clipping mask':'Create clipping mask';if(e.target.closest('.maskthumb')){select(name);activeMask=name}
+ else if(!selected.has(name)||selected.size===1)select(name);
+ refreshSelection();$('ungroup').hidden=!tree.has(name);$('ungroup').style.display=tree.has(name)?'block':'none';$('layerContextItems').hidden=false;$('selectionContextItems').hidden=true;
  $('loadArtworkSelection').hidden=tree.has(name)||layerKind(name)==='Adjustment';
  $('loadMaskSelection').hidden=!masks.has(name);
+ $('menuMaskEnabled').hidden=$('menuMaskView').hidden=!masks.has(name);
+ if(masks.has(name))maskActionsFor(name,$('menuMaskEnabled'),$('menuMaskView'));
  $('loadArtworkSelection').disabled=quickMaskActive;$('loadMaskSelection').disabled=quickMaskActive;
  $('soloLayer').textContent=soloLayerId===name?'Restore Visibility':tree.has(name)?'Solo Group':'Solo Layer';
  syncLayerTypeCommands(name);
@@ -7220,7 +7436,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  function button(txt,action,disabled,aria){let b=document.createElement('button');b.textContent=txt;b.disabled=disabled;b.setAttribute('aria-label',aria+' '+name);b.onclick=e=>{e.stopPropagation();action();const next=Array.from($('rows').querySelectorAll('button')).find(el=>el.getAttribute('aria-label')===aria+' '+name&&!el.disabled);(next||$('check')).focus()};row.append(b);return b}
  const visibleEye=viewEyeVisible(name);
  row.classList.toggle('is-solo',soloLayerId===name);
- button(visibleEye?'On':'Off',()=>{soloLayerId=null;if(visibleEye)hidden.add(name);else hidden.delete(name);edited()},false,'Toggle visibility of');const eye=row.lastElementChild;eye.className='eye';
+ button(visibleEye?'On':'Off',()=>{soloLayerId=null;if(visibleEye)hidden.add(name);else hidden.delete(name);edited(visibleEye?'Hide Layer':'Show Layer',labels.get(name))},false,'Toggle visibility of');const eye=row.lastElementChild;eye.className='eye';
  eye.setAttribute('aria-pressed',String(visibleEye));eye.title=(visibleEye?'Hide layer':'Show layer')+' · Alt/Option-click to '+(soloLayerId===name?'restore visibility':'solo');
  eye.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9Q12 -3 22 9Q12 21 2 9Z"/><circle cx="12" cy="9" r="3"/>'+(!visibleEye?'<path d="M2 1l20 16" stroke-width="3"/>':'')+'</svg>';
  row.prepend(eye);if(tree.has(name)){
@@ -7255,7 +7471,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   badge.append($('linkLayers').querySelector('svg').cloneNode(true));
   row.append(badge);
  }
- if(masks.has(name)){row.insertBefore(maskLinkButton(name),label);const tile=document.createElement('button');tile.className='maskthumb';tile.type='button';activateButtonOnTap(tile);const maskPreview=document.createElement('canvas');maskPreview.width=72;maskPreview.height=50;maskPreview.setAttribute('aria-hidden','true');tile.append(maskPreview);paintMaskThumbnail(tile,masks.get(name),name);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};tile.title+=' · Ctrl/⌘-click to load mask selection';row.insertBefore(tile,label)}
+ if(masks.has(name)){row.insertBefore(maskLinkButton(name),label);const tile=document.createElement('button');tile.className='maskthumb';tile.type='button';activateButtonOnTap(tile);const maskPreview=document.createElement('canvas');maskPreview.width=72;maskPreview.height=50;maskPreview.setAttribute('aria-hidden','true');tile.append(maskPreview);paintMaskThumbnail(tile,masks.get(name),name);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};row.insertBefore(tile,label)}
  const lockFlags=[['lockPosition','Position'],['lockTransparent','Transparent pixels'],['lockImage','Image pixels']].filter(([key])=>getLayerProps(name)[key]).map(([,title])=>title);
  if(isFullyLocked(name)||isPositionLocked(name)||lockFlags.length){
   const mark=document.createElement('span');mark.className='lock-mark';mark.append($('lock-all').querySelector('svg').cloneNode(true));
@@ -7263,7 +7479,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   mark.title=isFullyLocked(name)?'Locked':(lockFlags.join(', ')||'Position')+' locked';mark.setAttribute('aria-label',mark.title);row.append(mark);
  }
  for(const [step,icon,verb] of [[-1,'↑','Raise'],[1,'↓','Lower']]){
-  const b=button(icon,()=>{if(!selected.has(name))select(name);tree.set(parent(name),shifted(name,step));edited()},false,verb);
+  const b=button(icon,()=>{if(!selected.has(name))select(name);tree.set(parent(name),shifted(name,step));edited('Reorder Layers')},false,verb);
   b.dataset.step=step;
  }
  if(canClip(name)&&!filterActive()){
@@ -7273,13 +7489,16 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   edge.onclick=e=>{e.stopPropagation();if(e.altKey)toggleClip(name,false)};
   row.append(edge);
  }
- $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
+ $('rows').append(row)});refreshSelection(action,detail)}
+function start(keepHistory=false){layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;maskViewId=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.pressProof)openPressProof(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();disabledMasks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.pressProof)openPressProof(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;$('brief').textContent=r.brief;edited('Reset Project',$('documentName').textContent.split('.psd')[0])}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
- if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
+ const checkMask=disabledMasks.size>0&&(r.transformLesson||r.maskLesson||r.maskLayer||r.needsMask||round===2||r.adjustmentGoal||r.fixId==='mask');
+ const disabledRequired=checkMask&&[...targetComposition(r).masks.keys()].find(id=>disabledMasks.has(id));
+ if(disabledRequired)message='The layer mask on '+labels.get(disabledRequired)+' is disabled. Shift-click its thumbnail or choose Enable Layer Mask in Properties.';
+ else if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
  else if(r.transformLesson){
   message=workshopFeedback(r);
   if(!message){passed=true;message=r.approved;render()}
@@ -7328,6 +7547,7 @@ function updateQuickHistory(){
  if(!quickSession)return;
  $('historyUndo').disabled=quickSession.index===0&&!quickSession.stroke;
  $('historyRedo').disabled=quickSession.index===quickSession.strokes.length||!!quickSession.stroke;
+ syncHistoryPanel();
 }
 function setQuickUI(on){
  artworkCanvas.parentElement.classList.toggle('quick-mask-editing',on);
@@ -7384,18 +7604,25 @@ function discardQuickStroke(){
  if(artworkCanvas.hasPointerCapture(pointer))artworkCanvas.releasePointerCapture(pointer);
  queueQuickCoverage();updateQuickHistory();
 }
-function quickHistory(redo){
- const s=quickSession;
- if(s.stroke){discardQuickStroke();return}
- const next=s.index+(redo?1:-1);if(next<0||next>s.strokes.length)return;
+function setQuickHistoryState(next){
+ const s=quickSession;if(!s)return;
+ if(s.stroke)discardQuickStroke();
+ if(next<0||next>s.strokes.length||next===s.index)return;
  s.index=next;copyQuickCoverage(s.coverage,s.base);
  const c=s.coverage.getContext('2d');
  for(let i=0;i<next;i++)drawQuickStroke(c,s.strokes[i]);
  showQuickCoverage();updateQuickHistory();
+}
+function quickHistory(redo){
+ const s=quickSession;
+ if(s.stroke){discardQuickStroke();return}
+ const next=s.index+(redo?1:-1);if(next<0||next>s.strokes.length)return;
+ setQuickHistoryState(next);
  $('feedback').textContent=redo?'Redid the Quick Mask stroke.':'Undid the Quick Mask stroke.';
 }
 function enterQuickMask(){
  if(quickMaskActive)return;
+ maskViewId=null;syncMaskChannel(false);
  cancelSelectionGesture(false);cancelMaskStroke();clearBrushCursor();
  const base=layerSurface(artworkCanvas),c=base.getContext('2d');
  if(areaSelected)c.drawImage(rasterSelection(areaSelected),0,0);
@@ -7411,7 +7638,7 @@ function exitQuickMask(apply=true,nextTool=null,quiet=false){
  const s=quickSession;
  discardQuickStroke();if(s.frame)cancelAnimationFrame(s.frame);
  const changed=apply&&s.index>0&&coverageDiffers(s.base,s.coverage);
- quickMaskActive=false;quickSession=null;setQuickUI(false);
+ quickMaskActive=false;quickSession=null;setQuickUI(false);syncHistoryPanel();
  maskBrushTools.tool=nextTool||(changed&&['move','brush'].includes(s.tool)?'rect':s.tool);
  syncArtTools();clearBrushCursor();
  if(changed)combineCanvasSelection(s.coverage,'replace','quick',s.original);
@@ -8155,7 +8382,7 @@ function setAuthoredStyle(key,value){
  if(JSON.stringify(style)===JSON.stringify(state.style))return;
  const next={...props};
  if(Object.keys(style).length)next.authoredStyle=style;else delete next.authoredStyle;
- propertyState.set(state.id,next);edited();
+ propertyState.set(state.id,next);edited(key==='shapeFill'?'Shape Fill':'Character Settings',labels.get(state.id));
 }
 for(const [key,field] of Object.entries(characterFields))field.addEventListener('change',()=>{
  if(key==='size'&&(!field.value||!field.validity.valid)){field.value=contextArtwork()?.style.size??contextArtwork()?.character?.size??'';return}
@@ -8195,6 +8422,9 @@ function syncMaskProperties(skip){
  const editing=show&&!!layerTransformSession;
  section.toggleAttribute('data-mask-transform',show&&(shownMaskTransform||editing));
  if(!show)return;
+ $('maskPropertiesFrame').classList.toggle('mask-disabled',disabledMasks.has(id));
+ $('maskPropertiesLabel').textContent=disabledMasks.has(id)?'Layer Mask (disabled)':'Layer Mask';
+ maskActionsFor(id,$('maskToggleEnabled'),$('maskToggleView'));
  const current=maskTuningFor(id)||defaultMaskTuning,locked=isFullyLocked(id)||editing||quickMaskActive;
  paintMaskInspectorThumbnail(id,maskStroke?.id===id?maskStroke.preview:masks.get(id));
  for(const {key,field,range} of maskPropertyFields){
@@ -8224,7 +8454,7 @@ function commitMaskTuning(){
  if(previous.density===density&&previous.feather===feather){syncMaskProperties();return}
  if(density===100&&feather===0){maskTunings.delete(draft.id);maskAppearanceCache.delete(draft.id)}
  else maskTunings.set(draft.id,{density,feather});
- scenePickCache=null;edited();syncMaskProperties();
+ scenePickCache=null;edited(previous.density===density?'Mask Feather':'Mask Density',labels.get(draft.id));syncMaskProperties();
 }
 for(const spec of maskPropertyFields)for(const control of [spec.field,spec.range]){
  control.addEventListener('input',()=>previewMaskTuning(spec,control));
