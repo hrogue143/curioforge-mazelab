@@ -7,6 +7,7 @@ body{background:#242424;color:#eee;font-family:"Segoe UI",Arial,sans-serif}heade
 .row{user-select:none}.row.over-top{box-shadow:inset 0 3px #b6dcff}.row.over-bottom{box-shadow:inset 0 -3px #b6dcff}.tools{display:flex;justify-content:flex-end;background:#303030;border-block:1px solid #222;padding:4px}.tools button{padding:5px;background:transparent;border:0}.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}.row .layername{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input{width:100%;font:inherit}.row .folder{flex:none}.row .folder,.row .kind-thumb{margin-inline-start:var(--layer-indent,0px)}.kind-thumb.clipped::before{content:"↳";position:absolute;right:100%;width:20px;text-align:center;font:700 17px/32px system-ui;color:#b9e0ff}#menu{position:fixed;z-index:5;background:#383838;padding:4px;box-shadow:0 4px 14px #111}#menu button{display:block;width:100%;text-align:left}.row{position:relative}.clip-edge{position:absolute;bottom:-6px;left:0;right:0;height:12px;z-index:2;pointer-events:none}.alt-down .clip-edge{pointer-events:auto}.alt-down .clip-edge:hover{background:linear-gradient(transparent 44%,#9ad2ff 44% 59%,transparent 59%);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='24' viewBox='0 0 25 24'%3E%3Cpath fill='%23111' stroke='white' stroke-width='1.6' d='M2 2h4v6h5v-3l6 5-6 5v-3H2zM13 16h10v6H13z'/%3E%3C/svg%3E") 3 10,crosshair}.picker{display:block;margin:0 0 15px}.picker select{max-width:75%}#menu [hidden]{display:none}
 #menu{max-width:calc(100vw - 8px);max-height:calc(100vh - 8px);overflow:auto;box-sizing:border-box}
 #selectionContextItems button{display:flex;align-items:center;justify-content:space-between;gap:22px}
+.transform-menu-divider{height:1px;background:#595959;margin:4px 3px}
 #menu .menu-shortcut{font-size:.85em;opacity:.78;white-space:nowrap}.kind-thumb{position:relative;display:flex;flex:none}.kind-thumb b{position:absolute;display:grid;place-items:center;background:#363636;color:#fff;line-height:1}.kind-full{inset:1px;font:700 24px Georgia}.kind-corner{bottom:0;right:0;border:1px solid #eee;width:15px;height:15px;font:700 14px Arial}.row .layername:has(input)::before{display:none}.row .layername input{box-sizing:border-box;min-width:0}.maskthumb[aria-pressed=true]{outline:2px solid white;outline-offset:2px}.row .maskthumb{padding:0;min-width:28px;border-radius:0;min-height:0}.row.selected:not(.mask-active) .kind-thumb{outline:1px solid white}#layer-properties{
  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;
  background:#393939;border-bottom:1px solid #232323;padding:7px 10px 9px;
@@ -241,6 +242,17 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #transformLink{display:grid;place-items:center}
 #transformLink[aria-pressed=true]{color:#cfe6ff;background:#394f64;border-color:#8dbdea}
 #transformOptions #transformApply{background:#2d587c;border-color:#7aa3c5}
+#transformReference{--dot-hit:14px;display:grid;grid-template-columns:repeat(3,var(--dot-hit));grid-template-rows:repeat(3,var(--dot-hit));position:relative;flex:none;isolation:isolate}
+#transformReference::before{content:"";position:absolute;inset:calc(var(--dot-hit) / 2);z-index:-1;border:1px solid #8d9298;pointer-events:none}
+#transformOptions #transformReference button{position:relative;display:grid;place-items:center;min-height:0;min-width:0;padding:0;margin:0;border:0;background:transparent;border-radius:2px;cursor:pointer}
+#transformReference button::after{content:"";width:7px;height:7px;box-sizing:border-box;border-radius:1px;border:1px solid #c3c5ca;background:#393c40}
+#transformReference button:hover::after{border-color:white;background:#626f7d}
+#transformReference button[aria-checked=true]::after{background:#b8dcff;border-color:#e5f2ff;box-shadow:0 0 0 1px #19292f}
+#transformReference button:focus-visible{outline:2px solid #b6ddff;z-index:1}
+#transformPivotMark{fill:none;pointer-events:none}
+#transformPivotMark .ref-shadow{stroke:#182636;stroke-width:3px}
+#transformPivotMark .ref-ink{stroke:#e6f4ff;stroke-width:1.3px}
+@media(pointer:coarse),(max-width:600px){#transformReference{--dot-hit:24px}#transformReference button::after{width:9px;height:9px}}
 #transformOverlay{position:absolute;z-index:2;display:block;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #transformOverlay:focus{outline:none}
 #transformBox{stroke:#83c1ff;stroke-width:1.5px;vector-effect:non-scaling-stroke;fill:transparent;cursor:move}
@@ -265,7 +277,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 <header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><div class="session-buttons"><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div></div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
  <div class="art-tool-stack">
   <button type="button" id="moveTool" class="art-tool" aria-label="Move tool" title="Move tool (V)" aria-keyshortcuts="V" aria-pressed="true">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2.5v14.8l4.1-4.2 3.1 5.9 2.5-1.4-3.2-5.7 5.7-.4z"/><path d="M17.3 3v8.1M13.3 7.1h8.1m-6-2.3L17.3 3l1.9 1.8m0 4.4-1.9 1.9-1.9-1.9M15 5.4l-1.7 1.7L15 8.8m4.7-3.4 1.7 1.7-1.7 1.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15"/></svg>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l4.1 4.7h-2.9v4.6h4.6V7.9l4.7 4.1-4.7 4.1v-2.9h-4.6v4.6h2.9L12 22.5l-4.1-4.7h2.9v-4.6H6.2v2.9L1.5 12l4.7-4.1v2.9h4.6V6.2H7.9z"/></svg>
   </button>
   <div class="selection-tool-family">
    <button type="button" class="art-tool selection-family-toggle" id="marqueeTool" data-family="marquee" aria-label="Marquee tools" title="Marquee tools (M)" aria-keyshortcuts="M Shift+M" aria-haspopup="menu" aria-controls="marqueeFlyout" aria-expanded="false" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx=".5" stroke-dasharray="2.5 2"/></svg></button>
@@ -308,9 +320,10 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 </div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button><div id="moveOptions" role="group" aria-label="Move tool options" hidden><strong>Move</strong>
  <button type="button" id="freeTransform" aria-keyshortcuts="Control+T Meta+T" aria-controls="transformOptions"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4h10m1 1v10M15 16H5m-1-1V5"/><path d="M2 2h4v4H2zM14 2h4v4h-4zM2 14h4v4H2zM14 14h4v4h-4z"/></svg>Free Transform</button></div>
 <div id="transformOptions" role="group" aria-label="Free Transform controls" hidden><strong>Free Transform</strong>
+ <div id="transformReference" role="radiogroup" aria-label="Transform reference point" title="Transform reference point"><button type="button" role="radio" data-ref="nw" title="Top left reference point" aria-label="Top left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="n" title="Top center reference point" aria-label="Top center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="ne" title="Top right reference point" aria-label="Top right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="w" title="Middle left reference point" aria-label="Middle left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="c" title="Center reference point" aria-label="Center" aria-checked="true" tabindex="0"></button><button type="button" role="radio" data-ref="e" title="Middle right reference point" aria-label="Middle right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="sw" title="Bottom left reference point" aria-label="Bottom left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="s" title="Bottom center reference point" aria-label="Bottom center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="se" title="Bottom right reference point" aria-label="Bottom right" aria-checked="false" tabindex="-1"></button></div>
  <div class="transform-fields">
-  <label title="Horizontal center from the left edge">X <span><input id="transformX" aria-label="Transform center X" type="number" inputmode="decimal" step="any" required>px</span></label>
-  <label title="Vertical center from the top edge">Y <span><input id="transformY" aria-label="Transform center Y" type="number" inputmode="decimal" step="any" required>px</span></label>
+  <label title="Horizontal position of the selected reference point">X <span><input id="transformX" aria-label="Reference point X" type="number" inputmode="decimal" step="any" required>px</span></label>
+  <label title="Vertical position of the selected reference point">Y <span><input id="transformY" aria-label="Reference point Y" type="number" inputmode="decimal" step="any" required>px</span></label>
   <label title="Width relative to the starting size">W <span><input id="transformW" aria-label="Transform width percentage" type="number" inputmode="decimal" min="1" max="1600" step="any" required>%</span></label>
   <button type="button" id="transformLink" aria-label="Link width and height" title="Link width and height" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 12 4-4M8 7l2-2a3.4 3.4 0 0 1 5 5l-2 2M12 13l-2 2a3.4 3.4 0 0 1-5-5l2-2"/></svg></button>
   <label title="Height relative to the starting size">H <span><input id="transformH" aria-label="Transform height percentage" type="number" inputmode="decimal" min="1" max="1600" step="any" required>%</span></label>
@@ -337,7 +350,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 </div><div id="quickMaskOptions" role="group" aria-label="Quick Mask controls" hidden><strong>Quick Mask</strong><span>Red shows protected areas.</span><button type="button" id="quickMaskDone">Finish (Q)</button><button type="button" id="quickMaskCancel">Cancel</button></div><div id="brushOptions" role="group" aria-label="Brush options" hidden>
  <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
  <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
-</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -357,6 +370,9 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
  <div id="selectionContextItems" role="group" aria-label="Selected area" hidden>
   <button role="menuitem" type="button" id="layerViaCopy" aria-keyshortcuts="Control+J Meta+J">Layer via Copy <span aria-hidden="true" class="menu-shortcut">Ctrl+J</span></button>
   <button role="menuitem" type="button" id="layerViaCut" aria-keyshortcuts="Control+Shift+J Meta+Shift+J">Layer via Cut <span aria-hidden="true" class="menu-shortcut">Ctrl+Shift+J</span></button>
+  <div class="transform-menu-divider" role="separator"></div>
+  <button role="menuitem" type="button" id="selectionFreeTransform" aria-keyshortcuts="Control+T Meta+T">Free Transform <span aria-hidden="true" class="menu-shortcut">Ctrl+T</span></button>
+  <button role="menuitem" type="button" id="transformSelection">Transform Selection</button>
  </div>
 </div><div class="actions"><button class="primary" id="check">Check work</button><button id="reset">Reset round</button><button id="historyUndo" type="button" disabled>Undo</button><button id="historyRedo" type="button" disabled>Redo</button></div><p id="feedback" role="status"></p></section></div></main>
 <dialog id="cutLayerDialog" aria-labelledby="cutLayerTitle" aria-describedby="cutLayerMessage">
@@ -461,7 +477,8 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Filter by kind</dt><dd>Click the icons above the layer controls to show matching layer types. Click the switch at the right to show the full stack again before reordering or clipping.</dd>
     <dt>Select layers</dt><dd>Click a row. Shift-click extends a range. Ctrl-click (⌘-click on Mac) adds or removes individual layers in the same folder.</dd>
     <dt>Reorder</dt><dd>Drag the selected rows or click their up and down buttons to change stacking order.</dd>
-    <dt>Free Transform</dt><dd>Select the artwork, choose the Move tool (V), and click <strong>Free Transform</strong>. You can also press Ctrl + T (⌘ + T on Mac) when your browser allows it. Drag inside the box to move, drag a corner to scale, or drag the round handle to rotate. Width and height start at 100% of the current size. Use the chain to link their proportions. X and Y locate the center in document pixels, measured from the top-left. Use the arrow keys for a 1 px nudge or hold Shift for 10 px. Enter or Apply saves the edit. Escape or Cancel restores the starting placement. To transform a selected area separately, first use Layer via Copy or Cut.</dd>
+    <dt>Free Transform · Ctrl + T</dt><dd>Choose the four-arrow Move tool (V) and click <strong>Free Transform</strong>, or right-click inside a selection and choose it there. Ctrl + T (⌘ + T on Mac) opens the same controls when the browser passes the shortcut to the game. On a single pixel layer, an active selection limits the edit to the pixels inside it. Type, Shape, and Smart Object layers transform as whole layers. Drag inside the box to move, drag a corner to scale, or drag the round handle to rotate. Enter applies the transform. Escape cancels it.</dd>
+    <dt>Reference point</dt><dd>Choose a square in the nine-point grid above the canvas. X and Y show that point’s position in document pixels. Set width, height, or angle to scale or rotate about it. For example, choose the upper-left point and set width to 50% with proportions linked. The upper-left corner stays in place. Hold Alt (Option on Mac) while dragging a corner to scale from the center temporarily. Arrow keys on the canvas nudge 1 px, or 10 px with Shift.</dd>
     <dt>Link and move together</dt><dd>Select two or more artwork layers and click the chain icon. Drag on the canvas to move the selected artwork. For precise movement, focus a layer row and use the arrow keys to move its artwork by one pixel. Shift + arrow moves it ten pixels. Select one linked layer and click the chain to unlink it.</dd>
    </dl>
    <h3>Layer controls</h3>
@@ -483,6 +500,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Lasso tools · L</dt><dd>Open the loop-shaped tool. Drag with Lasso to trace a freehand selection. With Polygonal Lasso, click or tap a point at each corner, then click the first point, double-click the last point, press Enter, or choose Finish polygon. Backspace removes the last corner. Esc cancels an unfinished selection. Shift + L cycles between lasso tools.</dd>
     <dt>Combine selections</dt><dd>Choose New, Add, Subtract, or Intersect above the canvas before you draw. For a temporary mode, hold Shift before you start drawing to add, Alt (Option on Mac) to subtract, or both to keep only the overlap.</dd>
     <dt>Magic Wand · W</dt><dd>Open the Object Selection and Magic Wand tool group, choose Magic Wand, then click a color. A higher Tolerance includes a wider range of colors. Keep Contiguous checked to select touching pixels, or uncheck it to include matching colors elsewhere. Sample All Layers uses the visible composite. Uncheck it to sample the selected artwork layer or mask. Shift + W cycles the two tools.</dd>
+    <dt>Transform Selection</dt><dd>Right-click inside the marching ants and choose <strong>Transform Selection</strong> to move, resize, or rotate the outline while the artwork stays in place. Use the same reference points and transform controls. On touch, hold inside the selection with a selection tool in New mode. With the canvas focused, Shift + F10 opens the menu.</dd>
     <dt>Move a selection outline</dt><dd>With a selection tool in New mode, drag inside the moving dashed outline to reposition the selection. Arrow keys nudge it one document pixel. Hold Shift with an arrow to nudge ten pixels. A hole is outside the selection. The Move tool still moves the selected artwork layer.</dd>
     <dt>Layer via Copy or Cut</dt><dd>Choose the source layer in the Layers panel, then right-click inside the marching ants. <strong>Layer via Copy</strong> (Ctrl + J) places the selected pixels on a new layer. <strong>Layer via Cut</strong> (Ctrl + Shift + J) moves those pixels to a new layer, leaving transparency in the source. On Mac, use ⌘ in place of Ctrl. On a touch screen, hold inside the outline with a selection tool in New mode. With the canvas focused, Shift + F10 opens the selection menu.</dd>
     <dt>Load from a thumbnail</dt><dd>Ctrl-click an artwork thumbnail (⌘-click on Mac) to select its nontransparent pixels. Click the mask thumbnail with the same shortcut to select its white and gray coverage. Your active layer stays selected. Add Shift to add, Alt/Option to subtract, or both to intersect. The layer menu also offers Load Artwork Selection and Load Mask Selection.</dd>
@@ -1201,10 +1219,17 @@ function spartanStartingArea(task){
   {op:'subtract',kind:'ellipse',points:[[447,163],[477,193]]},
   {op:'add',kind:'ellipse',points:[[561,206],[587,232]]}]};
 }
+function spartanArtworkChanged(id){
+ if(!layerArtRecords.has(id))return false;
+ const original=layerSurface(artworkCanvas).getContext('2d'),edited=layerSurface(artworkCanvas).getContext('2d');
+ draw(id,original);drawLayerContent(id,edited);
+ const baseline=original.getImageData(0,0,640,440).data,current=edited.getImageData(0,0,640,440).data;
+ return baseline.some((value,i)=>value!==current[i]);
+}
 function spartanFeedback(r){
  const task=r.spartanLesson;
  if(r.layers.some(invisible)||r.layers.some(id=>{const p=getLayerProps(id),offset=layerOffsets.get(id);
-  return offset?.x||offset?.y||p.fill!==100||p.opacity!==100||p.mode!=='source-over'||p.stroke||p.shadow
+  return offset?.x||offset?.y||offset?.linear||spartanArtworkChanged(id)||p.fill!==100||p.opacity!==100||p.mode!=='source-over'||p.stroke||p.shadow
  })||masks.size||clips.size||stack.join('|')!==r.layers.join('|'))return 'Keep the original poster intact. Use Undo if the artwork moved or changed.';
  if(!areaSelected?.parts?.length)return 'Keep your finished selection active when you choose Check work.';
  const parts=areaSelected.parts;
@@ -1212,12 +1237,17 @@ function spartanFeedback(r){
   return 'Choose New in the Magic Wand options and make the selection with one click.';
  if(task==='subject'&&!parts.some(p=>['subject','object'].includes(p.source)))return 'Use Object Selection or Select Subject to identify the helmet.';
  if(task==='quick'&&!parts.some(p=>p.source==='quick'))return 'Refine both spots in Quick Mask, then press Q to check the selection.';
- if(task==='move'&&!parts.some(p=>p.source==='ticket-seed'))return 'Move the original outline. Undo or reset to recover it, then drag from inside the selection.';
+ if(task==='move'&&!selectionToolEvidence(areaSelected).some(p=>p.source==='ticket-seed'))return 'Move the original outline. Undo or reset to recover it, then drag from inside the selection.';
  const actual=rasterSelection(areaSelected).getContext('2d').getImageData(0,0,640,440).data;
  const goal=rasterSelection(spartanGoal(task)).getContext('2d').getImageData(0,0,640,440).data;
  let inside=0,missing=0,extra=0,patch=0,restored=0,spill=0,protectedCount=0;
+ let left=640,top=440,right=0,bottom=0;
  for(let i=3;i<goal.length;i+=4){
   const a=actual[i]/255,g=goal[i]/255;inside+=g;missing+=Math.max(0,g-a);extra+=Math.max(0,a-g);
+  if(task==='move'&&a>=.5){
+   const index=(i-3)/4,x=index%640,y=Math.floor(index/640);
+   left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);
+  }
   if(task==='quick'){
    const p=(i-3)/4,x=p%640,y=Math.floor(p/640);
    if((x-462)**2+(y-178)**2<12**2){patch++;restored+=a}
@@ -1229,8 +1259,8 @@ function spartanFeedback(r){
   if(protectedCount/spill<.9)return 'A spot just right of the helmet is still selected. Enter Quick Mask and paint black over that spot.';
  }
  if(task==='move'){
-  const seed=parts.find(p=>p.source==='ticket-seed');
-  if(parts.length!==1||!seed?.points||seed.points.some(([x,y],i)=>Math.abs(x-ticketBounds[i][0])>3||Math.abs(y-ticketBounds[i][1])>3))
+  const [[x1,y1],[x2,y2]]=ticketBounds;
+  if(parts.length!==1||Math.max(Math.abs(left-x1),Math.abs(top-y1),Math.abs(right-x2),Math.abs(bottom-y2))>3)
    return 'Match the yellow ticket edges within 3 px. Shift + arrow moves 10 px and an arrow alone moves 1 px.';
  }
  // Flat-color picks omit some antialiased edge pixels, especially on small tapered flags.
@@ -1906,11 +1936,147 @@ function layerTransformBox(ids){
  const center=frame.inverse().transformPoint({x:(left+right)/2,y:(top+bottom)/2});
  return {cx:center.x,cy:center.y,width:right-left,height:bottom-top,angle};
 }
+
+function regionPixelTarget(){
+ const id=propertyLayer();
+ return areaSelected&&id&&activeMask===null&&!tree.has(id)&&layerKind(id)==='Pixel'?id:null;
+}
+function pixelPlacementBounds(asset,matrix){
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+ for(const x of [asset.x,asset.x+asset.canvas.width])for(const y of [asset.y,asset.y+asset.canvas.height]){
+  const p=matrix.transformPoint({x,y});l=Math.min(l,p.x);t=Math.min(t,p.y);r=Math.max(r,p.x);b=Math.max(b,p.y);
+ }
+ return [l,t,r,b];
+}
+function regionSourceBounds(id,matrix){
+ const record=layerArtRecords.get(id),asset=record?.asset&&copiedPixelAssets.get(record.asset);
+ const source=asset||{canvas:artworkCanvas,x:0,y:0};
+ return pixelPlacementBounds(source,asset?.toLocal?matrix.multiply(new DOMMatrix(asset.toLocal)):matrix);
+}
+function regionCanvasFits(w,h){
+ return Number.isFinite(w*h)&&w>0&&h>0&&w<=16384&&h<=16384&&w*h<=16777216;
+}
+function beginPixelRegionTransform(id){
+ const matrix=layerDocumentMatrix(id,false),sourceSelection=areaSelected,extent=selectionExtent(sourceSelection);
+ const bounds=regionSourceBounds(id,matrix);
+ let coverage,ox=0,oy=0;
+ if(extent&&extentInDocument(extent))coverage=rasterSelection(sourceSelection);
+ else if(extent){
+  // A transformed selection and layer may extend past the artboard. Sample
+  // their intersection rather than clipping the lifted pixels to the viewport.
+  ox=Math.floor(Math.max(bounds[0],extent[0]))-1;oy=Math.floor(Math.max(bounds[1],extent[1]))-1;
+  const w=Math.ceil(Math.min(bounds[2],extent[2]))+1-ox,h=Math.ceil(Math.min(bounds[3],extent[3]))+1-oy;
+  if(w>0&&h>0){
+   if(!regionCanvasFits(w,h)){$('feedback').textContent='The selected pixel area is too large. Use a smaller selection.';return null}
+   coverage=document.createElement('canvas');coverage.width=w;coverage.height=h;
+   const c=coverage.getContext('2d');c.translate(-ox,-oy);c.fillStyle='#fff';
+   paintSelectionParts(c,sourceSelection===true?[diagonalPart]:sourceSelection.parts);
+  }
+ }
+ let lifted=null;
+ if(coverage){
+  const canvas=layerSurface(coverage),c=canvas.getContext('2d',{willReadFrequently:true});
+  c.save();c.translate(-ox,-oy);c.transform(...affineValues(matrix));drawStoredLayerContent(id,c);c.restore();
+  c.globalCompositeOperation='destination-in';c.drawImage(coverage,0,0);
+  lifted=cropLayerPixels(canvas);
+  if(lifted){lifted.x+=ox;lifted.y+=oy}
+ }
+ if(!lifted){
+  $('feedback').textContent='The selection contains no pixels on '+labels.get(id)+'. Choose a different area or layer.';
+  return null;
+ }
+ const width=lifted.canvas.width,height=lifted.canvas.height;
+ const box={cx:lifted.x+width/2,cy:lifted.y+height/2,width,height,angle:0};
+ layerTransformSession={...box,initial:box,mode:'pixels',id,ids:[],sourceSelection,coverage,ox,oy,lifted,matrix,
+  scaleX:1,scaleY:1,delta:new DOMMatrix()};
+ hideObjectPreview();
+ return layerTransformSession;
+}
+// The lifted pixels are sampled before the layer mask and effects. Those controls
+// stay attached to their original canvas locations while the region moves.
+function paintPixelRegion(c,s){
+ const m=s.delta;
+ if(m.isIdentity)return;
+ c.save();
+ c.transform(...affineValues(s.matrix.inverse()));
+ c.globalCompositeOperation='destination-out';c.drawImage(s.coverage,s.ox,s.oy);
+ c.globalCompositeOperation='source-over';c.transform(...affineValues(m));
+ c.drawImage(s.lifted.canvas,s.lifted.x,s.lifted.y);
+ c.restore();
+}
+
+// Keep Object Selection's named regions aligned with the pixels lifted from
+// each object, even when only part of a motif moves or a piece leaves the canvas.
+function transformedPixelMotifs(s,source,x,y){
+ const record=layerArtRecords.get(s.id);
+ const items=record?.motifs||sceneObjectDescriptions(rounds[round]).filter(item=>item.layer===(record?.origin||s.id));
+ if(!items.some(item=>item.parts))return null;
+ const prior=record?.originMatrix?new DOMMatrix(record.originMatrix):matrixForOffset(record?.originOffset);
+ const placement=s.matrix.multiply(prior),motifs=[];
+ const region=layerSurface(source),c=region.getContext('2d',{willReadFrequently:true});
+ const piece=layerSurface(s.lifted.canvas),p=piece.getContext('2d');
+ for(const item of items){
+  if(!item.parts){motifs.push(item);continue}
+  c.clearRect(0,0,region.width,region.height);c.save();
+  c.translate(-x,-y);c.transform(...affineValues(placement));c.fillStyle='#fff';
+  paintSelectionParts(c,item.parts);c.restore();
+  c.save();c.globalCompositeOperation='destination-in';c.drawImage(source,0,0);c.restore();
+  p.clearRect(0,0,piece.width,piece.height);p.save();
+  p.translate(-s.lifted.x,-s.lifted.y);p.drawImage(region,x,y);
+  p.globalCompositeOperation='destination-in';p.drawImage(s.coverage,s.ox,s.oy);p.restore();
+  c.save();c.translate(-x,-y);c.transform(...affineValues(s.matrix));
+  paintPixelRegion(c,{...s,lifted:{...s.lifted,canvas:piece}});c.restore();
+  const part=selectionBitmapPart(region);
+  if(part){part.x+=x;part.y+=y;motifs.push({...item,parts:[part]})}
+ }
+ return motifs;
+}
+
+function commitPixelRegionTransform(s){
+ const {id,lifted,matrix}=s;
+ // Include the full prior layer and the transformed pixels, including artwork
+ // outside the document that the Move tool can bring back into view.
+ const src=regionSourceBounds(id,matrix),dst=pixelPlacementBounds(lifted,s.delta);
+ const x=Math.floor(Math.min(src[0],dst[0]))-1,y=Math.floor(Math.min(src[1],dst[1]))-1;
+ const w=Math.ceil(Math.max(src[2],dst[2]))+1-x,h=Math.ceil(Math.max(src[3],dst[3]))+1-y;
+ const warning='This transform exceeds the browser’s pixel limit. Reduce the size or distance and try again.';
+ if(!regionCanvasFits(w,h)){
+  $('feedback').textContent=warning;return false;
+ }
+ const surface=document.createElement('canvas');surface.width=w;surface.height=h;
+ let asset,motifs;
+ try{
+  const c=surface.getContext('2d',{willReadFrequently:true});c.translate(-x,-y);
+  c.transform(...affineValues(matrix));drawStoredLayerContent(id,c);
+  motifs=transformedPixelMotifs(s,surface,x,y);paintPixelRegion(c,s);
+  if(c.isContextLost?.())throw Error();
+  asset=cropLayerPixels(surface);
+ }catch{$('feedback').textContent=warning;return false}
+ if(asset){asset.x+=x;asset.y+=y}
+ else{const empty=document.createElement('canvas');empty.width=empty.height=1;asset={canvas:empty,x:0,y:0}}
+ if(!matrix.isIdentity)asset.toLocal=affineValues(matrix.inverse());
+ const nextSelection=transformedSelection(s.sourceSelection,s.delta);
+ storeRasterizedContent(id,asset);
+ if(motifs){
+  const record=layerArtRecords.get(id);
+  layerArtRecords.set(id,{...record,motifs,originMatrix:affineValues(matrix.inverse())});
+ }
+ areaSelected=nextSelection;
+ return true;
+}
+
 function layerTransformUnavailable(){
  if(quickMaskActive)return 'Finish Quick Mask to transform a layer.';
  if(selectionGesture||maskStroke||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
  if(activeMask!==null)return 'Select the artwork thumbnail to transform the layer and its mask together.';
  if(!selected.size)return 'Select an artwork layer in the Layers panel.';
+ const pixelTarget=regionPixelTarget();
+ if(pixelTarget){
+  if(isPositionLocked(pixelTarget))return 'Unlock the layer before transforming selected pixels.';
+  if((soloLayerId?!viewEyeVisible(pixelTarget):invisible(pixelTarget)))return 'Choose a visible pixel layer.';
+  if(filterActive()&&!matchesKind(pixelTarget))return 'Choose a pixel layer displayed in the Layers panel.';
+  return '';
+ }
  const ids=moveTargets();
  if(!ids.length)return 'Select an unlocked layer to use Free Transform.';
  if(!ids.some(id=>!invisible(id)&&layerKind(id)!=='Adjustment'))return 'Select a visible artwork layer to transform.';
@@ -1920,19 +2086,38 @@ function beginLayerTransform(){
  if(layerTransformSession)return layerTransformSession;
  const reason=layerTransformUnavailable();
  if(reason){$('feedback').textContent=reason;return null}
+ const id=regionPixelTarget();
+ if(id)return beginPixelRegionTransform(id);
  const ids=moveTargets(),box=layerTransformBox(ids);
  if(!box){$('feedback').textContent='This layer has no visible artwork to transform.';return null}
  layerTransformSession={...box,ids,initial:box,scaleX:1,scaleY:1,delta:new DOMMatrix()};
  hideObjectPreview();
  return layerTransformSession;
 }
+const transformReferenceFractions={nw:[-.5,-.5],n:[0,-.5],ne:[.5,-.5],
+ w:[-.5,0],c:[0,0],e:[.5,0],sw:[-.5,.5],s:[0,.5],se:[.5,.5]};
+function transformReferenceOffset(width,height,angle,ref){
+ const [fx,fy]=transformReferenceFractions[ref];
+ const dx=fx*width,dy=fy*height,radians=angle*Math.PI/180;
+ return [Math.cos(radians)*dx-Math.sin(radians)*dy,Math.sin(radians)*dx+Math.cos(radians)*dy];
+}
+function transformReferencePoint(t){
+ const [dx,dy]=transformReferenceOffset(t.width*t.scaleX,t.height*t.scaleY,t.angle,t.reference||'c');
+ return [t.cx+dx,t.cy+dy];
+}
 function previewLayerTransform(changes){
  const session=layerTransformSession;
  if(!session)return false;
+ const before=transformReferencePoint(session);
  for(const key of ['cx','cy','angle','scaleX','scaleY']){
   if(!Number.isFinite(changes[key]))continue;
   session[key]=key==='scaleX'||key==='scaleY'?Math.min(16,Math.max(.01,changes[key])):changes[key];
  }
+ // The session stores the box center. Translate it to hold the chosen point
+ // in document space while its offset from the center changes.
+ const after=transformReferencePoint(session);
+ if(!Number.isFinite(changes.cx))session.cx+=before[0]-after[0];
+ if(!Number.isFinite(changes.cy))session.cy+=before[1]-after[1];
  const box=session.initial;
  session.delta=new DOMMatrix().translate(session.cx,session.cy).rotate(session.angle)
   .scale(session.scaleX,session.scaleY).rotate(-box.angle).translate(-box.cx,-box.cy);
@@ -1951,6 +2136,20 @@ function finishLayerTransform(commit){
  layerTransformSession=null;
  const identity=[1,0,0,1,0,0];
  const changed=affineValues(session.delta).some((value,i)=>Math.abs(value-identity[i])>1e-8);
+ if(session.mode==='selection'){
+  if(commit&&changed){areaSelected=transformedSelection(session.sourceSelection,session.delta);edited()}
+  else paint();
+  document.dispatchEvent(new Event('layertransformend'));
+  return !!(commit&&changed);
+ }
+ if(session.mode==='pixels'){
+  if(commit&&changed){
+   if(!commitPixelRegionTransform(session)){layerTransformSession=session;paint();return false}
+   edited();
+  }else paint();
+  updateSelectionOverlay();document.dispatchEvent(new Event('layertransformend'));
+  return !!(commit&&changed);
+ }
  if(commit&&changed){
   const previous=new Map(session.ids.map(id=>[id,layerOffsets.get(id)]));
   for(const id of session.ids){
@@ -2113,8 +2312,10 @@ function selectionBitmapSurface(bitmap){
  return surface;
 }
 function drawSelectionPart(c,part){
- if(part.kind==='bitmap'){c.drawImage(selectionBitmapSurface(part.bitmap),part.x,part.y);return}
- c.fill(new Path2D(selectionPath(part.kind,part.points)));
+ if(part.matrix){c.save();c.transform(...part.matrix)}
+ if(part.kind==='bitmap')c.drawImage(selectionBitmapSurface(part.bitmap),part.x,part.y);
+ else c.fill(new Path2D(selectionPath(part.kind,part.points)));
+ if(part.matrix)c.restore();
 }
 function selectionToolEvidence(selection){
  const parts=selection===true?[diagonalPart]:(selection?.parts||[]);
@@ -2154,11 +2355,130 @@ function combineCanvasSelection(surface,op='replace',source='bitmap',prior=null)
 function translatedSelection(selection,dx,dy){
  if(!selection||(!dx&&!dy))return selection;
  const before=selection===true?[{...diagonalPart,preset:'diagonal'}]:selection.parts;
- const parts=before.map(part=>part.kind==='bitmap'
-  ?{...part,x:part.x+dx,y:part.y+dy}
-  :{...part,points:part.points.map(([x,y])=>[x+dx,y+dy])});
- if(parts.length===1&&parts[0].preset==='diagonal'&&parts[0].points[0][0]===0&&parts[0].points[0][1]===0)return true;
+ const parts=before.map(part=>{
+  if(part.matrix){const m=part.matrix.slice();m[4]+=dx;m[5]+=dy;return {...part,matrix:m}}
+  return part.kind==='bitmap'?{...part,x:part.x+dx,y:part.y+dy}
+   :{...part,points:part.points.map(([x,y])=>[x+dx,y+dy])};
+ });
+ if(parts.length===1&&parts[0].preset==='diagonal'&&!parts[0].matrix&&
+    parts[0].points.every(([x,y],i)=>x===diagonalPart.points[i][0]&&y===diagonalPart.points[i][1]))return true;
  return {...(selection===true?{}:selection),parts};
+}
+
+
+// Selection geometry stays in document coordinates. Retain original bitmap
+// alpha and vector parts so repeated transforms never trim off-canvas areas.
+function transformedSelection(selection,matrix){
+ if(!selection)return false;
+ const linearIdentity=matrix.a===1&&matrix.b===0&&matrix.c===0&&matrix.d===1;
+ if(linearIdentity)return translatedSelection(selection,matrix.e,matrix.f);
+ const source=selection===true?[{...diagonalPart,preset:'diagonal'}]:selection.parts;
+ const parts=source.map(part=>{
+  const combined=part.matrix?matrix.multiply(new DOMMatrix(part.matrix)):matrix;
+  const next={...part},values=affineValues(combined).map(v=>Math.abs(v)<1e-12?0:v);
+  if(values.every((v,i)=>Math.abs(v-[1,0,0,1,0,0][i])<1e-12))delete next.matrix;
+  else next.matrix=values;
+  return next;
+ });
+ return {...(selection===true?{}:selection),parts};
+}
+
+function paintSelectionParts(c,parts){
+ const {width,height}=c.canvas;
+ for(const part of parts){
+  if(part.op==='replace'){
+   c.save();c.resetTransform();c.clearRect(0,0,width,height);c.restore();
+  }
+  if(part.op==='intersect'){
+   const shape=layerSurface(c.canvas),brush=shape.getContext('2d');
+   brush.fillStyle='#fff';brush.setTransform(c.getTransform());drawSelectionPart(brush,part);
+   c.save();c.resetTransform();c.globalCompositeOperation='destination-in';c.drawImage(shape,0,0);c.restore();
+  }else{
+   c.globalCompositeOperation=part.op==='subtract'?'destination-out':'source-over';drawSelectionPart(c,part);
+  }
+ }
+}
+
+// Conservative extent for locating all of a selection, including portions
+// outside the document. Tighten to its surviving alpha after boolean operations.
+function selectionExtent(selection){
+ const parts=selection===true?[diagonalPart]:selection?.parts||[];
+ let bounds=null;
+ for(const part of parts){
+  if(part.op==='subtract')continue;
+  let points=part.points;
+  if(part.kind==='bitmap'){
+   const x=part.x,y=part.y,r=x+part.bitmap.width,b=y+part.bitmap.height;
+   points=[[x,y],[r,y],[r,b],[x,b]];
+  }else if(part.kind==='rect'||part.kind==='ellipse'){
+   const [[x,y],[r,b]]=points;points=[[x,y],[r,y],[r,b],[x,b]];
+  }
+  const m=part.matrix;
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+  for(const [x,y] of points){
+   const px=m?m[0]*x+m[2]*y+m[4]:x,py=m?m[1]*x+m[3]*y+m[5]:y;
+   left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+  }
+  if(part.op==='intersect'){
+   if(bounds){bounds=[Math.max(bounds[0],left),Math.max(bounds[1],top),Math.min(bounds[2],right),Math.min(bounds[3],bottom)];
+    if(bounds[2]<=bounds[0]||bounds[3]<=bounds[1])bounds=null}
+  }else if(!bounds||part.op==='replace')bounds=[left,top,right,bottom];
+  else bounds=[Math.min(bounds[0],left),Math.min(bounds[1],top),Math.max(bounds[2],right),Math.max(bounds[3],bottom)];
+ }
+ return bounds;
+}
+function extentInDocument(extent){
+ return !!extent&&extent[0]>=0&&extent[1]>=0&&extent[2]<=artworkCanvas.width&&extent[3]<=artworkCanvas.height;
+}
+function selectionExtentInDocument(selection){return extentInDocument(selectionExtent(selection))}
+function selectionBoundaryBox(selection){
+ const extent=selectionExtent(selection);if(!extent)return null;
+ let surface,ox=0,oy=0,scale=1;
+ if(extentInDocument(extent))surface=rasterSelection(selection);
+ else{
+  ox=Math.floor(extent[0])-1;oy=Math.floor(extent[1])-1;
+  const w=Math.ceil(extent[2])-ox+1,h=Math.ceil(extent[3])-oy+1;
+  if(!Number.isFinite(w+h)||w<=0||h<=0)return null;
+  // Measuring a far-off or very large selection only needs a bounded scratch
+  // canvas. The stored shape remains full precision.
+  scale=Math.min(1,2048/w,2048/h);
+  surface=document.createElement('canvas');
+  surface.width=Math.max(1,Math.ceil(w*scale));surface.height=Math.max(1,Math.ceil(h*scale));
+  const c=surface.getContext('2d',{willReadFrequently:true});
+  c.setTransform(scale,0,0,scale,-ox*scale,-oy*scale);c.fillStyle='#fff';
+  paintSelectionParts(c,selection===true?[diagonalPart]:selection.parts);
+ }
+ const {width,height}=surface,data=surface.getContext('2d').getImageData(0,0,width,height).data;
+ let left=width,top=height,right=-1,bottom=-1;
+ for(let y=0;y<height;y++)for(let x=0,i=y*width*4+3;x<width;x++,i+=4){
+  if(!data[i])continue;
+  left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+ }
+ if(right<left)return null;
+ return {cx:ox+(left+right+1)/(2*scale),cy:oy+(top+bottom+1)/(2*scale),
+  width:(right-left+1)/scale,height:(bottom-top+1)/scale,angle:0};
+}
+function activeOutlineTransform(){
+ const t=layerTransformSession;
+ return t&&(t.mode==='selection'||t.mode==='pixels')?t:null;
+}
+function selectionBoundaryTransformUnavailable(){
+ if(!areaSelected)return 'Make a selection on the artwork first.';
+ if(quickMaskActive)return 'Finish Quick Mask to transform the selection.';
+ if(selectionGesture||maskStroke||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
+ return '';
+}
+function beginSelectionBoundaryTransform(){
+ if(layerTransformSession)return layerTransformSession;
+ const reason=selectionBoundaryTransformUnavailable();
+ if(reason){$('feedback').textContent=reason;return null}
+ const box=selectionBoundaryBox(areaSelected);
+ if(!box){$('feedback').textContent='The selection has no coverage to transform.';return null}
+ // An empty ID list keeps the artwork, layer masks and linked layers stationary.
+ layerTransformSession={...box,ids:[],mode:'selection',sourceSelection:areaSelected,
+  initial:box,scaleX:1,scaleY:1,delta:new DOMMatrix()};
+ hideObjectPreview();paint();
+ return layerTransformSession;
 }
 
 function rasterSelection(selection){
@@ -2172,15 +2492,7 @@ function rasterSelection(selection){
  }
  if(selectionRasters.has(selection))return selectionRasters.get(selection);
  const surface=layerSurface(artworkCanvas),c=surface.getContext('2d');c.fillStyle='#fff';
- for(const part of selection.parts){
-  if(part.op==='replace')c.clearRect(0,0,surface.width,surface.height);
-  if(part.op==='intersect'){
-   const shape=layerSurface(artworkCanvas),brush=shape.getContext('2d');brush.fillStyle='#fff';drawSelectionPart(brush,part);
-   c.globalCompositeOperation='destination-in';c.drawImage(shape,0,0);
-  }else{
-   c.globalCompositeOperation=part.op==='subtract'?'destination-out':'source-over';drawSelectionPart(c,part);
-  }
- }
+ paintSelectionParts(c,selection.parts);
  selectionRasters.set(selection,surface);
  return surface;
 }
@@ -2221,7 +2533,7 @@ function selectionContour(selection){
  if(selection===true)return selectionPath(diagonalPart.kind,diagonalPart.points);
  if(selectionContours.has(selection))return selectionContours.get(selection);
  const first=selection.parts[0];
- const simple=selection.parts.length===1&&first.kind!=='bitmap'&&(first.op==='replace'||first.op==='add')
+ const simple=selection.parts.length===1&&!first.matrix&&first.kind!=='bitmap'&&(first.op==='replace'||first.op==='add')
   &&first.points.every(([x,y])=>x>=0&&x<=artworkCanvas.width&&y>=0&&y<=artworkCanvas.height);
  const path=simple?selectionPath(first.kind,first.points):traceSelectionEdges(rasterSelection(selection));
  selectionContours.set(selection,path);return path;
@@ -2331,9 +2643,16 @@ function layoutSelectionOverlay(){
 function updateSelectionOverlay(){
  selectionPreviewFrame=0;
  const g=selectionGesture,moving=g?.kind==='boundary';
- const prior=areaSelected&&(moving||g?.op!=='replace')?selectionContour(areaSelected):'';
+ const session=activeOutlineTransform();
+ const source=session?.sourceSelection||areaSelected;
+ // The usual outline can be transformed directly by SVG. Rebuild the displayed
+ // contour if an off-canvas section of a saved outline comes back into view.
+ const direct=session&&(session.contourInDocument??=selectionExtentInDocument(source));
+ const displayed=session&&!direct?transformedSelection(source,session.delta):source;
+ const prior=displayed&&(moving||g?.op!=='replace')?selectionContour(displayed):'';
  const outline=$('selectionLine').parentElement;
- if(moving)outline.setAttribute('transform','translate('+g.dx+' '+g.dy+')');
+ if(direct)outline.setAttribute('transform','matrix('+affineValues(session.delta).join(' ')+')');
+ else if(moving)outline.setAttribute('transform','translate('+g.dx+' '+g.dy+')');
  else outline.removeAttribute('transform');
  $('selectionOverlay').classList.toggle('preset-outline',areaSelected===true);
  let preview='';
@@ -3421,6 +3740,7 @@ document.addEventListener('pointerdown',e=>{if(!$('menu').contains(e.target))$('
 let layerMenuTrigger=null;
 const macLayerShortcuts=/Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform||navigator.platform||'');
 if(macLayerShortcuts){
+ $('selectionFreeTransform').querySelector('.menu-shortcut').textContent='⌘T';
  $('layerViaCopy').querySelector('.menu-shortcut').textContent='⌘J';
  $('layerViaCut').querySelector('.menu-shortcut').textContent='⇧⌘J';
 }
@@ -3453,6 +3773,9 @@ function openSelectionContextMenu(x,y){
  if(!areaSelected||quickMaskActive)return;
  $('layerContextItems').hidden=true;$('selectionContextItems').hidden=false;
  setLayerCommandState($('layerViaCopy'),'copy');setLayerCommandState($('layerViaCut'),'cut');
+ for(const [button,reason] of [[$('selectionFreeTransform'),layerTransformUnavailable()],[$('transformSelection'),selectionBoundaryTransformUnavailable()]]){
+  button.disabled=!!reason;button.title=reason||'';
+ }
  hideObjectPreview();
  showLayerContextMenu(artworkCanvas,x,y,$('layerViaCopy'));
 }
@@ -3468,6 +3791,8 @@ function dispatchLayerCommand(command){
 $('duplicateLayer').onclick=()=>dispatchLayerCommand('duplicate');
 $('layerViaCopy').onclick=()=>dispatchLayerCommand('copy');
 $('layerViaCut').onclick=()=>dispatchLayerCommand('cut');
+$('selectionFreeTransform').onclick=()=>{closeLayerContextMenu(false);startTransformUI()};
+$('transformSelection').onclick=()=>{closeLayerContextMenu(false);startTransformUI('selection')};
 artworkCanvas.addEventListener('contextmenu',event=>{
  event.preventDefault();
  closeLayerContextMenu(false);
@@ -3829,6 +4154,11 @@ const copiedPixelAssets=new Map();
 let nextPixelAsset=0;
 
 function drawLayerContent(id,context){
+ drawStoredLayerContent(id,context);
+ const session=layerTransformSession;
+ if(session?.mode==='pixels'&&session.id===id)paintPixelRegion(context,session);
+}
+function drawStoredLayerContent(id,context){
  const record=layerArtRecords.get(id);
  if(!record){draw(id,context);return}
  if(record.asset){
@@ -4265,6 +4595,7 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,u
 function rawLayerForFx(id){return makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset})(id)}
 // The working canvas and the target use the same painter and separate layer states.
 function paint(){
+ if(activeOutlineTransform())queueSelectionPreview();
  const workingMasks=maskStroke ? new Map(masks).set(maskStroke.id,maskStroke.preview) : masks;
  paintComposition(ctx,workingComposition(workingMasks));
 }
@@ -4346,7 +4677,7 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
   composite(ctx,group.canvas,p.opacity,p.mode);i=end;
  }
  if(areaSelected===true&&!(ctx.canvas===artworkCanvas&&
-    ((selectionGesture?.kind==='boundary'&&selectionGesture.dragged)||(typeof quickMaskActive!=='undefined'&&quickMaskActive)))){
+    (activeOutlineTransform()||(selectionGesture?.kind==='boundary'&&selectionGesture.dragged)||(typeof quickMaskActive!=='undefined'&&quickMaskActive)))){
   ctx.save();diagonal(ctx);ctx.lineWidth=3;ctx.strokeStyle='#161616';ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='white';ctx.stroke();ctx.restore()}
  else if(areaSelected&&ctx.canvas!==artworkCanvas)drawSelectionContour(ctx,areaSelected);
 }
@@ -4715,6 +5046,13 @@ document.addEventListener('keydown',e=>{
 const transformFields={cx:$('transformX'),cy:$('transformY'),scaleX:$('transformW'),scaleY:$('transformH'),angle:$('transformAngle')};
 const transformCorners=['nw','ne','se','sw'];
 const transformOverlay=$('transformOverlay');
+const referenceButtons=Array.from($('transformReference').querySelectorAll('[data-ref]'));
+function chooseTransformReference(button){
+ if(!layerTransformSession||!button)return;
+ layerTransformSession.reference=button.dataset.ref;
+ syncTransformBounds();
+}
+$('transformReference').addEventListener('click',event=>chooseTransformReference(event.target.closest('[data-ref]')));
 const transformHelp='Drag a corner to resize, drag the round handle to rotate, or drag inside to move.';
 let transformDrag=null,transformInert=[];
 
@@ -4756,29 +5094,47 @@ function syncTransformBounds(skipInput){
  }
  for(const [attr,value] of Object.entries({x1:edge[0],y1:edge[1],x2:x,y2:y}))$('transformStem').setAttribute(attr,value);
  handle('rotate',x,y);
+ const reference=transformReferencePoint(t),chosen=t.reference||'c';
+ $('transformPivotMark').setAttribute('transform','translate('+reference[0]+' '+reference[1]+') scale('+sx+' '+sy+')');
+ for(const dot of referenceButtons){
+  const checked=dot.dataset.ref===chosen;
+  dot.setAttribute('aria-checked',String(checked));dot.tabIndex=checked?0:-1;
+ }
  for(const [key,input] of Object.entries(transformFields)){
-  if(input!==skipInput)input.value=String(Math.round(t[key]*(key.startsWith('scale')?100:1)*100)/100);
+  const value=key==='cx'?reference[0]:key==='cy'?reference[1]:key.startsWith('scale')?t[key]*100:t[key];
+  if(input!==skipInput)input.value=String(Math.round(value*100)/100);
  }
 }
-function startTransformUI(){
+let returnTransformTool=null;
+function startTransformUI(mode='content'){
  if(layerTransformSession||document.querySelector('dialog[open]'))return;
- const reason=layerTransformUnavailable();
+ const boundary=mode==='selection';
+ const reason=boundary?selectionBoundaryTransformUnavailable():layerTransformUnavailable();
  if(reason){$('feedback').textContent=reason;return}
  closeSelectionFlyouts();closeLayerContextMenu(false);closeAdjustmentMenu();
- selectArtTool('move');
- const session=beginLayerTransform();
+ const session=boundary?beginSelectionBoundaryTransform():beginLayerTransform();
  if(!session)return;
+ returnTransformTool=boundary||session.mode==='pixels'?maskBrushTools.tool:null;
+ selectArtTool('move');
+ const title=boundary?'Transform Selection':'Free Transform';
+ $('transformOptions').querySelector('strong').textContent=title;
+ $('transformOptions').setAttribute('aria-label',title+' controls');
+ transformOverlay.setAttribute('aria-label',title+' bounds. Arrow keys nudge, Enter applies, Escape cancels.');
  transformInert=[...document.querySelectorAll('#artTools,.studio>.panel,#selectionStatus')].filter(el=>!el.inert);
  for(const el of transformInert)el.inert=true;
  $('transformLink').setAttribute('aria-pressed','true');
  transformAvailability();syncTransformBounds();transformOverlay.focus({preventScroll:true});
- $('feedback').textContent=transformHelp;
+ const target=boundary?'Transforming the selection boundary. ':session.mode==='pixels'?'Transforming selected pixels on '+labels.get(session.id)+'. ':
+  areaSelected?'Transforming '+(selected.size===1?'the entire '+labels.get(propertyLayer())+' layer':'the selected layers')+'. ':'';
+ $('feedback').textContent=target+transformHelp;
 }
 function leaveTransformUI(){
  const pointer=transformDrag?.id;transformDrag=null;
  if(pointer!=null&&transformOverlay.hasPointerCapture(pointer))transformOverlay.releasePointerCapture(pointer);
  for(const el of transformInert)el.inert=false;
- transformInert=[];transformAvailability();
+ transformInert=[];
+ if(returnTransformTool){const tool=returnTransformTool;returnTransformTool=null;selectArtTool(tool)}
+ transformAvailability();
 }
 function acceptTransformUI(apply){
  if(!layerTransformSession)return;
@@ -4798,6 +5154,10 @@ for(const [key,input] of Object.entries(transformFields)){
  input.addEventListener('input',()=>{
   if(!layerTransformSession||!input.validity.valid||!Number.isFinite(input.valueAsNumber))return;
   const scale=key==='scaleX'||key==='scaleY',value=input.valueAsNumber/(scale?100:1),next={[key]:value};
+  if(key==='cx'||key==='cy'){
+   const t=layerTransformSession,reference=transformReferencePoint(t);
+   next[key]=t[key]+value-reference[key==='cx'?0:1];
+  }
   if(scale&&$('transformLink').getAttribute('aria-pressed')==='true'){
    const other=key==='scaleX'?'scaleY':'scaleX',ratio=layerTransformSession[other]/layerTransformSession[key];
    next[other]=Math.min(16,Math.max(.01,value*ratio));next[key]=next[other]/ratio;
@@ -4811,7 +5171,7 @@ $('transformLink').onclick=()=>{const b=$('transformLink');b.setAttribute('aria-
 $('transformApply').onclick=()=>acceptTransformUI(true);
 $('transformCancel').onclick=()=>acceptTransformUI(false);
 // Some touch browsers give a toolbar button hover focus on its first tap.
-for(const button of [$('freeTransform'),$('transformLink'),$('transformCancel'),$('transformApply')]){
+for(const button of [...referenceButtons,$('freeTransform'),$('transformLink'),$('transformCancel'),$('transformApply')]){
  let contact=null;
  button.addEventListener('touchstart',event=>{
   const t=event.touches[0];contact=event.touches.length===1?{x:t.clientX,y:t.clientY,clicked:false}:null;
@@ -4838,7 +5198,7 @@ transformOverlay.addEventListener('pointerdown',event=>{
  if(!handle)return;
  const [x,y]=transformPoint(event),i=transformCorners.indexOf(handle);
  const start={cx:t.cx,cy:t.cy,angle:t.angle,scaleX:t.scaleX,scaleY:t.scaleY};
- transformDrag={handle,start,x,y,id:event.pointerId,corner:i,opposite:i<0?null:layerTransformCorners()[(i+2)%4]};
+ transformDrag={handle,start,x,y,id:event.pointerId,corner:i,reference:t.reference||'c'};
  event.preventDefault();transformOverlay.focus({preventScroll:true});transformOverlay.setPointerCapture(event.pointerId);
 });
 function dragTransform(event){
@@ -4847,24 +5207,35 @@ function dragTransform(event){
  const [x,y]=transformPoint(event),s=d.start;
  if(d.handle==='move'){setTransformPreview({cx:s.cx+x-d.x,cy:s.cy+y-d.y});return}
  if(d.handle==='rotate'){
-  const delta=Math.atan2(y-s.cy,x-s.cx)-Math.atan2(d.y-s.cy,d.x-s.cx);
+  const [dx,dy]=transformReferenceOffset(t.width*s.scaleX,t.height*s.scaleY,s.angle,d.reference);
+  const rx=s.cx+dx,ry=s.cy+dy;
+  if(Math.hypot(d.x-rx,d.y-ry)<.01||Math.hypot(x-rx,y-ry)<.01)return;
+  const delta=Math.atan2(y-ry,x-rx)-Math.atan2(d.y-ry,d.x-rx);
   const angle=s.angle+delta*180/Math.PI;
   setTransformPreview({angle:event.shiftKey?Math.round(angle/15)*15:angle});return
  }
- const radians=s.angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians);
- const signX=[-1,1,1,-1][d.corner],signY=[-1,-1,1,1][d.corner];
- const [ax,ay]=event.altKey?[s.cx,s.cy]:d.opposite,dx=x-ax,dy=y-ay,mult=event.altKey?2:1;
- const w=signX*(cos*dx+sin*dy)*mult,h=signY*(-sin*dx+cos*dy)*mult;
- const w0=t.width*s.scaleX,h0=t.height*s.scaleY;
+ const ref=event.altKey?'c':d.reference,[fx,fy]=transformReferenceFractions[ref];
+ const corner=transformReferenceFractions[transformCorners[d.corner]];
+ const oldW=t.width*s.scaleX,oldH=t.height*s.scaleY;
+ // Solve in the unrotated box frame using the vector from the fixed point
+ // to the dragged handle. A handle on a pinned edge cannot stretch that axis.
+ const vx=(corner[0]-fx)*oldW,vy=(corner[1]-fy)*oldH;
+ if(!vx&&!vy)return;
+ const angle=s.angle*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),dx=x-d.x,dy=y-d.y;
+ const targetX=vx+dx*cos+dy*sin,targetY=vy-dx*sin+dy*cos;
  const linked=($('transformLink').getAttribute('aria-pressed')==='true')!==event.shiftKey;
- let scaleX,scaleY;
+ let scaleX=s.scaleX,scaleY=s.scaleY;
  if(linked){
-  const ratio=(w*w0+h*h0)/(w0*w0+h0*h0);
-  const k=Math.min(16/Math.max(s.scaleX,s.scaleY),Math.max(.01/Math.min(s.scaleX,s.scaleY),ratio));
-  scaleX=s.scaleX*k;scaleY=s.scaleY*k;
- }else{scaleX=Math.min(16,Math.max(.01,w/t.width));scaleY=Math.min(16,Math.max(.01,h/t.height))}
- const halfX=signX*t.width*scaleX/2,halfY=signY*t.height*scaleY/2;
- setTransformPreview({scaleX,scaleY,cx:event.altKey?s.cx:ax+cos*halfX-sin*halfY,cy:event.altKey?s.cy:ay+sin*halfX+cos*halfY});
+  const factor=(vx*targetX+vy*targetY)/(vx*vx+vy*vy);
+  const k=Math.min(16/Math.max(scaleX,scaleY),Math.max(.01/Math.min(scaleX,scaleY),factor));
+  scaleX*=k;scaleY*=k;
+ }else{
+  if(vx)scaleX=Math.min(16,Math.max(.01,s.scaleX*targetX/vx));
+  if(vy)scaleY=Math.min(16,Math.max(.01,s.scaleY*targetY/vy));
+ }
+ const [oldX,oldY]=transformReferenceOffset(oldW,oldH,s.angle,ref);
+ const [newX,newY]=transformReferenceOffset(t.width*scaleX,t.height*scaleY,s.angle,ref);
+ setTransformPreview({scaleX,scaleY,cx:s.cx+oldX-newX,cy:s.cy+oldY-newY});
 }
 transformOverlay.addEventListener('pointermove',dragTransform);
 transformOverlay.addEventListener('pointerup',event=>{
@@ -4893,6 +5264,14 @@ document.addEventListener('keydown',event=>{
   if(!inTransform||event.target.closest?.('button'))return;
   event.preventDefault();event.stopImmediatePropagation();acceptTransformUI(true);return
  }
+ const refButton=event.target.closest?.('#transformReference [data-ref]');
+ if(refButton&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!cmd&&!event.altKey){
+  event.preventDefault();event.stopImmediatePropagation();
+  const i=referenceButtons.indexOf(refButton),col=i%3,row=Math.floor(i/3);
+  const next={ArrowLeft:row*3+Math.max(0,col-1),ArrowRight:row*3+Math.min(2,col+1),
+   ArrowUp:Math.max(0,row-1)*3+col,ArrowDown:Math.min(2,row+1)*3+col,Home:0,End:8}[event.key];
+  chooseTransformReference(referenceButtons[next]);referenceButtons[next].focus({preventScroll:true});return
+ }
  if(editing){event.stopImmediatePropagation();return}
  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
  if(dir&&inTransform&&!cmd&&!event.altKey){
@@ -4905,6 +5284,7 @@ document.addEventListener('keydown',event=>{
  }
 },true);
 document.addEventListener('layertransformend',leaveTransformUI);
+document.addEventListener('layertransformend',queueSelectionPreview);
 document.addEventListener('transformavailabilitychange',transformAvailability);
 document.addEventListener('maskbrushchange',transformAvailability);
 if(typeof ResizeObserver!=='undefined'){
