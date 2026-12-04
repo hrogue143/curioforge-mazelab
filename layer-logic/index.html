@@ -157,12 +157,60 @@ figure:not(:has(canvas.can-brush))>#maskBrushCursor{display:none}
 @media print{#recapSetName{color:black}}
 
 #roundSelect,#setChoice,#retrySkill{color-scheme:dark}
+
+.studio>figure{position:relative}
+#selectionOverlay{position:absolute;pointer-events:none;overflow:hidden;z-index:1;display:block}
+#selectionOverlay[hidden]{display:none}
+#selectionOverlay path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#selectionOverlay .outline-dark{stroke:#101010;stroke-width:2.3}
+#selectionOverlay .outline-light{stroke:white;stroke-width:1.7;stroke-dasharray:5 5;animation:selection-march .85s linear infinite}
+@keyframes selection-march{to{stroke-dashoffset:-10}}
+@media(prefers-reduced-motion:reduce){#selectionOverlay .outline-light{animation:none}}
+figure canvas.can-select{touch-action:none;cursor:crosshair}
+
+
+.art-tool-stack{min-height:218px}
+#artTools{position:relative;z-index:3}
+.selection-tool-family{position:relative}
+.selection-family-toggle::after{content:"";position:absolute;right:3px;bottom:3px;width:0;height:0;border-bottom:4px solid #d2d4d5;border-left:4px solid transparent}
+.selection-flyout{position:absolute;top:0;left:calc(100% + 4px);z-index:4;min-width:max-content;border:1px solid #73777c;padding:3px;border-radius:3px;background:#3c3d3f;box-shadow:0 4px 10px #0008}
+.selection-flyout:not([hidden]){display:grid;gap:1px}
+.selection-flyout button{display:flex;align-items:center;gap:8px;background:transparent;border:0;text-align:left;padding:6px 9px;font:500 14px/1.3 system-ui}
+.selection-flyout button[aria-checked=true]{background:#282b2f}.selection-flyout button:hover,.selection-flyout button:focus-visible{background:#40536b}
+.selection-flyout svg{width:21px;height:21px;flex:none}
+figure>canvas.can-select{touch-action:none;cursor:crosshair}
+.selection-options:not([hidden]){display:grid;grid-column:1/-1;gap:5px;margin-top:2px;padding-top:7px;border-top:1px solid #5d5d5d;min-width:0;color:#e5e6e8;text-align:left;font:400 13px/1.4 system-ui}
+.selection-option-row{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap}
+#selectionToolName{font-size:13px;color:#fff;font-weight:650}
+.selection-modes{display:inline-flex;max-width:100%;gap:1px;flex-wrap:wrap}
+.selection-modes button,#polygonControls button,.docinfo #deselectCanvas{display:inline-flex;align-items:center;gap:3px;padding:4px 6px;border:1px solid #555a60;border-radius:3px;background:#404348;color:#f2f3f6;font:500 12px/1.3 system-ui}
+.selection-modes button[aria-pressed=true]{background:#24384d;border-color:#8ab4db}
+.selection-modes svg{width:15px;height:15px;flex:none}
+#polygonControls:not([hidden]){display:flex;gap:5px}#polygonControls button:disabled{opacity:.55}
+.docinfo .selection-status:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin-left:10px}
+#selectionGuideSet{display:table;margin-top:5px;color:#acd8ff}
+@media(max-width:430px){.selection-modes button{padding:4px}.selection-modes svg{width:13px;height:13px}.selection-modes{gap:1px}}
+figure>canvas.can-select[data-selection-family=lasso]{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20stroke%3D%22black%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M1%204h6M4%201v6m4%209c-2.9-2.2-2.7-5.9%200-7.9%203.8-2.8%209.3-2.3%2011.4%201.2%202.1%203.7-.7%207.5-5.6%208-2.1.3-4.2-.1-5.8-1.3m2.5-.6c-2.2-1.3-3.7%201.1-2.4%202.3%201.1%201%203.4-1.1%202.4-2.3.5%202.2%201.6%204.5-.2%206%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M1%204h6M4%201v6m4%209c-2.9-2.2-2.7-5.9%200-7.9%203.8-2.8%209.3-2.3%2011.4%201.2%202.1%203.7-.7%207.5-5.6%208-2.1.3-4.2-.1-5.8-1.3m2.5-.6c-2.2-1.3-3.7%201.1-2.4%202.3%201.1%201%203.4-1.1%202.4-2.3.5%202.2%201.6%204.5-.2%206%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 4 4,crosshair}
 </style></head><body>
 <header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><div class="session-buttons"><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div></div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
  <div class="art-tool-stack">
   <button type="button" id="moveTool" class="art-tool" aria-label="Move tool" title="Move tool (V)" aria-keyshortcuts="V" aria-pressed="true">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2.5v14.8l4.1-4.2 3.1 5.9 2.5-1.4-3.2-5.7 5.7-.4z"/><path d="M17.3 3v8.1M13.3 7.1h8.1m-6-2.3L17.3 3l1.9 1.8m0 4.4-1.9 1.9-1.9-1.9M15 5.4l-1.7 1.7L15 8.8m4.7-3.4 1.7 1.7-1.7 1.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15"/></svg>
   </button>
+  <div class="selection-tool-family">
+   <button type="button" class="art-tool selection-family-toggle" id="marqueeTool" data-family="marquee" aria-label="Marquee tools" title="Marquee tools (M)" aria-keyshortcuts="M Shift+M" aria-haspopup="menu" aria-controls="marqueeFlyout" aria-expanded="false" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx=".5" stroke-dasharray="2.5 2"/></svg></button>
+   <div class="selection-flyout" id="marqueeFlyout" role="menu" aria-label="Marquee tools" hidden>
+    <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-select-tool="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx=".5" stroke-dasharray="2.5 2"/></svg><span>Rectangular Marquee</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-select-tool="ellipse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.7" ry="7.3" stroke-dasharray="2.5 2"/></svg><span>Elliptical Marquee</span></button>
+   </div>
+  </div>
+  <div class="selection-tool-family">
+   <button type="button" class="art-tool selection-family-toggle" id="lassoTool" data-family="lasso" aria-label="Lasso tools" title="Lasso tools (L)" aria-keyshortcuts="L Shift+L" aria-haspopup="menu" aria-controls="lassoFlyout" aria-expanded="false" aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.4 15.8C2 12.7 2.1 8.4 6 5.7c4.6-3.1 11.6-2.5 14.1 2.2 2.3 4.4-1.6 9.1-7.6 9.6-3.6.3-5.5-.7-6.4-1.8"/><path d="M7.1 14.6c2.4-.8 3.3.5 2.5 2-1.2 2.2-4.2 2.7-4.7 1.3-.5-1.2 1-2.7 2.2-3.3zm1.4 3.3c1.2 1.9.3 3.5-1.8 4"/></svg></button>
+   <div class="selection-flyout" id="lassoFlyout" role="menu" aria-label="Lasso tools" hidden>
+    <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-select-tool="lasso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.4 15.8C2 12.7 2.1 8.4 6 5.7c4.6-3.1 11.6-2.5 14.1 2.2 2.3 4.4-1.6 9.1-7.6 9.6-3.6.3-5.5-.7-6.4-1.8"/><path d="M7.1 14.6c2.4-.8 3.3.5 2.5 2-1.2 2.2-4.2 2.7-4.7 1.3-.5-1.2 1-2.7 2.2-3.3zm1.4 3.3c1.2 1.9.3 3.5-1.8 4"/></svg><span>Lasso</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-select-tool="polygon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3.8 7.3 12.4-3.6 4.7 10.5-10.7 3.4-6.4-10.3zm6 10.4c-2.5-.7-4 .6-3.3 2.2.8 1.8 4.3.5 4.5-1.4.1 1.9.1 3-1.6 4"/></svg><span>Polygonal Lasso</span></button>
+   </div>
+  </div>
   <button type="button" id="brushTool" class="art-tool" aria-label="Brush tool" title="Brush tool (B)" aria-keyshortcuts="B" aria-pressed="false" aria-controls="brushOptions" tabindex="-1">
    <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M20.7 2.3c1.2-.9 2.1.1 1.2 1.4L12 16l-3.7-3.4z"/><path d="M8.6 14.4c-2.3-.5-3.9.6-4.3 3-.3 1.8-1.3 2.9-3.2 3.4 3.3 1.4 7.5.6 9.2-1.7.9-1.4.6-3.7-1.7-4.7z"/></g></svg>
   </button>
@@ -177,10 +225,19 @@ figure:not(:has(canvas.can-brush))>#maskBrushCursor{display:none}
    </button>
   </div>
  </div>
-</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button><div id="brushOptions" role="group" aria-label="Brush options" hidden>
+</div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button><div id="selectionOptions" class="selection-options" role="group" aria-label="Selection tool options" hidden>
+ <div class="selection-option-row"><strong id="selectionToolName"></strong>
+  <div class="selection-modes" role="group" aria-label="Selection mode"><button type="button" data-select-mode="replace" title="New selection" aria-label="New selection" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg><span>New</span></button>
+<button type="button" data-select-mode="add" title="Add to selection (Shift)" aria-label="Add to selection (Shift)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h10v6h7v11H10v-6H3z"/></svg><span>Add</span></button>
+<button type="button" data-select-mode="subtract" title="Subtract from selection (Alt or Option)" aria-label="Subtract from selection (Alt or Option)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h12v7H9v5H3z"/><path opacity=".6" stroke-dasharray="2 2" d="M9 10h11v10H9z"/></svg><span>Subtract</span></button>
+<button type="button" data-select-mode="intersect" title="Intersect with selection (Shift + Alt or Option)" aria-label="Intersect with selection (Shift + Alt or Option)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path opacity=".7" stroke-dasharray="2 2" d="M3 3h12v12H3zm6 6h12v12H9z"/><path fill="currentColor" d="M9 9h6v6H9z"/></svg><span>Intersect</span></button></div>
+ </div>
+ <span id="selectionToolHint"></span>
+ <div id="polygonControls" hidden><button type="button" id="finishPolygon" disabled>Finish polygon</button><button type="button" id="cancelPolygon" disabled>Cancel</button></div>
+</div><div id="brushOptions" role="group" aria-label="Brush options" hidden>
  <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
  <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
-</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><div class="docinfo">640 × 440 px</div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><div class="docinfo">640 × 440 px<span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -298,6 +355,13 @@ figure:not(:has(canvas.can-brush))>#maskBrushCursor{display:none}
     <dt>Rename</dt><dd>Double-click a name, right-click and choose Rename, or focus the row and press F2. Click away or press Enter to finish. Esc cancels the rename.</dd>
     <dt>New layer</dt><dd>Click the plus icon to add a blank pixel layer above the selected artwork, or inside a selected folder.</dd>
    </dl>
+   <h3>Canvas selections</h3>
+   <dl>
+    <dt>Marquee tools · M</dt><dd>Open the dashed-shape tool on the left. Choose Rectangular Marquee or Elliptical Marquee, then drag between opposite corners of the area you want to select. After you start dragging, hold Shift for a square or circle, or Alt (Option on Mac) to draw from the center. Shift + M cycles between the two tools.</dd>
+    <dt>Lasso tools · L</dt><dd>Open the loop-shaped tool. Drag with Lasso to trace a freehand selection. With Polygonal Lasso, click or tap a point at each corner, then click the first point, double-click the last point, press Enter, or choose Finish polygon. Backspace removes the last corner. Esc cancels an unfinished selection. Shift + L cycles between lasso tools.</dd>
+    <dt>Combine selections</dt><dd>Choose New, Add, Subtract, or Intersect above the canvas before you draw. For a temporary mode, hold Shift before you start drawing to add, Alt (Option on Mac) to subtract, or both to keep only the overlap.</dd>
+    <dt>Use a selection</dt><dd>Select a layer and click Add layer mask to reveal just the selected area. If the layer already has a mask, select its mask thumbnail and use the Brush to paint inside the selection. Choose Deselect beneath the artwork or press Ctrl + D (⌘ + D on Mac) to clear the outline. <a id="selectionGuideSet" href="#set=1&amp;name=Selection+Studio&amp;rounds=select-canyon-print,mask-trail-patch,cut-out-the-pennant,combine-the-decals">Try the four selection challenges</a></dd>
+   </dl>
    <h3>Masks and deletion</h3>
    <dl>
     <dt>Clip a layer</dt><dd>Hold Alt (Option on Mac) over the boundary between two artwork rows. Click when the clipping cursor appears. Repeat to release. The right-click menu also offers this action.</dd>
@@ -329,7 +393,7 @@ let editingInk = 'foreground';
 
 function syncArtTools(){
  const brushing = maskBrushTools.tool === 'brush';
- $('moveTool').setAttribute('aria-pressed',String(!brushing));
+ $('moveTool').setAttribute('aria-pressed',String(maskBrushTools.tool==='move'));
  $('brushTool').setAttribute('aria-pressed',String(brushing));
  $('brushOptions').hidden = !brushing;
  for(const slot of ['foreground','background']){
@@ -392,7 +456,116 @@ inkPicker.querySelectorAll('[data-ink]').forEach(choice=>{
  };
 });
 
-const artworkToolButtons = Array.from($('artTools').querySelectorAll('button'));
+
+const rememberedSelectionTool={marquee:'rect',lasso:'lasso'};
+const selectionFamilies={rect:'marquee',ellipse:'marquee',lasso:'lasso',polygon:'lasso'};
+const selectionHints={
+ rect:'Drag from one corner of the rectangle to the opposite corner.',
+ ellipse:'Drag a box around the oval you want to select.',
+ lasso:'Trace the edge in one drag. Release to close the selection.',
+ polygon:'Click or tap each corner, then choose Finish polygon.'
+};
+let selectionMode='replace';
+function closeSelectionFlyouts(){
+ for(const toggle of document.querySelectorAll('.selection-family-toggle')){
+  toggle.setAttribute('aria-expanded','false');$(toggle.getAttribute('aria-controls')).hidden=true;
+ }
+}
+function updateSelectionToolUI(){
+ const tool=maskBrushTools.tool,family=selectionFamilies[tool];
+ if(family)rememberedSelectionTool[family]=tool;
+ document.querySelector('figure>canvas').dataset.selectionFamily=family||'';
+ $('selectionOptions').hidden=!family;
+ $('polygonControls').hidden=tool!=='polygon';
+ for(const toggle of document.querySelectorAll('.selection-family-toggle')){
+  const name=toggle.dataset.family,current=rememberedSelectionTool[name];
+  const menu=$(toggle.getAttribute('aria-controls'));
+  const item=menu.querySelector('[data-select-tool="'+current+'"]');
+  for(const choice of menu.children)choice.setAttribute('aria-checked',String(choice===item));
+  if(toggle.dataset.displayed!==current){
+   toggle.replaceChildren(item.querySelector('svg').cloneNode(true));toggle.dataset.displayed=current;
+   toggle.title=item.textContent+' ('+(name==='marquee'?'M':'L')+') · Open '+name+' tools';
+   toggle.setAttribute('aria-label',name[0].toUpperCase()+name.slice(1)+' tools, '+item.textContent);
+  }
+  toggle.setAttribute('aria-pressed',String(name===family));
+  if(family===name)$('selectionToolName').textContent=item.textContent;
+ }
+ $('selectionToolHint').textContent=selectionHints[tool]||'';
+}
+function openSelectionFamily(toggle,focusItem){
+ const name=toggle.dataset.family;
+ selectArtTool(rememberedSelectionTool[name]);
+ closeSelectionFlyouts();
+ const menu=$(toggle.getAttribute('aria-controls'));menu.hidden=false;toggle.setAttribute('aria-expanded','true');
+ if(focusItem)menu.querySelector('[aria-checked=true]').focus();
+}
+for(const toggle of document.querySelectorAll('.selection-family-toggle')){
+ toggle.onclick=event=>{
+  if(toggle.getAttribute('aria-expanded')==='true')closeSelectionFlyouts();
+  else openSelectionFamily(toggle,event.detail===0);
+ };
+ toggle.oncontextmenu=event=>{event.preventDefault();openSelectionFamily(toggle,false)};
+ toggle.onkeydown=event=>{
+  if(event.key==='ArrowRight'){event.preventDefault();openSelectionFamily(toggle,true)}
+ };
+ const menu=$(toggle.getAttribute('aria-controls'));
+ menu.onclick=event=>{
+  const item=event.target.closest('[data-select-tool]');if(!item)return;
+  selectArtTool(item.dataset.selectTool);closeSelectionFlyouts();toggle.focus({preventScroll:true});
+ };
+ menu.onkeydown=event=>{
+  const items=[...menu.children],current=items.indexOf(document.activeElement);
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   const step=event.key==='ArrowDown'?1:-1;
+   event.preventDefault();items[(current+step+items.length)%items.length].focus();
+  }else if(event.key==='Escape'||event.key==='ArrowLeft'){
+   event.preventDefault();event.stopPropagation();closeSelectionFlyouts();toggle.focus({preventScroll:true});
+  }
+ };
+}
+function setSelectionMode(mode){
+ selectionMode=mode;
+ for(const button of document.querySelectorAll('[data-select-mode]')){
+  button.setAttribute('aria-pressed',String(mode===button.dataset.selectMode));
+ }
+}
+for(const button of document.querySelectorAll('[data-select-mode]')){
+ button.onclick=()=>setSelectionMode(button.dataset.selectMode);
+}
+$('selectionGuideSet').onclick=()=>$('playGuide').close();
+$('finishPolygon').onclick=()=>finishSelectionPolygon();
+$('cancelPolygon').onclick=()=>cancelSelectionGesture();
+$('deselectCanvas').onclick=()=>clearCanvasSelection();
+document.addEventListener('artselectionchange',event=>{
+ const {active,vertices,drawing}=event.detail;
+ $('selectionStatus').hidden=!active;
+ $('finishPolygon').disabled=vertices<3;$('cancelPolygon').disabled=!drawing;
+});
+document.addEventListener('maskbrushchange',()=>{closeSelectionFlyouts();updateSelectionToolUI()});
+for(const type of ['pointerdown','focusin']){
+ document.addEventListener(type,event=>{
+  const group=event.target.closest?.('.selection-tool-family');
+  if(!group||group.querySelector('.selection-family-toggle').getAttribute('aria-expanded')==='false')closeSelectionFlyouts();
+ });
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){
+  const open=document.querySelector('.selection-family-toggle[aria-expanded=true]');
+  if(open){event.preventDefault();closeSelectionFlyouts();open.focus({preventScroll:true})}
+  return;
+ }
+ const key=event.key.toLowerCase();
+ if(!['m','l'].includes(key)||event.defaultPrevented||event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.isComposing||
+    document.querySelector('dialog[open]')||event.target.isContentEditable||event.target.closest?.('input,textarea,select,[role=textbox]'))return;
+ const family=key==='m'?'marquee':'lasso';
+ const variants=Object.keys(selectionFamilies).filter(t=>selectionFamilies[t]===family);
+ const last=rememberedSelectionTool[family];
+ const tool=event.shiftKey?variants[(variants.indexOf(last)+1)%variants.length]:last;
+ event.preventDefault();closeSelectionFlyouts();selectArtTool(tool);
+});
+updateSelectionToolUI();
+
+const artworkToolButtons = Array.from($('artTools').querySelectorAll('button:not([data-select-tool])'));
 $('artTools').addEventListener('focusin',event=>{
  if(!artworkToolButtons.includes(event.target))return;
  for(const button of artworkToolButtons)button.tabIndex = button===event.target?0:-1;
@@ -591,7 +764,7 @@ function repairIsComplete(r){
 function matchesRepairArtwork(r){
  const proof=layerSurface(artworkCanvas),proofContext=proof.getContext('2d');
  const target=targetComposition(r);
- target.areaSelected=areaSelected;
+ target.areaSelected=areaSelected===true;
  paintComposition(proofContext,target);
  const pixels=context=>new Uint32Array(context.getImageData(0,0,proof.width,proof.height).data.buffer);
  const expected=pixels(proofContext),actual=pixels(ctx);
@@ -690,6 +863,116 @@ function maskLessonFeedback(r){
  const ratios=good.map((n,i)=>total[i]?n/total[i]:1);
  if(ratios[0]<.91)return 'Some lettering still covers the player’s head. Paint black there on the Headline mask.';
  if(ratios[1]<.89||ratios[2]<.89||ratios[3]<.97)return 'Some lettering outside the head is hidden. Switch to white and brush it back, using Show Target to check the edges.';
+ return '';
+}
+
+
+// Selections, print contours and reference previews share document-space geometry.
+const selectionLessons=[
+ {selectionLesson:'contact',practiceKey:'select-canyon-print',title:'Select the canyon print',
+  brief:'Use the Rectangular Marquee to select the entire Canyon print on the left. Leave the caption and the adjacent print outside the active selection, then choose Check work.',
+  layers:['Landscape prints','Print stock'],parts:[{kind:'rect',op:'replace',points:[[50,110],[296,304]]}]},
+ {selectionLesson:'patch',practiceKey:'mask-trail-patch',title:'Mask the trail patch',
+  brief:'Use the Elliptical Marquee to select the round trail patch along its cream outline. With Patch artwork selected, click Add layer mask to trim away the surrounding ink.',
+  maskLayer:'Patch artwork',layers:['Patch artwork','Print stock'],parts:[{kind:'ellipse',op:'replace',points:[[205,110],[435,340]]}]},
+ {selectionLesson:'pennant',practiceKey:'cut-out-the-pennant',title:'Cut out the pennant',
+  brief:'Trace the five corners of the cream pennant outline, including its inward notch. Use the Polygonal Lasso to click the corners and close the outline, or trace it with the Lasso. Add a layer mask to Pennant artwork.',
+  maskLayer:'Pennant artwork',layers:['Pennant artwork','Print stock'],parts:[{kind:'polygon',op:'replace',points:[[112,105],[522,105],[447,215],[522,325],[112,325]]}]},
+ {selectionLesson:'decals',practiceKey:'combine-the-decals',title:'Combine the decals',
+  brief:'Select the rectangular trail pass with the Rectangular Marquee. Switch to Elliptical Marquee and use Add to include the round badge. Use Subtract on its small center circle to punch a hole. Apply the combined selection as a mask on Decal artwork.',
+  maskLayer:'Decal artwork',layers:['Decal artwork','Print stock'],parts:[{kind:'rect',op:'replace',points:[[65,158],[307,275]]},{kind:'ellipse',op:'add',points:[[355,136],[521,302]]},{kind:'ellipse',op:'subtract',points:[[412,193],[464,245]]}]}
+];
+for(const {parts,...lesson} of selectionLessons){
+ rounds.push({...lesson,skill:'Selection tools',selectionGoal:{parts}});
+}
+function drawSelectionProof(c,id,r){
+ if(!r.layers.includes(id))return;
+ c.save();
+ const dark='#213e3e',cream='#fff2d2',teal='#23726e',rust='#a74d39',gold='#efb35f';
+ const rect=(x,y,w,h,ink)=>{c.fillStyle=ink;c.fillRect(x,y,w,h)};
+ const line=(path,color,width=2)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(path)};
+ const lettering=(str,x,y,size,ink=dark,weight=700)=>{
+  c.fillStyle=ink;c.font=weight+' '+size+'px system-ui, sans-serif';c.fillText(str,x,y);
+ };
+ function partPath(part){
+  const path=new Path2D(),[[x,y],[ex,ey]]=part.points;
+  if(part.kind==='rect')path.rect(x,y,ex-x,ey-y);
+  else if(part.kind==='ellipse')path.ellipse((x+ex)/2,(y+ey)/2,(ex-x)/2,(ey-y)/2,0,0,Math.PI*2);
+  else {path.moveTo(x,y);for(const [px,py] of part.points.slice(1))path.lineTo(px,py);path.closePath()}
+  return path;
+ }
+ function mountain(x,y,w,h,tone){
+  polygon(c,[[x,y],[x+w*.34,y-h*.75],[x+w*.47,y-h*.52],[x+w*.67,y-h],[x+w,y]],tone);
+ }
+ if(id==='Print stock'){
+  rect(0,0,640,440,'#f1e8d7');
+  lettering('TRAIL PRESS',34,52,27,dark,850);
+  c.textAlign='right';lettering(({contact:'LANDSCAPE PROOFS',patch:'TRAIL PATCH',pennant:'PENNANT PROOF',decals:'DECAL SHEET'})[r.selectionLesson],606,49,15);c.textAlign='left';
+  rect(34,65,572,2,dark);rect(34,379,572,2,dark);
+  lettering('FIELD COLLECTION',34,408,15);
+  if(r.selectionLesson==='contact'){
+   lettering('Canyon',50,333,20);lettering('Ridgeline',344,333,20);
+  }
+  c.restore();return;
+ }
+ const paths=r.selectionGoal.parts.map(partPath);
+ if(r.selectionLesson==='contact'){
+  c.save();c.clip(paths[0]);rect(50,110,246,194,'#e5a66c');circle(c,228,152,24,'#ffe5ab');
+  polygon(c,[[50,182],[96,182],[104,155],[155,155],[163,194],[193,201],[205,171],[240,171],[254,224],[296,228],[296,304],[50,304]],'#b5674e');
+  polygon(c,[[50,184],[94,195],[117,244],[164,249],[178,269],[247,256],[278,213],[296,207],[296,304],[50,304]],'#834c46');
+  polygon(c,[[50,239],[98,252],[113,279],[154,286],[174,304],[50,304]],'#553d43');
+  c.strokeStyle='#eab47f';c.lineWidth=4;c.beginPath();c.moveTo(250,237);c.bezierCurveTo(250,269,177,261,192,282);c.bezierCurveTo(207,299,235,285,227,310);c.stroke();c.restore();
+  c.save();c.beginPath();c.rect(344,110,246,194);c.clip();rect(344,110,246,194,'#b1cbbf');circle(c,525,155,23,'#f0cf8a');
+  mountain(308,270,274,115,'#668c82');mountain(396,287,241,103,'#42665e');mountain(306,323,254,111,dark);
+  for(let i=0;i<14;i++){const x=353+i*19,y=281+(i%3)*5;polygon(c,[[x-11,310],[x+2,y-14],[x+15,310]],'#2e5149')}
+  c.restore();
+ }else if(r.selectionLesson==='patch'){
+  rect(153,88,334,274,teal);circle(c,320,225,115,dark);circle(c,320,225,100,teal);
+  c.save();c.clip(paths[0]);circle(c,361,172,28,gold);mountain(178,282,253,121,'#b5cdb1');mountain(223,302,277,111,'#4b8075');
+  mountain(164,337,300,104,dark);rect(177,267,280,31,dark);
+  c.textAlign='center';lettering('HIGH PASS',320,289,23,cream,850);c.textAlign='left';c.restore();
+  line(paths[0],cream,4);
+ }else if(r.selectionLesson==='pennant'){
+  rect(82,84,466,260,'#8a3a30');c.save();c.clip(paths[0]);rect(112,105,411,220,rust);
+  rect(112,105,20,220,dark);rect(137,105,4,220,gold);mountain(167,210,203,82,cream);mountain(204,210,122,51,gold);
+  lettering('RIDGELINE',163,259,40,cream,850);lettering('TRAIL CLUB',167,287,16,cream);c.restore();line(paths[0],cream,4);
+ }else{
+  rect(42,112,507,216,'#b48762');
+  rect(65,158,242,117,dark);rect(76,168,7,97,gold);lettering('TRAIL PASS',94,211,29,cream,850);
+  lettering('FIELD ACCESS',96,241,15,'#abc9ac');circle(c,438,219,83,teal);circle(c,438,219,61,dark);
+  for(let i=0;i<24;i++){const a=i*Math.PI/12;c.beginPath();c.moveTo(438+Math.cos(a)*66,219+Math.sin(a)*66);c.lineTo(438+Math.cos(a)*73,219+Math.sin(a)*73);c.strokeStyle=cream;c.lineWidth=2;c.stroke()}
+  circle(c,438,219,26,rust);for(const path of paths)line(path,cream,3);
+ }
+ c.restore();
+}
+function selectionLessonFeedback(r){
+ const id=r.maskLayer,mask=id&&masks.get(id);
+ if(r.layers.some(invisible)||stack.join('|')!==r.layers.join('|'))return 'Restore the two visible proof layers with the artwork above Print stock.';
+ if(r.layers.some(n=>{const p=getLayerProps(n),pos=layerOffsets.get(n);return pos?.x||pos?.y||p.fill!==100||p.opacity!==100||p.mode!=='source-over'||p.stroke||p.shadow})||clips.size)return 'Restore the original position and appearance of both proof layers.';
+ if(masks.size>(id&&mask?1:0))return 'Check which layer has the mask. The print stock should stay intact.';
+ const selection=id?(mask?.selection||mask?.base?.selection):areaSelected;
+ if(id&&!mask)return 'Make the selection, then click Add layer mask on '+id+'.';
+ if(!selection?.parts?.length)return id?'Create the mask from an active selection. A blank mask reveals the whole sheet.':'Drag the Rectangular Marquee around the Canyon print and keep the selection active.';
+ const parts=selection.parts;
+ if(r.selectionLesson==='decals'){
+  if(!parts.some(p=>p.kind==='rect')||!parts.some(p=>p.kind==='ellipse'&&p.op==='add')||!parts.some(p=>p.kind==='ellipse'&&p.op==='subtract'))return 'Make the rectangle first. Add the round badge and subtract its hole with the Elliptical Marquee.';
+ }else{
+  const allowed=r.selectionLesson==='pennant'?['polygon','lasso']:[r.selectionGoal.parts[0].kind];
+  if(!parts.some(p=>allowed.includes(p.kind)))return 'Use the selection tool named in the brief to follow the printed outline.';
+ }
+ const actual=(id?rasterMask(mask):rasterSelection(selection)).getContext('2d').getImageData(0,0,640,440).data;
+ const goal=rasterSelection(r.selectionGoal).getContext('2d').getImageData(0,0,640,440).data;
+ let inside=0,missing=0,outside=0,clear=0,leak=0;
+ for(let y=0;y<440;y++)for(let x=0;x<640;x++){
+  const i=4*(640*y+x)+3,a=actual[i]/255;
+  if(goal[i]>=128){inside++;missing+=1-a}else outside+=a;
+  const inCutout=(r.selectionLesson==='decals'&&(x-438)**2+(y-219)**2<20**2)||
+   (r.selectionLesson==='pennant'&&(x-491)**2+(y-215)**2<18**2);
+  if(inCutout){clear++;leak+=a}
+ }
+ if(clear&&leak/clear>.13)return r.selectionLesson==='decals'?'Open the small center hole in the badge. Subtract its circle before adding the mask.':'Trace the inward notch at the right of the pennant so the paper shows there.';
+ if(missing/inside>.085)return 'The selection cuts into the print. Compare the missing edges with Show Target.';
+ if(outside/inside>.085)return 'The selection includes too much surrounding paper or ink. Bring the edge closer to the printed outline.';
  return '';
 }
 
@@ -966,6 +1249,7 @@ function layerKind(id){
  const r=rounds[round];
  if(isBrightnessLayer(id))return 'Adjustment';
  if(id.startsWith('@pixel'))return 'Pixel';
+ if(r.selectionLesson&&id===r.layers[0])return 'Smart Object';
  if(r.audit)return auditKinds[id];
  if(['Title','Headline'].includes(id))return 'Type';
  if(id===r.shape||round===3)return 'Shape';
@@ -1157,20 +1441,302 @@ artworkCanvas.addEventListener('lostpointercapture',event=>{
  if(canvasMove?.pointer===event.pointerId){canvasMove=null;paint()}
 });
 
+
+// Selection geometry is stored in document coordinates. Boolean true is the original diagonal preset.
+artworkCanvas.tabIndex=-1;
+const selectionToolNames=new Set(['rect','ellipse','lasso','polygon']);
+const diagonalPart={kind:'polygon',op:'replace',points:[[0,0],[530,0],[0,360]]};
+const selectionRasters=new WeakMap(),selectionContours=new WeakMap();
+let emptySelectionRaster,diagonalSelectionRaster,selectionGesture=null,selectionPreviewFrame=0;
+
+function selectionPath(kind,points,closed=true){
+ if(!points.length)return '';
+ const [x,y]=points[0];
+ if(kind==='rect'||kind==='ellipse'){
+  if(points.length<2)return '';
+  const [x2,y2]=points[1],left=Math.min(x,x2),right=Math.max(x,x2),top=Math.min(y,y2),bottom=Math.max(y,y2);
+  if(left===right||top===bottom)return '';
+  if(kind==='rect')return 'M'+left+' '+top+'H'+right+'V'+bottom+'H'+left+'Z';
+  const rx=(right-left)/2,ry=(bottom-top)/2,cy=(top+bottom)/2;
+  return 'M'+left+' '+cy+'a'+rx+' '+ry+' 0 1 0 '+(2*rx)+' 0a'+rx+' '+ry+' 0 1 0 '+(-2*rx)+' 0Z';
+ }
+ return points.map(([px,py],i)=>(i?'L':'M')+px+' '+py).join('')+(closed?'Z':'');
+}
+function rasterSelection(selection){
+ if(!selection)return emptySelectionRaster||(emptySelectionRaster=layerSurface(artworkCanvas));
+ if(selection===true){
+  if(!diagonalSelectionRaster){
+   diagonalSelectionRaster=layerSurface(artworkCanvas);
+   const c=diagonalSelectionRaster.getContext('2d');c.fillStyle='white';diagonal(c);c.fill();
+  }
+  return diagonalSelectionRaster;
+ }
+ if(selectionRasters.has(selection))return selectionRasters.get(selection);
+ const surface=layerSurface(artworkCanvas),c=surface.getContext('2d');c.fillStyle='#fff';
+ for(const part of selection.parts){
+  const path=new Path2D(selectionPath(part.kind,part.points));
+  if(part.op==='replace')c.clearRect(0,0,surface.width,surface.height);
+  if(part.op==='intersect'){
+   const shape=layerSurface(artworkCanvas),brush=shape.getContext('2d');brush.fillStyle='#fff';brush.fill(path);
+   c.globalCompositeOperation='destination-in';c.drawImage(shape,0,0);
+  }else{
+   c.globalCompositeOperation=part.op==='subtract'?'destination-out':'source-over';c.fill(path);
+  }
+ }
+ selectionRasters.set(selection,surface);
+ return surface;
+}
+// Trace the union/difference edge, including holes. Straight runs are coalesced to keep paths small.
+function traceSelectionEdges(surface){
+ const w=surface.width,h=surface.height,stride=w+1;
+ const data=surface.getContext('2d').getImageData(0,0,w,h).data;
+ const edges=new Map();
+ function add(a,b){const adjacent=edges.get(a);if(adjacent)adjacent.push(b);else edges.set(a,[b])}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4+3;if(data[i]<128)continue;
+  const p=y*stride+x;
+  if(!y||data[i-w*4]<128)add(p,p+1);
+  if(x===w-1||data[i+4]<128)add(p+1,p+1+stride);
+  if(y===h-1||data[i+w*4]<128)add(p+1+stride,p+stride);
+  if(!x||data[i-4]<128)add(p+stride,p);
+ }
+ const paths=[];
+ while(edges.size){
+  const first=edges.keys().next().value;
+  let p=first,dir=0,chunk='M'+(p%stride)+' '+Math.floor(p/stride);
+  do{
+   const choices=edges.get(p);if(!choices)break;
+   const next=choices.pop();if(!choices.length)edges.delete(p);
+   const d=next-p;
+   if(dir&&dir!==d)chunk+='L'+(p%stride)+' '+Math.floor(p/stride);
+   dir=d;p=next;
+  }while(p!==first);
+  paths.push(chunk+'Z');
+ }
+ return paths.join('');
+}
+function selectionContour(selection){
+ if(!selection)return '';
+ if(selection===true)return selectionPath(diagonalPart.kind,diagonalPart.points);
+ if(selectionContours.has(selection))return selectionContours.get(selection);
+ const first=selection.parts[0];
+ const path=selection.parts.length===1&&(first.op==='replace'||first.op==='add')?selectionPath(first.kind,first.points):traceSelectionEdges(rasterSelection(selection));
+ selectionContours.set(selection,path);return path;
+}
+function drawSelectionContour(context,selection){
+ const path=new Path2D(selectionContour(selection));
+ context.save();context.lineJoin='round';context.lineWidth=2.3;context.strokeStyle='#101010';context.stroke(path);
+ context.lineWidth=1.7;context.strokeStyle='white';context.setLineDash([5,5]);context.stroke(path);context.restore();
+}
+function changedSelectionShape(selection){
+ const surface=rasterSelection(selection),prior=rasterSelection(areaSelected);
+ const a=surface.getContext('2d').getImageData(0,0,surface.width,surface.height).data;
+ const b=prior.getContext('2d').getImageData(0,0,prior.width,prior.height).data;
+ let filled=false,changed=false;
+ for(let i=3;i<a.length;i+=4){
+  if(a[i]>=128)filled=true;
+  if(a[i]!==b[i])changed=true;
+  if(filled&&changed)break;
+ }
+ return {filled,changed};
+}
+function layoutSelectionOverlay(){
+ const overlay=$('selectionOverlay');if(overlay.hasAttribute('hidden'))return;
+ const box=artworkCanvas.getBoundingClientRect(),host=artworkCanvas.parentElement.getBoundingClientRect();
+ overlay.style.left=(box.left-host.left)+'px';overlay.style.top=(box.top-host.top)+'px';
+ overlay.style.width=box.width+'px';overlay.style.height=box.height+'px';
+}
+function updateSelectionOverlay(){
+ selectionPreviewFrame=0;
+ const g=selectionGesture,prior=areaSelected&&areaSelected!==true&&g?.op!=='replace'?selectionContour(areaSelected):'';
+ let preview='';
+ if(g){
+  const points=g.kind==='polygon'&&g.hover?[...g.points,g.hover]:g.points;
+  preview=selectionPath(g.kind,points,g.kind==='lasso');
+ }
+ const vertex=g?.kind==='polygon'?g.points[0]:null;
+ for(const id of ['selectionLine','selectionAnts'])$(id).setAttribute('d',prior);
+ for(const id of ['gestureLine','gestureAnts'])$(id).setAttribute('d',preview);
+ const start=$('firstVertex');start.setAttribute('visibility',vertex?'visible':'hidden');
+ if(vertex){start.setAttribute('cx',vertex[0]);start.setAttribute('cy',vertex[1])}
+ $('selectionOverlay').toggleAttribute('hidden',!prior&&!preview&&!vertex);
+ layoutSelectionOverlay();
+}
+function queueSelectionPreview(){
+ if(!selectionPreviewFrame)selectionPreviewFrame=requestAnimationFrame(updateSelectionOverlay);
+}
+function syncCanvasSelection(){
+ artworkCanvas.classList.toggle('can-select',selectionToolNames.has(maskBrushTools.tool));
+ queueSelectionPreview();
+ document.dispatchEvent(new CustomEvent('artselectionchange',{detail:{
+  active:!!areaSelected,vertices:selectionGesture?.kind==='polygon'?selectionGesture.points.length:0,drawing:!!selectionGesture
+ }}));
+}
+function cancelSelectionGesture(notify=true){
+ const gesture=selectionGesture;selectionGesture=null;
+ if(gesture?.pointer!=null&&artworkCanvas.hasPointerCapture(gesture.pointer))artworkCanvas.releasePointerCapture(gesture.pointer);
+ if(notify)syncCanvasSelection();
+}
+function clearCanvasSelection(){
+ cancelSelectionGesture(false);
+ if(!areaSelected){syncCanvasSelection();return}
+ areaSelected=false;edited();
+}
+function commitSelectionGesture(){
+ const gesture=selectionGesture;if(!gesture)return;
+ const {op,kind,points}=gesture;
+ const valid=(kind==='rect'||kind==='ellipse')?points.length>1&&points[0][0]!==points[1][0]&&points[0][1]!==points[1][1]:points.length>=3;
+ cancelSelectionGesture(false);
+ if(!valid){if(op==='replace'&&kind!=='polygon')clearCanvasSelection();else syncCanvasSelection();return}
+ const prior=areaSelected===true?[diagonalPart]:(areaSelected?.parts||[]);
+ const part={op,kind,points};
+ const next={parts:op==='replace'?[part]:[...prior,part]};
+ const result=changedSelectionShape(next);
+ if(!result.changed){syncCanvasSelection();return}
+ areaSelected=result.filled?next:false;
+ edited();
+}
+function finishSelectionPolygon(){
+ if(selectionGesture?.kind==='polygon'&&selectionGesture.points.length>=3)commitSelectionGesture();
+}
+function positionInDocument(event){
+ const box=artworkCanvas.getBoundingClientRect();
+ return [Math.max(0,Math.min(artworkCanvas.width,Math.round((event.clientX-box.left)*artworkCanvas.width/box.width))),
+         Math.max(0,Math.min(artworkCanvas.height,Math.round((event.clientY-box.top)*artworkCanvas.height/box.height)))];
+}
+function gestureMode(event){
+ if(event.shiftKey&&event.altKey)return 'intersect';
+ if(event.shiftKey)return 'add';
+ if(event.altKey)return 'subtract';
+ return typeof selectionMode!=='undefined'?selectionMode:'replace';
+}
+function marqueeBounds(g,p,event){
+ const [x,y]=g.origin;
+ const center=event.altKey&&!g.preAlt,constrain=event.shiftKey&&!g.preShift;
+ const dx=p[0]-x,dy=p[1]-y,sx=dx<0?-1:1,sy=dy<0?-1:1;
+ const limitX=center?Math.min(x,artworkCanvas.width-x):sx>0?artworkCanvas.width-x:x;
+ const limitY=center?Math.min(y,artworkCanvas.height-y):sy>0?artworkCanvas.height-y:y;
+ const side=Math.min(Math.max(Math.abs(dx),Math.abs(dy)),limitX,limitY);
+ const w=sx*(constrain?side:Math.min(Math.abs(dx),limitX)),h=sy*(constrain?side:Math.min(Math.abs(dy),limitY));
+ return [center?[x-w,y-h]:[x,y],[x+w,y+h]];
+}
+function appendSelectionPoints(event){
+ const g=selectionGesture;
+ const batch=g.kind==='lasso'?(event.getCoalescedEvents?.()||[]):[];
+ for(const sample of [...batch,event]){
+  const p=positionInDocument(sample);
+  if(g.kind!=='lasso'){g.points=marqueeBounds(g,p,sample);continue}
+  const last=g.points.at(-1);if(last[0]!==p[0]||last[1]!==p[1])g.points.push(p);
+ }
+}
+artworkCanvas.addEventListener('pointerdown',event=>{
+ const kind=maskBrushTools.tool;
+ if(!selectionToolNames.has(kind)||!event.isPrimary||event.button!==0)return;
+ event.preventDefault();artworkCanvas.focus({preventScroll:true});
+ const p=positionInDocument(event),op=gestureMode(event);
+ if(kind==='polygon'){
+  if(!selectionGesture){selectionGesture={kind,op,points:[p]};syncCanvasSelection();return}
+  if(selectionGesture.kind!=='polygon')return;
+  const {points}=selectionGesture,first=points[0],last=points.at(-1);
+  const scale=artworkCanvas.getBoundingClientRect().width/artworkCanvas.width;
+  if(points.length>=3&&Math.hypot(p[0]-first[0],p[1]-first[1])*scale<8){finishSelectionPolygon();return}
+  if(last[0]!==p[0]||last[1]!==p[1])points.push(p);
+  selectionGesture.hover=null;syncCanvasSelection();return;
+ }
+ if(selectionGesture)return;
+ selectionGesture={kind,op,points:[p],origin:p,preShift:event.shiftKey,preAlt:event.altKey,pointer:event.pointerId};
+ artworkCanvas.setPointerCapture(event.pointerId);syncCanvasSelection();
+});
+artworkCanvas.addEventListener('pointermove',event=>{
+ const g=selectionGesture;if(!g)return;
+ if(g.kind==='polygon'){
+  if(event.pointerType==='touch')return;
+  g.hover=positionInDocument(event);
+ }else{
+  if(g.pointer!==event.pointerId)return;
+  appendSelectionPoints(event);
+ }
+ queueSelectionPreview();
+});
+artworkCanvas.addEventListener('pointerup',event=>{
+ if(selectionGesture?.pointer!==event.pointerId)return;
+ appendSelectionPoints(event);commitSelectionGesture();
+});
+artworkCanvas.addEventListener('dblclick',event=>{
+ if(maskBrushTools.tool==='polygon'&&selectionGesture?.kind==='polygon'){event.preventDefault();finishSelectionPolygon()}
+});
+artworkCanvas.addEventListener('pointerleave',()=>{
+ if(selectionGesture?.kind==='polygon'){selectionGesture.hover=null;queueSelectionPreview()}
+});
+for(const name of ['pointercancel','lostpointercapture'])artworkCanvas.addEventListener(name,event=>{
+ if(selectionGesture?.pointer===event.pointerId)cancelSelectionGesture();
+});
+document.addEventListener('maskbrushchange',()=>{
+ if(selectionGesture&&maskBrushTools.tool!==selectionGesture.kind)cancelSelectionGesture(false);
+ syncCanvasSelection();
+});
+window.addEventListener('blur',()=>{if(selectionGesture)cancelSelectionGesture()});
+window.addEventListener('resize',queueSelectionPreview);
+if(typeof ResizeObserver!=='undefined'){
+ const selectionLayout=new ResizeObserver(queueSelectionPreview);
+ selectionLayout.observe(artworkCanvas);selectionLayout.observe(artworkCanvas.parentElement);
+}
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.target.isContentEditable||event.target.closest?.('input,textarea,select,dialog[open]')||document.querySelector('dialog[open]'))return;
+ if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='d'){
+  event.preventDefault();clearCanvasSelection();return;
+ }
+ if(event.ctrlKey||event.metaKey||event.altKey)return;
+ if((event.key==='Backspace'||event.key==='Delete')&&selectionGesture?.kind==='polygon'){
+  event.preventDefault();selectionGesture.points.pop();selectionGesture.hover=null;
+  if(selectionGesture.points.length)syncCanvasSelection();else cancelSelectionGesture();
+  return;
+ }
+ if(event.key==='Escape'&&selectionGesture){event.preventDefault();cancelSelectionGesture()}
+ if(event.key==='Enter'&&selectionGesture?.kind==='polygon'){event.preventDefault();finishSelectionPolygon()}
+});
+
 // A document stores painted masks as their original reveal area plus local brush paths.
 // Black removes coverage, while white puts coverage back even on a diagonal mask.
 const maskTemplates=new Map();
 const compiledMasks=new WeakMap();
 let maskStroke=null,maskPaintFrame=0;
 
+// Selection geometry stays in document space. The mask is attached to the layer
+// at its position when created, and later moves with that layer.
+function maskFromSelection(selection,offset=null){
+ if(!selection)return 'white';
+ const x=offset?.x||0,y=offset?.y||0;
+ if(selection===true&&!x&&!y)return 'diagonal';
+ return {selection,x,y};
+}
+
+let brushSelectionStamp=null;
 function strokePath(c,stroke){
+ if(!stroke.selection){
+  drawMaskStrokeInk(c,stroke,stroke.color==='black'?'destination-out':'source-over');
+  return;
+ }
+ // Build the brush footprint first, so subtraction and holes in a selection
+ // constrain both hide and reveal strokes in exactly the same way.
+ if(!brushSelectionStamp)brushSelectionStamp=layerSurface(artworkCanvas);
+ const ink=brushSelectionStamp.getContext('2d');
+ ink.clearRect(0,0,brushSelectionStamp.width,brushSelectionStamp.height);
+ drawMaskStrokeInk(ink,stroke,'source-over');
+ ink.save();ink.globalCompositeOperation='destination-in';
+ const [x,y]=stroke.selectionOffset;
+ ink.drawImage(rasterSelection(stroke.selection),x,y);ink.restore();
+ c.save();c.globalCompositeOperation=stroke.color==='black'?'destination-out':'source-over';
+ c.drawImage(brushSelectionStamp,0,0);c.restore();
+}
+function drawMaskStrokeInk(c,stroke,operation){
  const points=stroke.points;
  if(!points.length)return;
  c.save();
- if(stroke.selectionOffset){
+ if(stroke.selectionOffset&&!stroke.selection){
   const [x,y]=stroke.selectionOffset;c.translate(x,y);diagonal(c);c.clip();c.translate(-x,-y);
  }
- c.globalCompositeOperation=stroke.color==='black'?'destination-out':'source-over';
+ c.globalCompositeOperation=operation;
  c.fillStyle=c.strokeStyle='#fff';c.lineWidth=stroke.size;c.lineCap='round';c.lineJoin='round';
  c.beginPath();
  if(points.length===1){
@@ -1204,8 +1770,12 @@ function rasterMask(mask){
  }
  if(!compiledMasks.has(mask)){
   const surface=layerSurface(artworkCanvas),c=surface.getContext('2d');
-  c.drawImage(rasterMask(mask.base),0,0);
-  for(const path of mask.strokes)strokePath(c,path);
+  if(mask.selection){
+   c.drawImage(rasterSelection(mask.selection),-mask.x,-mask.y);
+  }else{
+   c.drawImage(rasterMask(mask.base),0,0);
+   for(const path of mask.strokes)strokePath(c,path);
+  }
   compiledMasks.set(mask,surface);
  }
  return compiledMasks.get(mask);
@@ -1222,7 +1792,7 @@ function paintMaskThumbnail(tile,mask){
  const c=tile.firstElementChild.getContext('2d');
  c.fillStyle='#000';c.fillRect(0,0,c.canvas.width,c.canvas.height);
  c.drawImage(rasterMask(mask),0,0,c.canvas.width,c.canvas.height);
- tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':'Painted layer mask';
+ tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':mask?.selection?'Mask from selection':'Painted layer mask';
  tile.setAttribute('aria-label',tile.title);
 }
 function canPaintMask(){
@@ -1270,7 +1840,11 @@ artworkCanvas.addEventListener('pointerdown',event=>{
  event.preventDefault();
  const id=activeMask,original=masks.get(id);
  const path={color:maskBrushTools.foreground,size:maskBrushTools.size,points:[]};
- if(areaSelected){const pos=layerOffsets.get(id);path.selectionOffset=[-(pos?.x||0),-(pos?.y||0)]}
+ if(areaSelected){
+  const pos=layerOffsets.get(id);
+  path.selectionOffset=[-(pos?.x||0),-(pos?.y||0)];
+  if(areaSelected!==true)path.selection=areaSelected;
+ }
  const preview={base:original.base||original,strokes:[...(original.strokes||[]),path]};
  maskStroke={id,original,path,preview,pointer:event.pointerId,surface:layerSurface(artworkCanvas),dirty:true};
  appendMaskPoints(event);
@@ -1513,6 +2087,7 @@ $('fxForm').onsubmit=e=>{
  $('styleDialog').close();
 };
 function refreshSelection(){
+ syncCanvasSelection();
  $('addAdjustment').disabled=[...selected].some(id=>isFullyLocked(tree.has(id)?id:parent(id)));
  $('layerFx').disabled=!fxEditable(propertyLayer());
  refreshLinkTools();
@@ -1564,6 +2139,7 @@ function rememberEdit(){
 }
 
 function travelHistory(redo){
+ if(selectionGesture){cancelSelectionGesture();return}
  cancelMaskStroke();
  const from = redo ? redoSteps : undoSteps;
  if(!from.length){
@@ -1707,7 +2283,7 @@ function updateAdjustmentPreview(){
    const kids=children(key).slice();if(key===host)kids.splice(at,0,id);
    return kids.flatMap(flatten);
   }
-  order=flatten(roots);previewMasks.set(id,areaSelected?'diagonal':'white');
+  order=flatten(roots);previewMasks.set(id,maskFromSelection(areaSelected,layerOffsets.get(id)));
  }
  const previewClips=new Map(clips);
  if(creating){
@@ -1728,7 +2304,7 @@ $('adjustForm').onsubmit=e=>{
  const {id,creating,host,at}=adjustmentDraft,props=adjustedProps();
  if(creating){
   children(host).splice(at,0,id);closed.delete(host);
-  labels.set(id,'Brightness/Contrast '+id.slice(7));masks.set(id,areaSelected?'diagonal':'white');areaSelected=false;
+  labels.set(id,'Brightness/Contrast '+id.slice(7));masks.set(id,maskFromSelection(areaSelected,layerOffsets.get(id)));areaSelected=false;
   if(filterActive()&&!filterKinds.has('Adjustment')){filterEnabled=false;filterKinds.clear()}
  }
  const old=getLayerProps(id);
@@ -1762,7 +2338,7 @@ $('trash').onclick=()=>{
  if(next)select(next);edited();if(next)focusRow(next);
 };
 function maskTarget(){if(selected.size!==1)return;const [id]=selected;if(!isFullyLocked(id)&&!tree.has(id)&&!masks.has(id))return id}
-$('addMask').onclick=()=>{const id=maskTarget();if(!id)return;masks.set(id,areaSelected?'diagonal':'white');areaSelected=false;activeMask=id;edited();focusRow(id);$('feedback').textContent='Layer mask added to '+labels.get(id)+'.'};
+$('addMask').onclick=()=>{const id=maskTarget();if(!id)return;masks.set(id,maskFromSelection(areaSelected,layerOffsets.get(id)));areaSelected=false;activeMask=id;edited();focusRow(id);$('feedback').textContent='Layer mask added to '+labels.get(id)+'.'};
 $('removeMask').onclick=()=>{if(isFullyLocked(menuId))return;masks.delete(menuId);activeMask=null;$('menu').hidden=true;edited();focusRow(menuId)};
 $('restoreSelection').onclick=()=>{areaSelected=true;render()};
 function diagonal(c){c.beginPath();c.moveTo(0,0);c.lineTo(530,0);c.lineTo(0,360);c.closePath()}
@@ -1791,6 +2367,7 @@ function drawCommission(name,c,r){
  }
 }
 function draw(name,ctx){
+ if(rounds[round].selectionLesson){drawSelectionProof(ctx,name,rounds[round]);return}
  if(isBrightnessLayer(name))return;
  if(name.startsWith('@pixel'))return;
  if(rounds[round].audit){
@@ -2028,7 +2605,8 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
   }
   composite(ctx,group.canvas,p.opacity,p.mode);i=end;
  }
- if(areaSelected){ctx.save();diagonal(ctx);ctx.lineWidth=3;ctx.strokeStyle='#161616';ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='white';ctx.stroke();ctx.restore()}
+ if(areaSelected===true){ctx.save();diagonal(ctx);ctx.lineWidth=3;ctx.strokeStyle='#161616';ctx.stroke();ctx.setLineDash([6,6]);ctx.strokeStyle='white';ctx.stroke();ctx.restore()}
+ else if(areaSelected&&ctx.canvas!==artworkCanvas)drawSelectionContour(ctx,areaSelected);
 }
 function targetComposition(r){
  let order = r.order || r.layers;
@@ -2036,7 +2614,9 @@ function targetComposition(r){
  const targetClips = new Map();
  const props = {...r.targetProps};
  const offsets = new Map();
- if(r.maskLesson){
+ if(r.selectionLesson){
+  if(r.maskLayer)targetMasks.set(r.maskLayer,maskFromSelection(r.selectionGoal));
+ }else if(r.maskLesson){
   targetMasks.set('Headline',targetHeadlineMask());
  }else if(r.adjustmentGoal){
   const g=r.adjustmentGoal, id='@adjust1';
@@ -2067,7 +2647,7 @@ function targetComposition(r){
   }
  }
  return {
-  stack:order,clips:targetClips,masks:targetMasks,areaSelected:false,
+  stack:order,clips:targetClips,masks:targetMasks,areaSelected:r.selectionLesson&&!r.maskLayer?r.selectionGoal:false,
   invisible:()=>false,
   getLayerProps:id=>({...defaultProps,...props[id]}),
   applyLayerOffset:(c,id)=>{if(offsets.has(id))c.translate(offsets.get(id),0)}
@@ -2078,10 +2658,13 @@ $('showTarget').onclick=()=>{
  const work=$('compareWork').getContext('2d');
  work.clearRect(0,0,640,440);
  work.drawImage(artworkCanvas,0,0);
+ if(areaSelected&&areaSelected!==true)drawSelectionContour(work,areaSelected);
  paintComposition($('compareTarget').getContext('2d'),targetComposition(r));
  $('compareTitle').textContent=r.title;
  const panelOnly=['Type','Shape','Smart Object','group','mask','positionProof','unlinkType','newLayer','rename'];
- $('compareHint').textContent=panelOnly.includes(r.audit)
+ $('compareHint').textContent=r.selectionLesson
+   ? (r.maskLayer?'Compare the printed edges and the paper showing around them.':'The dashed outline shows the edges of the print to select.')
+   :panelOnly.includes(r.audit)
    ? 'This challenge changes the Layers panel. The two images can look identical when you finish.'
    :r.audit==='linkType'?'The target shows one possible position after moving the linked lettering to the right.'
    :'Compare the artwork, then return to the Layers panel to make your edits.';
@@ -2155,12 +2738,16 @@ function render(){paint();$('check').textContent=checkCaption();$('rows').replac
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
+function start(keepHistory=false){cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0}propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(stack[0]);if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night"))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=round===2||!!r.needsMask;openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
+ else if(r.selectionLesson){
+  message=selectionLessonFeedback(r);
+  if(!message){passed=true;message=r.maskLayer?'Proof approved. Your selection is saved in the layer mask.':'Canyon print selected.';render()}
+ }
  else if(r.maskLesson){
   message=maskLessonFeedback(r);
   if(!message){passed=true;message=r.maskLesson==='restore'?'Lettering restored. Your Type layer is still editable!':'Cutout approved. Your Type layer is still editable!';render()}
