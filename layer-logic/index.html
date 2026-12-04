@@ -106,6 +106,13 @@ figure canvas.can-brush{touch-action:none}
 .recap-content{padding:14px 16px}.recap-content p{margin:0 0 10px}.recap-content table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 .recap-content caption{text-align:left;font-size:16px;font-weight:650;color:#cde5ff;padding:8px 0}
 .recap-content th,.recap-content td{padding:7px 3px;text-align:right;border-bottom:1px solid #565d66;line-height:1.25}.recap-content tbody th{font-weight:500}.recap-content th:first-child{text-align:left}
+#recapPathResults{margin:10px 0 16px}
+.recap-stages{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:12px;margin:0}
+.recap-stages>div{padding:9px 10px;border:1px solid #69727d;border-radius:4px;break-inside:avoid}
+.recap-stages dt{font-size:.87rem;font-weight:650;color:#cde5ff}.recap-stages dd{margin:3px 0 0;overflow-wrap:anywhere}
+#recapFinalStatus,#recapReviewSkills{display:block}.recap-content #recapReview{margin:10px 0 0}
+@media(max-width:440px){.recap-stages{grid-template-columns:1fr;gap:6px}}
+@media print{.recap-stages dt{color:inherit}}
 .recap-note,#recapDetails{font-size:13px;color:#d4dae1}.recap-content .recap-note{margin:8px 0 16px}
 #retryGroup{padding:12px;border:1px solid #536983;border-radius:6px;margin:14px 0}#retryGroup h3{margin:0 0 6px;font-size:16px}#retryGroup p{font-size:14px}
 #retryGroup label{margin-right:6px}#retryGroup select{max-width:100%;margin:0 0 5px}.recap-actions{display:flex;flex-wrap:wrap;gap:8px}.print-title{display:none}
@@ -436,13 +443,49 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #transformProperties[data-context="document"] #propertiesNote{display:none}
 .canvas-properties{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px;row-gap:5px;margin:0}
 .canvas-properties dt{color:#c9c9c9}.canvas-properties dd{margin:0;color:#f4f4f4;font-variant-numeric:tabular-nums}
+
+.session-navigation .session-buttons{justify-content:flex-start;gap:7px;flex-wrap:wrap;align-items:center}
+.session-navigation #openLearningPaths{color:#e9f4ff;border-color:#71859d}
+#learningPathDialog{box-sizing:border-box;width:min(660px,94vw);max-height:88vh;max-height:88dvh;padding:0;overflow:auto;color:#ecf0f4;background:#2c2f33;border:1px solid #676d77;border-radius:9px;box-shadow:0 15px 55px #111a}
+#learningPathDialog::backdrop{background:#090c10bd}
+.path-dialog-heading{position:sticky;top:0;z-index:1;background:#26292d;padding:12px 16px;border-bottom:1px solid #494e55;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.path-dialog-heading h2{margin:0;font-size:21px;line-height:1.2}.path-dialog-heading button{font-size:14px;padding:4px 11px}
+.path-dialog-body{padding:14px 16px 16px}.path-dialog-body>p{margin:0 0 14px;font-size:15px;color:#d9e0e7}
+.path-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#learningPathDialog .path-card,#learningPathDialog .path-mixed-card{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px;border:1px solid #565c64;border-radius:5px;background:#363b40;color:#eef3f7}
+#learningPathDialog .path-card:hover,#learningPathDialog .path-mixed-card:hover{background:#414a54;border-color:#87a6c5}
+#learningPathDialog .path-card:focus-visible,#learningPathDialog .path-mixed-card:focus-visible{outline:2px solid #a7d0ff;outline-offset:0}
+.path-card svg,.path-mixed-card svg{width:22px;height:22px;flex:none;fill:none;stroke:#b0cdec;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.path-card-copy,.path-mixed-card>span{min-width:0;display:grid;gap:5px}.path-card strong,.path-mixed-card strong{font-size:16px;line-height:1.3}.path-card-copy>span,.path-mixed-card>span>span{font-size:14px;line-height:1.35;color:#d8dfe6}.path-card-copy small{font-size:12px;font-weight:550;color:#b4d2ee}
+#learningPathDialog .path-mixed-card{width:100%;margin-top:9px;align-items:center;background:#30353a}
+#pathProgress{margin:1px 0 12px;color:#e0e8f1;background:#30353a;border:1px solid #4b535d;border-left:3px solid #91bce2;border-radius:4px}
+#pathProgress[hidden]{display:none}
+#pathProgress summary{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer;list-style:none}
+#pathProgress summary::-webkit-details-marker{display:none}
+#pathProgress summary::before{content:'';width:6px;height:6px;border-right:2px solid #acc7e0;border-bottom:2px solid #acc7e0;transform:rotate(-45deg)}
+#pathProgress[open] summary::before{transform:rotate(45deg)}
+#pathName{font-weight:650}.path-meter{display:flex;gap:8px;align-items:center;margin-left:auto;white-space:nowrap;font-size:13px}
+.path-meter progress{width:clamp(38px,9vw,105px);height:7px;accent-color:#99bddf}
+#pathSteps{margin:0;padding:2px 12px 10px 33px;max-height:38vh;overflow:auto;list-style:decimal;font-size:14px}
+#pathSteps li{padding:0 0 0 1px;border-top:1px solid #474b51}
+#pathSteps li button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:6px 4px;border:0;background:transparent;color:#e3e9ef;text-align:left;font-size:14px;border-radius:2px}
+#pathSteps li button[aria-current=step]{color:#bddbfa;font-weight:700}
+#pathSteps li button span:last-child{flex:none;font-size:12px;color:#b8c4d1;font-weight:500}
+#pathSteps li button:hover{background:#414a54}
+@media(max-width:520px){.path-cards{grid-template-columns:1fr;gap:6px}.path-dialog-body{padding:10px}.path-dialog-heading{padding:10px}.path-dialog-heading h2{font-size:19px}#learningPathDialog .path-card,#learningPathDialog .path-mixed-card{padding:9px}.session-navigation .session-buttons .picker{order:-1}.path-meter progress{display:none}}
+
 </style></head><body>
 <main><div class="session-navigation">
  <h1>Layer Logic</h1>
  <button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button>
- <div class="session-buttons"><label class="picker">Challenge <select id="roundSelect"></select></label><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button></div>
+ <div class="session-buttons"><button type="button" id="openLearningPaths" aria-haspopup="dialog" aria-controls="learningPathDialog">Learning paths</button><label class="picker">Challenge <select id="roundSelect"></select></label><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button></div>
  <button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button>
-</div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
+</div>
+<details id="pathProgress" hidden>
+ <summary><span id="pathName"></span><span class="path-meter"><progress id="pathCompletion" aria-label="Path completion"></progress><span id="pathCompletionText"></span></span></summary>
+ <ol id="pathSteps" aria-label="Challenges in learning order"></ol>
+</details>
+<div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
  <div class="art-tool-stack">
   <button type="button" id="moveTool" class="art-tool" aria-label="Move tool" title="Move tool (V)" aria-keyshortcuts="V" aria-pressed="true">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l4.1 4.7h-2.9v4.6h4.6V7.9l4.7 4.1-4.7 4.1v-2.9h-4.6v4.6h2.9L12 22.5l-4.1-4.7h2.9v-4.6H6.2v2.9L1.5 12l4.7-4.1v2.9h4.6V6.2H7.9z"/></svg>
@@ -619,11 +662,20 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
   <button type="button" data-ink="white" aria-pressed="false"><span aria-hidden="true" class="ink-chip" style="background:white"></span>White</button>
  </div>
 </dialog>
+<dialog id="learningPathDialog" aria-labelledby="pathDialogTitle" aria-describedby="pathIntro">
+ <div class="path-dialog-heading"><h2 id="pathDialogTitle">Choose a learning path</h2><button type="button" id="closeLearningPaths">Close</button></div>
+ <div class="path-dialog-body">
+   <p id="pathIntro">New to layers? Start with Layer Basics. Each path opens with guided challenges and ends with an independent final.</p>
+   <p id="pathChoiceNotice" role="status" hidden>This path is unavailable. Choose another path or open Mixed Review.</p>
+   <div id="pathCards" class="path-cards"></div>
+   <button type="button" class="path-mixed-card" data-open-path="mixed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 11 12h3m-3-3 3 3-3 3M3 18h3c2.4 0 3.7-2.6 5.1-5.2M13 8.2c1.2-1.4 2.5-2.2 4-2.2h3m-3-3 3 3-3 3"/></svg><span><strong>Mixed Review</strong><span>Shuffle challenges from across the workspace.</span></span></button>
+ </div>
+</dialog>
 <dialog id="practiceBuilder" aria-labelledby="builderTitle">
  <div class="set-header"><h2 id="builderTitle">Teacher practice sets</h2><button type="button" id="closeSets">Close</button></div>
  <div class="set-content">
   <div class="set-field"><label for="setName">Set name</label><input id="setName" maxlength="70" placeholder="e.g. Mask essentials"></div>
-  <label for="setChoice">Choose a challenge or practice set</label><div class="add-to-set"><select id="setChoice"></select><button type="button" id="addSetItem">Add</button></div>
+  <label for="setChoice">Choose a challenge, learning path, or practice set</label><div class="add-to-set"><select id="setChoice"></select><button type="button" id="addSetItem">Add</button></div>
   <p id="emptySet">Add challenges in the order students should play them.</p>
   <ol id="setItems" class="set-items" aria-label="Challenges in assignment order"></ol>
   <div class="set-actions"><button type="button" class="primary" id="copySet">Copy student link</button><button type="button" id="playSet">Open set</button></div>
@@ -636,8 +688,15 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
  <div class="recap-content">
   <div class="print-title">CurioForge Layer Logic</div>
   <p id="recapSetName" hidden></p><p id="recapSummary"></p><p id="recapDetails"></p>
+  <section id="recapPathResults" aria-label="Learning path results" hidden>
+   <dl class="recap-stages">
+    <div><dt>Guided practice</dt><dd id="recapGuided"></dd></div>
+    <div><dt>Independent final</dt><dd><strong id="recapFinalTitle"></strong><span id="recapFinalStatus"></span></dd></div>
+   </dl>
+   <p id="recapReview" hidden><strong>Skills to review</strong><span id="recapReviewSkills"></span></p>
+  </section>
   <section id="recapBreakdown" aria-label="Results by skill">
-   <table><caption>Challenges by main skill</caption><thead><tr><th scope="col">Skill</th><th scope="col">First try</th><th scope="col">After practice</th><th scope="col">In progress</th><th scope="col">Checks</th></tr></thead><tbody id="recapSkills"></tbody></table>
+   <table><caption id="recapSkillCaption">Challenges by main skill</caption><thead><tr><th scope="col">Skill</th><th scope="col">First try</th><th scope="col">After practice</th><th scope="col">In progress</th><th scope="col">Checks</th></tr></thead><tbody id="recapSkills"></tbody></table>
    <p class="recap-note">First try and after practice count completed challenges. Each challenge appears under its main skill.</p>
   </section>
   <section id="retryGroup" aria-labelledby="retryTitle"><h3 id="retryTitle">Focused practice</h3>
@@ -762,7 +821,8 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> on Mac.</dd>
     <dt>Compare your artwork</dt><dd>Click Show Target above the canvas for a side-by-side view of your work and the finished artwork. Choose Back to editing to continue.</dd>
     <dt>Fix the File</dt><dd>Compare the damaged file with Show Target and decide what to repair. After your first unsuccessful check, choose Diagnostic hint if you want a clue.</dd>
-    <dt>Teacher practice sets</dt><dd>Choose individual challenges or add a ready-made set, then arrange them with the arrow buttons. You can also give the assignment a name. Copy student link shares that order and opens a recap for the assignment. Open set lets you try it in this browser.</dd>
+    <dt>Learning paths</dt><dd>Choose a path for guided challenges followed by an independent final, or choose Mixed Review for a shuffled session. Expand the path name to see your progress and open any challenge. Your checked work stays with this browser tab as you switch paths.</dd>
+    <dt>Teacher practice sets</dt><dd>Add a full learning path to assign its guided challenges and independent final. To make your own set, change its name, order, or challenges. Copy student link shares the assignment. Open set lets you try it in this browser.</dd>
     <dt>Session recap</dt><dd>See results by skill, print an exit ticket, or retry challenges that needed another check. Starting focused practice opens fresh copies of those challenges. Use New session for a fresh set of results.</dd>
     <dt>Choose a challenge</dt><dd>Use the Challenge menu to jump into a project. Reset round restores its starting artwork.</dd>
    </dl>
@@ -1810,6 +1870,142 @@ function gateOutline(mark){
  const [x,y]=gatePlate[mark];
  return {parts:[{op:'replace',kind:'rect',source:'ticket-proof-outline',points:[[x,y],[x+gatePlate.w,y+gatePlate.h]]}]};
 }
+
+rounds.push(
+ {firstFinal:'basic',transformLesson:'curriculum-basics',practiceKey:'final-layer-basics',
+  title:'Print the observatory poster',skill:'Layer basics',workshopDocument:'Observatory Open House',
+  layers:['Print guides','Moon','Dome','Type 1','Night paper'],startLayer:'Moon',
+  kinds:{'Moon':'Shape','Dome':'Shape','Type 1':'Type'},
+  brief:'Finish the astronomy club’s open-house poster. The dome stands in front of the moon. Those two illustrations belong together in a group named Skyline. The editable title layer is named Headline, and the orange print guides are hidden.',
+  targetHint:'The dome covers the lower part of the moon. The cream “Under one sky” title stays visible and the orange print guides do not appear in the finished poster. The Skyline group contains just the two illustrations.',
+  approved:'The poster is ready for print. The dome and moon are organized together, the headline is editable, and the print guides are hidden.'},
+ {firstFinal:'mask',transformLesson:'curriculum-mask',practiceKey:'final-masks-clipping',
+  title:'Finish the yearbook portrait',skill:'Masks & clipping',workshopDocument:'Meet the Maker',
+  layers:['Copper hatch','Studio seal','Profile headline','Studio portrait','Oval backing','Yearbook paper'],startLayer:'Studio portrait',
+  kinds:{'Studio seal':'Shape','Profile headline':'Type','Studio portrait':'Smart Object','Oval backing':'Shape'},
+  brief:'Finish Jordan Avery’s student profile for the East Ascension yearbook. The portrait has an oval layer mask matching the Oval backing, with 100% Density and a 4 px Feather. Keep the full original portrait editable and the “Jordan Avery” lettering sharp. Copper hatch is clipped to the Studio seal.',
+  targetHint:'Jordan’s portrait has a soft oval edge on the right. The “Jordan Avery” lettering on the left is crisp. Copper lines appear only inside the small green seal. The Oval backing is the exact size of the portrait crop.',
+  approved:'The yearbook profile is ready. The 4 px feather is on the portrait mask, the name is sharp, and the copper finish stays inside the seal.'}
+);
+const portraitFinalOval={cx:450,cy:218,rx:83,ry:99};
+function firstFinalOval(c){
+ const {cx,cy,rx,ry}=portraitFinalOval;
+ c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,2*Math.PI);c.fill();
+}
+function drawFirstFinal(c,id,r,style){
+ c.save();
+ if(r.firstFinal==='basic'){
+  if(id==='Night paper'){
+   const night=c.createLinearGradient(0,0,0,440);
+   night.addColorStop(0,'#101e32');night.addColorStop(1,'#2c4453');c.fillStyle=night;c.fillRect(0,0,640,440);
+   c.fillStyle='#b8ccd0';for(let i=0;i<69;i++){const x=26+(i*137%588),y=69+(i*61%233);c.globalAlpha=.26+(i%5)*.12;c.fillRect(x,y,i%4===0?2:1,i%4===0?2:1)}
+   c.globalAlpha=1;c.fillStyle='#e6b47f';c.fillRect(35,45,570,1);c.fillRect(35,372,570,1);
+   c.font='700 12px monospace';c.fillText('EAHS   /   ASTRONOMY CLUB',35,32);c.textAlign='right';c.fillText('FIELD NOTES   03',605,32);
+   c.textAlign='left';c.fillStyle='#b7d9dd';c.font='700 13px monospace';c.fillText('OBSERVATORY OPEN HOUSE',38,86);
+   c.fillStyle='#f8e6be';c.font='700 20px Georgia';c.fillText('Friday at dusk',37,408);
+   c.textAlign='right';c.fillStyle='#c0d4d3';c.font='700 12px monospace';c.fillText('NORTH LAWN   /   ALL WELCOME',604,406);
+  }else if(id==='Type 1'){
+   characterBrush(c,'700 54px Georgia','#fff0cc',style);c.fillText('Under one sky',34,157);
+  }else if(id==='Moon'){
+   const base=style?.shapeFill||'#eeb772';circle(c,446,222,81,base);
+   c.save();c.beginPath();c.arc(446,222,81,0,7);c.clip();c.strokeStyle='#fff2bd5f';c.lineWidth=1;
+   for(let i=0;i<28;i++){const y=149+i*6;c.beginPath();c.moveTo(358,y);c.lineTo(531,y+12);c.stroke()}
+   for(const [x,y,r] of [[414,188,13],[479,190,8],[461,239,16],[434,253,7],[490,257,8]])circle(c,x,y,r,'#805d482b');c.restore();
+  }else if(id==='Dome'){
+   c.fillStyle='#132a37';c.fill(new Path2D('M35 359 35 343 109 325 145 333 217 298 275 325 330 297 388 316 451 291 528 317 604 297 604 359Z'));
+   const x=420,b=303;c.fillStyle=style?.shapeFill||'#31566a';c.beginPath();c.arc(x,b,96,Math.PI,2*Math.PI);c.closePath();c.fill();
+   c.save();c.beginPath();c.arc(x,b,95,Math.PI,2*Math.PI);c.closePath();c.clip();c.strokeStyle='#8aafad';c.lineWidth=2;
+   for(const offset of [-1,1]){c.beginPath();c.moveTo(x+offset*6,b-96);c.bezierCurveTo(x+offset*36,b-83,x+offset*58,b-44,x+offset*57,b);c.stroke()}
+   c.lineWidth=6;c.strokeStyle='#1e394a';c.beginPath();c.moveTo(x+9,b-100);c.lineTo(x-10,b+4);c.stroke();c.restore();
+   c.fillStyle='#c2c8ac';c.fillRect(317,302,207,7);c.fillStyle='#203c4a';c.fillRect(329,309,182,46);
+   c.fillStyle='#edbd79';for(let k=0;k<6;k++)c.fillRect(345+k*25,324,10,12);
+   c.fillStyle='#152d39';c.fillRect(312,350,218,9);
+  }else if(id==='Print guides'){
+   c.strokeStyle='#f99064';c.lineWidth=2;c.setLineDash([7,5]);c.strokeRect(22,57,596,297);c.setLineDash([]);
+   for(const [x,y] of [[22,56],[618,56],[22,355],[618,355]]){c.beginPath();c.moveTo(x-8,y);c.lineTo(x+8,y);c.moveTo(x,y-8);c.lineTo(x,y+8);c.stroke()}
+   c.fillStyle='#f99064';c.fillRect(372,73,220,23);c.fillStyle='#202b33';c.font='700 12px monospace';c.fillText('PROOF  /  SAFE AREA',386,89);
+  }
+ }else{
+  if(id==='Yearbook paper'){
+   c.fillStyle='#faf2e3';c.fillRect(0,0,640,440);c.fillStyle='#273c3d';c.fillRect(0,0,640,51);
+   c.fillStyle='#f8eed9';c.font='700 13px monospace';c.fillText('EAST ASCENSION YEARBOOK',31,31);c.textAlign='right';c.fillText('STUDENT PROFILE   /   27',609,31);c.textAlign='left';
+   c.fillStyle='#987046';c.fillRect(32,80,31,2);c.fillStyle='#3e685f';c.font='700 15px monospace';c.fillText('MEET THE MAKER',75,86);
+   c.fillStyle='#39574f';c.font='700 13px monospace';c.fillText('PRINTMAKING   /   CLASS OF 2027',35,257);
+   c.fillStyle='#333f3b';c.font='italic 16px Georgia';c.fillText('A studio visit with the artist.',35,280);
+   c.fillStyle='#c19e76';c.fillRect(32,372,576,1);c.fillStyle='#4b6159';c.font='700 12px monospace';c.fillText('ARTS & CULTURE',32,400);c.textAlign='right';c.fillText('THE SPARTAN   /   046',607,400);
+  }else if(id==='Studio portrait'){
+   c.translate(portraitFinalOval.cx-158,portraitFinalOval.cy-243);drawYearbookArt(c,yearbookPortrait);
+  }else if(id==='Oval backing'){c.fillStyle=style?.shapeFill||'#d0a06c';firstFinalOval(c)}
+  else if(id==='Profile headline'){
+   characterBrush(c,'700 58px Georgia','#273c3d',style);c.fillText('Jordan',31,158);c.fillText('Avery',31,223);
+  }else if(id==='Studio seal'){
+   const points=[];for(let i=0;i<48;i++){const a=i*Math.PI/24,r=i%2?24:28;points.push([65+Math.cos(a)*r,326+Math.sin(a)*r])}
+   polygon(c,points,style?.shapeFill||'#397267');c.strokeStyle='#c6d4b7';c.lineWidth=1.4;c.beginPath();c.arc(65,326,18,0,7);c.stroke();
+  }else if(id==='Copper hatch'){
+   c.beginPath();c.rect(22,288,90,69);c.clip();c.strokeStyle='#bb763f';c.lineWidth=3;
+   for(let x=-56;x<120;x+=7){c.beginPath();c.moveTo(x,359);c.lineTo(x+62,287);c.stroke()}
+  }
+ }
+ c.restore();
+}
+let portraitFinalProof=null;
+function finalPortraitProof(){
+ if(!portraitFinalProof){
+  const alpha=workshopCanvas(c=>{c.fillStyle='#fff';firstFinalOval(c)});softenMaskPixels(alpha,4);
+  portraitFinalProof=maskFromSelection({parts:[selectionBitmapPart(alpha)]});
+ }
+ return portraitFinalProof;
+}
+function firstFinalTarget(r){
+ const basics=r.firstFinal==='basic';
+ return {stack:basics?['Type 1','Dome','Moon','Night paper']:r.layers,
+  clips:basics?new Map():new Map([['Copper hatch','Studio seal']]),
+  masks:basics?new Map():new Map([['Studio portrait',finalPortraitProof()]]),
+  areaSelected:false,useEditedPixels:false,documentBackdrop:false,invisible:()=>false,getLayerProps:()=>defaultProps,applyLayerOffset:()=>{}};
+}
+function firstFinalAppearance(r,tolerance){
+ const actual=workshopCanvas(c=>paintComposition(c,workingComposition(masks,false))).getContext('2d').getImageData(0,0,640,440).data;
+ const goal=workshopCanvas(c=>paintComposition(c,firstFinalTarget(r))).getContext('2d').getImageData(0,0,640,440).data;
+ let difference=0;for(let i=0;i<actual.length;i++)difference+=Math.abs(actual[i]-goal[i]);
+ return difference/actual.length<=tolerance;
+}
+function originalFinalLettering(id){
+ const pixels=surface=>surface.getContext('2d').getImageData(0,0,640,440).data;
+ const actual=pixels(workshopCanvas(c=>drawStoredLayerContent(id,c)));
+ const original=pixels(workshopCanvas(c=>draw(id,c)));
+ return actual.every((channel,index)=>channel===original[index]);
+}
+function firstFinalFeedback(r){
+ if(soloLayerId)return 'Restore the complete page by leaving Solo view.';
+ if(r.firstFinal==='basic'){
+  if(!stack.includes('Print guides'))return 'Restore the Print guides layer so it can stay hidden in the print document.';
+  if(!invisible('Print guides'))return 'The orange print guides are still visible.';
+  if(['Dome','Moon','Type 1','Night paper'].some(invisible))return 'Show the dome, moon, title, and night sky together.';
+  if(layerKind('Type 1')!=='Type'||labels.get('Type 1')?.trim().toLowerCase()!=='headline')return 'The “Under one sky” text needs an editable Type layer named Headline.';
+  const skyline=[...tree.keys()].find(id=>id!==roots&&labels.get(id)?.trim().toLowerCase()==='skyline'&&
+   descendants(id).length===2&&['Dome','Moon'].every(layer=>descendants(id).includes(layer)));
+  if(!skyline)return 'Skyline should be a group containing only the dome and moon illustrations.';
+  if(stack.indexOf('Dome')>stack.indexOf('Moon'))return 'The moon covers the observatory roof. Bring the dome in front of the moon.';
+  if(!firstFinalAppearance(r,.12))return 'Compare the print with Show Target. Keep the original sky, headline, and illustrations visible at their original positions and sizes.';
+  return '';
+ }
+ const id='Studio portrait',mask=masks.get(id);
+ if(!mask)return 'The oval needs to be a layer mask on Studio portrait. Check which layer owns the mask thumbnail.';
+ if(layerKind(id)!=='Smart Object'||layerArtRecords.has(id))return 'Keep the full studio portrait as its original editable Smart Object beneath the mask.';
+ const settings=maskTuningFor(id)||defaultMaskTuning;
+ if(settings.density!==100)return 'The portrait mask is partially revealing the outer rectangle. Set its Density to 100%.';
+ if(Math.abs(settings.feather-4)>.049)return 'The portrait edge needs a 4 px Feather on the portrait mask.';
+ if(workshopAlphaDifference(documentMaskCoverage(id),rasterMask(finalPortraitProof()))>.074)return 'Match the mask to the complete oval on the Oval backing layer. Compare the left, right, top, and bottom edges.';
+ if(masks.has('Profile headline')||layerKind('Profile headline')!=='Type')return 'Keep the Jordan Avery lettering sharp on its editable Type layer. The feather belongs on the portrait.';
+ if(clips.get('Copper hatch')!=='Studio seal')return 'Copper hatch should be clipped to the Studio seal so copper lines stay inside the green badge.';
+ if(r.layers.some(layer=>!stack.includes(layer)||invisible(layer))||masks.size!==1||clips.size!==1)return 'Show the original page layers. Keep the mask on Studio portrait and the clipping mask on the seal.';
+ const type=getLayerProps('Profile headline');
+ if(!layerDocumentMatrix('Profile headline',false).isIdentity||type.mode!=='source-over'||type.opacity!==100||type.fill!==100||type.stroke||type.shadow||
+  ((type.authoredStyle||layerArtRecords.has('Profile headline'))&&!originalFinalLettering('Profile headline'))||!layerDocumentMatrix(id,false).isIdentity||!firstFinalAppearance(r,.72))
+  return 'Keep the portrait and Jordan Avery lettering in their original positions. Check that their color, size, and appearance match Show Target.';
+ return '';
+}
+
 const gateExercise={transformLesson:'gate-proof',workshopDocument:'Spartan Ticket Office',
  layers:['Gate tickets','Registration sheet'],kinds:{'Gate tickets':'Pixel'},startLayer:'Gate tickets',
  sceneObjects:[{layer:'Gate tickets',label:'Gold admission ticket',subject:true,parts:gateOutline('gold').parts},
@@ -1969,6 +2165,170 @@ function moveStudyFeedback(r){
  return '';
 }
 
+
+const guestMaster='Gate masters',guestBoard='Proof sheet',guestPreview='@guest-proof-target';
+const guestCenter=[488,335],guestW=150,guestH=61.5;
+const broadcastStack=['Station mark','Guest name','Gold signal lines','Nameplate','Studio feed'];
+const liveMark={x:402,y:94,w:96,h:32,dx:106,dy:-46};
+rounds.push(
+ {transformLesson:'studio-final',finalStudio:'guest',practiceKey:'final-selections-transforms',title:'Box Office / Guest Proof',skill:'Selections & transforms',
+  workshopDocument:'Guest Pass Proof',layers:[guestMaster,guestBoard],startLayer:guestMaster,kinds:{[guestMaster]:'Pixel',[guestBoard]:'Pixel'},
+  initialProps:{[guestBoard]:{lockAll:true}},sceneObjects:[{layer:guestMaster,label:'Gold master',subject:true,parts:gateOutline('gold').parts},{layer:guestMaster,label:'Blue master',parts:gateOutline('blue').parts}],
+  brief:'Deliver a guest proof on its own layer. It should be a complete copy of the gold ticket at 75% size, centered in the Guest bay at X 488, Y 335. Keep both full-size masters on their original layer and leave a rectangular selection around the blue master for the next print run.',
+  targetHint:'Both master tickets remain in the top row. The gold guest proof fits inside the smaller crop marks at lower right. The active outline surrounds the full blue master.',
+  approved:'The guest proof fits its bay. Both masters are intact, and the blue master is ready for the next run.'},
+ {transformLesson:'studio-final',finalStudio:'broadcast',practiceKey:'final-production-repairs',title:'Live Arts / Broadcast Repair',skill:'Production repairs',
+  workshopDocument:'Live Arts Broadcast',layers:['Station mark','Gold signal lines','Nameplate','Guest name','Studio feed'],startLayer:'Station mark',
+  kinds:{'Station mark':'Smart Object','Gold signal lines':'Pixel','Nameplate':'Shape','Guest name':'Type','Studio feed':'Pixel'},
+  initialProps:{'Station mark':{opacity:45},'Studio feed':{lockAll:true}},
+  sceneObjects:[{layer:'Station mark',label:'Station mark',subject:true},{layer:'Nameplate',label:'Blue nameplate'}],
+  brief:'The broadcast graphic needs a final repair. Return the station mark at full strength to the upper-right brackets. Make the white guest name readable over the gold signal lines and confine those lines to the blue nameplate. Preserve the live picture, the editable type and the station Smart Object.',
+  targetHint:'The station mark fills the upper-right brackets. The guest name reads over the diagonal pattern. Outside the blue nameplate, the stage picture is clean.',
+  approved:'Broadcast proof approved. The station mark, guest name and patterned lower third are ready for air.'}
+);
+
+function guestCropMarks(c,x,y,w,h){
+ c.save();c.strokeStyle='#595d67';c.lineWidth=1.2;
+ for(const [dx,dy] of [[0,0],[w,0],[0,h],[w,h]]){
+  const l=x+dx,t=y+dy,sx=dx===0?-1:1,sy=dy===0?-1:1;
+  c.beginPath();c.moveTo(l+sx*9,t);c.lineTo(l+sx*2,t);c.moveTo(l,t+sy*2);c.lineTo(l,t+sy*9);c.stroke();
+ }
+ c.restore();
+}
+function drawGuestSheet(c){
+ const navy='#18304e',paper='#f4f0e4';
+ c.fillStyle=paper;c.fillRect(0,0,640,440);
+ c.fillStyle=navy;c.fillRect(0,0,640,39);c.fillRect(0,398,640,42);
+ c.fillStyle=paper;c.font='bold 13px monospace';c.fillText('EAST ASCENSION  /  BOX OFFICE',32,25);
+ c.textAlign='right';c.fillText('PRINT SERVICES',608,25);c.textAlign='left';
+ c.fillStyle=navy;c.font='bold 43px Georgia';c.fillText('Guest pass proof',46,95);
+ c.fillStyle='#bcb8aa';c.fillRect(46,113,548,1);
+ for(const [key,label] of [['gold','GOLD MASTER'],['blue','BLUE MASTER']]){
+  const [x,y]=gatePlate[key];c.fillStyle=navy;c.font='bold 12px monospace';c.fillText(label,x,y-13);
+  guestCropMarks(c,x,y,gatePlate.w,gatePlate.h);
+ }
+ const [x,y]=guestCenter;c.fillStyle=navy;c.font='bold 12px monospace';c.fillText('GUEST PROOF',x-guestW/2,y-guestH/2-16);
+ c.fillStyle='#ebe6d7';c.fillRect(x-guestW/2,y-guestH/2,guestW,guestH);guestCropMarks(c,x-guestW/2,y-guestH/2,guestW,guestH);
+ c.fillStyle=navy;c.font='italic 24px Georgia';c.fillText('Guest edition',52,320);
+ c.font='bold 12px monospace';c.fillText('THREE-QUARTER SCALE',52,348);
+ c.fillStyle=paper;c.font='bold 13px monospace';c.fillText('GATE PRODUCTION  /  COLOR PROOF',32,424);
+}
+function drawGuestTicket(c,cx,cy,w,h){
+ c.save();c.translate(cx-w/2,cy-h/2);c.scale(w/gatePlate.w,h/gatePlate.h);gateTicket(c,0,0,true);c.restore();
+}
+function drawLiveStudio(c,id,style){
+ const cream='#fff8e8',gold='#f4c657',navy='#101e38';
+ if(id==='Studio feed'){
+  const wall=c.createLinearGradient(0,34,640,400);wall.addColorStop(0,'#172c53');wall.addColorStop(.54,'#3e3158');wall.addColorStop(1,'#926a61');
+  c.fillStyle=wall;c.fillRect(0,0,640,440);
+  for(const [x,y,rad,color] of [[65,35,255,'#6285b1'],[402,53,201,'#b36a79'],[570,133,171,'#cc9a63']]){
+   const pool=c.createRadialGradient(x,y,0,x,y,rad);pool.addColorStop(0,color);pool.addColorStop(1,'transparent');
+   c.fillStyle=pool;c.fillRect(0,0,640,408);
+  }
+  c.fillStyle='#162441';c.fillRect(0,0,640,29);
+  c.fillStyle=cream;c.font='bold 12px monospace';c.fillText('ARTS & CULTURE',26,20);c.textAlign='right';c.fillText('ON AIR   /   FEED 1',614,20);c.textAlign='left';
+  c.strokeStyle='rgba(255,241,211,.18)';c.lineWidth=1;
+  for(let x=24;x<640;x+=49){c.beginPath();c.moveTo(x,36);c.lineTo(x-8,284);c.stroke()}
+  // A guitar, microphone and warm backlight identify the live performance behind the overlay.
+  c.save();c.translate(445,254);c.rotate(.22);
+  c.fillStyle='#e9ab64';c.beginPath();c.ellipse(0,20,34,43,0,0,Math.PI*2);c.ellipse(0,-17,24,26,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#cd8659';c.fillRect(-6,-106,12,87);c.fillStyle='#5a3342';c.fillRect(-8,-122,16,25);
+  circle(c,0,-5,8,'#663e48');c.fillStyle='#6c4140';c.fillRect(-13,28,26,3);c.restore();
+  c.strokeStyle='#1a263c';c.lineWidth=4;c.beginPath();c.moveTo(486,382);c.lineTo(486,212);c.lineTo(451,193);c.stroke();circle(c,448,192,5,'#1a263c');
+  c.fillStyle=navy;c.fillRect(0,399,640,41);c.fillStyle=cream;c.font='bold 12px monospace';c.fillText('STUDIO A   /   ACOUSTIC SESSION',29,424);
+  c.fillStyle=gold;c.fillRect(566,416,44,3);
+  const x=liveMark.x+liveMark.dx,y=liveMark.y+liveMark.dy;
+  c.strokeStyle=cream;c.lineWidth=1.4;
+  for(const [dx,dy] of [[0,0],[liveMark.w,0],[0,liveMark.h],[liveMark.w,liveMark.h]]){
+   const a=x+dx+(dx?4:-4),b=y+dy+(dy?4:-4);
+   c.beginPath();c.moveTo(a+(dx?-8:8),b);c.lineTo(a,b);c.lineTo(a,b+(dy?-8:8));c.stroke();
+  }
+ }else if(id==='Station mark'){
+  const {x,y,w,h}=liveMark;c.fillStyle=cream;c.fillRect(x,y,w,h);
+  c.fillStyle=navy;c.font='900 18px system-ui';c.fillText('EA',x+8,y+23);
+  c.fillStyle='#a92e41';c.fillRect(x+44,y+6,44,20);c.fillStyle=cream;c.font='bold 12px monospace';c.fillText('LIVE',x+51,y+20);
+ }else if(id==='Nameplate'){
+  polygon(c,[[46,283],[439,283],[421,367],[46,367]],style?.shapeFill||'#16478e');
+ }else if(id==='Guest name'){
+  characterBrush(c,'900 35px system-ui',cream,style);c.fillText('MICAH REED',64,341);
+ }else if(id==='Gold signal lines'){
+  c.lineWidth=3;c.strokeStyle=gold;
+  for(let x=-390;x<730;x+=21){c.beginPath();c.moveTo(x,390);c.lineTo(x+215,47);c.stroke()}
+ }
+}
+function drawStudioFinal(c,id,r,style){
+ c.save();
+ if(r.finalStudio==='broadcast')drawLiveStudio(c,id,style);
+ else if(id===guestBoard)drawGuestSheet(c);
+ else if(id===guestMaster){gateTicket(c,...gatePlate.gold,true);gateTicket(c,...gatePlate.blue,false)}
+ else if(id===guestPreview)drawGuestTicket(c,...guestCenter,guestW,guestH);
+ c.restore();
+}
+function studioFinalTarget(r,offset){
+ const guest=r.finalStudio==='guest';
+ return {stack:guest?[guestPreview,guestMaster,guestBoard]:broadcastStack,masks:new Map(),
+  clips:guest?new Map():new Map([['Gold signal lines','Nameplate']]),areaSelected:guest?gateOutline('blue'):false,
+  useEditedPixels:false,documentBackdrop:false,invisible:()=>false,getLayerProps:()=>defaultProps,
+  applyLayerOffset:(c,id)=>{if(!guest&&id==='Station mark')c.translate(offset?.[0]??liveMark.dx,offset?.[1]??liveMark.dy)}};
+}
+function guestFinalFeedback(r){
+ if(soloLayerId||r.layers.some(invisible))return 'The finished proof must show the sheet and both master tickets.';
+ const exact=makeLayerRaster(studioFinalTarget(r)),actual=makeLayerRaster(workingComposition());
+ if(platePixelError(platePixels(actual(guestMaster)),platePixels(exact(guestMaster)))>.008||
+  getLayerProps(guestMaster).fill*getLayerProps(guestMaster).opacity!==10000)
+  return 'The master layer must still contain both complete, full-size tickets in their original bays.';
+ const copies=stack.filter(id=>!r.layers.includes(id)&&!invisible(id)&&!tree.has(id));
+ if(copies.length!==1)return 'The guest proof needs one separate, visible artwork layer.';
+ const copy=copies[0],surface=actual(copy),b=layerAlphaBounds(surface);
+ if(!b||Math.abs(b.right-b.left-guestW)>3||Math.abs(b.bottom-b.top-guestH)>3)
+  return 'The guest copy must contain one complete ticket at 75% of its original width and height.';
+ const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;
+ if(Math.abs(x-guestCenter[0])>4||Math.abs(y-guestCenter[1])>4)return 'The gold guest proof belongs in the lower-right Guest bay.';
+ const guestImage=workshopCanvas(c=>drawGuestTicket(c,x,y,b.right-b.left,b.bottom-b.top));
+ // The two 75% renderings may use different edge antialiasing: one is authored
+ // from vectors and the other sampled from the editable source pixel layer.
+ if(platePixelError(platePixels(surface),platePixels(guestImage))>.087||getLayerProps(copy).opacity*getLayerProps(copy).fill!==10000)
+  return 'The guest copy must retain the gold face, ticket lettering, stub and full coverage.';
+ if(stack.indexOf(copy)>stack.indexOf(guestBoard)||stack.indexOf(guestMaster)>stack.indexOf(guestBoard)||
+   platePixelError(platePixels(actual(guestBoard)),platePixels(exact(guestBoard)))>.002)
+  return 'The proof sheet must remain behind the tickets with all registration marks intact.';
+ const outline=areaSelected&&rasterSelection(areaSelected),frame=outline&&layerAlphaBounds(outline);
+ const blue=gatePlate.blue;
+ // Validate the rectangular selection by its coverage, whatever tool made it.
+ // A ticket-shaped outline is missing the notches at its two sides.
+ let rectangle=false;
+ if(frame&&Math.max(Math.abs(frame.left-blue[0]),Math.abs(frame.top-blue[1]),Math.abs(frame.right-blue[0]-gatePlate.w),Math.abs(frame.bottom-blue[1]-gatePlate.h))<=4){
+  const w=frame.right-frame.left,h=frame.bottom-frame.top,pixels=outline.getContext('2d').getImageData(frame.left,frame.top,w,h).data;
+  let mass=0;for(let i=3;i<pixels.length;i+=4)mass+=pixels[i];
+  rectangle=mass/(255*w*h)>=.99;
+ }
+ if(!rectangle||workshopAlphaDifference(outline,rasterSelection(gateOutline('blue')))>.065)
+  return 'Leave a rectangular live selection around the blue master. Its artwork belongs in its original bay.';
+ const current=workshopCanvas(c=>paintComposition(c,workingComposition(masks,false)));
+ const target=workshopCanvas(c=>{drawGuestSheet(c);gateTicket(c,...gatePlate.gold,true);gateTicket(c,...gatePlate.blue,false);c.drawImage(guestImage,0,0)});
+ if(platePixelError(platePixels(current),platePixels(target))>.007)return 'The printed proof still differs from the target. Check visibility, effects, and the appearance of the print sheet.';
+ return '';
+}
+function broadcastFinalFeedback(r){
+ const bug='Station mark';
+ if(soloLayerId||r.layers.some(invisible))return 'The complete five-layer broadcast composition must be visible.';
+ if(layerKind(bug)!=='Smart Object'||layerKind('Guest name')!=='Type')return 'Keep the station mark as a Smart Object and the guest name as editable type.';
+ const actual=makeLayerRaster(workingComposition()),badge=actual(bug),b=layerAlphaBounds(badge);
+ const {x,y,w,h,dx,dy}=liveMark;
+ if(!b||Math.abs(b.left-x-dx)>4||Math.abs(b.top-y-dy)>4||Math.abs(b.right-b.left-w)>2||Math.abs(b.bottom-b.top-h)>2)
+  return 'The station mark must fill the upper-right brackets at its original size.';
+ if(getLayerProps(bug).fill*getLayerProps(bug).opacity<9900)return 'The station mark still looks faded. It needs full strength.';
+ const goal=studioFinalTarget(r,[b.left-x,b.top-y]),expected=makeLayerRaster(goal);
+ if(platePixelError(platePixels(actual('Gold signal lines')),platePixels(expected('Gold signal lines')))>.045)
+  return 'The gold diagonals should appear across the blue nameplate and disappear outside it.';
+ const live=workshopCanvas(c=>paintComposition(c,workingComposition(masks,false)));
+ const proof=workshopCanvas(c=>paintComposition(c,goal)),a=platePixels(live),e=platePixels(proof);
+ if(platePixelError(a,e,[57,297,350,58])>.018)return 'The full white guest name needs to read clearly over the patterned lower third.';
+ if(platePixelError(platePixels(actual('Studio feed')),platePixels(expected('Studio feed')))>.002||platePixelError(a,e)>.006)
+  return 'The final broadcast must preserve the live picture and the original graphic appearance.';
+ return '';
+}
+
 function workshopFoilCoverage(){
  const full=spartanGoal('subject');
  return {parts:[...full.parts,{kind:'ellipse',op:'subtract',points:[[402,228],[447,273]]}]};
@@ -2004,9 +2364,11 @@ function drawGateProof(c,id){
  c.restore();
 }
 function drawWorkshopArt(c,id,r,style){
+ if(r.finalStudio){drawStudioFinal(c,id,r,style);return true}
  if(r.moveStudy){drawMoveStudy(c,id,r,style);return true}
  if(r.transformLesson==='lineup'){drawLineupPoster(c,id);return true}
  if(r.transformLesson==='yearbook'){drawYearbookArt(c,id);return true}
+ if(r.firstFinal){drawFirstFinal(c,id,r,style);return true}
  if(r.transformLesson==='tomato'){
   if(id==='Deli paper'){
    c.save();c.fillStyle='#f4e4c5';c.fillRect(0,0,640,440);c.fillStyle='#315746';
@@ -2039,9 +2401,11 @@ function drawWorkshopArt(c,id,r,style){
 }
 
 function workshopTarget(r){
+ if(r.finalStudio)return studioFinalTarget(r);
  if(r.moveStudy)return moveStudyTarget(r);
  if(r.transformLesson==='lineup')return lineupTarget(r);
  if(r.transformLesson==='yearbook')return yearbookTarget(r);
+ if(r.firstFinal)return firstFinalTarget(r);
  let order=r.layers;const targetMasks=new Map();
  if(r.transformLesson==='pennant')order=['Helmet emblem','@workshop-pennant','Rally pennants','Poster stock'];
  if(r.transformLesson==='tomato')order=['Sesame bun','@workshop-tomato',...r.layers.slice(1)];
@@ -2067,9 +2431,11 @@ function workshopAlphaDifference(actual,goal){
  return difference/Math.max(1,area);
 }
 function workshopFeedback(r){
+ if(r.finalStudio)return r.finalStudio==='guest'?guestFinalFeedback(r):broadcastFinalFeedback(r);
  if(r.moveStudy)return moveStudyFeedback(r);
  if(r.transformLesson==='lineup')return lineupFeedback(r);
  if(r.transformLesson==='yearbook')return yearbookFeedback();
+ if(r.firstFinal)return firstFinalFeedback(r);
  const task=r.transformLesson;
  if(task!=='ticket'&&soloLayerId)return 'Restore the full composition by turning off Solo Layer, then check the artwork.';
  const raster=makeLayerRaster({clips,masks,invisible:()=>false,getLayerProps,applyLayerOffset});
@@ -2133,7 +2499,7 @@ function workshopFeedback(r){
 let sequence=[];
 const mixedResultsKey='curioforge.layerlogic.session.v1';
 const practiceResultsCache=new Map();
-let resultsKey=mixedResultsKey,assignedPractice=null;
+let resultsKey=mixedResultsKey,assignedPractice=null,activeLearningPath=null;
 const sessionResults=new Map();
 const skillByAudit={
  fxOutline:'Opacity, fill & effects',fxFade:'Opacity, fill & effects',fxShadow:'Opacity, fill & effects',
@@ -2155,7 +2521,7 @@ function readResults(){
   if(!cached)cached=sessionStorage.getItem(resultsKey);
   const saved=JSON.parse(cached||'[]');
   for(const [title,r] of saved){
-   if(!rounds.some((round,id)=>round.title===title&&(!assignedPractice||assignedPractice.ids.includes(id)))||!r||!Number.isSafeInteger(r.checks)||r.checks<1)continue;
+   if(!rounds.some((round,id)=>round.title===title&&(!assignedPractice||assignedPractice.ids.includes(id))&&(!activeLearningPath||activeLearningPath.ids.includes(id)))||!r||!Number.isSafeInteger(r.checks)||r.checks<1)continue;
    if(['first','done','retry','hint'].every(k=>typeof r[k]==='boolean'))sessionResults.set(title,r);
   }
  }catch{/* A browser can disable session storage for downloaded files. */}
@@ -2163,6 +2529,7 @@ function readResults(){
 function saveResults(){
  const serialized=JSON.stringify([...sessionResults]);
  practiceResultsCache.set(resultsKey,serialized);
+ updatePathProgress();
  try{sessionStorage.setItem(resultsKey,serialized)}catch{/* The current session remains available in memory. */}
 }
 let visitChecks=0,focusedPractice=false,mixedOrder=[],retryCompleted=new Set();
@@ -2173,7 +2540,7 @@ function recordHintUse(id){
 }
 function recordCheck(success){
  const title=rounds[round].title, result=sessionResults.get(title)||{checks:0,first:success,done:false,retry:false,hint:false};
- result.checks++;
+ result.checks++;result.lastPassed=success;
  visitChecks++;
  if(success){
   result.done=true;
@@ -2198,14 +2565,35 @@ function checkCaption(){
  if(!passed)return 'Check work';
  return nextUnfinished()===undefined?'View session recap':'Next round';
 }
+function finalCheckLabel(result){
+ if(!result)return 'Not checked yet';
+ const checks=result.checks+(result.checks===1?' check':' checks');
+ if(!result.done)return 'Needs another attempt · '+checks;
+ if(result.lastPassed===false)return 'Completed earlier · latest check needs review · '+checks;
+ return (result.first?'Completed on the first check':'Completed after practice')+' · '+checks;
+}
+function drawPathRecap(path,reviewCounts){
+ $('recapPathResults').hidden=!path;
+ $('recapSkillCaption').textContent=path?'Skills practiced':'Challenges by main skill';
+ if(!path)return;
+ const guided=path.ids.filter(id=>practiceKey(id)!==path.capstone);
+ const passedGuided=guided.filter(id=>sessionResults.get(rounds[id].title)?.done).length;
+ $('recapGuided').textContent=passedGuided+' of '+guided.length+' guided challenges completed';
+ const finalRound=rounds[path.ids.find(id=>practiceKey(id)===path.capstone)];
+ $('recapFinalTitle').textContent=finalRound.title;
+ $('recapFinalStatus').textContent=finalCheckLabel(sessionResults.get(finalRound.title));
+ $('recapReview').hidden=!reviewCounts.size;
+ $('recapReviewSkills').textContent=[...reviewCounts.keys()].sort((a,b)=>a.localeCompare(b)).join(' · ');
+}
 function drawRecap(){
+ const path=activeLearningPath;
  const values=[...sessionResults.values()];
  const completed=values.filter(r=>r.done).length,checks=values.reduce((n,r)=>n+r.checks,0),hintCount=values.filter(r=>r.hint).length;
- $('recapSetName').hidden=!assignedPractice;
- $('recapSetName').textContent=assignedPractice?'Practice set · '+assignedPractice.name:'';
- $('mixedPractice').textContent=assignedPractice?'Return to assigned set':'Return to mixed practice';
- $('recapSummary').textContent=completed+' of '+(assignedPractice?.ids.length??rounds.length)+' challenges completed';
- $('recapDetails').textContent=values.length?'Checked '+values.length+' distinct challenges · '+checks+' total checks'+(hintCount?' · Hint used on '+hintCount+' '+(hintCount===1?'challenge':'challenges'):''):'Choose Check work in a challenge to start your recap.';
+ $('recapSetName').hidden=!assignedPractice&&!path;
+ $('recapSetName').textContent=path?'Learning path · '+path.title:assignedPractice?'Practice set · '+assignedPractice.name:'';
+ $('mixedPractice').textContent=path?'Return to learning path':assignedPractice?'Return to assigned set':'Return to mixed practice';
+ $('recapSummary').textContent=completed+' of '+(path?.ids.length??assignedPractice?.ids.length??rounds.length)+' challenges completed';
+ $('recapDetails').textContent=values.length?values.length+(values.length===1?' challenge checked':' challenges checked')+' · '+checks+(checks===1?' check':' checks')+(hintCount?' · Hint used on '+hintCount+' '+(hintCount===1?'challenge':'challenges'):''):'Choose Check work in a challenge to start your recap.';
  const skills=new Map(), retryIds=[];
  for(let id=0;id<rounds.length;id++){
   const r=sessionResults.get(rounds[id].title);if(!r)continue;
@@ -2225,6 +2613,7 @@ function drawRecap(){
  for(const id of retryIds){const skill=mainSkill(id);counts.set(skill,(counts.get(skill)||0)+1)}
  select.replaceChildren(new Option('All skills ('+retryIds.length+')',''),...[...counts].sort(([a],[b])=>a.localeCompare(b)).map(([skill,n])=>new Option(skill+' ('+n+')',skill)));
  if(counts.has(previous))select.value=previous;
+ drawPathRecap(path,counts);
  $('retryGroup').hidden=!retryIds.length;
  $('mixedPractice').hidden=!focusedPractice;
  $('printRecap').disabled=!values.length;
@@ -2252,12 +2641,15 @@ $('mixedPractice').onclick=()=>{
  round=nextUnfinished()??sequence[0];start();
 };
 $('newSession').onclick=()=>{
- if(sessionResults.size&&!window.confirm(assignedPractice?'Clear the recap for this set and restart it in the assigned order?':'Clear this session’s recap and start a new shuffled set?'))return;
+ if(sessionResults.size&&!window.confirm(activeLearningPath?'Clear the recap for '+activeLearningPath.title+' and start this path again?':assignedPractice?'Clear the recap for this set and restart it in the assigned order?':'Clear this session’s recap and start a new shuffled set?'))return;
  sessionResults.clear();saveResults();focusedPractice=false;mixedOrder=[];retryCompleted.clear();
  $('recapDialog').close();setPracticeOrder();round=sequence[0];start();
 };
 function syncChallengeMenu(){
- $('roundSelect').replaceChildren(...sequence.map((id,i)=>new Option((i+1)+'. '+rounds[id].title,id)));
+ $('roundSelect').replaceChildren(...sequence.map((id,i)=>{
+  const phase=activeLearningPath&&practiceKey(id)===activeLearningPath.capstone?'Independent final · ':'';
+  return new Option((i+1)+'. '+phase+rounds[id].title,id);
+ }));
 }
 function shuffle(){
  const previous=sequence[0];sequence=rounds.map((_,i)=>i);
@@ -2287,26 +2679,36 @@ function readPracticeLink(hash){
  return {set:{name:normalizeSetName(params.get('name')),ids},invalid:false};
 }
 function setPracticeOrder(){
- if(assignedPractice){sequence=assignedPractice.ids.slice();syncChallengeMenu()}
+ const scope=assignedPractice||activeLearningPath;
+ if(scope){sequence=scope.ids.slice();syncChallengeMenu()}
  else shuffle();
 }
 function activatePracticeLink(){
  const {set,invalid}=readPracticeLink(location.hash);
- assignedPractice=set;resultsKey=set?mixedResultsKey+'.'+practiceFragment(set):mixedResultsKey;
+ const params=new URLSearchParams(location.hash.slice(1)),isAssignment=params.has('set');
+ const explicit=params.get('path'),saved=!location.hash?rememberedPath():null;
+ const route=isAssignment?null:(explicit??saved);
+ activeLearningPath=studentPaths.find(path=>path.id===route)||null;
+ assignedPractice=set;resultsKey=set?mixedResultsKey+'.'+practiceFragment(set):activeLearningPath?pathResultsKey(activeLearningPath.id):mixedResultsKey;
+ const badPath=!isAssignment&&explicit!==null&&explicit!=='mixed'&&!activeLearningPath;
+ needsPathChoice=!isAssignment&&(badPath||(!location.hash&&!activeLearningPath&&saved!=='mixed'));
+ $('pathChoiceNotice').hidden=!badPath;
+ if(!isAssignment&&(activeLearningPath||explicit==='mixed'))rememberPath(activeLearningPath?.id||'mixed');
  sessionResults.clear();readResults();focusedPractice=false;mixedOrder=[];retryCompleted.clear();
  setPracticeOrder();
  round=sequence.find(id=>!completedHere(id))??sequence[0];
  $('assignedSet').hidden=!set&&!invalid;
  $('assignedSetName').textContent=set?'Practice set · '+set.name:invalid?'This practice link contains an unavailable challenge. Mixed practice is open.':'';
  $('leaveSet').hidden=!set;
+ updatePathProgress();
 }
-window.addEventListener('hashchange',()=>{activatePracticeLink();start()});
+window.addEventListener('hashchange',()=>{if($('learningPathDialog').open)$('learningPathDialog').close();activatePracticeLink();start();maybeChoosePath()});
 function changePractice(fragment){
  const hash=fragment?'#'+fragment:'';
  if(location.hash===hash)return;
  location.hash=hash;
 }
-$('leaveSet').onclick=()=>changePractice('');
+$('leaveSet').onclick=()=>changePractice('path=mixed');
 
 let draftSet=null;
 const draftKey='curioforge.layerlogic.teacher-draft.v1';
@@ -2331,6 +2733,14 @@ const readyMadeSets=[
  {key:'what-moves',name:'What actually moves?',keys:transformPracticeKeys},
  {key:'layers-in-motion',name:'Layers in Motion',keys:[...transformPracticeKeys,'frame-the-yearbook-portrait','pep-rally-lineup']}
 ];
+function curriculumPresets(){
+ return learningPaths.map(path=>({key:path.id,name:path.title,keys:path.keys}));
+}
+function studentAssignmentFragment(set){
+ const keys=set.ids.map(practiceKey);
+ const path=learningPaths.find(path=>path.title===set.name&&path.keys.length===keys.length&&path.keys.every((key,i)=>key===keys[i]));
+ return path?'path='+encodeURIComponent(path.id):practiceFragment(set);
+}
 function remainingPresetRounds(preset){
  const ids=preset.keys.map(key=>rounds.findIndex((_,id)=>practiceKey(id)===key));
  return ids.includes(-1)?[]:ids.filter(id=>!draftSet.ids.includes(id));
@@ -2350,11 +2760,15 @@ function renderBuilder(){
   choices.append(group);
  }
  const firstChallenge=choices.value;
- const presets=document.createElement('optgroup');presets.label='Ready-made practice sets';
- for(const preset of readyMadeSets){
-  if(remainingPresetRounds(preset).length)presets.append(new Option(preset.name+' ('+preset.keys.length+' challenges)','set/'+preset.key));
- }
- if(presets.children.length)choices.prepend(presets);
+ const addPresets=(label,templates)=>{
+  const group=document.createElement('optgroup');group.label=label;
+  for(const preset of templates){
+   if(remainingPresetRounds(preset).length)group.append(new Option(preset.name+' ('+preset.keys.length+' challenges)','set/'+preset.key));
+  }
+  if(group.children.length)choices.prepend(group);
+ };
+ addPresets('Ready-made practice sets',readyMadeSets);
+ addPresets('Learning paths',curriculumPresets());
  choices.value=prior&&[...choices.options].some(o=>o.value===prior)?prior:firstChallenge;
  choices.disabled=$('addSetItem').disabled=choices.options.length===0;
  $('emptySet').hidden=draftSet.ids.length>0;
@@ -2389,7 +2803,7 @@ $('addSetItem').onclick=()=>{
  if(!$('setChoice').options.length)return;
  const value=$('setChoice').value;
  if(value.startsWith('set/')){
-  const preset=readyMadeSets.find(item=>'set/'+item.key===value);
+  const preset=[...readyMadeSets,...curriculumPresets()].find(item=>'set/'+item.key===value);
   if(!preset)return;
   const additions=remainingPresetRounds(preset);
   if(!draftSet.ids.length&&!$('setName').value.trim())$('setName').value=preset.name;
@@ -2409,11 +2823,11 @@ $('openSets').onclick=()=>{
 $('closeSets').onclick=()=>$('practiceBuilder').close();
 $('playSet').onclick=()=>{
  const set=currentDraft();
- $('practiceBuilder').close();changePractice(practiceFragment(set));
+ $('practiceBuilder').close();changePractice(studentAssignmentFragment(set));
 };
 $('copySet').onclick=async()=>{
  const url=new URL(location.protocol==='file:'?'https://hrogue143.github.io/curioforge-mazelab/layer-logic/':location.href);
- url.search='';url.hash=practiceFragment(currentDraft());
+ url.search='';url.hash=studentAssignmentFragment(currentDraft());
  const link=$('setLinkText');link.value=url.href;
  try{
   if(!navigator.clipboard?.writeText)throw Error();
@@ -5929,7 +6343,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  $('rows').append(row)});refreshSelection()}
 function start(keepHistory=false){layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
@@ -5968,6 +6382,7 @@ $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefin
  else if(r.needsMask&&![...tree.keys()].some(id=>id!==roots&&labels.get(id).toLowerCase()===r.folder.toLowerCase()&&descendants(id).join('|')===[r.ink,r.shape].join('|')))message='Group just Print texture and '+r.shape+' and name their folder '+r.folder+'.';
  else {passed=true;message=round===sequence.at(-1)?'Final print approved!':round===3?'Sandwich built!':'Poster matched!';render()}if(r.fixId)$('repairHint').hidden=passed;$('feedback').textContent=message};
 const gradeChallenge=$('check').onclick;
+activateButtonOnTap($('check'));
 $('check').onclick=()=>{
  if(quickMaskActive){$('feedback').textContent='Finish Quick Mask to check the edited selection.';return}
  const submitting=!passed;
@@ -6709,6 +7124,9 @@ for(const event of ['transformavailabilitychange','maskbrushchange','layertransf
 
 
 function characterDefaults(origin,r){
+ if(r.finalStudio==='broadcast'&&origin==='Guest name')return {family:'system-ui',weight:900,size:35,textColor:'#fff8e8'};
+ if(r.firstFinal==='basic'&&origin==='Type 1')return {family:'Georgia',weight:700,size:54,textColor:'#fff0cc'};
+ if(r.firstFinal==='mask'&&origin==='Profile headline')return {family:'Georgia',weight:700,size:58,textColor:'#273c3d'};
  if(origin==='Title'&&r.project)return {family:'system-ui',weight:900,size:112,textColor:'#fff2db'};
  if(origin==='Edition')return {family:'monospace',weight:700,size:19,textColor:'#fff1d1'};
  if(origin==='Opening night')return {family:'system-ui',weight:900,size:62,textColor:'#fff1d1'};
@@ -6716,6 +7134,11 @@ function characterDefaults(origin,r){
  return null;
 }
 function shapeFillDefaults(origin,r){
+ if(r.finalStudio==='broadcast'&&origin==='Nameplate')return ['#16478e'];
+ if(r.firstFinal==='basic'&&origin==='Moon')return ['#eeb772'];
+ if(r.firstFinal==='basic'&&origin==='Dome')return ['#31566a'];
+ if(r.firstFinal==='mask'&&origin==='Studio seal')return ['#397267'];
+ if(r.firstFinal==='mask'&&origin==='Oval backing')return ['#d0a06c'];
  if(origin===r.shape)return [r.accent];
  if(sandwichArtwork[origin])return [sandwichArtwork[origin][5]];
  if(origin==='Disc')return ['#282838'];
@@ -6872,7 +7295,226 @@ document.addEventListener('propertiescontextchange',()=>{
  $('documentHeight').textContent=artworkCanvas.height+' px';
 });
 
+
+const pathPreferenceKey='curioforge.layerlogic.current-path.v1';
+let studentPaths=[],needsPathChoice=false,lastPathInMemory=null,pathStepsStamp='';
+function pathResultsKey(id){return mixedResultsKey+'.path.'+id}
+function rememberedPath(){
+ try{return lastPathInMemory||sessionStorage.getItem(pathPreferenceKey)}catch{return lastPathInMemory}
+}
+function rememberPath(id){
+ lastPathInMemory=id;
+ try{sessionStorage.setItem(pathPreferenceKey,id)}catch{/* A downloaded copy still works in memory. */}
+}
+function initializeLearningPaths(){
+ const lookup=new Map(rounds.map((_,id)=>[practiceKey(id),id]));
+ studentPaths=learningPaths.map(path=>({...path,ids:path.keys.map(key=>lookup.get(key))}));
+ $('openLearningPaths').onclick=()=>showLearningPaths();
+ $('closeLearningPaths').onclick=()=>{finishPathIntroduction();$('learningPathDialog').close();$('openLearningPaths').focus()};
+ $('learningPathDialog').addEventListener('cancel',()=>{finishPathIntroduction();requestAnimationFrame(()=>$('openLearningPaths').focus())});
+ $('learningPathDialog').addEventListener('click',event=>{
+  const button=event.target.closest('[data-open-path]');
+  if(!button)return;
+  const code=button.dataset.openPath;
+  const current=!assignedPractice&&!new URLSearchParams(location.hash.slice(1)).has('set')&&(activeLearningPath?.id||'mixed')===code;
+  needsPathChoice=false;$('pathChoiceNotice').hidden=true;rememberPath(code);
+  $('learningPathDialog').close();$('openLearningPaths').focus();
+  if(current)canonicalPath(code);
+  else changePractice('path='+encodeURIComponent(code));
+ });
+ for(const button of [$('openLearningPaths'),$('closeLearningPaths'),$('learningPathDialog').querySelector('[data-open-path="mixed"]')])activateButtonOnTap(button);
+ $('pathSteps').addEventListener('click',event=>{
+  const step=event.target.closest('[data-path-step]');
+  if(!step||!activeLearningPath)return;
+  const id=activeLearningPath.ids[activeLearningPath.keys.indexOf(step.dataset.pathStep)];
+  if(id===undefined)return;
+  $('pathProgress').open=false;
+  if(id!==round){
+   if(focusedPractice){focusedPractice=false;retryCompleted.clear();mixedOrder=[];setPracticeOrder()}
+   round=id;start();
+  }
+  $('title').setAttribute('tabindex','-1');$('title').focus();
+  $('title').scrollIntoView({block:'nearest'});
+ });
+}
+function canonicalPath(code){
+ const hash='#path='+encodeURIComponent(code);
+ if(location.hash!==hash)try{history.replaceState(history.state,'',hash)}catch{/* Some file viewers have no History API. */}
+}
+function finishPathIntroduction(){
+ if(!needsPathChoice)return;
+ needsPathChoice=false;$('pathChoiceNotice').hidden=true;
+ rememberPath('mixed');canonicalPath('mixed');
+}
+function maybeChoosePath(){
+ if(needsPathChoice)showLearningPaths();
+ else if(!location.hash&&rememberedPath())canonicalPath(activeLearningPath?.id||'mixed');
+}
+function pathCompletedCount(path){
+ if(path===activeLearningPath)return path.ids.filter(id=>sessionResults.get(rounds[id].title)?.done).length;
+ try{
+  const saved=new Map(JSON.parse(practiceResultsCache.get(pathResultsKey(path.id))||sessionStorage.getItem(pathResultsKey(path.id))||'[]'));
+  return path.ids.filter(id=>saved.get(rounds[id].title)?.done===true).length;
+ }catch{return 0}
+}
+const pathSymbol={
+ 'layer-basics':'<path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/>',
+ 'masks-clipping':'<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="12" cy="12" r="4.5"/>',
+ 'selections-transforms':'<path d="M6 4h12M20 6v12M18 20H6M4 18V6" stroke-dasharray="2 2"/><path d="M3 3h3v3H3zm15 0h3v3h-3zM3 18h3v3H3zm15 0h3v3h-3z"/>',
+ 'production-repairs':'<path d="M5 4h14v16H5z"/><path d="m8 9 1.3 1.4 2.3-3M13 9h3m-8 6 1.3 1.4 2.3-3M13 15h3"/>'
+};
+function showLearningPaths(){
+ const dialog=$('learningPathDialog'),cards=$('pathCards');
+ if(dialog.open)return;
+ cards.replaceChildren(...studentPaths.map(path=>{
+  const button=document.createElement('button'),copy=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('span'),count=document.createElement('small');
+  button.type='button';button.className='path-card';button.dataset.openPath=path.id;
+  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(pathSymbol[path.id]||'')+'</svg>';
+  name.textContent=path.title;detail.textContent=path.description;
+  const done=pathCompletedCount(path);
+  count.textContent=done?done+' of '+path.ids.length+' complete':(path.ids.length-1)+' guided · 1 independent final';
+  copy.className='path-card-copy';copy.append(name,detail,count);button.append(copy);
+  activateButtonOnTap(button);return button;
+ }));
+ dialog.showModal();
+ const selected=activeLearningPath?.id||(!needsPathChoice&&!assignedPractice?'mixed':studentPaths[0]?.id);
+ const first=[...dialog.querySelectorAll('[data-open-path]')].find(button=>button.dataset.openPath===selected);
+ if(first)first.focus({preventScroll:true});
+}
+function updatePathProgress(){
+ const path=activeLearningPath,details=$('pathProgress');
+ details.hidden=!path;
+ if(!path){pathStepsStamp='';details.open=false;return}
+ $('pathName').textContent=path.title;
+ const done=pathCompletedCount(path);
+ $('pathCompletion').max=path.ids.length;$('pathCompletion').value=done;
+ $('pathCompletionText').textContent=done+' of '+path.ids.length+' complete';
+ const stamp=path.id+':'+round+':'+path.ids.map(id=>sessionResults.get(rounds[id].title)?.done?'y':sessionResults.has(rounds[id].title)?'p':'n').join('');
+ if(stamp===pathStepsStamp)return;
+ if(!pathStepsStamp.startsWith(path.id+':'))details.open=false;
+ pathStepsStamp=stamp;
+ $('pathSteps').replaceChildren(...path.ids.map(id=>{
+  const item=document.createElement('li'),button=document.createElement('button'),title=document.createElement('span'),status=document.createElement('span');
+  const key=practiceKey(id),result=sessionResults.get(rounds[id].title);
+  button.type='button';button.dataset.pathStep=key;
+  if(id===round)button.setAttribute('aria-current','step');
+  title.textContent=(key===path.capstone?'Independent final · ':'')+rounds[id].title;
+  status.textContent=result?.done?'Completed':id===round?'Current':result?'In progress':'';
+  button.append(title,status);activateButtonOnTap(button);item.append(button);return item;
+ }));
+}
+
+/* Curriculum data */
+const learningPaths=[
+ {
+  "id": "layer-basics",
+  "title": "Layer Basics",
+  "description": "Arrange a layer stack, identify layer types, and manage groups, links, locks, and visibility.",
+  "keys": [
+   "game-night",
+   "ready-for-print",
+   "building-a-sandwich",
+   "find-the-lettering",
+   "find-the-placed-artwork",
+   "name-the-adjustment",
+   "prepare-a-retouch-layer",
+   "clear-the-edition-line",
+   "organize-the-geometry",
+   "pin-the-backdrop",
+   "keep-the-lettering-together",
+   "separate-the-lettering",
+   "soften-the-beam",
+   "ink-proof",
+   "brighten-the-sleeve",
+   "outline-the-headline",
+   "final-layer-basics"
+  ],
+  "capstone": "final-layer-basics"
+ },
+ {
+  "id": "masks-clipping",
+  "title": "Masks and Clipping",
+  "description": "Clip textures to artwork and type, paint and reuse masks, and reframe a portrait inside a fixed oval.",
+  "keys": [
+   "read-the-mask",
+   "cut-the-grain",
+   "after-hours-emblem",
+   "reveal-the-full-sleeve",
+   "trail-club-emblem",
+   "paint-the-mask-game-night-cutout",
+   "citrus-stand-emblem",
+   "mask-the-helmet-foil",
+   "after-hours-lettering",
+   "reuse-the-helmet-mask",
+   "moon-watch-emblem",
+   "paint-the-mask-restore-the-headline",
+   "trail-club-lettering",
+   "spotlight-the-record",
+   "citrus-stand-lettering",
+   "frame-the-yearbook-portrait",
+   "moon-watch-lettering",
+   "shape-the-light",
+   "after-hours-final-print",
+   "final-masks-clipping"
+  ],
+  "capstone": "final-masks-clipping"
+ },
+ {
+  "id": "selections-transforms",
+  "title": "Selections and Transforms",
+  "description": "Select by shape or color, move an outline or its pixels, and size, rotate, or align artwork precisely.",
+  "keys": [
+   "select-canyon-print",
+   "move-the-ticket-selection",
+   "mask-trail-patch",
+   "wand-one-pennant",
+   "wand-the-blue-set",
+   "select-the-spartan-helmet",
+   "cut-out-the-pennant",
+   "combine-the-decals",
+   "repair-the-helmet-selection",
+   "transform-ticket-outline",
+   "transform-ticket-pixels",
+   "swing-the-pennant",
+   "copy-the-fourth-pennant",
+   "pep-rally-lineup",
+   "transform-the-second-tomato",
+   "final-selections-transforms"
+  ],
+  "capstone": "final-selections-transforms"
+ },
+ {
+  "id": "production-repairs",
+  "title": "Production Repairs",
+  "description": "Prepare artwork for print and diagnose misplaced textures, damaged masks, stuck layers, and disappearing headlines.",
+  "keys": [
+   "sound-check-emblem",
+   "lift-the-record",
+   "tide-pool-emblem",
+   "fade-the-styled-headline",
+   "greenhouse-emblem",
+   "fix-the-file-the-stuck-player",
+   "sound-check-lettering",
+   "trail-club-final-print",
+   "tide-pool-lettering",
+   "fix-the-file-the-drifting-lettering",
+   "citrus-stand-final-print",
+   "greenhouse-lettering",
+   "fix-the-file-the-runaway-grooves",
+   "moon-watch-final-print",
+   "fix-the-file-the-missing-headline",
+   "sound-check-final-print",
+   "cut-and-inspect-the-ticket",
+   "tide-pool-final-print",
+   "fix-the-file-the-sliced-record",
+   "greenhouse-final-print",
+   "final-production-repairs"
+  ],
+  "capstone": "final-production-repairs"
+ }
+];
+initializeLearningPaths();
 activatePracticeLink();
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
-start();
+start();maybeChoosePath();
 </script></body></html>

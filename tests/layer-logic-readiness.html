@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layer Logic curriculum readiness checks</title>
+<style>
+:root{font:16px/1.5 system-ui;color-scheme:light dark}body{max-width:84rem;margin:2rem auto;padding:0 1rem}
+button{font:inherit;padding:.35rem .85rem}li{padding:.2rem 0}li[data-result=fail]{color:#c43737}
+iframe{width:100%;height:45rem;border:1px solid #777}code{overflow-wrap:anywhere}
+</style>
+<h1>Layer Logic curriculum readiness checks</h1>
+<p>From the repository root, run <code>python3 -m http.server 8000</code> and open <code>/tests/layer-logic-readiness.html</code>. The checks run the Photoshop app with temporary practice data in this tab.</p>
+<button id="run" type="button">Run checks</button> <output id="status" aria-live="polite"></output>
+<ol id="results"></ol>
+<iframe id="studio" title="Workspace under test"></iframe>
+<script>
+'use strict';
+const studio = document.querySelector('#studio');
+const results = document.querySelector('#results');
+const statusLine = document.querySelector('#status');
+const run = document.querySelector('#run');
+const paths = ['layer-basics', 'masks-clipping', 'selections-transforms', 'production-repairs'];
+// Stable keys from the 70-challenge release preceding the four learning paths.
+const originals = `
+game-night ready-for-print cut-the-grain building-a-sandwich after-hours-emblem trail-club-emblem
+citrus-stand-emblem moon-watch-emblem sound-check-emblem tide-pool-emblem greenhouse-emblem
+after-hours-lettering trail-club-lettering citrus-stand-lettering moon-watch-lettering
+sound-check-lettering tide-pool-lettering greenhouse-lettering after-hours-final-print
+trail-club-final-print citrus-stand-final-print moon-watch-final-print sound-check-final-print
+tide-pool-final-print greenhouse-final-print ink-proof soften-the-beam pin-the-backdrop
+keep-the-lettering-together separate-the-lettering reveal-the-full-sleeve clear-the-edition-line
+prepare-a-retouch-layer find-the-lettering organize-the-geometry name-the-adjustment read-the-mask
+find-the-placed-artwork outline-the-headline lift-the-record fade-the-styled-headline
+fix-the-file-the-missing-headline fix-the-file-the-runaway-grooves fix-the-file-the-sliced-record
+fix-the-file-the-stuck-player fix-the-file-the-drifting-lettering brighten-the-sleeve
+spotlight-the-record shape-the-light paint-the-mask-game-night-cutout
+paint-the-mask-restore-the-headline select-canyon-print mask-trail-patch cut-out-the-pennant
+combine-the-decals wand-one-pennant wand-the-blue-set select-the-spartan-helmet
+repair-the-helmet-selection move-the-ticket-selection copy-the-fourth-pennant
+transform-the-second-tomato mask-the-helmet-foil reuse-the-helmet-mask cut-and-inspect-the-ticket
+pep-rally-lineup frame-the-yearbook-portrait transform-ticket-outline transform-ticket-pixels
+swing-the-pennant
+`.trim().split(/\s+/);
+
+let sourceURL;
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function equalSequence(actual, expected, label) {
+  assert(actual.length === expected.length && actual.every((item, i) => item === expected[i]), label);
+}
+function report(label, pass, detail = '') {
+  const line = document.createElement('li');
+  line.dataset.result = pass ? 'pass' : 'fail';
+  line.textContent = (pass ? 'Passed · ' : 'Failed · ') + label + (detail ? ' — ' + detail : '');
+  results.append(line);
+}
+async function until(predicate, message) {
+  const deadline = performance.now() + 5000;
+  while (performance.now() < deadline) {
+    if (predicate()) return;
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  throw new Error(message);
+}
+// The application starts with real browser APIs except temporary Web Storage.
+// The Blob URL preserves hash navigation. No learner results or teacher drafts are read or written.
+function useTemporaryStorage() {
+  for (const name of ['localStorage', 'sessionStorage']) {
+    const values = new Map();
+    Object.defineProperty(window, name, {value: {
+      getItem(key) { return values.get(String(key)) ?? null; },
+      setItem(key, value) { values.set(String(key), String(value)); },
+      removeItem(key) { values.delete(String(key)); },
+      clear() { values.clear(); },
+      key(index) { return [...values.keys()][index] ?? null; },
+      get length() { return values.size; }
+    }});
+  }
+}
+async function loadStudio(fragment = '') {
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('The workspace failed to load.')), 6000);
+    studio.onload = () => { clearTimeout(timer); resolve(); };
+    // Unique Blob URLs give each scenario a fresh document, even if only the hash changes.
+    if (sourceURL) URL.revokeObjectURL(sourceURL);
+    sourceURL = URL.createObjectURL(new Blob([instrumentedSource], {type:'text/html'}));
+    studio.src = sourceURL + fragment;
+  });
+  await until(() => studio.contentDocument?.querySelector('#roundSelect')?.options.length, 'The challenge menu did not initialize.');
+}
+const app = () => studio.contentWindow;
+const documentInStudio = () => studio.contentDocument;
+const read = expression => app().eval(expression);  // Read-only catalog, sequence and grader observations.
+function find(selector, root = documentInStudio()) {
+  const element = root.querySelector(selector);
+  assert(element, 'Missing control ' + selector);
+  return element;
+}
+function click(selector, root) {
+  const button = find(selector, root);
+  assert(!button.disabled && !button.closest('[hidden]'), 'Unavailable control ' + selector);
+  button.click();
+}
+function change(selector, value, events = ['input','change']) {
+  const control = find(selector);
+  assert(!control.disabled, 'Disabled control ' + selector);
+  control.focus();
+  control.value = String(value);
+  for (const event of events) control.dispatchEvent(new (app().Event)(event, {bubbles:true}));
+  control.blur();
+}
+function mouse(target, event, modifiers = {}) {
+  target.dispatchEvent(new (app().MouseEvent)(event, {bubbles:true, cancelable:true, ...modifiers}));
+}
+function shortcut(key, modifiers={}) {
+  const canvas = find('figure canvas');
+  canvas.focus();
+  canvas.dispatchEvent(new (app().KeyboardEvent)('keydown', {key, bubbles:true, cancelable:true, ...modifiers}));
+}
+const layers = () => [...find('#rows').children];
+function row(id) {
+  const layer = layers().find(layer => layer.dataset.id === id);
+  assert(layer, 'Missing layer ' + id);
+  return layer;
+}
+function rename(layer, name) {
+  mouse(find('.layername', layer), 'dblclick');
+  const input = find('.layername input', layer);
+  input.value = name;
+  input.dispatchEvent(new (app().Event)('input', {bubbles:true}));
+  input.blur();
+}
+function clip(id) {
+  mouse(find('.clip-edge', row(id)), 'click', {altKey:true});
+}
+function transformAt(x, y, percent) {
+  shortcut('t', {ctrlKey:true});
+  click('[data-ref="c"]');
+  if (percent !== undefined) change('#transformW', percent);
+  change('#transformX', x);
+  change('#transformY', y);
+  click('#transformApply');
+}
+function polygonalRectangle(left, top, right, bottom) {
+  click('#lassoTool');
+  click('[data-select-tool="polygon"]');
+  const canvas = find('figure canvas'), rect = canvas.getBoundingClientRect();
+  for (const [x,y] of [[left,top],[right,top],[right,bottom],[left,bottom],[left,top]]) {
+    canvas.dispatchEvent(new (app().PointerEvent)('pointerdown', {
+      bubbles:true, cancelable:true, pointerId:1, pointerType:'mouse', isPrimary:true, button:0,
+      clientX:rect.left + x * rect.width / canvas.width, clientY:rect.top + y * rect.height / canvas.height
+    }));
+  }
+}
+const solve = {
+  'layer-basics': async () => {
+    mouse(row('Moon'), 'click');
+    mouse(row('Dome'), 'click', {ctrlKey:true});
+    click('#group');
+    rename(find('#rows .selected'), 'Skyline');
+    click('[data-step="-1"]', row('Dome'));
+    rename(row('Type 1'), 'Headline');
+    click('.eye', row('Print guides'));
+  },
+  'masks-clipping': async () => {
+    mouse(find('.kind-thumb', row('Oval backing')), 'click', {ctrlKey:true});
+    mouse(row('Studio portrait'), 'click');
+    click('#addMask');
+    click('.maskthumb', row('Studio portrait'));
+    await until(() => !find('#maskProperties2025').hidden, 'Mask Properties did not open.');
+    change('#maskFeather', 4);
+    clip('Copper hatch');
+  },
+  'selections-transforms': async () => {
+    mouse(row('Gate masters'), 'click');
+    polygonalRectangle(51,157,253,241);
+    shortcut('j', {ctrlKey:true});
+    shortcut('d', {ctrlKey:true});
+    transformAt(488,335,75);
+    polygonalRectangle(388,158,588,240);
+  },
+  'production-repairs': async () => {
+    mouse(row('Station mark'), 'click');
+    change('#layer-opacity', 100);
+    transformAt(556,64);
+    // The name belongs above the clipped overlay and its blue base.
+    click('[data-step="-1"]', row('Guest name'));
+    click('[data-step="-1"]', row('Guest name'));
+    clip('Gold signal lines');
+  }
+};
+function catalog() {
+  return read('learningPaths.map(p => ({id:p.id,title:p.title,keys:p.keys,capstone:p.capstone}))');
+}
+const sequence = () => read('sequence.map(practiceKey)');
+const roundKey = () => read('practiceKey(round)');
+async function checkCatalog() {
+  await loadStudio();
+  assert(find('#learningPathDialog').open, 'A fresh unassigned visit should open the chooser.');
+  const course = catalog(), finalKeys = paths.map(id => 'final-' + id);
+  equalSequence(course.map(p => p.id), paths, 'Expected the four named paths in order.');
+  const all = course.flatMap(path => path.keys);
+  for (const path of course) {
+    find('[data-open-path="' + path.id + '"]');
+    assert(path.keys.length > 1 && path.keys.at(-1) === path.capstone && path.capstone === 'final-' + path.id, 'Missing end-of-path final in ' + path.id);
+  }
+  const expected = originals.concat(finalKeys).sort();
+  equalSequence(all.slice().sort(), expected, 'Every original challenge and each new final must occur exactly once across the four paths.');
+  equalSequence(read('rounds.map((_, i) => practiceKey(i)).sort()'), expected, 'The actual challenge menu must contain the same 74 challenges.');
+  click('[data-open-path="layer-basics"]');
+  await until(() => roundKey() === course[0].keys[0] && !find('#learningPathDialog').open, 'Chooser failed to start Layer Basics.');
+  equalSequence(sequence(), course[0].keys, 'The chooser must start in curriculum order.');
+  // Finish Game night with the row movement controls and advance like a learner.
+  assert(roundKey() === 'game-night', 'Layer Basics should begin with Game night.');
+  click('[data-step="1"]', row('Gym wall'));
+  click('[data-step="1"]', row('Gym wall'));
+  click('#check');
+  assert(read('passed'), 'The reordered poster was rejected.');
+  click('#check');
+  assert(roundKey() === course[0].keys[1], 'Next round did not advance to the next guided challenge.');
+  click('#openRecap');
+  assert(find('#recapGuided').textContent.startsWith('1 of '), 'Recap missed the completed guided challenge.');
+}
+async function checkModes() {
+  const requested = ['frame-the-yearbook-portrait', 'game-night', 'building-a-sandwich'];
+  await loadStudio('#path=layer-basics&set=1&name=Readiness&rounds=' + requested.join(','));
+  assert(!find('#learningPathDialog').open && !find('#assignedSet').hidden, 'Teacher assignment must bypass the chooser.');
+  equalSequence(sequence(), requested, 'An assignment must take priority and retain the teacher’s order.');
+  assert(roundKey() === requested[0], 'Assignment started at the wrong challenge.');
+  await loadStudio('#path=mixed');
+  assert(!find('#learningPathDialog').open, 'Explicit mixed practice should open directly.');
+  equalSequence(sequence().sort(), originals.concat(paths.map(id => 'final-' + id)).sort(), 'Mixed practice lost or duplicated a challenge.');
+  const previous = sequence()[0];
+  click('#openRecap');
+  click('#newSession');
+  assert(sequence()[0] !== previous, 'Starting another mixed session should reshuffle the first round.');
+}
+async function checkFinal(id) {
+  await loadStudio('#path=' + id);
+  const path = catalog().find(p => p.id === id);
+  equalSequence(sequence(), path.keys, 'Deep link lost the order for ' + id);
+  assert(roundKey() === path.keys[0] && !find('#learningPathDialog').open, 'Path did not start at its first guided challenge.');
+  const steps = [...find('#pathSteps').querySelectorAll('[data-path-step]')];
+  equalSequence(steps.map(step => step.dataset.pathStep), path.keys, 'Visible path menu order disagrees with the curriculum.');
+  find('#pathProgress').open = true;
+  click('[data-path-step="' + path.capstone + '"]');
+  assert(roundKey() === path.capstone, 'Path step failed to open its final.');
+  click('#check');
+  assert(!read('passed'), 'The untouched final was accepted.');
+  await solve[id]();
+  click('#historyUndo');
+  click('#check');
+  assert(!read('passed'), 'The final accepted an incomplete result after Undo.');
+  click('#historyRedo');
+  click('#check');
+  assert(read('passed'), 'The completed final was rejected. ' + find('#feedback').textContent);
+  click('#openRecap');
+  assert(find('#recapDialog').open && !find('#recapPathResults').hidden, 'Path recap was unavailable.');
+  assert(find('#recapSummary').textContent.includes('1 of ' + path.keys.length), 'Recap completion denominator belongs to another mode.');
+  assert(find('#recapFinalTitle').textContent.includes(find('#title').textContent), 'Recap did not identify the selected final.');
+  assert(/completed after practice/i.test(find('#recapFinalStatus').textContent), 'Recap missed the retry and successful completion.');
+}
+let instrumentedSource;
+async function runChecks() {
+  run.disabled = true;
+  delete statusLine.dataset.result;
+  results.replaceChildren();
+  let failures = 0;
+  try {
+    const response = await fetch('../layer-logic/index.html', {cache:'no-store'});
+    assert(response.ok, 'Could not load ../layer-logic/index.html. Serve the repository root over HTTP.');
+    const source = await response.text();
+    const head = source.indexOf('>', source.search(/<head\b/i));
+    assert(head > 0, 'The workspace HTML is missing its document head.');
+    const shim = '<script>(' + useTemporaryStorage.toString() + ')();<\/script>';
+    instrumentedSource = source.slice(0,head + 1) + shim + source.slice(head + 1);
+    for (const [label, test] of [
+      ['Original challenges, path catalog and chooser', checkCatalog],
+      ['Assignment precedence and shuffled mixed practice', checkModes],
+      ...paths.map(id => ['Final, Undo, Redo and recap · ' + id, () => checkFinal(id)])
+    ]) {
+      statusLine.textContent = 'Running ' + label;
+      try { await test(); report(label, true); }
+      catch (error) { failures++; report(label, false, error.message); }
+    }
+  } catch (error) { failures++; report('Load workspace', false, error.message); }
+  statusLine.dataset.result = failures ? 'fail' : 'pass';
+  statusLine.textContent = failures ? failures + ' failed' : 'All checks passed';
+  run.disabled = false;
+}
+run.addEventListener('click', runChecks);
+</script></html>
