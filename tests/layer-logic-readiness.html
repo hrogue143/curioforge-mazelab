@@ -312,7 +312,11 @@ async function until(predicate, message) {
 }
 // The application starts with real browser APIs except temporary Web Storage.
 // The Blob URL preserves hash navigation. No learner results or teacher drafts are read or written.
-function useTemporaryStorage() {
+function useTemporaryStorage(scratchDB) {
+  // Each run exercises a separate real IndexedDB across iframe reloads.
+  const db=window.indexedDB;
+  Object.defineProperty(window,'indexedDB',{value:{open:(_name,version)=>db.open(scratchDB,version)}});
+
   for (const name of ['localStorage', 'sessionStorage']) {
     const values = new Map();
     Object.defineProperty(window, name, {value: {
@@ -325,16 +329,16 @@ function useTemporaryStorage() {
     }});
   }
 }
-async function loadStudio(fragment = '') {
+async function loadStudio(fragment = '', html=instrumentedSource) {
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('The workspace failed to load.')), 6000);
     studio.onload = () => { clearTimeout(timer); resolve(); };
     // Unique Blob URLs give each scenario a fresh document, even if only the hash changes.
     if (sourceURL) URL.revokeObjectURL(sourceURL);
-    sourceURL = URL.createObjectURL(new Blob([instrumentedSource], {type:'text/html'}));
+    sourceURL = URL.createObjectURL(new Blob([html], {type:'text/html'}));
     studio.src = sourceURL + fragment;
   });
-  await until(() => studio.contentDocument?.querySelector('#roundSelect')?.options.length, 'The challenge menu did not initialize.');
+  await until(() => studio.contentDocument?.querySelector('#roundSelect,#project')?.options.length, 'The challenge menu did not initialize.');
 }
 const app = () => studio.contentWindow;
 const documentInStudio = () => studio.contentDocument;
@@ -509,21 +513,100 @@ async function checkFinal(id) {
   assert(find('#recapFinalTitle').textContent.includes(find('#title').textContent), 'Recap did not identify the selected final.');
   assert(/completed after practice/i.test(find('#recapFinalStatus').textContent), 'Recap missed the retry and successful completion.');
 }
-let instrumentedSource;
+function aiRow(id){return find('#rows [data-id="'+id+'"]')}
+function aiClick(id,part='.row-name',mods={}){
+ mouse(find(part,aiRow(id)),'click',mods);
+}
+function aiMenu(id,label){
+ mouse(aiRow(id),'contextmenu',{button:2,clientX:100,clientY:120});
+ const item=[...find('#menu').children].find(n=>n.textContent===label);
+ assert(item&&!item.disabled,'Menu command unavailable: '+label);item.click();
+}
+async function checkIllustratorSandwich(){
+ await loadStudio('#project=sandwich',illustratorSource);click('#check');assert(read('grade().every(x=>!x)'),'Starter passed a sandwich instruction.');
+ aiMenu('topBun','Bring to Front');aiClick('lettuce');aiClick('cheese','.row-name',{shiftKey:true});click('#groupTool');
+ const group=read('artSelection[0]');aiMenu(group,'Rename “Group”…');change('#nameValue','Fillings');click('#nameForm [type=submit]');
+ click('[data-foot=newLayer]');const garnishLayer=read('active');click('#optionsButton');change('#layerName','Garnish');click('#optionsForm [type=submit]');
+ aiClick('garnish','.square');click('[data-foot=saveSelection]');find('#menu button').click();
+ change('#nameValue','Olive');click('#nameForm [type=submit]');
+ aiMenu('garnish','Move to Layer…');change('#destination',garnishLayer,['change']);click('#moveForm [type=submit]');
+ click('#check');assert(read('results.sandwich.current'),'Correct sandwich failed its grading.');
+ aiClick(garnishLayer,'.eye');assert(read("!grade()[2]"),'Hidden garnish passed.');click('#undo');
+ aiClick(garnishLayer,'.lock');assert(find('.square',aiRow('garnish')).disabled,'A child remained editable through a locked parent.');click('#undo');
+ aiClick('sandwichLayer');click('[data-foot=saveSelection]');[...find('#menu').children].find(b=>b.textContent==='Olive').click();
+ assert(read("artSelection.join()==='garnish'"),'Saved selection did not follow the moved artwork.');
+ aiClick(garnishLayer,'.twist');click('[data-foot=locate]');assert(aiRow('garnish').classList.contains('current'),'Locate Object failed to open the containing layer.');
+ click('#recap');assert(find('#results').textContent.includes('Completed'),'Session recap did not retain the passed project.');click('#recapDialog [data-close]');
+ aiClick('sandwichLayer');click('[data-foot=subLayer]');const sub=read('active');
+ assert(read('lookup(active).parent.id')==='sandwichLayer','Create New Sublayer inserted at the wrong level.');click('[data-foot=trash]');assert(!read('get('+JSON.stringify(sub)+')'),'Delete Selection failed.');click('#undo');
+}
+async function checkIllustratorSticker(){
+ await loadStudio('#project=sticker',illustratorSource);
+ aiMenu('shield','Bring to Front');aiClick('stripes');click('[data-foot=clip]');
+ assert(read("get('stripes').clip==='shield'")&&find('#artboard clipPath'),'Shield did not create a rendered clip.');
+ aiClick('proofLayer','.eye');aiClick('proofLayer','.lock');aiClick('stickerLayer');click('#optionsButton');change('#layerColor','#ffdf00',['change']);click('#optionsForm [type=submit]');
+ click('#check');assert(read('results.sticker.current'),'Completed sticker did not pass.');
+ aiClick('stripes');click('[data-foot=collect]');assert(find('#exportItems svg clipPath')&&find('#exportItems button').textContent==='Export SVG','Export lost the clipping path.');click('#assetsDialog [data-close]');
+ aiClick('stickerTitle','.square');aiClick('stripes','.target');change('#targetOpacity',40,['change']);
+ assert(read("get('stripes').opacity===40&&get('stickerTitle').opacity===100&&artSelection[0]==='stickerTitle'"),'Targeting appearance changed the selected mark.');click('#undo');
+ aiClick('stripes');click('[data-foot=clip]');assert(!read('grade()[0]'),'Releasing the mask still passed.');click('#undo');assert(read('grade()[0]'),'Undo did not restore the clip.');
+ aiClick('proofLayer');click('#optionsButton');click('#optTemplate');click('#optionsForm [type=submit]');
+ assert(read("get('proofLayer').locked&&!get('proofLayer').print&&get('proofLayer').dim&&get('proofLayer').visible"),'Template defaults failed.');
+ click('#optionsButton');click('#optTemplate');click('#optPreview');click('#optDim');change('#dimAmount',35);click('#optionsForm [type=submit]');
+ assert(read("!get('proofLayer').preview&&get('proofLayer').intensity===35"),'Layer Options lost preview or image intensity.');
+}
+async function checkPhotoshopSave(){
+ const route='#set=1&name=Saved+print&rounds=soften-the-lens,balance-two-overlays';
+ await loadStudio(route);
+ selectRow('Field image');mouse(find('.maskthumb',row('Field image')),'click',{shiftKey:true});
+ mouse(find('.maskthumb',row('Field image')),'click',{ctrlKey:true});
+ mouse(find('.maskthumb',row('Field image')),'click',{altKey:true});
+ click('#check');const before=read("({doc:currentSnapshot.documentState,art:artworkCanvas.toDataURL(),history:historyStates().map(s=>s.title),vis:visitChecks})");
+ click('#openSaveResume');change('#checkpointName','Mask repair');click('#saveProjectNow');await until(()=>find('#checkpointStatus').textContent.startsWith('Saved Mask repair'),'Saving the mask failed: '+find('#checkpointStatus').textContent);
+ await loadStudio('#path=layer-basics');assert(read('activeLearningPath.id')==='layer-basics','Save replaced an explicit link.');
+ click('#openSaveResume');await until(()=>find('#checkpointList').children.length>0,'Saved project missing in a fresh workspace.');
+ click('#checkpointList [data-resume]');await until(()=>!find('#saveResumeDialog').open,'Could not resume the saved project.');
+ assert(read('currentSnapshot.documentState')===before.doc&&read('artworkCanvas.toDataURL()')===before.art&&read('maskViewIsCurrent()')&&read('visitChecks')===before.vis,'The saved mask, selection, image, or session checks changed on reload.');
+ equalSequence(read('historyStates().map(s=>s.title)'),before.history,'Restored history differs from the original.');
+ assert(read('assignedPractice.name')==='Saved print','Assignment scope was lost.');
+ click('#openSaveResume');change('#checkpointName','Second version');click('#saveProjectNow');
+ await until(()=>find('#checkpointStatus').textContent.startsWith('Saved Second version'),'Could not save a second version.');
+ assert(find('#checkpointList').querySelectorAll('[data-resume]').length===2,'Saving under a new name overwrote the first version.');
+ click('#closeSaveResume');
+ chooseProject('balance-two-overlays');selectRow('Dots');click('#brushTool');
+ canvasGesture([['pointerdown',290,140],['pointerup',290,140]]);const painted=read('artworkCanvas.toDataURL()');
+ assert(read('copiedPixelAssets.size')>0,'Pixel stroke fixture did not create a raster asset.');click('#historyUndo');
+ const clean=read('artworkCanvas.toDataURL()');assert(clean!==painted,'Undo did not remove the stroke.');
+ click('#openSaveResume');change('#checkpointName','Retouch');click('#saveProjectNow');await until(()=>find('#checkpointStatus').textContent.startsWith('Saved Retouch'),'Pixel save failed.');
+ await loadStudio(route);click('#openSaveResume');
+ await until(()=>find('#checkpointList').querySelector('[aria-label="Resume Retouch"]'),'Pixel save missing.');
+ click('#checkpointList [aria-label="Resume Retouch"]');await until(()=>!find('#saveResumeDialog').open,'Pixel save could not be resumed.');
+ assert(read('artworkCanvas.toDataURL()')===clean,'Saved work used the redo image too early.');
+ click('#historyRedo');assert(read('artworkCanvas.toDataURL()')===painted,'Redo-only raster pixels were lost.');
+}
+
+let instrumentedSource,illustratorSource;
 async function runChecks() {
   run.disabled = true;
   delete statusLine.dataset.result;
   results.replaceChildren();
   let failures = 0;
+  const scratchDB='curioforge.readiness.'+Date.now()+'-'+Math.random().toString(36).slice(2);
   try {
     const response = await fetch('../layer-logic/index.html', {cache:'no-store'});
     assert(response.ok, 'Could not load ../layer-logic/index.html. Serve the repository root over HTTP.');
     const source = await response.text();
     const head = source.indexOf('>', source.search(/<head\b/i));
     assert(head > 0, 'The workspace HTML is missing its document head.');
-    const shim = '<script>(' + useTemporaryStorage.toString() + ')();<\/script>';
+    const shim = '<script>(' + useTemporaryStorage.toString() + ')('+JSON.stringify(scratchDB)+');<\/script>';
     instrumentedSource = source.slice(0,head + 1) + shim + source.slice(head + 1);
+    const ai=await fetch('../illustrator-layer-logic/index.html',{cache:'no-store'});
+    assert(ai.ok,'Could not open the Illustrator workspace.');
+    illustratorSource=(await ai.text()).replace('<head>','<head>'+shim);
     for (const [label, test] of [
+      ['Illustrator sandwich, panel commands and saved selections',checkIllustratorSandwich],
+      ['Illustrator clipping, Layer Options and export',checkIllustratorSticker],
+      ['Photoshop save, reopen and redo-only pixels',checkPhotoshopSave],
       ['Original challenges, path catalog and chooser', checkCatalog],
       ['Assignment precedence and shuffled mixed practice', checkModes],
       ['Desktop panel controls, clipping and pixel locks', checkDesktopPanels],
@@ -538,6 +621,7 @@ async function runChecks() {
       catch (error) { failures++; report(label, false, error.message); }
     }
   } catch (error) { failures++; report('Load workspace', false, error.message); }
+  indexedDB.deleteDatabase(scratchDB);
   statusLine.dataset.result = failures ? 'fail' : 'pass';
   statusLine.textContent = failures ? failures + ' failed' : 'All checks passed';
   run.disabled = false;

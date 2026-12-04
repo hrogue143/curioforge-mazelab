@@ -1,0 +1,3550 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Illustrator Layer Logic · CurioForge</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          14px/1.45 'Segoe UI',
+          Arial,
+          sans-serif;
+        color: #e9e8e5;
+        background: #232325;
+        --warm: #ffad66;
+        --edge: #48484a;
+        --panel: #323234;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input:not([type='checkbox']) {
+        background: #3b3b3e;
+        border: 1px solid #555557;
+        border-radius: 4px;
+      }
+      button {
+        min-height: 30px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: #49494c;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      [tabindex]:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid #ffbe87;
+        outline-offset: 1px;
+      }
+      input,
+      select {
+        min-width: 0;
+        padding: 4px 7px;
+      }
+      input[type='checkbox'] {
+        accent-color: #eca264;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      svg.icon-svg {
+        width: 17px;
+        height: 17px;
+        display: block;
+        flex: none;
+        pointer-events: none;
+      }
+      button.icon {
+        display: inline-grid;
+        place-items: center;
+        padding: 3px;
+        width: 29px;
+        height: 29px;
+        min-height: 25px;
+        background: transparent;
+        border: 0;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .appbar,
+      .controls,
+      .options,
+      .app-actions,
+      .dock-tab,
+      .layer-search,
+      .statusbar,
+      .layer-footer,
+      .brief-buttons,
+      .brief-foot,
+      .appearance-target,
+      .dialog-title,
+      .dialog-foot {
+        display: flex;
+        align-items: center;
+      }
+      .workbench {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      .appbar {
+        height: 51px;
+        background: #222223;
+        border-bottom: 1px solid #111;
+        gap: 12px;
+        padding: 0 17px;
+      }
+      .ai-badge,
+      .filemark {
+        display: inline-grid;
+        place-items: center;
+        color: #ff9a27;
+        background: #321300;
+        font-weight: 650;
+        letter-spacing: -0.05em;
+      }
+      .ai-badge {
+        width: 29px;
+        height: 29px;
+        border: 1px solid #a65719;
+        border-radius: 5px;
+        font-size: 19px;
+      }
+      .appbar h1 {
+        font-size: 18px;
+        letter-spacing: -0.035em;
+        font-weight: 640;
+      }
+      .appbar h1 span {
+        font-size: 14px;
+        font-weight: 450;
+        color: #bcbab7;
+        margin-left: 3px;
+        letter-spacing: 0;
+      }
+      .app-actions {
+        margin-left: auto;
+        gap: 17px;
+      }
+      .app-actions a {
+        color: #c9c7c3;
+        text-underline-offset: 3px;
+      }
+      .app-actions button,
+      .brief-buttons button,
+      .brief-foot button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .app-actions button {
+        background: transparent;
+        border: 0;
+      }
+      .controls {
+        min-height: 39px;
+        background: #363638;
+        border-bottom: 1px solid #1e1e1f;
+      }
+      .practice-label {
+        flex: 0 0 clamp(215px, 18vw, 270px);
+        padding: 6px 17px;
+        color: #ccc9c4;
+        font-weight: 600;
+      }
+      .options {
+        gap: 8px;
+        flex: 1;
+        padding: 4px 14px;
+        min-width: 0;
+      }
+      .option-div {
+        height: 19px;
+        border-left: 1px solid #59595a;
+        margin: 0 3px;
+      }
+      .options input,
+      .appearance input {
+        width: 59px;
+        height: 27px;
+        background: #272729;
+      }
+      .options button:not(.icon) {
+        min-height: 26px;
+        font-size: 13px;
+        padding: 2px 8px;
+      }
+      #toolName {
+        min-width: 76px;
+      }
+      .workspace {
+        flex: 1;
+        display: grid;
+        grid-template-columns: clamp(215px, 18vw, 270px) minmax(0, 1fr) clamp(288px, 24vw, 365px);
+        min-height: calc(100dvh - 90px);
+      }
+      .brief {
+        padding: 20px 17px 13px;
+        background: #2c2c2e;
+        border-right: 1px solid #1d1d1f;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+      }
+      .field-label {
+        color: #b9b6b0;
+        font-size: 13px;
+      }
+      .brief select {
+        margin: 5px 0 22px;
+        width: 100%;
+        padding: 7px 8px;
+      }
+      .brief h2 {
+        font-size: 20px;
+        line-height: 1.18;
+        letter-spacing: -0.035em;
+        font-weight: 640;
+        margin: 0 0 9px;
+      }
+      .brief > p:not(.feedback) {
+        font-size: 14px;
+        color: #d2d0cb;
+      }
+      .brief ol {
+        padding: 0;
+        list-style: none;
+        margin: 15px 0 20px;
+        width: 100%;
+      }
+      .brief li {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        padding: 10px 0;
+        border-top: 1px solid #434344;
+        font-size: 14px;
+      }
+      .step-dot {
+        color: #bfbcb4;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        min-width: 16px;
+      }
+      .brief li[data-grade='pass'] .step-dot {
+        color: #9cdbac;
+      }
+      .brief li[data-grade='fix'] .step-dot {
+        color: #ffae78;
+      }
+      .brief-buttons,
+      .brief-foot {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .brief-buttons button {
+        min-height: 34px;
+      }
+      .primary,
+      button.primary:hover:not(:disabled) {
+        color: #23160d;
+        background: var(--warm);
+        border-color: var(--warm);
+        font-weight: 650;
+      }
+      .feedback {
+        color: #ffd2a9;
+        min-height: 1.4em;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .brief-foot {
+        margin-top: auto;
+        padding-top: 18px;
+      }
+      .brief-foot button {
+        background: transparent;
+        border: 0;
+        color: #d3d0cb;
+        justify-content: flex-start;
+        padding: 3px 4px;
+      }
+      .editor {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: #4d4d50;
+      }
+      .document-title {
+        min-height: 31px;
+        background: #303032;
+        border-bottom: 1px solid #242426;
+        padding: 5px 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #d8d8d9;
+        font-size: 12px;
+      }
+      .filemark {
+        width: 16px;
+        height: 16px;
+        border-radius: 2px;
+        font-size: 11px;
+      }
+      .studio {
+        display: flex;
+        flex: 1;
+        min-height: 400px;
+        position: relative;
+      }
+      #toolbar {
+        flex: none;
+        width: 39px;
+        background: #333335;
+        border-right: 1px solid #28282a;
+        padding: 7px 3px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      #toolbar button {
+        width: 30px;
+        height: 31px;
+        padding: 5px;
+        background: transparent;
+        border: 1px solid transparent;
+        display: grid;
+        place-items: center;
+      }
+      #toolbar button[aria-pressed='true'] {
+        background: #242426;
+        border-color: #69696c;
+      }
+      .tool-rule {
+        width: 22px;
+        border-top: 1px solid #565659;
+        margin: 3px 0;
+      }
+      #pasteboard {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        position: relative;
+        background: #505052;
+        display: grid;
+        align-items: center;
+        justify-items: safe center;
+        padding: 22px 16px;
+        touch-action: pan-y;
+      }
+      #sheet {
+        width: 100%;
+        flex: none;
+        line-height: 0;
+        box-shadow: 0 3px 13px #1616188c;
+        background: white;
+      }
+      #artboard {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 640/440;
+        touch-action: none;
+        user-select: none;
+        display: block;
+      }
+      #artboard [data-art] {
+        cursor: inherit;
+      }
+      .statusbar {
+        background: #333335;
+        border-top: 1px solid #28282a;
+        min-height: 31px;
+        gap: 7px;
+        padding: 2px 10px;
+        font-size: 12px;
+        color: #c9c7c4;
+      }
+      .statusbar select {
+        padding: 1px 4px;
+      }
+      #artStatus {
+        margin-left: auto;
+      }
+      .dock {
+        background: #303032;
+        border-left: 2px solid #252527;
+        min-width: 0;
+      }
+      .dock-tab {
+        height: 37px;
+        background: #2a2a2c;
+        border-bottom: 1px solid #202022;
+        justify-content: space-between;
+        padding-right: 5px;
+      }
+      .dock-tab h2 {
+        height: 100%;
+        padding: 9px 12px;
+        background: #373739;
+        border-right: 1px solid #202022;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        line-height: 18px;
+      }
+      .layer-panel {
+        background: #38383a;
+      }
+      .layer-search {
+        margin: 8px 8px 6px;
+        gap: 6px;
+        background: #272729;
+        border: 1px solid #535357;
+        border-radius: 4px;
+        padding: 0 4px 0 7px;
+        height: 29px;
+      }
+      .layer-search input {
+        flex: 1;
+        border: 0;
+        background: transparent !important;
+        height: 25px;
+      }
+      .layer-search .icon-svg {
+        width: 14px;
+        height: 14px;
+      }
+      .layer-search #filter {
+        border-left: 1px solid #515153;
+        border-radius: 0;
+        width: 27px;
+      }
+      .layer-search [aria-pressed='true'] {
+        color: #ffb477;
+      }
+      #multi {
+        display: none;
+        margin: 0 8px 6px;
+        min-height: 24px;
+        font-size: 12px;
+      }
+      #multi[aria-pressed='true'] {
+        background: #544532;
+      }
+      #rows {
+        min-height: 225px;
+        max-height: 55vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding-bottom: 7px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        border-top: 1px solid #49494c;
+        position: relative;
+        white-space: nowrap;
+        padding-right: 3px;
+        font-size: 13px;
+        background: #39393b;
+        user-select: none;
+      }
+      .row:last-child {
+        border-bottom: 1px solid #48484a;
+      }
+      .row.picked {
+        background: #515153;
+      }
+      .row.current {
+        box-shadow:
+          inset 0 1px #777779,
+          inset 0 -1px #68686a;
+      }
+      .row.veiled .row-name {
+        color: #b8b8bb;
+        font-style: italic;
+      }
+      .row .col {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        min-height: 24px;
+        height: 100%;
+        width: 23px;
+        min-width: 23px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .row .col:disabled {
+        opacity: 0.4;
+      }
+      .row .eye,
+      .row .lock {
+        border-right: 1px solid #2e2e30;
+      }
+      .row .eye svg {
+        width: 16px;
+      }
+      .row .lock svg {
+        width: 12px;
+      }
+      .layer-stripe {
+        height: 100%;
+        width: 3px;
+        background: var(--layer-color);
+        flex: none;
+      }
+      .indent {
+        width: calc(var(--depth) * 12px);
+        flex: none;
+      }
+      .row .twist {
+        min-width: 16px;
+        width: 16px;
+      }
+      .twist svg {
+        width: 11px;
+        height: 11px;
+      }
+      .twist[aria-expanded='true'] svg {
+        transform: rotate(90deg);
+      }
+      .thumb {
+        padding: 0;
+        flex: none;
+        width: 24px;
+        height: 21px;
+        background: #e5e3de;
+        display: grid;
+        place-items: center;
+        border: 1px solid #242426;
+        touch-action: none;
+      }
+      .thumb svg {
+        width: 100%;
+        height: 100%;
+        color: #555;
+      }
+      .row-name {
+        padding: 3px 5px;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 23px;
+      }
+      .row .target svg {
+        width: 15px;
+      }
+      .square span {
+        width: 8px;
+        height: 8px;
+        display: block;
+      }
+      .square[data-selection='full'] span,
+      .square[data-selection='partial'] span {
+        background: var(--layer-color);
+        border: 1px solid #15151680;
+      }
+      .square[data-selection='partial'] span {
+        width: 5px;
+        height: 5px;
+      }
+      .square {
+        touch-action: none;
+      }
+      .row.drop-before {
+        box-shadow: inset 0 2px #96c4ff;
+      }
+      .row.drop-after {
+        box-shadow: inset 0 -2px #96c4ff;
+      }
+      .row.drop-inside {
+        outline: 2px solid #96c4ff;
+        outline-offset: -2px;
+      }
+      .row.rename input {
+        width: 100%;
+        padding: 1px 4px;
+        height: 24px;
+      }
+      #empty {
+        padding: 8px;
+        color: #aaa;
+      }
+      .layer-footer {
+        border-top: 1px solid #252527;
+        border-bottom: 1px solid #222225;
+        background: #343436;
+        padding: 3px 5px;
+        gap: 2px;
+        min-height: 33px;
+      }
+      .layer-footer > span {
+        font-size: 12px;
+        color: #bbb9b5;
+        flex: 1;
+      }
+      .layer-footer [role='toolbar'] {
+        display: flex;
+        align-items: center;
+      }
+      .layer-footer .icon {
+        width: 25px;
+      }
+      .layer-footer svg {
+        width: 16px;
+      }
+      .appearance {
+        margin-top: 5px;
+      }
+      .appearance-body {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        font-size: 13px;
+      }
+      .appearance-target {
+        gap: 6px;
+        min-width: 0;
+      }
+      .appearance-target strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .appearance-body > button {
+        justify-self: start;
+        grid-column: 1/-1;
+        min-height: 25px;
+        font-size: 12px;
+      }
+      .appearance input {
+        width: 52px;
+      }
+      .statusbar,
+      button,
+      select {
+        user-select: none;
+      }
+      #menu {
+        position: fixed;
+        z-index: 12;
+        padding: 4px;
+        max-height: 65vh;
+        overflow: auto;
+        min-width: 185px;
+        background: #343437;
+        color: white;
+        border: 1px solid #66666a;
+        border-radius: 5px;
+        box-shadow: 0 5px 18px #0008;
+      }
+      #menu button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: transparent;
+        padding: 4px 9px;
+      }
+      #menu button:hover:not(:disabled) {
+        background: #555154;
+      }
+      dialog {
+        color: #eee;
+        background: #333336;
+        border: 1px solid #737374;
+        border-radius: 7px;
+        width: min(430px, 94vw);
+        padding: 0;
+        box-shadow: 0 12px 40px #0009;
+        max-height: 90dvh;
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: #12121491;
+      }
+      .dialog-title {
+        justify-content: space-between;
+        border-bottom: 1px solid #535356;
+        background: #2b2b2e;
+        padding: 11px 15px;
+      }
+      .dialog-title h2 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .dialog-body {
+        padding: 16px;
+      }
+      .dialog-foot {
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 10px 15px;
+        border-top: 1px solid #4c4c4f;
+      }
+      .opt-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 11px;
+      }
+      .opt-grid input[type='text'],
+      #layerName,
+      .color-controls select {
+        width: 100%;
+      }
+      .color-controls {
+        display: flex;
+        gap: 6px;
+      }
+      .color-controls input[type='color'] {
+        width: 38px;
+        padding: 1px;
+        height: 29px;
+        flex: none;
+      }
+      .checks {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        grid-column: 1/-1;
+        border-top: 1px solid #545457;
+        margin-top: 3px;
+        padding-top: 12px;
+      }
+      .dim-value {
+        grid-column: 1/-1;
+      }
+      .dim-value input {
+        width: 57px;
+      }
+      #nameValue,
+      #destination {
+        width: 100%;
+        margin-top: 6px;
+      }
+      #targetDialog {
+        width: min(670px, 92vw);
+      }
+      .target-paper {
+        line-height: 0;
+      }
+      .target-paper svg {
+        width: 100%;
+      }
+      #targetNote {
+        padding: 12px 16px;
+      }
+      .help-list {
+        margin: 0;
+      }
+      .help-list dt {
+        font-weight: 650;
+        color: #ffca99;
+      }
+      .help-list dd {
+        margin: 3px 0 14px;
+        color: #e2dfd9;
+      }
+      .help-list dd:last-child {
+        margin-bottom: 0;
+      }
+      #helpDialog {
+        width: min(555px, 94vw);
+      }
+      .export-item,
+      .recap-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #555;
+        gap: 8px;
+      }
+      .export-item svg {
+        width: 64px;
+        height: 46px;
+        background: #e9e6df;
+      }
+      .export-item span,
+      .recap-line strong {
+        flex: 1;
+      }
+      .recap-line small {
+        color: #c8c5c1;
+      }
+      @media (min-width: 1650px) {
+        .workspace {
+          grid-template-columns: 275px minmax(0, 1fr) 365px;
+        }
+        .practice-label {
+          flex-basis: 275px;
+        }
+      }
+      @media (max-width: 1060px) {
+        .workspace {
+          grid-template-columns: minmax(0, 1fr) 290px;
+          grid-template-rows: auto minmax(420px, 1fr);
+        }
+        .brief {
+          grid-column: 1/-1;
+          display: grid;
+          grid-template-columns: minmax(170px, 235px) minmax(200px, 1fr) auto;
+          gap: 5px 18px;
+          padding: 12px 16px 11px;
+          border-bottom: 1px solid #171719;
+        }
+        .brief .field-label {
+          display: none;
+        }
+        .brief select {
+          grid-column: 1;
+          grid-row: 1;
+          margin: 0;
+        }
+        .brief h2 {
+          display: none;
+        }
+        .brief > p:not(.feedback) {
+          grid-column: 1;
+          grid-row: 2/4;
+          font-size: 13px;
+        }
+        .brief ol {
+          grid-column: 2;
+          grid-row: 1/5;
+          margin: 0;
+          align-self: center;
+        }
+        .brief li {
+          padding: 2px 0;
+          border: 0;
+          font-size: 13px;
+        }
+        .brief-buttons {
+          grid-column: 3;
+          grid-row: 1;
+          justify-content: flex-end;
+        }
+        .brief-foot {
+          grid-column: 3;
+          grid-row: 2;
+          margin: 0;
+          padding: 0;
+        }
+        .feedback {
+          grid-column: 3;
+          grid-row: 3;
+          margin: 0;
+          max-width: 220px;
+        }
+        .practice-label {
+          display: none;
+        }
+      }
+      @media (max-width: 730px) {
+        .appbar {
+          height: 44px;
+          padding: 0 10px;
+        }
+        .app-actions {
+          gap: 8px;
+        }
+        .app-actions a {
+          font-size: 12px;
+        }
+        .app-actions button {
+          font-size: 12px;
+          padding: 3px;
+        }
+        .appbar h1 {
+          font-size: 16px;
+        }
+        .appbar h1 span {
+          font-size: 12px;
+        }
+        .appbar {
+          gap: 7px;
+        }
+        .controls .options {
+          padding: 4px 6px;
+          gap: 5px;
+        }
+        .options .option-div {
+          margin: 0;
+        }
+        .options #toolName {
+          min-width: 0;
+          font-size: 12px;
+        }
+        .workspace {
+          display: flex;
+          flex-direction: column;
+        }
+        .brief {
+          display: grid;
+          grid-template-columns: minmax(145px, 1fr) auto;
+          gap: 6px 12px;
+        }
+        .brief > p:not(.feedback) {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .brief ol {
+          grid-column: 1/-1;
+          grid-row: 3;
+        }
+        .brief .brief-buttons {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .brief-foot {
+          grid-row: 4;
+          grid-column: 1/-1;
+        }
+        .feedback {
+          grid-column: 1/-1;
+          grid-row: 5;
+          max-width: none;
+          min-height: 0;
+        }
+        .brief li {
+          padding: 1px 0;
+        }
+        .brief .brief-buttons button {
+          font-size: 12px;
+          min-height: 28px;
+          padding: 3px 7px;
+        }
+        .brief .brief-buttons svg {
+          display: none;
+        }
+        .document-title {
+          min-height: 27px;
+        }
+        .studio {
+          min-height: 0;
+        }
+        .editor {
+          flex: none;
+        }
+        .dock {
+          border-top: 1px solid #19191b;
+          border-left: 0;
+        }
+        .layer-panel #rows {
+          max-height: 430px;
+          min-height: 180px;
+        }
+        .layer-footer .icon {
+          width: 32px;
+        }
+        .appearance {
+          margin-top: 0;
+        }
+        .appearance-body > button {
+          grid-column: auto;
+        }
+        #pasteboard {
+          min-height: 230px;
+          padding: 14px 12px;
+        }
+        .row {
+          height: 34px;
+        }
+        #multi {
+          display: inline-block;
+        }
+        .appbar .icon-svg {
+          width: 14px;
+        }
+      }
+      @media (pointer: coarse) {
+        #multi {
+          display: inline-block;
+        }
+        .row {
+          min-height: 35px;
+        }
+        .layer-footer .icon {
+          min-height: 32px;
+        }
+      }
+      @media print {
+        body,
+        * {
+          color-scheme: light;
+        }
+        .appbar,
+        .controls,
+        .brief,
+        .dock,
+        .document-title,
+        #toolbar,
+        .statusbar,
+        dialog,
+        #menu {
+          display: none !important;
+        }
+        .workbench,
+        .workspace,
+        .editor,
+        .studio,
+        #pasteboard,
+        #sheet {
+          display: block !important;
+          width: 100% !important;
+          min-height: 0 !important;
+          margin: 0;
+          padding: 0;
+          box-shadow: none;
+          background: white;
+        }
+        .nonprinting,
+        .selection-overlay {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="workbench">
+      <header class="appbar">
+        <span class="ai-badge" aria-hidden="true">Ai</span>
+        <h1>Layer Logic <span>/ Illustrator</span></h1>
+        <div class="app-actions">
+          <a id="editionLink" href="../layer-logic/">Photoshop edition</a
+          ><button id="how"><i data-icon="help"></i>How to play</button>
+        </div>
+      </header>
+      <div class="controls">
+        <div class="practice-label">Project brief</div>
+        <div class="options">
+          <span id="toolName">Selection</span><span class="option-div"></span
+          ><label for="artOpacity">Opacity</label
+          ><input id="artOpacity" type="number" min="0" max="100" value="100" /><span>%</span
+          ><span class="option-div"></span><button id="groupTool">Group</button
+          ><button id="ungroupTool">Ungroup</button>
+          <div class="spacer"></div>
+          <button class="icon" id="undo" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo">
+            <i data-icon="undo"></i></button
+          ><button class="icon" id="redo" title="Redo (Ctrl/Cmd+Shift+Z)" aria-label="Redo">
+            <i data-icon="redo"></i>
+          </button>
+        </div>
+      </div>
+      <main class="workspace">
+        <aside class="brief" aria-label="Project instructions">
+          <label class="field-label" for="project">Challenge</label
+          ><select id="project">
+            <option value="sandwich">Building a Sandwich</option>
+            <option value="sticker">Spartan Spirit Sticker</option>
+          </select>
+          <h2 id="briefTitle"></h2>
+          <p id="briefIntro"></p>
+          <ol id="requirements"></ol>
+          <div class="brief-buttons">
+            <button class="primary" id="check">Check work</button
+            ><button id="showTarget"><i data-icon="compare"></i>Show target</button>
+          </div>
+          <p class="feedback" id="feedback" role="status"></p>
+          <div class="brief-foot">
+            <button id="recap"><i data-icon="list"></i>Session recap</button
+            ><button id="reset"><i data-icon="reset"></i>Reset project</button>
+          </div>
+        </aside>
+        <section class="editor" aria-label="Illustrator workspace">
+          <div class="document-title">
+            <span class="filemark" aria-hidden="true">Ai</span><span id="fileName"></span>
+          </div>
+          <div class="studio">
+            <div id="toolbar" role="toolbar" aria-label="Tools">
+              <button data-tool="select" title="Selection Tool (V)" aria-label="Selection Tool (V)">
+                <i data-icon="select"></i></button
+              ><button
+                data-tool="direct"
+                title="Direct Selection Tool (A)"
+                aria-label="Direct Selection Tool (A)"
+              >
+                <i data-icon="direct"></i></button
+              ><span class="tool-rule"></span>
+              <button data-tool="hand" title="Hand Tool (H)" aria-label="Hand Tool (H)">
+                <i data-icon="hand"></i></button
+              ><button
+                data-tool="zoom"
+                title="Zoom Tool (Z), Alt/Option to zoom out"
+                aria-label="Zoom Tool (Z)"
+              >
+                <i data-icon="zoom"></i>
+              </button>
+            </div>
+            <div
+              id="pasteboard"
+              tabindex="0"
+              aria-label="Artboard. Select artwork or use arrow keys to nudge it."
+            >
+              <div id="sheet">
+                <svg
+                  id="artboard"
+                  role="img"
+                  viewBox="0 0 640 440"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-label="Project artwork"
+                ></svg>
+              </div>
+            </div>
+          </div>
+          <div class="statusbar">
+            <label for="zoomLevel">Zoom</label
+            ><select id="zoomLevel">
+              <option value="1">Fit artboard</option>
+              <option value=".75">75%</option>
+              <option value="1.25">125%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option></select
+            ><span id="artStatus">Artboard 1</span>
+          </div>
+        </section>
+        <aside class="dock" aria-label="Document panels">
+          <section class="layer-panel">
+            <div class="dock-tab">
+              <h2>Layers</h2>
+              <button
+                class="icon"
+                id="panelMenu"
+                aria-label="Layers panel menu"
+                title="Layers panel menu"
+                aria-haspopup="menu"
+              >
+                <i data-icon="menu"></i>
+              </button>
+            </div>
+            <div class="layer-search">
+              <i data-icon="search"></i
+              ><input
+                id="search"
+                type="search"
+                aria-label="Search layers and objects"
+                placeholder="Search All"
+              /><button
+                class="icon"
+                id="filter"
+                title="Filter by object type"
+                aria-label="Filter by object type"
+                aria-haspopup="menu"
+              >
+                <i data-icon="filter"></i>
+              </button>
+            </div>
+            <button id="multi" type="button" aria-pressed="false">Select multiple</button>
+            <div id="rows" role="tree" aria-label="Layers and objects" aria-multiselectable="true"></div>
+            <div id="empty" hidden>No matching items</div>
+            <div class="layer-footer">
+              <span id="layerCount"></span>
+              <div id="footTools" role="toolbar" aria-label="Layers panel controls"></div>
+            </div>
+          </section>
+          <section class="appearance">
+            <div class="dock-tab"><h2>Appearance</h2></div>
+            <div class="appearance-body">
+              <div class="appearance-target"><i data-icon="target"></i><strong id="targetName"></strong></div>
+              <label
+                >Opacity
+                <input
+                  id="targetOpacity"
+                  aria-label="Target opacity"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="100"
+                />
+                %</label
+              ><button id="optionsButton">Layer Options…</button>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <div id="menu" hidden role="menu"></div>
+    <dialog id="optionsDialog">
+      <form id="optionsForm">
+        <div class="dialog-title"><h2>Layer Options</h2></div>
+        <div class="dialog-body opt-grid">
+          <label for="layerName">Name</label><input id="layerName" required maxlength="100" /><label
+            for="layerColor"
+            >Color</label
+          >
+          <div class="color-controls">
+            <select id="layerColor"></select
+            ><input aria-label="Custom selection color" id="customColor" type="color" />
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" id="optTemplate" /> Template</label
+            ><label><input type="checkbox" id="optShow" /> Show</label
+            ><label><input type="checkbox" id="optLock" /> Lock</label
+            ><label><input type="checkbox" id="optPrint" /> Print</label
+            ><label><input type="checkbox" id="optPreview" /> Preview</label
+            ><label><input type="checkbox" id="optDim" /> Dim Images to</label>
+          </div>
+          <div class="dim-value">
+            <label for="dimAmount">Image intensity</label
+            ><input id="dimAmount" type="number" min="1" max="100" value="50" /> %
+          </div>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" data-close>Cancel</button><button class="primary" type="submit">OK</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="nameDialog">
+      <form id="nameForm">
+        <div class="dialog-title"><h2 id="nameTitle"></h2></div>
+        <div class="dialog-body">
+          <label for="nameValue">Name</label><input required maxlength="100" id="nameValue" />
+        </div>
+        <div class="dialog-foot">
+          <button type="button" data-close>Cancel</button><button class="primary" type="submit">OK</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="moveDialog">
+      <form id="moveForm">
+        <div class="dialog-title"><h2>Move to layer</h2></div>
+        <div class="dialog-body">
+          <label for="destination">Destination</label
+          ><select id="destination"></select>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" data-close>Cancel</button><button class="primary" type="submit">Move</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="assetsDialog">
+      <div class="dialog-title">
+        <h2>Asset Export</h2>
+        <button data-close>Close</button>
+      </div>
+      <div class="dialog-body" id="exportItems"></div>
+    </dialog>
+    <dialog id="targetDialog">
+      <div class="dialog-title">
+        <h2>Target artwork</h2>
+        <button data-close>Close</button>
+      </div>
+      <div class="target-paper">
+        <svg id="proofArt" viewBox="0 0 640 440" role="img" aria-label="Completed project reference"></svg>
+      </div>
+      <p id="targetNote"></p>
+    </dialog>
+    <dialog id="recapDialog">
+      <div class="dialog-title">
+        <h2>Session recap</h2>
+        <button data-close>Close</button>
+      </div>
+      <div class="dialog-body" id="results"></div>
+    </dialog>
+    <dialog id="helpDialog">
+      <div class="dialog-title">
+        <h2>How to play</h2>
+        <button data-close>Close</button>
+      </div>
+      <div class="dialog-body">
+        <dl class="help-list">
+          <dt>Select and arrange</dt>
+          <dd>
+            Click a disclosure triangle to see a layer’s contents. Click row names to work with panel items.
+            Shift-click a range or Ctrl-click (Command-click on Mac) individual rows. On touch, use Select
+            multiple. Drag a thumbnail or row above or below another item to change its stacking order. Drop
+            in the center of a layer or group to nest it.
+          </dd>
+          <dt>Select artwork</dt>
+          <dd>
+            Use the rightmost selection column or click the artboard. A small colored square marks a layer
+            with some artwork selected. Drag that square onto another layer to move your selection while
+            keeping its position. The row menu also offers Move to Layer.
+          </dd>
+          <dt>Target appearance</dt>
+          <dd>
+            Click a target circle to apply opacity to that item. A double ring identifies the target. The
+            Selection tool (V) picks groups. Direct Selection (A) picks individual artwork inside a group.
+          </dd>
+          <dt>Visibility and locking</dt>
+          <dd>
+            Click the eye to hide a layer, then click the same space to show it again. Click the empty lock
+            column beside the eye to protect a layer and everything inside it. Click its padlock to unlock it.
+          </dd>
+          <dt>Layers panel footer</dt>
+          <dd>
+            Save Selection remembers selected objects by name. Collect For Export adds artwork to Asset
+            Export, where you can download an SVG. Locate Object expands the panel to reveal your selected
+            artwork. The remaining buttons make or release a clipping mask, create a sublayer, create a layer,
+            and delete selected items.
+          </dd>
+          <dt>Layer Options</dt>
+          <dd>
+            Double-click a layer thumbnail or choose Layer Options from the panel menu. The color identifies
+            selections. Preview switches between color and outlines. Dim Images affects placed bitmap images.
+            Print controls printed output. Template prepares a locked tracing layer.
+          </dd>
+          <dt>Group and clip</dt>
+          <dd>
+            Use Ctrl/Cmd+G to group and Ctrl/Cmd+Shift+G to ungroup. Place the clipping path in front, then
+            use Ctrl/Cmd+7 on the selected artwork or the clipping icon on a layer or group.
+            Ctrl/Cmd+Alt/Option+7 releases the clipping mask.
+          </dd>
+          <dt>Move and recover</dt>
+          <dd>
+            Use arrow keys to move selected artwork by 1 px or Shift+arrow for 10 px. Undo with Ctrl/Cmd+Z and
+            redo with Ctrl/Cmd+Shift+Z. Check work grades the document structure and shows which steps to
+            revisit.
+          </dd>
+        </dl>
+      </div>
+    </dialog>
+    <script>
+      // Editable artwork for the 640 × 440 practice artboards. Each entry is drawn as one Illustrator item.
+      const shieldPath =
+        'M320 76 C348 94 382 103 424 105 L424 196 C424 254 382 298 320 333 C258 298 216 254 216 196 L216 105 C258 103 292 94 320 76 Z'
+
+      const ART = {
+        bottomBun: `<g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 269 C194 254 272 251 331 251 C396 250 451 252 488 263 C497 270 491 291 481 302 C464 320 402 329 329 330 C253 332 194 323 169 308 C155 300 145 282 150 269 Z" fill="#ac542d" stroke="#563626" stroke-width="4"/>
+    <path d="M152 269 C219 256 319 251 392 254 C440 255 470 258 487 266 C487 282 477 293 460 301 C431 312 374 317 312 317 C239 318 189 308 166 295 C160 289 155 280 152 269 Z" fill="#e99b51"/>
+    <path d="M159 270 C221 256 321 252 392 255 C437 255 464 259 483 265 C458 282 389 291 311 292 C246 294 192 286 159 276 Z" fill="#f8c47c"/>
+    <path d="M167 292 Q182 303 208 307 M382 315 Q419 312 442 306" fill="none" stroke="#f6b565" stroke-width="3"/>
+    <path d="M181 292 l6 2 m8 1 l3 2 m14 3 l4 1 m12 5 l4 0 m217 -11 l4 -2 m-15 6 l4 -2 m-35 13 l5 -1 m-91 3 l4 1 m-5 4 l2 0" fill="none" stroke="#ad602e" stroke-width="2.2"/>
+  </g>`,
+        cheese: `<g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M146 262 L229 246 Q246 244 263 246 L475 250 L493 261 L452 275 L421 293 Q417 295 414 292 L392 279 L272 286 L235 306 Q231 309 227 304 L209 285 L163 282 Z" fill="#d78c25" stroke="#65401c" stroke-width="3"/>
+    <path d="M147 262 L233 247 L278 248 L472 251 L487 260 L450 267 L418 286 L393 275 L270 282 L232 301 L211 281 L164 279 Z" fill="#f6c64f"/>
+    <path d="M168 268 Q210 259 251 257 M247 284 L231 293 M405 273 L417 280" fill="none" stroke="#ffe89c" stroke-width="3"/>
+    <path d="M340 275 c7 -3 13 -2 14 0 s-5 4 -12 4 s-9 -2 -2 -4 Z M185 272 q6 -2 9 1 q-3 4 -9 2 Z" fill="#d8942b"/>
+  </g>`,
+        tomato: `<g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M153 246 C164 233 210 229 243 230 C278 231 311 238 322 249 L325 264 C319 272 296 280 259 282 C219 285 172 278 155 270 C151 266 149 253 153 246 Z" fill="#9e3c33" stroke="#5e3226" stroke-width="3.5"/>
+    <path d="M154 247 C172 235 206 233 239 233 C275 234 304 239 319 250 C296 263 251 269 210 265 C181 263 160 257 154 252 Z" fill="#e7754b"/>
+    <path d="M158 258 C179 268 216 273 250 272 C279 272 300 268 318 262 L317 265 C298 275 273 277 247 278 C209 279 179 274 157 267 Z" fill="#cf5140"/>
+    <path d="M304 245 C331 231 385 228 423 229 C451 231 478 234 490 245 L488 261 C477 275 438 282 396 283 C361 284 326 279 306 270 C302 263 299 252 304 245 Z" fill="#ab4030" stroke="#5e3226" stroke-width="3.5"/>
+    <path d="M305 247 C337 234 385 230 420 232 C451 232 475 237 487 246 C471 256 438 264 397 266 C358 269 323 262 305 254 Z" fill="#eb7951"/>
+    <path d="M307 260 C337 269 370 274 402 271 C434 270 464 265 486 256 L484 263 C452 277 415 279 387 279 C354 279 327 275 307 268 Z" fill="#dc5541"/>
+    <path d="M177 257 l6 2 m4 0 l4 1 m37 3 l7 0 m35 1 l5 -1 m61 -4 l7 1 m17 4 l5 0 m53 -1 l6 -2 m10 0 l4 -2 m30 -7 l6 -2" fill="none" stroke="#ffd58c" stroke-width="2.7"/>
+  </g>`,
+        lettuce: `<g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M144 235 Q130 233 137 223 Q136 216 147 217 Q151 203 163 208 Q171 197 183 207 Q195 193 204 206 Q218 192 227 201 Q238 189 252 202 Q271 185 280 198 Q290 188 304 198 Q317 186 329 198 Q345 184 354 199 Q368 190 379 202 Q398 190 410 204 Q421 198 432 209 Q447 197 457 207 Q471 199 478 214 Q493 210 496 223 Q511 223 504 235 Q516 246 498 251 Q496 263 482 259 Q473 270 461 263 Q445 276 433 264 Q421 273 406 263 Q392 276 375 265 Q358 277 344 267 Q328 279 315 269 Q299 279 287 268 Q272 277 261 265 Q249 272 237 264 Q220 272 209 261 Q193 271 181 259 Q166 265 159 253 Q145 258 143 246 Q125 246 135 237 Z" fill="#467448" stroke="#35523a" stroke-width="3.2"/>
+    <path d="M140 227 Q150 215 161 219 Q168 204 182 215 Q193 203 205 216 Q223 203 233 212 Q250 200 264 213 Q282 200 296 211 Q309 199 320 210 Q339 202 353 214 Q373 202 385 213 Q399 205 412 217 Q438 205 449 222 Q469 215 478 226 Q490 217 499 229 Q482 231 482 241 Q469 234 457 247 Q446 237 432 249 Q419 238 405 249 Q391 239 376 254 Q361 244 344 255 Q328 245 316 258 Q296 245 283 254 Q268 242 252 251 Q239 240 225 250 Q206 239 196 248 Q180 236 162 246 Q165 232 148 236 Z" fill="#87a35b"/>
+    <path d="M144 224 Q158 217 168 227 M181 249 q8 -6 9 -10 M213 249 q8 -7 16 -5 M263 255 q8 -8 15 -4 M321 257 q8 -9 17 -7 M377 257 q11 -12 19 -10 M431 254 q7 -12 18 -10 M468 251 q6 -8 14 -8" fill="none" stroke="#b4bc70" stroke-width="3"/>
+    <path d="M154 248 Q165 252 176 248 M225 258 q9 -6 18 0 M302 264 q8 -8 16 -2 M382 262 q8 -4 13 -3 M457 258 q6 -6 14 -4" fill="none" stroke="#36573a" stroke-width="2.2"/>
+  </g>`,
+        topBun: `<g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M148 214 C153 175 184 140 228 121 C257 108 288 103 323 104 C369 103 415 114 447 132 C474 148 489 174 494 202 C497 215 491 224 479 229 C439 244 379 247 317 248 C250 249 188 244 161 233 C150 229 146 223 148 214 Z" fill="#b96637" stroke="#583929" stroke-width="4.1"/>
+    <path d="M151 212 C158 178 184 146 225 126 C255 112 289 106 323 107 C368 105 412 115 445 135 C469 150 485 175 490 200 C481 215 458 220 437 224 C389 235 322 239 256 234 C208 231 170 226 152 217 Z" fill="#e89d51"/>
+    <path d="M160 198 C177 157 216 132 256 121 C284 113 315 110 348 114 C374 116 398 122 420 134 C394 128 374 129 353 131 C325 134 301 143 272 149 C224 157 185 173 160 198 Z" fill="#f6bc71"/>
+    <path d="M156 217 C178 228 232 236 285 237 C354 241 438 234 475 221" fill="none" stroke="#f5b35f" stroke-width="4"/>
+    <path d="M163 225 Q188 235 223 238 M439 236 q22 -3 38 -10" fill="none" stroke="#92502e" stroke-width="2.6"/>
+    <path d="M177 184 Q186 170 205 157 M211 152 l8 -5 M361 115 q20 2 34 8" fill="none" stroke="#ffd496" stroke-width="3.2"/>
+    ${[
+      [192, 196, -28],
+      [213, 170, -38],
+      [238, 146, -24],
+      [253, 166, 22],
+      [274, 134, -25],
+      [293, 148, 6],
+      [320, 123, -19],
+      [343, 140, 26],
+      [373, 129, 27],
+      [398, 148, -13],
+      [420, 165, 21],
+      [454, 174, 43],
+      [472, 192, -11],
+      [441, 199, 24],
+      [403, 191, -30],
+      [372, 170, 4],
+      [341, 184, -22],
+      [313, 169, -42],
+      [282, 187, 19],
+      [256, 203, -16],
+      [223, 188, 21],
+      [198, 210, 5],
+      [313, 210, 10],
+      [365, 210, -15],
+      [417, 213, -8],
+      [384, 154, 32],
+    ]
+      .map(
+        ([x, y, a]) =>
+          `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-5 1 Q0 -3 5 -1 Q3 3 -2 4 Q-5 4 -5 1 Z" fill="#bd743b"/><path d="M-5 -1 Q-1 -4 5 -2 Q3 1 -2 2 Q-5 2 -5 -1 Z" fill="#ffdfa0"/></g>`,
+      )
+      .join('')}
+    <path d="M185 218 l2 1 m9 0 l3 1 m24 2 l2 1 m120 5 l3 -1 m11 1 l3 -1 m66 -6 l3 -1 m-35 -5 l2 -1 m-82 -27 l2 -1 m-61 6 l2 -1 m-29 -24 l2 -1" fill="none" stroke="#ae6b3d" stroke-width="1.9"/>
+  </g>`,
+        garnish: `<g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M342 152 L379 69" fill="none" stroke="#765439" stroke-width="5"/><path d="M343 148 L379 69" fill="none" stroke="#e2bb77" stroke-width="2.2"/>
+    <g transform="rotate(-23 364 102)">
+      <path d="M345 99 C347 87 363 84 375 88 C387 92 389 104 381 112 C375 119 359 120 350 113 C346 110 344 105 345 99 Z" fill="#476648" stroke="#2f503f" stroke-width="2.7"/>
+      <path d="M347 100 C350 90 366 86 375 90 C379 92 382 96 381 100 C375 108 359 113 348 107 Z" fill="#84a161"/>
+      <ellipse cx="375" cy="99" rx="6" ry="7" fill="#4e704e"/><path d="M373 95 q5 -2 6 2 q1 5 -4 6 q-3 -2 -2 -8 Z" fill="#d16e42"/>
+      <path d="M351 99 q3 -6 11 -7" fill="none" stroke="#c3c677" stroke-width="2.6"/>
+    </g>
+  </g>`,
+
+        shield: `<path d="${shieldPath}" fill="#eff4fc" stroke="#162f56" stroke-width="3.5" stroke-linejoin="round"/>`,
+        stripeBlue: `<g stroke-linejoin="round">
+    <path d="M141 150 L232 80 H342 L141 235 Z M141 280 L401 80 H509 V123 L217 348 H141 Z M279 348 L509 170 V257 L391 348 Z" fill="#0038A8"/>
+    <path d="M141 150 L232 80 H248 L141 163 Z M141 280 L401 80 H420 L141 295 Z M279 348 L509 170 V183 L296 348 Z" fill="#174cbd"/>
+    <path d="M141 215 L317 80 H328 L141 224 Z M141 323 L456 80 H464 L141 330 Z M352 348 L509 226 V233 L361 348 Z" fill="#10387f"/>
+    <path d="M141 229 L334 80 H340 L141 234 Z M141 340 L477 80 H481 L141 344 Z M373 348 L509 243 V247 L378 348 Z" fill="#83a9e5"/>
+  </g>`,
+        stripeGold: `<g>
+    <path d="M141 240 L350 80 H393 L141 274 Z M222 348 L509 127 V150 L251 348 Z M396 348 L509 261 V311 L461 348 Z" fill="#FFDF00"/>
+    <path d="M141 265 L381 80 H387 L141 270 Z M242 348 L509 142 V146 L246 348 Z M438 348 L509 293 V299 L446 348 Z" fill="#e7ae16"/>
+    <path d="M141 244 L355 80 H363 L141 250 Z M228 348 L509 132 V135 L232 348 Z M408 348 L509 270 V274 L413 348 Z" fill="#fff59a"/>
+  </g>`,
+        stickerTitle: `<g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M254 180 C262 153 278 132 304 124 C331 114 361 118 385 138 L371 157 C356 149 341 144 329 148 L299 180 L278 201 Z" fill="#ffdf00" stroke="#fff" stroke-width="8"/>
+    <path d="M254 180 C262 153 278 132 304 124 C331 114 361 118 385 138 L371 157 C356 149 341 144 329 148 L299 180 L278 201 Z" fill="#142f5f" stroke="#142f5f" stroke-width="2.5"/>
+    <path d="M259 177 Q272 142 305 129 Q343 115 377 137 L370 146 C352 135 331 133 315 141 Q286 150 274 185 Z" fill="#FFDF00"/>
+    <path d="M274 150 l7 11 m9 -25 l4 12 m13 -20 l1 11 m15 -16 l-1 13 m17 -14 l-3 12 m16 -8 l-4 10 m15 -5 l-3 7" fill="none" stroke="#16366c" stroke-width="2.3"/>
+    <path d="M274 196 C275 178 285 159 303 149 C320 139 342 139 357 149 C369 156 373 169 372 181 L378 190 L365 188 L352 195 L370 200 L369 213 L360 237 L350 249 L338 241 L335 214 L317 203 L322 224 L316 251 L300 240 L288 217 L274 209 Z" fill="#fff" stroke="#fff" stroke-width="9"/>
+    <path d="M274 196 C275 178 285 159 303 149 C320 139 342 139 357 149 C369 156 373 169 372 181 L378 190 L365 188 L352 195 L370 200 L369 213 L360 237 L350 249 L338 241 L335 214 L317 203 L322 224 L316 251 L300 240 L288 217 L274 209 Z" fill="#163466" stroke="#163466" stroke-width="3"/>
+    <path d="M281 191 Q284 162 309 151 Q330 141 348 149 Q359 154 363 165 C346 157 328 158 314 167 C302 176 296 184 291 199 L280 203 Z" fill="#fff7df"/>
+    <path d="M297 201 C304 177 321 164 342 164 Q359 163 366 173 L369 182 Q352 175 336 182 L319 193 L307 195 L310 211 L318 225 L314 240 L303 230 L294 212 Z" fill="#ffdf00"/>
+    <path d="M331 193 L353 183 L367 187 L344 198 Z" fill="#fff"/>
+    <path d="M341 205 L356 211 L367 205 L362 223 L352 239 L345 235 Z" fill="#f4c923"/>
+    <path d="M280 195 Q287 166 310 155 M344 171 Q352 171 358 173 M349 217 l2 12" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M251 248 L388 248 L381 278 L251 278 L256 264 L246 260 Z" fill="#fff" stroke="#fff" stroke-width="6"/>
+    <path d="M249 249 L387 249 L380 277 L249 277 L255 265 L245 260 Z" fill="#142f5f"/>
+    <path d="M257 253 L382 253 M256 273 L378 273" fill="none" stroke="#ffdf00" stroke-width="1.4"/>
+    <text x="317" y="269.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-weight="900" font-size="16" letter-spacing="2" textLength="108" lengthAdjust="spacingAndGlyphs" fill="white">SPARTANS</text>
+  </g>`,
+      }
+
+      const BACKDROP = {
+        sandwich: `<g aria-hidden="true" fill="none">
+    <rect width="640" height="440" fill="#f6efdc"/>
+    <rect x="14.5" y="14.5" width="611" height="411" rx="1.5" stroke="#47654f" stroke-width="1.3"/>
+    <rect x="19" y="19" width="602" height="402" rx="1" stroke="#72836b" stroke-width=".65"/>
+    <path d="M36 62 H604 M36 65 H604" stroke="#517059" stroke-width="1"/>
+    <g transform="translate(38 30)" fill="#42654f">
+      <path d="M0 16 C1 8 7 4 14 6 C12 13 9 17 3 18 Z M13 7 C16 1 22 0 28 2 C25 8 20 11 14 11 Z"/>
+      <path d="M1 22 C10 15 16 9 24 5" stroke="#42654f" stroke-width="1.8"/>
+    </g>
+    <text x="73" y="49" fill="#365541" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="bold" letter-spacing="-.6">Curio Deli</text>
+    <text x="602" y="46" fill="#365541" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" letter-spacing="3">HOUSE SANDWICHES</text>
+    <g fill="#777759" opacity=".08">${Array.from({ length: 145 }, (_, i) => {
+      const x = 29 + ((i * 193 + i * i * 3) % 582),
+        y = 25 + ((i * 137 + i * i * 11) % 390)
+      return `<circle cx="${x}" cy="${y}" r="${i % 4 === 0 ? 0.75 : 0.42}"/>`
+    }).join('')}</g>
+    <ellipse cx="322" cy="319" rx="205" ry="23" fill="#bba98b" opacity=".29"/>
+    <ellipse cx="319" cy="302" rx="218" ry="37" fill="#d9dac8" stroke="#8b9d88" stroke-width="1.8"/>
+    <ellipse cx="319" cy="297" rx="218" ry="37" fill="#f9f5e5" stroke="#849684" stroke-width="1.6"/>
+    <ellipse cx="319" cy="299" rx="200" ry="27" stroke="#a5ad94" stroke-width="1"/>
+    <path d="M115 298 Q136 316 197 322 M438 320 Q488 316 517 302" stroke="#c1c5ac" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M91 382 H151 M489 382 H549" stroke="#7d8a70" stroke-width="1.5"/>
+    <g fill="#526e54"><path d="M152 382 l7 -3.5 l7 3.5 l-7 3.5 Z M474 382 l7 -3.5 l7 3.5 l-7 3.5 Z"/></g>
+    <text x="320" y="393" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="bold" font-style="italic" letter-spacing="-1.5" fill="#365541">The Garden Club</text>
+  </g>`,
+        sticker: `<g aria-hidden="true" fill="none">
+    <rect width="640" height="440" fill="#eef2f4"/>
+    <path d="M30 59 H610 M30 372 H610" stroke="#b2c0ca"/>
+    <g fill="#0038a8" transform="translate(31 27)"><path d="M0 16 L12 0 H17 L5 16 Z M9 16 L21 0 H26 L14 16 Z M18 16 L30 0 H35 L23 16 Z"/></g>
+    <text x="77" y="41" fill="#192f4d" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14" letter-spacing="2.3">EAST ASCENSION</text>
+    <text x="608" y="41" text-anchor="end" fill="#42536c" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="11" letter-spacing="2.5">ATHLETICS</text>
+    <g stroke="#9dacbc" stroke-width="1"><path d="M45 91 h12 m-6 -6 v12 M583 91 h12 m-6 -6 v12 M45 342 h12 m-6 -6 v12 M583 342 h12 m-6 -6 v12"/></g>
+    <path d="${shieldPath}" transform="translate(1 5)" fill="#9faabb" stroke="#aeb7c0" stroke-width="16" stroke-linejoin="round"/>
+    <path d="${shieldPath}" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+    <path d="${shieldPath}" fill="#f3f6fb" stroke="#19366b" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="#ffdf00" transform="translate(141 391)"><path d="M0 11 L8 0 H29 L21 11 Z M26 11 L34 0 H48 L40 11 Z"/></g>
+    <g fill="#0038a8" transform="translate(455 391)"><path d="M0 11 L8 0 H22 L14 11 Z M19 11 L27 0 H48 L40 11 Z"/></g>
+    <text x="320" y="406" text-anchor="middle" fill="#182f51" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="1.5" textLength="239" lengthAdjust="spacingAndGlyphs">SPARTAN SPIRIT</text>
+  </g>`,
+      }
+
+      const ART_BOUNDS = {
+        bottomBun: [146.7, 248.8, 347.7, 83.5],
+        cheese: [144.5, 243.5, 350, 65.1],
+        tomato: [149.1, 227.1, 342.7, 57.8],
+        lettuce: [129.9, 189.6, 380.5, 85.7],
+        topBun: [145.5, 101.8, 351.3, 148.4],
+        garnish: [339.5, 66.5, 46.7, 88],
+        shield: [214.25, 74.25, 211.5, 260.5],
+        stripeBlue: [141, 80, 368, 268],
+        stripeGold: [141, 80, 368, 268],
+        stickerTitle: [243, 114.8, 148, 166.2],
+      }
+
+      // Clip paths use the item's silhouette in artboard coordinates. Decorative ink and outlines stay on the artwork.
+      const CLIP_GEOMETRY = (() => {
+        const d = (id, index) => Array.from(ART[id].matchAll(/<path d="([^"]+)"/g))[index][1]
+        const paths = (id, ...indices) => indices.map((index) => '<path d="' + d(id, index) + '"/>').join('')
+        return {
+          topBun: paths('topBun', 0),
+          lettuce: paths('lettuce', 0),
+          tomato: paths('tomato', 0, 3),
+          cheese: paths('cheese', 0),
+          bottomBun: paths('bottomBun', 0),
+          garnish:
+            '<path d="M339.72 150.98 L376.72 67.98 A2.5 2.5 0 0 1 381.28 70.02 L344.28 153.02 A2.5 2.5 0 0 1 339.72 150.98 Z"/>' +
+            '<path transform="rotate(-23 364 102)" d="' +
+            d('garnish', 2) +
+            '"/>',
+          shield: '<path d="' + shieldPath + '"/>',
+          stripeBlue: paths('stripeBlue', 0),
+          stripeGold: paths('stripeGold', 0),
+          stickerTitle: paths('stickerTitle', 0, 4, 11),
+        }
+      })()
+
+      const drawing = {
+        select:
+          '<path d="m5 2 13 11-6 .5 3.2 6-2.8 1.5-3.1-6L5 19z" fill="currentColor" stroke-linejoin="round"/>',
+        direct: '<path d="m5 2 13 11-6 .5 3.2 6-2.8 1.5-3.1-6L5 19z" fill="none"/>',
+        hand: '<path d="M6 11V6.5a1.2 1.2 0 0 1 2.4 0v3.7-6a1.3 1.3 0 0 1 2.6 0v5.5-6a1.3 1.3 0 0 1 2.6 0v6.1-4.2a1.3 1.3 0 0 1 2.6 0V13c0 4.2-1.3 6.5-5.3 6.5-2.6 0-4.1-1.4-5.6-3.8L2.7 11c-.6-1.4 1-2.4 2-1.2L6 11z"/>',
+        eye: '<path d="M1.4 11S5.4 5.5 11 5.5s9.6 5.5 9.6 5.5-4.1 5.4-9.6 5.4S1.4 11 1.4 11Z"/><circle cx="11" cy="11" r="2.7" fill="currentColor" stroke="none"/>',
+        lock: '<rect x="5" y="9.5" width="12" height="10" rx="1.3" fill="currentColor" stroke="none"/><path d="M7.5 9V6a3.5 3.5 0 0 1 7 0v3"/>',
+        twist: '<path d="m8 5 6 6-6 6z" fill="currentColor" stroke="none"/>',
+        target: '<circle cx="11" cy="11" r="6.7"/>',
+        targeted: '<circle cx="11" cy="11" r="7.7"/><circle cx="11" cy="11" r="4.2"/>',
+        menu: '<path d="M3 6h16M3 11h16M3 16h16"/>',
+        search: '<circle cx="9.3" cy="9.3" r="5.4"/><path d="m13.5 13.5 5 5"/>',
+        zoom: '<circle cx="9.3" cy="9.3" r="5.4"/><path d="m13.5 13.5 5 5M6.7 9.3H12m-2.7-2.7V12"/>',
+        filter: '<path d="M2 4.5h18L13 12v4l-4 2v-6z"/>',
+        saveSelection:
+          '<path d="M2.5 7V3.5H6m3 0h3m2 0h3.5v3M2.5 10v3m0 2v3.5H6m3 0h2M17.5 9v2"/><path d="m13 13 7 4-3.3.4L15 20z" fill="currentColor"/>',
+        collect: '<path d="M6 9H3v10h12v-3M12 3h7v7m-1-6L9 13"/><path d="M5 5h4"/>',
+        locate:
+          '<circle cx="11" cy="11" r="6"/><circle cx="11" cy="11" r="1.6" fill="currentColor"/><path d="M11 1v4m0 12v4M1 11h4m12 0h4"/>',
+        clip: '<path d="M4 5h11v11H4z"/><path d="M9 9h10v10H9z" stroke-dasharray="2 2"/>',
+        newLayer: '<path d="M4 3h14v12l-5 4H4zM13 19v-5h5"/>',
+        subLayer: '<path d="M3 3v6h6M9 9V6h8v3"/><path d="M8 10h11v7l-3 3H8zM16 20v-4h3"/>',
+        trash: '<path d="M3.5 5.5h15M8 5V3h6v2M5.5 7l1 12H16l1-12M9 8.5v8m4-8v8"/>',
+        undo: '<path d="m8 4-5 5 5 5M4 9h8c4 0 6.5 2.2 6.5 6.5"/>',
+        redo: '<path d="m14 4 5 5-5 5m4-5h-8c-4 0-6.5 2.2-6.5 6.5"/>',
+        compare: '<rect x="2.5" y="4" width="17" height="14" rx="1"/><path d="M11 4v14m1-3 3-4 3 4"/>',
+        reset: '<path d="M4 8a7 7 0 1 1-.2 6M4 3v5h5"/>',
+        list: '<path d="M8 6h11M8 11h11M8 16h11M3 6h1M3 11h1M3 16h1"/>',
+        help: '<circle cx="11" cy="11" r="9"/><path d="M8.3 8.3a2.8 2.8 0 1 1 4.5 2.2c-1.6.8-1.8 1.6-1.8 2.8m0 2.5v.1"/>',
+      }
+      function icon(name) {
+        return (
+          '<svg class="icon-svg" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          drawing[name] +
+          '</svg>'
+        )
+      }
+      for (const placeholder of document.querySelectorAll('[data-icon]'))
+        placeholder.outerHTML = icon(placeholder.dataset.icon)
+
+      const $ = (id) => document.getElementById(id)
+      const copy = (value) => structuredClone(value)
+      const colors = {
+        'Light Blue': '#4f80ff',
+        Red: '#ff4a4a',
+        Green: '#42b858',
+        Blue: '#4465ff',
+        Cyan: '#00cbd6',
+        Magenta: '#ed51c4',
+        Yellow: '#ffdf00',
+        Orange: '#ff963e',
+        Violet: '#a683e9',
+        Gray: '#aaaab0',
+      }
+      const projects = {
+        sandwich: {
+          name: 'Building a Sandwich',
+          file: 'Curio Deli.ai',
+          headline: 'Assemble the sandwich',
+          intro: 'Prepare the deli illustration for the menu designer.',
+          steps: [
+            'Bring Top bun in front of the other ingredients inside Sandwich.',
+            'Group only Lettuce, Tomato, and Cheese. Name the group Fillings.',
+            'Create a top-level Garnish layer. Move the Olive pick onto it without shifting its position on the artboard.',
+          ],
+          note: 'The bun sits in front of the fillings. The olive pick keeps its original position on a separate layer.',
+        },
+        sticker: {
+          name: 'Spartan Spirit Sticker',
+          file: 'Spartan Spirit.ai',
+          headline: 'Finish the spirit sticker',
+          intro: 'Prepare the blue-and-gold shield for a sticker proof.',
+          steps: [
+            'Inside Stripe artwork, use Shield to clip the blue and gold stripes. Keep the Spartan mark above the clipped artwork.',
+            'Hide and lock the Proof layer.',
+            'Open Layer Options for Sticker and set its selection color to Yellow.',
+          ],
+          note: 'The stripes end at the shield edge, the Spartan mark is visible, and the proof guides are hidden.',
+        },
+      }
+      function object(id, name, type = 'path') {
+        return { id, name, type, art: id, x: 0, y: 0, visible: true, locked: false, opacity: 100 }
+      }
+      function container(id, name, children = [], type = 'group', color = colors['Light Blue']) {
+        return {
+          id,
+          name,
+          type,
+          children,
+          visible: true,
+          locked: false,
+          opacity: 100,
+          ...(type === 'layer'
+            ? { color, print: true, preview: true, template: false, dim: false, intensity: 50 }
+            : {}),
+        }
+      }
+      function starter(project) {
+        const layer = (id, name, children, color) => container(id, name, children, 'layer', color)
+        const root =
+          project === 'sandwich'
+            ? [
+                layer('sandwichLayer', 'Sandwich', [
+                  object('garnish', 'Olive pick'),
+                  object('lettuce', 'Lettuce'),
+                  object('tomato', 'Tomato'),
+                  object('cheese', 'Cheese'),
+                  object('topBun', 'Top bun'),
+                  object('bottomBun', 'Bottom bun'),
+                ]),
+              ]
+            : [
+                layer(
+                  'proofLayer',
+                  'Proof',
+                  [object('proofImage', 'Placed proof guide', 'image')],
+                  colors.Magenta,
+                ),
+                layer('stickerLayer', 'Sticker', [
+                  object('stickerTitle', 'Spartan mark'),
+                  container('stripes', 'Stripe artwork', [
+                    object('stripeGold', 'Gold stripes'),
+                    object('shield', 'Shield'),
+                    object('stripeBlue', 'Blue field'),
+                  ]),
+                ]),
+              ]
+        return { root, serial: 0, sets: [], exports: [] }
+      }
+      let project = 'sandwich',
+        doc,
+        active,
+        artSelection = [],
+        panelSelection = [],
+        targetId = null,
+        anchor = null,
+        selectionSource = 'rows',
+        openNodes = new Set()
+      let undoStack = [],
+        redoStack = [],
+        tool = 'select',
+        zoom = 1,
+        typeFilter = 'all',
+        multi = false,
+        drag = null,
+        canvasDrag = null,
+        results = {},
+        work = {}
+      const reference = {}
+      function indexed(root = doc.root) {
+        const map = new Map()
+        function visit(nodes, parent = null, layer = null, parents = []) {
+          for (const node of nodes) {
+            const owner = node.type === 'layer' ? node : layer
+            const item = { node, parent, layer: owner, parents, siblings: nodes }
+            map.set(node.id, item)
+            if (node.children) visit(node.children, node, owner, [...parents, node])
+          }
+        }
+        visit(root)
+        return map
+      }
+      const lookup = (id) => indexed().get(id)
+      const get = (id) => lookup(id)?.node
+      function maskLeaf(n) {
+        return !!(n?.art && CLIP_GEOMETRY[n.art])
+      }
+      function leaves(n) {
+        return n.children ? n.children.flatMap(leaves) : [n]
+      }
+      function canEdit(id, map = indexed()) {
+        const e = map.get(id)
+        return !!e && [e.node, ...e.parents].every((n) => !n.locked && n.visible)
+      }
+      function blockInGroup(n) {
+        return !!n.locked || !!n.children?.some(blockInGroup)
+      }
+      function rootsOf(ids, map = indexed()) {
+        const chosen = new Set(ids)
+        return [...map.values()]
+          .filter((e) => chosen.has(e.node.id) && !e.parents.some((p) => chosen.has(p.id)))
+          .map((e) => e.node)
+      }
+      function actionIds() {
+        return selectionSource === 'art' ? artSelection : panelSelection
+      }
+      function ownerId() {
+        return lookup(active)?.layer?.id || doc.root[0].id
+      }
+      function setPanel(ids) {
+        panelSelection = [...ids]
+        artSelection = []
+        selectionSource = 'rows'
+        active = ids.at(-1) || ownerId()
+        targetId = null
+      }
+      function setArt(ids, focusId = ids.at(-1)) {
+        const map = indexed()
+        artSelection = rootsOf(
+          ids.filter((id) => canEdit(id, map)),
+          map,
+        ).map((n) => n.id)
+        panelSelection = [...artSelection]
+        selectionSource = 'art'
+        targetId = null
+        if (focusId && map.has(focusId)) active = focusId
+      }
+      function snapshot() {
+        return {
+          doc: copy(doc),
+          active,
+          artSelection: [...artSelection],
+          panelSelection: [...panelSelection],
+          targetId,
+          anchor,
+          selectionSource,
+          open: [...openNodes],
+        }
+      }
+      function restore(s) {
+        doc = copy(s.doc)
+        active = s.active
+        artSelection = [...s.artSelection]
+        panelSelection = [...s.panelSelection]
+        targetId = s.targetId
+        anchor = s.anchor
+        selectionSource = s.selectionSource
+        openNodes = new Set(s.open)
+        tidy()
+      }
+      function tidy() {
+        const map = indexed()
+        if (!map.has(active)) active = doc.root[0].id
+        panelSelection = panelSelection.filter((id) => map.has(id))
+        artSelection = artSelection.filter((id) => canEdit(id, map))
+        if (!canEdit(targetId, map)) targetId = null
+        for (const e of map.values())
+          if (e.node.clip && !e.node.children?.some((n) => n.id === e.node.clip)) {
+            delete e.node.clip
+          }
+        for (const set of doc.sets) set.ids = set.ids.filter((id) => map.has(id))
+        doc.sets = doc.sets.filter((set) => set.ids.length)
+      }
+      function changed(before, label) {
+        tidy()
+        undoStack.push(before)
+        if (undoStack.length > 75) undoStack.shift()
+        redoStack.length = 0
+        results[project].current = false
+        results[project].checked = false
+        message(label)
+        render()
+        remember()
+      }
+      function edit(label, fn) {
+        const before = snapshot()
+        if (fn() === false) return false
+        changed(before, label)
+        return true
+      }
+      function travel(redo) {
+        const source = redo ? redoStack : undoStack,
+          dest = redo ? undoStack : redoStack
+        if (!source.length) return
+        dest.push(snapshot())
+        restore(source.pop())
+        results[project].current = false
+        results[project].checked = false
+        message(redo ? 'Redid edit.' : 'Undid edit.')
+        render()
+        remember()
+      }
+      function idFor(prefix) {
+        return prefix + ++doc.serial
+      }
+      function reveal(id) {
+        for (const n of lookup(id)?.parents || []) openNodes.add(n.id)
+      }
+      function pick(id, mod = {}, art = false) {
+        const map = indexed(),
+          e = map.get(id)
+        if (!e || (art && !canEdit(id, map))) return
+        const list = art ? artSelection : panelSelection
+        let ids = [id]
+        if (mod.shiftKey && anchor && map.has(anchor)) {
+          const visible = [...$('rows').querySelectorAll('.row')].map((el) => el.dataset.id)
+          const a = visible.indexOf(anchor),
+            b = visible.indexOf(id)
+          if (a >= 0 && b >= 0) ids = visible.slice(Math.min(a, b), Math.max(a, b) + 1)
+        } else if (mod.ctrlKey || mod.metaKey || multi) {
+          ids = list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+        }
+        if (art) setArt(ids, id)
+        else setPanel(ids)
+        anchor = id
+        active = id
+        render()
+      }
+      function detach(n) {
+        const e = lookup(n.id)
+        if (!e) return
+        if (e.parent?.clip === n.id) {
+          delete e.parent.clip
+          n.cleared = true
+        }
+        e.siblings.splice(e.siblings.indexOf(n), 1)
+      }
+      function availableItems(ids = actionIds()) {
+        const map = indexed()
+        return rootsOf(ids, map).filter((n) => canEdit(n.id, map) && !blockInGroup(n))
+      }
+      function moveItems(ids, destId, where = 'inside') {
+        const map = indexed(),
+          entries = rootsOf(ids, map),
+          dest = map.get(destId)
+        if (!dest || !entries.length || entries.some((n) => !canEdit(n.id, map) || blockInGroup(n)))
+          return false
+        if (entries.some((n) => n.id === destId || dest.parents.includes(n))) return false
+        const parent = where === 'inside' ? dest.node : dest.parent
+        if (where === 'inside' && !parent?.children) return false
+        if (parent && !canEdit(parent.id, map)) return false
+        if (entries.some((n) => (n.type === 'layer' ? parent && parent.type !== 'layer' : !parent)))
+          return false
+        const into = parent ? parent.children : doc.root,
+          prior = into.map((n) => n.id).join(',')
+        if (entries.every((n) => map.get(n.id).siblings === into)) {
+          const list = into.filter((n) => !entries.includes(n)),
+            at = where === 'inside' ? 0 : list.indexOf(dest.node) + (where === 'after' ? 1 : 0)
+          list.splice(at, 0, ...entries)
+          if (list.map((n) => n.id).join(',') === prior) return false
+        }
+        return edit(
+          'Moved ' + (entries.length === 1 ? entries[0].name : entries.length + ' items') + '.',
+          () => {
+            const retained = entries.filter((n) => map.get(n.id).parent === parent && parent?.clip === n.id)
+            for (const n of entries) detach(n)
+            const at = where === 'inside' ? 0 : into.indexOf(dest.node) + (where === 'after' ? 1 : 0)
+            into.splice(at, 0, ...entries)
+            if (retained.length) {
+              parent.clip = retained[0].id
+              delete retained[0].cleared
+              into.splice(into.indexOf(retained[0]), 1)
+              into.unshift(retained[0])
+            }
+            if (parent?.clip) {
+              const i = into.findIndex((n) => n.id === parent.clip)
+              if (i > 0) into.unshift(into.splice(i, 1)[0])
+            }
+            if (parent) openNodes.add(parent.id)
+            for (const n of entries) reveal(n.id)
+            if (selectionSource === 'art') setArt(entries.map((n) => n.id))
+            else setPanel(entries.map((n) => n.id))
+          },
+        )
+      }
+      function arrange(front) {
+        const items = availableItems()
+        if (!items.length) return
+        const e = lookup(items[0].id)
+        if (items.some((n) => lookup(n.id).parent !== e.parent)) return
+        const others = e.siblings.filter((n) => !items.includes(n))
+        if (!others.length) return
+        moveItems(
+          items.map((n) => n.id),
+          others[front ? 0 : others.length - 1].id,
+          front ? 'before' : 'after',
+        )
+      }
+      function groupItems() {
+        const items = availableItems()
+        if (
+          items.length < 2 ||
+          items.length !== rootsOf(actionIds()).length ||
+          items.some((n) => n.type === 'layer')
+        )
+          return false
+        return edit('Grouped selected artwork.', () => {
+          const e = lookup(items[0].id),
+            at = e.siblings.indexOf(items[0]),
+            group = container(idFor('group'), 'Group')
+          for (const n of items) detach(n)
+          e.siblings.splice(at, 0, group)
+          group.children = items
+          openNodes.add(group.id)
+          reveal(group.id)
+          setArt([group.id])
+          return true
+        })
+      }
+      function ungroup() {
+        const groups = availableItems()
+        if (!groups.length || groups.some((n) => n.type !== 'group' || n.clip)) return false
+        return edit('Ungrouped artwork.', () => {
+          const ids = []
+          for (const group of groups) {
+            const e = lookup(group.id),
+              at = e.siblings.indexOf(group)
+            e.siblings.splice(at, 1, ...group.children)
+            for (const n of group.children) {
+              n.opacity = (n.opacity * group.opacity) / 100
+              ids.push(n.id)
+            }
+          }
+          setArt(ids)
+        })
+      }
+      function clipPlan() {
+        const nodes = availableItems(),
+          target = nodes.length === 1 ? nodes[0] : null
+        if (!nodes.length || nodes.length !== rootsOf(actionIds()).length) return null
+        if (target?.clip) return { release: target }
+        if (
+          target?.children &&
+          target.children.length > 1 &&
+          target.children[0].visible &&
+          maskLeaf(target.children[0])
+        )
+          return { host: target, path: target.children[0] }
+        if (
+          nodes.length > 1 &&
+          nodes.every((n) => n.type !== 'layer' && lookup(n.id).parent === lookup(nodes[0].id).parent) &&
+          maskLeaf(nodes[0])
+        )
+          return { nodes, path: nodes[0] }
+        if (target) {
+          const clipped = lookup(target.id)
+            .parents.slice()
+            .reverse()
+            .find((n) => n.clip)
+          if (clipped && canEdit(clipped.id) && !blockInGroup(clipped)) return { release: clipped }
+        }
+        return null
+      }
+      function clipAction(requested = 'toggle') {
+        const plan = clipPlan()
+        if (!plan || (requested === 'make' && plan.release) || (requested === 'release' && !plan.release)) {
+          message('Choose a group with a vector path in front, or select the path and artwork together.')
+          return false
+        }
+        if (plan.release)
+          return edit('Released clipping mask.', () => {
+            const n = plan.release
+            get(n.clip).cleared = true
+            delete n.clip
+            setPanel([n.id])
+            openNodes.add(n.id)
+          })
+        return edit('Created clipping mask.', () => {
+          let host = plan.host
+          if (!host) {
+            const e = lookup(plan.nodes[0].id),
+              at = e.siblings.indexOf(plan.nodes[0])
+            for (const n of plan.nodes) detach(n)
+            host = container(idFor('clip'), 'Clip Group', plan.nodes)
+            e.siblings.splice(at, 0, host)
+          }
+          host.clip = plan.path.id
+          plan.path.cleared = true
+          openNodes.add(host.id)
+          reveal(host.id)
+          setPanel([host.id])
+        })
+      }
+      function newLayer(sub = false) {
+        const e = lookup(ownerId()),
+          parent = sub ? e.node : null
+        if (parent && !canEdit(parent.id)) return null
+        const top = e.parents.find((n) => n.type === 'layer') || e.node
+        const palette = Object.values(colors),
+          index = [...indexed().values()].filter((x) => x.node.type === 'layer').length
+        const node = container(
+          idFor('layer'),
+          'Layer ' + (index + 1),
+          [],
+          'layer',
+          palette[index % palette.length],
+        )
+        edit(sub ? 'Created sublayer.' : 'Created layer.', () => {
+          if (sub) {
+            parent.children.unshift(node)
+            openNodes.add(parent.id)
+          } else doc.root.splice(doc.root.indexOf(top), 0, node)
+          openNodes.add(node.id)
+          reveal(node.id)
+          setPanel([node.id])
+        })
+        return node
+      }
+      function deletable() {
+        const nodes = availableItems()
+        return nodes.length &&
+          nodes.length === rootsOf(actionIds()).length &&
+          doc.root.some((n) => !nodes.includes(n))
+          ? nodes
+          : []
+      }
+      function deleteItems() {
+        const nodes = deletable()
+        if (!nodes.length) return
+        edit('Deleted selected items.', () => {
+          const fallback = lookup(nodes[0].id).parent?.id
+          for (const n of nodes) detach(n)
+          setPanel([get(fallback) ? fallback : doc.root[0].id])
+        })
+      }
+      function offsetNodes(items, dx, dy) {
+        for (const n of items)
+          for (const leaf of leaves(n)) {
+            leaf.x += dx
+            leaf.y += dy
+          }
+      }
+      function grade() {
+        const m = indexed(),
+          node = (id) => m.get(id)?.node,
+          visible = (id) => {
+            const e = m.get(id)
+            return !!e && [e.node, ...e.parents].every((n) => n.visible && n.opacity > 0)
+          }
+        if (project === 'sandwich') {
+          const ingredients = ['topBun', 'lettuce', 'tomato', 'cheese', 'bottomBun'],
+            order = node('sandwichLayer') ? leaves(node('sandwichLayer')).map((n) => n.id) : []
+          const group = m.get('lettuce')?.parent,
+            garn = m.get('garnish')
+          return [
+            ingredients.every((id) => order.includes(id) && visible(id)) &&
+              ingredients.slice(1).every((id) => order.indexOf('topBun') < order.indexOf(id)),
+            !!group &&
+              group.type === 'group' &&
+              group.name.trim().toLowerCase() === 'fillings' &&
+              group.children.length === 3 &&
+              ['lettuce', 'tomato', 'cheese'].every((id) => m.get(id)?.parent === group),
+            !!garn &&
+              garn.parent?.type === 'layer' &&
+              garn.parent.name.trim().toLowerCase() === 'garnish' &&
+              doc.root.includes(garn.parent) &&
+              visible('garnish') &&
+              garn.node.x === 0 &&
+              garn.node.y === 0,
+          ]
+        }
+        const host = m.get('shield')?.parent,
+          mark = m.get('stickerTitle'),
+          proof = node('proofLayer'),
+          paintOrder = [...m.keys()]
+        const artwork = node('stripes'),
+          sticker = node('stickerLayer')
+        const inStripeArtwork =
+          !!host &&
+          !!artwork &&
+          !!sticker &&
+          (host === artwork || m.get(host.id).parents.includes(artwork)) &&
+          m.get(artwork.id).parents.includes(sticker)
+        return [
+          inStripeArtwork &&
+            host.clip === 'shield' &&
+            ['stripeBlue', 'stripeGold'].every((id) => m.get(id)?.parents.includes(host) && visible(id)) &&
+            visible('shield') &&
+            !!mark &&
+            mark.parents.includes(sticker) &&
+            !mark.parents.includes(host) &&
+            visible('stickerTitle') &&
+            paintOrder.indexOf('stickerTitle') < paintOrder.indexOf(host.id),
+          !!proof && !proof.visible && proof.locked,
+          node('stickerLayer')?.color.toLowerCase() === colors.Yellow,
+        ]
+      }
+      function correctExample(key) {
+        const state = starter(key),
+          m = indexed(state.root)
+        if (key === 'sandwich') {
+          const n = m.get('sandwichLayer').node,
+            find = (id) => m.get(id).node
+          n.children = [
+            find('topBun'),
+            container('exampleGroup', 'Fillings', ['lettuce', 'tomato', 'cheese'].map(find)),
+            find('bottomBun'),
+          ]
+          state.root.unshift(container('exampleGarnish', 'Garnish', [find('garnish')], 'layer', colors.Red))
+        } else {
+          m.get('proofLayer').node.visible = false
+          const g = m.get('stripes').node
+          g.children = ['shield', 'stripeGold', 'stripeBlue'].map((id) => m.get(id).node)
+          g.clip = 'shield'
+          m.get('stickerLayer').node.color = colors.Yellow
+        }
+        return state
+      }
+
+      const svgNS = 'http://www.w3.org/2000/svg'
+      const $all = (selector, root = document) => [...root.querySelectorAll(selector)]
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c],
+        )
+      function element(tag, cls, text) {
+        const e = document.createElement(tag)
+        if (cls) e.className = cls
+        if (text !== undefined) e.textContent = text
+        return e
+      }
+      function button(label, glyph, cls = 'icon') {
+        const b = element('button', cls)
+        b.type = 'button'
+        b.title = label
+        b.setAttribute('aria-label', label)
+        if (glyph) b.innerHTML = icon(glyph)
+        return b
+      }
+      function message(text) {
+        $('feedback').textContent = text
+      }
+      function proofImage() {
+        const c = document.createElement('canvas')
+        c.width = 640
+        c.height = 440
+        const p = c.getContext('2d')
+        p.strokeStyle = '#d33c7c'
+        p.lineWidth = 1.5
+        p.setLineDash([5, 5])
+        p.strokeRect(197, 62, 246, 289)
+        p.setLineDash([])
+        p.font = 'bold 10px sans-serif'
+        p.fillStyle = '#a91e61'
+        p.fillText('DIE PROOF', 201, 58)
+        for (const [x, y] of [
+          [197, 62],
+          [443, 62],
+          [197, 351],
+          [443, 351],
+        ]) {
+          p.beginPath()
+          p.moveTo(x - 8, y)
+          p.lineTo(x + 8, y)
+          p.moveTo(x, y - 8)
+          p.lineTo(x, y + 8)
+          p.stroke()
+        }
+        return c.toDataURL()
+      }
+      const proofPNG = proofImage()
+      ART.proofImage = '<image x="0" y="0" width="640" height="440" href="' + proofPNG + '"/>'
+      ART_BOUNDS.proofImage = [185, 46, 271, 315]
+      function bounds(n) {
+        if (n.children) {
+          if (n.clip) {
+            const mask = n.children.find((c) => c.id === n.clip)
+            if (mask) return bounds(mask)
+          }
+          const items = n.children
+            .filter((c) => c.visible)
+            .map(bounds)
+            .filter(Boolean)
+          if (!items.length) return null
+          const x = Math.min(...items.map((b) => b[0])),
+            y = Math.min(...items.map((b) => b[1]))
+          return [
+            x,
+            y,
+            Math.max(...items.map((b) => b[0] + b[2])) - x,
+            Math.max(...items.map((b) => b[1] + b[3])) - y,
+          ]
+        }
+        const b = ART_BOUNDS[n.art]
+        return b ? [b[0] + n.x, b[1] + n.y, b[2], b[3]] : null
+      }
+      const outlineCSS =
+        '<style>.vector-outline :is(path,rect,circle,ellipse,polygon,polyline,line){fill:none!important;stroke:#252528!important;stroke-width:1!important;vector-effect:non-scaling-stroke}.outline-paper{fill:white}</style>'
+      function nodeArt(n, prefix, opts = {}) {
+        if (!n.visible && !opts.ignoreHidden) return ''
+        const blocked = opts.blocked || n.locked
+        const attrs =
+          (blocked ? ' pointer-events="none"' : '') +
+          ' data-art="' +
+          esc(n.id) +
+          '" opacity="' +
+          Number(n.opacity) / 100 +
+          '"' +
+          (n.print === false ? ' class="nonprinting"' : '')
+        const outline = opts.outline || n.preview === false,
+          dim = n.type === 'layer' && n.dim ? n.intensity / 100 : (opts.dim ?? 1)
+        if (n.children) {
+          const mask = n.children.find((child) => child.id === n.clip),
+            cid = prefix + '-clip-' + n.id
+          const ch = n.children
+            .filter((child) => child !== mask)
+            .slice()
+            .reverse()
+            .map((child) => nodeArt(child, prefix, { ...opts, outline, dim, blocked }))
+            .join('')
+          if (mask) {
+            if (!mask.visible && !opts.ignoreHidden) return ''
+            const geo = CLIP_GEOMETRY[mask.art] || ''
+            const clip =
+              '<defs><clipPath id="' +
+              esc(cid) +
+              '" clipPathUnits="userSpaceOnUse">' +
+              translateGeometry(geo, mask.x, mask.y) +
+              '</clipPath></defs>'
+            return '<g' + attrs + '>' + clip + '<g clip-path="url(#' + esc(cid) + ')">' + ch + '</g></g>'
+          }
+          return '<g' + attrs + '>' + ch + '</g>'
+        }
+        let art = ART[n.art] || ''
+        if (n.art === 'proofImage' && prefix === 'work') {
+          // The placed proof is transparent except for its frame. Allow picking the artwork through its center.
+          art = art.replace('<image ', '<image pointer-events="none" ')
+          if (!blocked)
+            art +=
+              '<path fill="none" stroke="transparent" stroke-width="9" pointer-events="stroke" d="M197 62h246v289H197zM198 54h54"/>'
+        }
+        if (n.cleared && !outline) return ''
+        if (n.cleared) art = CLIP_GEOMETRY[n.art] || art
+        return (
+          '<g' +
+          attrs +
+          ' transform="translate(' +
+          Number(n.x) +
+          ' ' +
+          Number(n.y) +
+          ')"><g' +
+          (outline && n.type !== 'image' ? ' class="vector-outline"' : '') +
+          (n.type === 'image' ? ' opacity="' + dim + '"' : '') +
+          '>' +
+          art +
+          '</g></g>'
+        )
+      }
+      // SVG clipPath accepts geometry directly. Apply object translation to each path.
+      function translateGeometry(geometry, x, y) {
+        if (!x && !y) return geometry
+        return geometry.replace(
+          /<(path|rect|polygon|ellipse|circle|polyline)\b([^>]*?)>/g,
+          (whole, tag, attrs) => {
+            if (/\btransform="/.test(attrs))
+              return (
+                '<' + tag + attrs.replace(/transform="/, 'transform="translate(' + x + ' ' + y + ') ') + '>'
+              )
+            return '<' + tag + ' transform="translate(' + x + ' ' + y + ')"' + attrs + '>'
+          },
+        )
+      }
+      function selectionGraphic(ids) {
+        const map = indexed()
+        return rootsOf(ids, map)
+          .map((n) => {
+            const b = bounds(n)
+            if (!b) return ''
+            const [x, y, w, h] = b,
+              col = map.get(n.id).layer.color
+            return (
+              '<g class="selection-overlay" pointer-events="none" stroke="' +
+              col +
+              '" fill="none"><rect x="' +
+              x +
+              '" y="' +
+              y +
+              '" width="' +
+              w +
+              '" height="' +
+              h +
+              '" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+              [
+                [x, y],
+                [x + w, y],
+                [x, y + h],
+                [x + w, y + h],
+              ]
+                .map(
+                  ([ax, ay]) =>
+                    '<rect x="' +
+                    (ax - 2.5) +
+                    '" y="' +
+                    (ay - 2.5) +
+                    '" width="5" height="5" fill="#fff" vector-effect="non-scaling-stroke"/>',
+                )
+                .join('') +
+              '</g>'
+            )
+          })
+          .join('')
+      }
+      function scene(state, key, prefix) {
+        return (
+          outlineCSS +
+          BACKDROP[key] +
+          state.root
+            .slice()
+            .reverse()
+            .map((n) => nodeArt(n, prefix))
+            .join('')
+        )
+      }
+      function draw() {
+        const board = $('artboard')
+        board.innerHTML = scene(doc, project, 'work') + selectionGraphic(artSelection)
+        board.setAttribute('aria-label', projects[project].name + ' artwork')
+      }
+      function thumbnail(n) {
+        if (n.type === 'layer' && !n.children.length) return ''
+        const b = bounds(n)
+        if (!b) return ''
+        const padding = Math.max(b[2], b[3]) * 0.08
+        return (
+          '<svg aria-hidden="true" viewBox="' +
+          [b[0] - padding, b[1] - padding, b[2] + 2 * padding, b[3] + 2 * padding].join(' ') +
+          '">' +
+          outlineCSS +
+          nodeArt(n, 'thumb-' + n.id, { ignoreHidden: true }) +
+          '</svg>'
+        )
+      }
+      function selectedLevel(n, map) {
+        const leavesHere = leaves(n)
+        if (artSelection.includes(n.id) || map.get(n.id).parents.some((p) => artSelection.includes(p.id)))
+          return 'full'
+        const ids = leavesHere.filter(
+          (l) =>
+            artSelection.includes(l.id) || map.get(l.id).parents.some((p) => artSelection.includes(p.id)),
+        )
+        return ids.length === 0 ? 'none' : ids.length === leavesHere.length ? 'full' : 'partial'
+      }
+      function renderRows() {
+        const area = $('rows'),
+          scroll = area.scrollTop,
+          map = indexed(),
+          q = $('search').value.trim().toLowerCase(),
+          fragment = document.createDocumentFragment()
+        const filtering = !!q || typeFilter !== 'all'
+        const match = (n) =>
+          (!q || n.name.toLowerCase().includes(q)) &&
+          (typeFilter === 'all' || (n.clip ? 'clip' : n.type) === typeFilter)
+        const hasMatch = (n) => match(n) || !!n.children?.some(hasMatch)
+        function append(n, depth) {
+          if (filtering && !hasMatch(n)) return
+          const e = map.get(n.id),
+            locked = e.parents.some((p) => p.locked),
+            hidden = e.parents.some((p) => !p.visible)
+          const row = element('div', 'row')
+          row.dataset.id = n.id
+          row.tabIndex = n.id === active ? 0 : -1
+          row.setAttribute('role', 'treeitem')
+          row.setAttribute('aria-level', String(depth + 1))
+          row.setAttribute('aria-label', n.name)
+          row.setAttribute('aria-selected', String(panelSelection.includes(n.id)))
+          row.style.setProperty('--depth', depth)
+          row.style.setProperty('--layer-color', e.layer.color)
+          row.classList.toggle('picked', panelSelection.includes(n.id))
+          row.classList.toggle('current', active === n.id)
+          row.classList.toggle('veiled', !n.visible || hidden)
+          const eye = button((n.visible ? 'Hide ' : 'Show ') + n.name, n.visible ? 'eye' : null, 'col eye')
+          eye.disabled = hidden
+          eye.dataset.action = 'eye'
+          eye.setAttribute('aria-pressed', String(n.visible))
+          const lock = button(
+            (n.locked ? 'Unlock ' : 'Lock ') + n.name,
+            n.locked || locked ? 'lock' : null,
+            'col lock',
+          )
+          lock.disabled = locked
+          lock.dataset.action = 'lock'
+          lock.setAttribute('aria-pressed', String(n.locked || locked))
+          row.append(eye, lock, element('span', 'layer-stripe'), element('span', 'indent'))
+          if (n.children) {
+            const expanded = openNodes.has(n.id) || filtering,
+              twist = button((expanded ? 'Collapse ' : 'Expand ') + n.name, 'twist', 'col twist')
+            twist.dataset.action = 'twist'
+            twist.setAttribute('aria-expanded', expanded)
+            row.setAttribute('aria-expanded', expanded)
+            row.append(twist)
+          } else row.append(element('span', 'col twist'))
+          const thumb = element('span', 'thumb')
+          thumb.dataset.part = 'thumbnail'
+          thumb.title = n.type === 'layer' ? 'Double-click for Layer Options' : 'Drag to arrange'
+          thumb.innerHTML = thumbnail(n)
+          const name = element('span', 'row-name', n.name)
+          name.title = n.name
+          name.dataset.part = 'name'
+          if (e.parent?.clip === n.id) name.style.textDecoration = 'underline'
+          const target = button(
+            'Target appearance of ' + n.name,
+            targetId === n.id ? 'targeted' : 'target',
+            'col target',
+          )
+          target.dataset.action = 'target'
+          target.disabled = !canEdit(n.id, map)
+          target.setAttribute('aria-pressed', String(targetId === n.id))
+          const sq = button('Select artwork in ' + n.name, null, 'col square')
+          sq.dataset.action = 'square'
+          sq.dataset.selection = selectedLevel(n, map)
+          sq.disabled = !canEdit(n.id, map)
+          sq.title = 'Select artwork in ' + n.name + ' · Drag the colored square to move the selection'
+          sq.append(element('span'))
+          row.append(thumb, name, target, sq)
+          fragment.append(row)
+          if (n.children && (openNodes.has(n.id) || filtering))
+            for (const child of n.children) append(child, depth + 1)
+        }
+        for (const n of doc.root) append(n, 0)
+        area.replaceChildren(fragment)
+        area.scrollTop = scroll
+        $('empty').hidden = !!area.children.length
+        $('layerCount').textContent = doc.root.length + (doc.root.length === 1 ? ' Layer' : ' Layers')
+        $('filter').setAttribute('aria-pressed', String(typeFilter !== 'all'))
+      }
+      function setZoom(v) {
+        zoom = Math.max(0.75, Math.min(2, v))
+        $('zoomLevel').value = String(zoom)
+        const board = $('pasteboard'),
+          width = board.clientWidth || 620,
+          height = board.clientHeight || 440
+        const fit = Math.min(width - 32, ((height - 34) * 640) / 440, 1100)
+        $('sheet').style.width = Math.max(70, fit * zoom) + 'px'
+      }
+      function render() {
+        renderRows()
+        draw()
+        $('toolName').textContent = {
+          select: 'Selection',
+          direct: 'Direct Selection',
+          hand: 'Hand',
+          zoom: 'Zoom',
+        }[tool]
+        for (const b of $all('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool))
+        $('artboard').style.cursor = tool === 'zoom' ? 'zoom-in' : tool === 'hand' ? 'grab' : 'default'
+        const items = actionIds(),
+          appearanceIds = targetId ? [targetId] : items,
+          appearance = appearanceIds.map(get).filter(Boolean),
+          colorTarget = get(targetId) || get(active)
+        $('targetName').textContent = targetId
+          ? colorTarget.name
+          : appearance.length === 1
+            ? appearance[0].name
+            : appearance.length
+              ? appearance.length + ' items'
+              : 'No selection'
+        const enabled = appearance.length > 0 && appearance.every((n) => canEdit(n.id))
+        for (const f of [$('targetOpacity'), $('artOpacity')]) {
+          f.disabled = !enabled
+          f.value =
+            appearance.length && appearance.every((n) => n.opacity === appearance[0].opacity)
+              ? appearance[0].opacity
+              : ''
+          f.placeholder = '—'
+        }
+        $('groupTool').disabled = availableItems().length < 2 || items.some((id) => get(id)?.type === 'layer')
+        $('ungroupTool').disabled =
+          items.length === 0 || items.some((id) => get(id)?.type !== 'group' || get(id).clip || !canEdit(id))
+        $('undo').disabled = !undoStack.length
+        $('redo').disabled = !redoStack.length
+        $('optionsButton').disabled = !get(ownerId()) || lookup(ownerId()).parents.some((p) => p.locked)
+        for (const b of $all('#footTools button')) {
+          const code = b.dataset.foot
+          b.disabled =
+            code === 'saveSelection'
+              ? !artSelection.length && !doc.sets.length
+              : code === 'collect'
+                ? !actionIds().length && !doc.exports.length
+                : code === 'locate'
+                  ? !artSelection.length
+                  : code === 'clip'
+                    ? !clipPlan()
+                    : code === 'trash'
+                      ? !deletable().length
+                      : code === 'subLayer'
+                        ? !canEdit(ownerId())
+                        : false
+        }
+        $('multi').setAttribute('aria-pressed', String(multi))
+        $('fileName').textContent = projects[project].file + '  ·  RGB/Preview'
+        $('project').value = project
+        $('briefTitle').textContent = projects[project].headline
+        $('briefIntro').textContent = projects[project].intro
+        const steps = results[project].checked ? grade() : null
+        $('requirements').replaceChildren(
+          ...projects[project].steps.map((text, i) => {
+            const li = element('li'),
+              dot = element('span', 'step-dot', steps ? (steps[i] ? '✓' : '○') : String(i + 1) + '.')
+            if (steps) {
+              li.dataset.grade = steps[i] ? 'pass' : 'fix'
+              dot.setAttribute('aria-label', steps[i] ? 'Complete' : 'Review')
+            }
+            li.append(dot, element('span', '', text))
+            return li
+          }),
+        )
+        $('check').textContent = results[project].current
+          ? project === 'sandwich'
+            ? 'Next project'
+            : 'View session recap'
+          : 'Check work'
+        $('artStatus').textContent = artSelection.length
+          ? artSelection.length + (artSelection.length === 1 ? ' item selected' : ' items selected')
+          : 'Artboard 1'
+      }
+      const sessionKey = 'curioforge.illustrator.layerlogic.session.v1'
+      function remember() {
+        work[project] = snapshot()
+        try {
+          sessionStorage.setItem(sessionKey, JSON.stringify({ project, work, results }))
+        } catch {}
+      }
+      function switchProject(key, { fresh = false } = {}) {
+        if (doc) remember()
+        project = key
+        undoStack = []
+        redoStack = []
+        drag = null
+        canvasDrag = null
+        typeFilter = 'all'
+        multi = false
+        $('search').value = ''
+        tool = 'select'
+        closeMenu()
+        if (!results[key]) results[key] = { checks: 0, completed: false, current: false, checked: false }
+        if (!fresh && work[key]) restore(work[key])
+        else {
+          doc = starter(key)
+          active = key === 'sandwich' ? 'sandwichLayer' : 'stickerLayer'
+          panelSelection = [active]
+          artSelection = []
+          targetId = null
+          anchor = active
+          selectionSource = 'rows'
+          openNodes = new Set(key === 'sandwich' ? ['sandwichLayer'] : ['stickerLayer', 'stripes'])
+        }
+        message('')
+        render()
+        setZoom(1)
+        remember()
+      }
+      function checkWork() {
+        if (results[project].current) {
+          if (project === 'sandwich') switchProject('sticker')
+          else showRecap()
+          return
+        }
+        const steps = grade(),
+          result = results[project]
+        result.checks++
+        result.current = steps.every(Boolean)
+        result.completed ||= result.current
+        result.checked = true
+        message(
+          result.current
+            ? 'Project complete.'
+            : steps.filter(Boolean).length +
+                ' of ' +
+                steps.length +
+                ' steps complete. Review the open steps in the brief.',
+        )
+        render()
+        remember()
+      }
+      function showRecap() {
+        const root = $('results')
+        root.replaceChildren()
+        for (const [key, def] of Object.entries(projects)) {
+          const s = results[key],
+            row = element('div', 'recap-line')
+          row.append(
+            element('strong', '', def.name),
+            element(
+              'small',
+              '',
+              (s?.completed ? 'Completed' : s?.checks ? 'In progress' : 'Not checked') +
+                ' · ' +
+                (s?.checks || 0) +
+                ' checks',
+            ),
+          )
+          root.append(row)
+        }
+        $('recapDialog').showModal()
+      }
+
+      let menuTrigger = null,
+        optionLayer = null,
+        onName = null,
+        moveIds = [],
+        lastClick = null,
+        suppressClick = false
+      const rowOf = (id) => [...$('rows').children].find((row) => row.dataset.id === id)
+      function focusRow(id) {
+        rowOf(id)?.focus({ preventScroll: true })
+      }
+      function closeMenu(returnFocus = false) {
+        $('menu').hidden = true
+        if (returnFocus) menuTrigger?.focus?.()
+        menuTrigger = null
+      }
+      function menuAt(items, anchorEl, point) {
+        closeMenu()
+        menuTrigger = anchorEl
+        const menu = $('menu')
+        menu.replaceChildren()
+        for (const [label, fn, enabled = true] of items) {
+          const b = element('button', '', label)
+          b.type = 'button'
+          b.setAttribute('role', 'menuitem')
+          b.disabled = !enabled
+          b.onclick = () => {
+            closeMenu()
+            fn()
+          }
+          menu.append(b)
+        }
+        const rect = anchorEl.getBoundingClientRect()
+        menu.hidden = false
+        menu.style.left =
+          Math.max(3, Math.min(point?.[0] ?? rect.left, innerWidth - menu.offsetWidth - 4)) + 'px'
+        menu.style.top =
+          Math.max(3, Math.min(point?.[1] ?? rect.bottom, innerHeight - menu.offsetHeight - 4)) + 'px'
+        menu.querySelector('button:not(:disabled)')?.focus({ preventScroll: true })
+      }
+      document.addEventListener('pointerdown', (e) => {
+        if (!$('menu').hidden && !e.target.closest('#menu,#panelMenu,#footTools,#filter')) closeMenu()
+      })
+      $('menu').onkeydown = (e) => {
+        const entries = $all('button:not(:disabled)', $('menu')),
+          i = entries.indexOf(document.activeElement)
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          closeMenu(true)
+        } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+          e.preventDefault()
+          entries[
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? entries.length - 1
+                : (i + (e.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length
+          ]?.focus()
+        }
+      }
+      function nameDialog(title, value, callback) {
+        onName = callback
+        $('nameTitle').textContent = title
+        $('nameValue').value = value
+        $('nameDialog').showModal()
+        $('nameValue').focus()
+        $('nameValue').select()
+      }
+      $('nameForm').onsubmit = (e) => {
+        e.preventDefault()
+        const v = $('nameValue').value.trim()
+        if (!v) return
+        $('nameDialog').close()
+        const cb = onName
+        onName = null
+        cb?.(v)
+      }
+      function renameItem(id, inline = true) {
+        const n = get(id)
+        if (!n || !canEdit(id)) return
+        const committed = (value) => {
+          if (value && value !== n.name)
+            edit('Renamed item.', () => {
+              n.name = value
+            })
+        }
+        if (!inline) {
+          nameDialog('Rename item', n.name, committed)
+          return
+        }
+        const row = rowOf(id),
+          label = row?.querySelector('.row-name')
+        if (!label || label.querySelector('input')) return
+        const input = element('input')
+        input.type = 'text'
+        input.maxLength = 100
+        input.value = n.name
+        input.setAttribute('aria-label', 'Rename ' + n.name)
+        row.classList.add('rename')
+        label.replaceChildren(input)
+        input.focus()
+        input.select()
+        let done = false
+        const finish = (save) => {
+          if (done) return
+          done = true
+          if (save) committed(input.value.trim())
+          renderRows()
+          focusRow(id)
+        }
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter' || e.key === 'Escape') {
+            e.preventDefault()
+            finish(e.key === 'Enter')
+          }
+        })
+        input.addEventListener('blur', () => finish(true))
+        input.addEventListener('click', (e) => e.stopPropagation())
+      }
+      for (const [name, color] of Object.entries(colors)) $('layerColor').add(new Option(name, color))
+      $('layerColor').add(new Option('Custom', 'custom'))
+      function showOptions(id = ownerId()) {
+        const e = lookup(id)
+        if (!e || e.node.type !== 'layer' || e.parents.some((p) => p.locked)) return
+        const n = e.node
+        optionLayer = id
+        $('layerName').value = n.name
+        $('customColor').value = n.color
+        $('layerColor').value = Object.values(colors).includes(n.color) ? n.color : 'custom'
+        for (const [field, key] of [
+          ['optTemplate', 'template'],
+          ['optShow', 'visible'],
+          ['optLock', 'locked'],
+          ['optPrint', 'print'],
+          ['optPreview', 'preview'],
+          ['optDim', 'dim'],
+        ])
+          $(field).checked = !!n[key]
+        $('dimAmount').value = n.intensity
+        optionEnable()
+        $('optionsDialog').showModal()
+        $('layerName').focus()
+        $('layerName').select()
+      }
+      function optionEnable() {
+        for (const id of ['optLock', 'optPrint']) $(id).disabled = $('optTemplate').checked
+        $('dimAmount').disabled = !$('optDim').checked
+      }
+      $('layerColor').onchange = () => {
+        if ($('layerColor').value !== 'custom') $('customColor').value = $('layerColor').value
+        else $('customColor').focus()
+      }
+      $('customColor').oninput = () => {
+        $('layerColor').value = Object.values(colors).includes($('customColor').value)
+          ? $('customColor').value
+          : 'custom'
+      }
+      $('optTemplate').onchange = () => {
+        const t = $('optTemplate').checked
+        $('optLock').checked = t
+        $('optPrint').checked = !t
+        $('optDim').checked = t
+        if (t) {
+          $('dimAmount').value = 50
+          $('optShow').checked = true
+        }
+        optionEnable()
+      }
+      $('optDim').onchange = optionEnable
+      $('optionsForm').onsubmit = (e) => {
+        e.preventDefault()
+        const n = get(optionLayer),
+          name = $('layerName').value.trim()
+        if (!name || !n) return
+        const updated = {
+          name,
+          color: $('customColor').value.toLowerCase(),
+          visible: $('optShow').checked,
+          locked: $('optLock').checked,
+          template: $('optTemplate').checked,
+          print: $('optPrint').checked,
+          preview: $('optPreview').checked,
+          dim: $('optDim').checked,
+          intensity: Math.min(100, Math.max(1, Number($('dimAmount').value) || 50)),
+        }
+        $('optionsDialog').close()
+        if (Object.entries(updated).some(([k, v]) => n[k] !== v))
+          edit('Updated Layer Options for ' + name + '.', () => Object.assign(n, updated))
+        focusRow(n.id)
+      }
+      function cancelOrClose(b) {
+        b.closest('dialog')?.close()
+      }
+      for (const b of $all('[data-close]')) b.onclick = () => cancelOrClose(b)
+      function moveDialog(ids = actionIds()) {
+        moveIds = rootsOf(ids).map((n) => n.id)
+        const map = indexed()
+        $('destination').replaceChildren()
+        for (const e of map.values()) {
+          if (
+            e.node.type !== 'layer' ||
+            !canEdit(e.node.id, map) ||
+            moveIds.includes(e.node.id) ||
+            e.parents.some((p) => moveIds.includes(p.id))
+          )
+            continue
+          $('destination').add(
+            new Option(
+              [...e.parents.filter((p) => p.type === 'layer').map((p) => p.name), e.node.name].join(' / '),
+              e.node.id,
+            ),
+          )
+        }
+        if (!$('destination').options.length) {
+          message('Create a destination layer first.')
+          return
+        }
+        $('moveDialog').showModal()
+        $('destination').focus()
+      }
+      $('moveForm').onsubmit = (e) => {
+        e.preventDefault()
+        const id = $('destination').value
+        $('moveDialog').close()
+        if (!moveItems(moveIds, id)) message('The selected items are already there or cannot be moved.')
+      }
+      function artForNode(id) {
+        const n = get(id)
+        if (!n || !canEdit(id)) return []
+        if (n.type === 'layer') return n.children.flatMap((ch) => artForNode(ch.id))
+        return [id]
+      }
+      function pickArtworkColumn(id, e) {
+        const n = get(id)
+        if (n.type !== 'layer') {
+          pick(id, e, true)
+          return
+        }
+        const ids = artForNode(id)
+        if (e.shiftKey || e.ctrlKey || e.metaKey || multi) {
+          const full = ids.every((x) => artSelection.includes(x))
+          setArt(
+            full ? artSelection.filter((x) => !ids.includes(x)) : [...new Set([...artSelection, ...ids])],
+            id,
+          )
+        } else setArt(ids, id)
+        active = id
+        anchor = id
+        render()
+      }
+      function layerCommands() {
+        const id = active,
+          n = get(id),
+          enabled = availableItems().length > 0
+        return [
+          ['New Layer', () => newLayer()],
+          ['New Sublayer', () => newLayer(true), canEdit(ownerId())],
+          [
+            'Options for “' + (get(ownerId())?.name || 'Layer') + '”…',
+            () => showOptions(),
+            !lookup(ownerId()).parents.some((p) => p.locked),
+          ],
+          ['Rename “' + (n?.name || 'item') + '”…', () => renameItem(id, false), !!n && canEdit(id)],
+          ['Group', groupItems, !$('groupTool').disabled],
+          ['Ungroup', ungroup, !$('ungroupTool').disabled],
+          ['Bring to Front', () => arrange(true), enabled],
+          ['Send to Back', () => arrange(false), enabled],
+          ['Move to Layer…', () => moveDialog(), enabled],
+          [(clipPlan()?.release ? 'Release' : 'Make') + ' Clipping Mask', () => clipAction(), !!clipPlan()],
+          ['Locate Object', locate, !!artSelection.length],
+          ['Asset Export…', openAssets, !!doc.exports.length],
+          ['Delete Selection', deleteItems, !!deletable().length],
+        ]
+      }
+      $('panelMenu').onclick = (e) => menuAt(layerCommands(), e.currentTarget)
+      $('filter').onclick = (e) =>
+        menuAt(
+          [
+            ['all', 'All items'],
+            ['layer', 'Layers'],
+            ['group', 'Groups'],
+            ['clip', 'Clipping groups'],
+            ['path', 'Paths'],
+            ['image', 'Images'],
+          ].map(([v, name]) => [
+            (typeFilter === v ? '✓  ' : '') + name,
+            () => {
+              typeFilter = v
+              renderRows()
+              render()
+            },
+          ]),
+          e.currentTarget,
+        )
+      $('rows').oncontextmenu = (e) => {
+        const row = e.target.closest('.row')
+        if (!row || e.target.closest('input')) return
+        e.preventDefault()
+        const id = row.dataset.id
+        if (!actionIds().includes(id)) {
+          setPanel([id])
+          active = id
+          render()
+        }
+        menuAt(layerCommands(), rowOf(id), [e.clientX, e.clientY])
+      }
+      function selectionMenu(el) {
+        const selected = artSelection.length > 0
+        const options = [
+          [
+            'Save Selection…',
+            () =>
+              nameDialog('Save Selection', 'Selection ' + (doc.sets.length + 1), (name) => {
+                edit('Saved selection.', () =>
+                  doc.sets.push({ id: idFor('set'), name, ids: [...artSelection] }),
+                )
+              }),
+            selected,
+          ],
+        ]
+        for (const set of doc.sets)
+          options.push([
+            set.name,
+            () => {
+              setArt(set.ids)
+              for (const id of artSelection) reveal(id)
+              render()
+              message('Loaded ' + set.name + '.')
+            },
+          ])
+        if (doc.sets.length)
+          options.push([
+            'Edit Selections…',
+            () => {
+              menuAt(
+                doc.sets.flatMap((set) => [
+                  [
+                    'Update “' + set.name + '”',
+                    () =>
+                      edit('Updated saved selection.', () => {
+                        set.ids = [...artSelection]
+                      }),
+                    selected,
+                  ],
+                  [
+                    'Rename “' + set.name + '”…',
+                    () =>
+                      nameDialog('Rename selection', set.name, (v) =>
+                        edit('Renamed saved selection.', () => {
+                          set.name = v
+                        }),
+                      ),
+                  ],
+                  [
+                    'Delete “' + set.name + '”',
+                    () =>
+                      edit('Deleted saved selection.', () => {
+                        doc.sets = doc.sets.filter((s) => s !== set)
+                      }),
+                  ],
+                ]),
+                el,
+              )
+            },
+          ])
+        menuAt(options, el)
+      }
+      function locate() {
+        const id = artSelection[0]
+        if (!id) return
+        reveal(id)
+        $('search').value = ''
+        typeFilter = 'all'
+        active = id
+        render()
+        const r = rowOf(id)
+        r?.scrollIntoView({ block: 'nearest' })
+        r?.focus({ preventScroll: true })
+      }
+      function assetSVG(asset, prefix) {
+        const nodes = rootsOf(asset.ids).filter((n) => n.visible),
+          boxes = nodes.map(bounds).filter(Boolean)
+        if (!boxes.length) return null
+        const x = Math.floor(Math.min(...boxes.map((b) => b[0]))),
+          y = Math.floor(Math.min(...boxes.map((b) => b[1])))
+        const w = Math.max(1, Math.ceil(Math.max(...boxes.map((b) => b[0] + b[2]))) - x),
+          h = Math.max(1, Math.ceil(Math.max(...boxes.map((b) => b[1] + b[3]))) - y)
+        return (
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
+          [x, y, w, h].join(' ') +
+          '" width="' +
+          w +
+          '" height="' +
+          h +
+          '">' +
+          outlineCSS +
+          nodes
+            .reverse()
+            .map((n) => nodeArt(n, prefix))
+            .join('') +
+          '</svg>'
+        )
+      }
+      function openAssets() {
+        const area = $('exportItems')
+        area.replaceChildren()
+        for (const item of doc.exports) {
+          const line = element('div', 'export-item'),
+            svg = assetSVG(item, 'asset-' + item.id),
+            preview = element('span')
+          if (svg) preview.innerHTML = svg
+          line.append(preview, element('span', '', item.name))
+          const b = element('button', '', 'Export SVG')
+          b.type = 'button'
+          b.disabled = !svg
+          b.onclick = () => {
+            const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })),
+              a = element('a')
+            a.href = url
+            a.download = item.name.replace(/[^\w .-]/g, '_') + '.svg'
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(url), 2000)
+          }
+          line.append(b)
+          area.append(line)
+        }
+        if (!doc.exports.length) area.textContent = 'Select artwork in Layers and use Collect For Export.'
+        if (!$('assetsDialog').open) $('assetsDialog').showModal()
+      }
+      function collect() {
+        const nodes = rootsOf(actionIds()).filter((n) => n.visible && bounds(n))
+        if (nodes.length) {
+          edit('Collected artwork for export.', () => {
+            const ids = nodes.map((n) => n.id)
+            if (!doc.exports.some((a) => a.ids.join('|') === ids.join('|')))
+              doc.exports.push({
+                id: idFor('asset'),
+                name: nodes.length === 1 ? nodes[0].name : 'Asset ' + (doc.exports.length + 1),
+                ids,
+              })
+          })
+        }
+        openAssets()
+      }
+      const feet = [
+        ['saveSelection', 'Save Selection', selectionMenu],
+        ['collect', 'Collect For Export', collect],
+        ['locate', 'Locate Object', locate],
+        ['clip', 'Make/Release Clipping Mask', () => clipAction()],
+        [
+          'subLayer',
+          'Create New Sublayer',
+          (b, e) => {
+            const n = newLayer(true)
+            if (n && e.altKey) showOptions(n.id)
+          },
+        ],
+        [
+          'newLayer',
+          'Create New Layer',
+          (b, e) => {
+            const n = newLayer()
+            if (n && e.altKey) showOptions(n.id)
+          },
+        ],
+        ['trash', 'Delete Selection', deleteItems],
+      ]
+      for (const [id, label, fn] of feet) {
+        const b = button(label, id)
+        b.dataset.foot = id
+        b.onclick = (e) => fn(b, e)
+        $('footTools').append(b)
+      }
+      function breakDoubleClick(e) {
+        if (!lastClick) return
+        const row = e.target.closest?.('#rows .row'),
+          part = e.target.closest?.('[data-part]')?.dataset.part
+        if (
+          e.type !== 'click' ||
+          !row ||
+          row.dataset.id !== lastClick.id ||
+          part !== lastClick.part ||
+          e.target.closest('[data-action]')
+        )
+          lastClick = null
+      }
+      for (const event of ['click', 'contextmenu', 'keydown'])
+        document.addEventListener(event, breakDoubleClick, true)
+      $('rows').onclick = (e) => {
+        if (suppressClick) {
+          suppressClick = false
+          return
+        }
+        const r = e.target.closest('.row')
+        if (!r || e.target.closest('input')) return
+        const id = r.dataset.id,
+          n = get(id),
+          action = e.target.closest('[data-action]')?.dataset.action,
+          part = e.target.closest('[data-part]')?.dataset.part
+        if (action === 'twist') {
+          if (openNodes.has(id)) openNodes.delete(id)
+          else openNodes.add(id)
+          renderRows()
+          focusRow(id)
+          return
+        }
+        if (action === 'eye' || action === 'lock') {
+          const key = action === 'eye' ? 'visible' : 'locked'
+          edit(
+            (action === 'eye' ? (n.visible ? 'Hid ' : 'Showed ') : n.locked ? 'Unlocked ' : 'Locked ') +
+              n.name +
+              '.',
+            () => {
+              n[key] = !n[key]
+            },
+          )
+          return
+        }
+        if (action === 'target') {
+          targetId = id
+          active = id
+          render()
+          return
+        }
+        if (action === 'square') {
+          pickArtworkColumn(id, e)
+          focusRow(active)
+          return
+        }
+        const now = performance.now(),
+          doubleClick =
+            lastClick &&
+            lastClick.id === id &&
+            lastClick.part === part &&
+            now - lastClick.time < 410 &&
+            !e.shiftKey &&
+            !e.ctrlKey &&
+            !e.metaKey
+        lastClick = { id, part, time: now }
+        if (doubleClick) {
+          lastClick = null
+          if (n.type === 'layer' && part !== 'name') showOptions(id)
+          else renameItem(id)
+          return
+        }
+        pick(id, e)
+        focusRow(id)
+      }
+      function setOpacity(el) {
+        const v = el.valueAsNumber
+        if (!Number.isFinite(v) || v < 0 || v > 100) {
+          render()
+          return
+        }
+        const nodes = rootsOf(targetId ? [targetId] : actionIds())
+        if (!nodes.length || nodes.some((n) => !canEdit(n.id)) || nodes.every((n) => n.opacity === v)) return
+        edit('Set opacity to ' + v + '%.', () => {
+          for (const n of nodes) n.opacity = v
+        })
+      }
+      for (const id of ['artOpacity', 'targetOpacity']) $(id).onchange = (e) => setOpacity(e.target)
+      $('optionsButton').onclick = () => showOptions()
+      $('groupTool').onclick = groupItems
+      $('ungroupTool').onclick = ungroup
+      $('search').oninput = renderRows
+      $('multi').onclick = () => {
+        multi = !multi
+        render()
+      }
+      $('undo').onclick = () => travel(false)
+      $('redo').onclick = () => travel(true)
+      $('check').onclick = checkWork
+      $('recap').onclick = showRecap
+      $('how').onclick = () => $('helpDialog').showModal()
+      $('project').onchange = (e) => switchProject(e.target.value)
+      $('reset').onclick = () =>
+        edit('Restored project starter.', () => {
+          doc = starter(project)
+          active = doc.root.find((n) => n.id !== 'proofLayer').id
+          setPanel([active])
+          anchor = active
+          openNodes = new Set([active, 'stripes'])
+          typeFilter = 'all'
+          $('search').value = ''
+        })
+      $('showTarget').onclick = () => {
+        reference[project] ||= correctExample(project)
+        $('proofArt').innerHTML = scene(reference[project], project, 'reference')
+        $('targetNote').textContent = projects[project].note
+        $('targetDialog').showModal()
+      }
+      $('zoomLevel').onchange = (e) => setZoom(Number(e.target.value))
+      function selectTool(v) {
+        tool = v
+        render()
+      }
+      $('toolbar').onclick = (e) => {
+        const b = e.target.closest('[data-tool]')
+        if (b) selectTool(b.dataset.tool)
+      }
+
+      function clearDrop() {
+        for (const row of $all('#rows .drop-before,#rows .drop-after,#rows .drop-inside'))
+          row.classList.remove('drop-before', 'drop-after', 'drop-inside')
+      }
+      $('rows').addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !e.isPrimary || e.target.closest('input')) return
+        const row = e.target.closest('.row'),
+          square = e.target.closest('.square'),
+          handle = e.target.closest('[data-part]')
+        if (!row || (!square && !handle) || !canEdit(row.dataset.id)) return
+        const id = row.dataset.id
+        if (square?.disabled) return
+        drag = {
+          id,
+          pointer: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          square: !!square,
+          moved: false,
+          ids: [],
+        }
+      })
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!drag || drag.pointer !== e.pointerId) return
+          if (!drag.moved) {
+            if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return
+            drag.moved = true
+            lastClick = null
+            // Keep the gesture on the stable tree when its selection redraws the rows.
+            if ($('rows').setPointerCapture)
+              try {
+                $('rows').setPointerCapture(e.pointerId)
+              } catch {}
+            if (drag.square) {
+              const existing = selectedLevel(get(drag.id), indexed()) !== 'none'
+              drag.ids = existing && artSelection.length ? [...artSelection] : artForNode(drag.id)
+              setArt(drag.ids, drag.id)
+            } else {
+              if (!panelSelection.includes(drag.id)) setPanel([drag.id])
+              drag.ids = [...panelSelection]
+              selectionSource = 'rows'
+            }
+            render()
+          }
+          e.preventDefault()
+          clearDrop()
+          drag.destination = null
+          const rect = $('rows').getBoundingClientRect()
+          if (e.clientY > rect.top && e.clientY < rect.bottom) {
+            if (e.clientY - rect.top < 19) $('rows').scrollTop -= 10
+            if (rect.bottom - e.clientY < 19) $('rows').scrollTop += 10
+          }
+          const dest = document.elementFromPoint(e.clientX, e.clientY)?.closest('#rows .row')
+          if (!dest) return
+          const n = get(dest.dataset.id),
+            box = dest.getBoundingClientRect(),
+            fraction = (e.clientY - box.top) / box.height
+          let where = fraction < 0.5 ? 'before' : 'after'
+          if (n.children && (drag.square || (fraction > 0.25 && fraction < 0.75))) where = 'inside'
+          if (drag.square && (!n.children || n.type !== 'layer')) return
+          if (drag.ids.includes(n.id) || lookup(n.id).parents.some((p) => drag.ids.includes(p.id))) return
+          dest.classList.add('drop-' + where)
+          drag.destination = { id: n.id, where }
+        },
+        { passive: false },
+      )
+      function finishDrag(e, cancel) {
+        if (!drag || e.pointerId !== drag.pointer) return
+        const d = drag
+        drag = null
+        clearDrop()
+        if ($('rows').hasPointerCapture(e.pointerId)) $('rows').releasePointerCapture(e.pointerId)
+        if (d.moved) {
+          suppressClick = true
+          setTimeout(() => {
+            suppressClick = false
+          }, 0)
+          if (!cancel && d.destination) {
+            if (!moveItems(d.ids, d.destination.id, d.destination.where))
+              message('Choose an unlocked, editable destination for these items.')
+          }
+        }
+      }
+      document.addEventListener('pointerup', (e) => finishDrag(e, false))
+      document.addEventListener('pointercancel', (e) => finishDrag(e, true))
+      function canvasPoint(e) {
+        const svg = $('artboard'),
+          p = svg.createSVGPoint()
+        p.x = e.clientX
+        p.y = e.clientY
+        const local = p.matrixTransform(svg.getScreenCTM().inverse())
+        return [local.x, local.y]
+      }
+      function nudge(dx, dy) {
+        const items = availableItems()
+        if (!items.length) return
+        edit('Moved selected artwork.', () => offsetNodes(items, dx, dy))
+      }
+      function pickFromCanvas(e) {
+        const hit = e.target.closest('[data-art]')
+        if (!hit) return null
+        const entry = lookup(hit.dataset.art)
+        if (!entry || !canEdit(entry.node.id)) return null
+        const group =
+          tool === 'select' &&
+          entry.parents.slice(entry.parents.lastIndexOf(entry.layer) + 1).find((p) => p.type === 'group')
+        return group?.id || entry.node.id
+      }
+      $('artboard').addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !e.isPrimary || canvasDrag) return
+        const board = $('artboard'),
+          pane = $('pasteboard')
+        pane.focus({ preventScroll: true })
+        if (tool === 'zoom') {
+          const scale = [0.75, 1, 1.25, 1.5, 2],
+            i = scale.indexOf(zoom)
+          setZoom(scale[Math.min(4, Math.max(0, i + (e.altKey ? -1 : 1)))])
+          return
+        }
+        if (tool === 'hand') {
+          canvasDrag = {
+            pan: true,
+            id: e.pointerId,
+            start: [e.clientX, e.clientY],
+            scroll: [pane.scrollLeft, pane.scrollTop],
+          }
+          board.setPointerCapture(e.pointerId)
+          return
+        }
+        const id = pickFromCanvas(e)
+        if (!id) {
+          setArt([])
+          render()
+          return
+        }
+        const toggle = e.shiftKey || e.ctrlKey || e.metaKey || multi
+        if (!artSelection.includes(id) || toggle)
+          setArt(
+            toggle
+              ? artSelection.includes(id)
+                ? artSelection.filter((v) => v !== id)
+                : [...artSelection, id]
+              : [id],
+            id,
+          )
+        reveal(id)
+        render()
+        canvasDrag = {
+          id: e.pointerId,
+          start: canvasPoint(e),
+          before: snapshot(),
+          nodes: rootsOf(artSelection).filter((n) => !blockInGroup(n)),
+          dx: 0,
+          dy: 0,
+        }
+        board.setPointerCapture(e.pointerId)
+        e.preventDefault()
+      })
+      $('artboard').addEventListener('pointermove', (e) => {
+        const d = canvasDrag
+        if (!d || d.id !== e.pointerId) return
+        if (d.pan) {
+          $('pasteboard').scrollLeft = d.scroll[0] - (e.clientX - d.start[0])
+          $('pasteboard').scrollTop = d.scroll[1] - (e.clientY - d.start[1])
+          return
+        }
+        const p = canvasPoint(e),
+          dx = Math.round(p[0] - d.start[0]),
+          dy = Math.round(p[1] - d.start[1])
+        if (dx !== d.dx || dy !== d.dy) {
+          offsetNodes(d.nodes, dx - d.dx, dy - d.dy)
+          d.dx = dx
+          d.dy = dy
+          draw()
+        }
+      })
+      function finishCanvas(e, cancel) {
+        const d = canvasDrag
+        if (!d || e.pointerId !== d.id) return
+        canvasDrag = null
+        if ($('artboard').hasPointerCapture(e.pointerId)) $('artboard').releasePointerCapture(e.pointerId)
+        if (!d.pan && (d.dx || d.dy)) {
+          if (cancel) {
+            restore(d.before)
+            render()
+          } else changed(d.before, 'Moved selected artwork.')
+        }
+      }
+      $('artboard').addEventListener('pointerup', (e) => finishCanvas(e, false))
+      $('artboard').addEventListener('pointercancel', (e) => finishCanvas(e, true))
+      $('artboard').addEventListener('lostpointercapture', (e) => finishCanvas(e, true))
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.isComposing ||
+          e.defaultPrevented ||
+          document.querySelector('dialog[open]') ||
+          !$('menu').hidden ||
+          e.target.closest('input,select,textarea')
+        )
+          return
+        const cmd = e.ctrlKey || e.metaKey,
+          k = e.key.toLowerCase()
+        if (cmd && k === 'z') {
+          e.preventDefault()
+          travel(e.shiftKey)
+          return
+        }
+        if (cmd && k === 'g') {
+          e.preventDefault()
+          if (e.shiftKey) ungroup()
+          else groupItems()
+          return
+        }
+        if (cmd && (e.code === 'Digit7' || k === '7')) {
+          e.preventDefault()
+          clipAction(e.altKey ? 'release' : 'make')
+          return
+        }
+        if (cmd && k === 'a') {
+          e.preventDefault()
+          setArt(doc.root.flatMap((n) => artForNode(n.id)))
+          render()
+          return
+        }
+        if (cmd) return
+        const row = e.target.closest('.row')
+        if (row && e.target === row) {
+          const n = get(row.dataset.id)
+          if (e.key === 'F2') {
+            e.preventDefault()
+            renameItem(n.id)
+            return
+          }
+          if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+            e.preventDefault()
+            menuAt(layerCommands(), row)
+            return
+          }
+          if (e.altKey && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+            const items = rootsOf(actionIds()),
+              peers = lookup(n.id).siblings,
+              first = peers.indexOf(items[0]),
+              last = peers.indexOf(items.at(-1)),
+              up = e.key === 'ArrowUp'
+            const neighbor = peers[up ? first - 1 : last + 1]
+            if (neighbor)
+              moveItems(
+                items.map((x) => x.id),
+                neighbor.id,
+                up ? 'before' : 'after',
+              )
+            e.preventDefault()
+            focusRow(n.id)
+            return
+          }
+          if (['ArrowRight', 'ArrowLeft'].includes(e.key) && n.children) {
+            e.preventDefault()
+            if (e.key === 'ArrowRight') openNodes.add(n.id)
+            else openNodes.delete(n.id)
+            renderRows()
+            focusRow(n.id)
+            return
+          }
+          if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+            const rows = [...$('rows').children],
+              pos = rows.indexOf(row),
+              next =
+                e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? rows.length - 1
+                    : pos + (e.key === 'ArrowUp' ? -1 : 1)
+            const id = rows[Math.max(0, Math.min(rows.length - 1, next))].dataset.id
+            pick(id, e)
+            focusRow(id)
+            e.preventDefault()
+            return
+          }
+          if (e.key === 'Enter' && n.type === 'layer') {
+            e.preventDefault()
+            showOptions(n.id)
+            return
+          }
+          if (e.key === ' ') {
+            e.preventDefault()
+            pickArtworkColumn(n.id, e)
+            focusRow(n.id)
+            return
+          }
+        }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault()
+          deleteItems()
+          return
+        }
+        if (e.key === 'Escape') {
+          setArt([])
+          render()
+          return
+        }
+        const delta = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]
+        if (delta && artSelection.length) {
+          e.preventDefault()
+          nudge(...delta.map((v) => v * (e.shiftKey ? 10 : 1)))
+          return
+        }
+        const change = { v: 'select', a: 'direct', h: 'hand', z: 'zoom' }[k]
+        if (change && !e.altKey) selectTool(change)
+      })
+      window.addEventListener('blur', () => {
+        drag = null
+        clearDrop()
+        if (canvasDrag) finishCanvas({ pointerId: canvasDrag.id }, true)
+      })
+      const resize = new ResizeObserver(() => setZoom(zoom))
+      resize.observe($('pasteboard'))
+      if (location.protocol === 'file:') $('editionLink').href = 'CurioForge_Layer_Logic.html'
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(sessionKey) || 'null')
+        if (saved && projects[saved.project]) {
+          work = saved.work || {}
+          results = saved.results || {}
+          project = saved.project
+        }
+      } catch {}
+      const requested = new URLSearchParams(location.hash.slice(1)).get('project')
+      try {
+        switchProject(projects[requested] ? requested : project)
+      } catch {
+        work = {}
+        results = {}
+        doc = null
+        switchProject('sandwich', { fresh: true })
+      }
+    </script>
+  </body>
+</html>
