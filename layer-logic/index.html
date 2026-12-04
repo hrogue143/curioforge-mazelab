@@ -1,4 +1,8 @@
 <!doctype html>
+<!-- Interface reference: Photoshop 2025 desktop (26.x).
+     Pixel Layer and Masks panels: UMass Amherst, Landscape Plan in 60, pp. 13–14.
+     https://www.umass.edu/landscape-planning/media/1926/download#page=13
+     Keep classroom controls distinct from the Photoshop tool options and panels. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layer Logic · CurioForge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f0;color:#162c2a;font:16px/1.45 system-ui}header{background:#153c38;color:white;padding:14px max(5vw,20px);font-weight:750;letter-spacing:.04em}main{max-width:1040px;margin:auto;padding:24px}h1{font:700 clamp(38px,7vw,72px)/1 Georgia;margin:0}h2{margin:5px 0}p{margin:8px 0 18px}.studio{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel,figure{margin:0;background:white;border:1px solid #b9c9c3;border-radius:15px;padding:16px}canvas{width:100%;height:auto;display:block}figcaption,small{font-size:13px;font-weight:700;color:#415d56}figcaption{margin:0 0 10px}button,select{font:inherit;color:inherit;background:white;border:1px solid #a1b5ad;border-radius:7px;padding:7px;cursor:pointer}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:5px;border-top:1px solid #d8e1dd;padding:9px 0}.row span{flex:1;font-weight:600}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.primary{background:#185347;color:white;border-color:#185347}#feedback{min-height:1.5em;font-weight:650}select{max-width:100%}@media(max-width:720px){.studio{grid-template-columns:1fr}main{padding:15px}figure{max-width:500px}button{min-height:40px}}
@@ -44,11 +48,9 @@ figure canvas.can-brush{touch-action:none}
 .maskthumb canvas{display:block;width:100%;height:100%}
 #linkLayers[aria-pressed=true]{background:#425b79}
 
-.game-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);border-bottom:1px solid #404247}
-.header-divider{color:#81868b;margin:0 4px}.game-header button{background:#303742;border:1px solid #657487;color:#e2eeff;font-size:14px;padding:7px 14px;white-space:nowrap}
-main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;border-left:3px solid #82b8ed;border-radius:6px;padding:14px 18px;margin:0 0 18px}.assignment-meta{display:flex;justify-content:space-between;gap:12px;color:#bbd5ef;font-weight:650;font-size:13px}.assignment h2{font-size:22px;margin:4px 0}.assignment p{margin:0;max-width:95ch}
+.assignment{background:#31353b;border:1px solid #494f57;border-left:3px solid #82b8ed;border-radius:6px;padding:14px 18px;margin:0 0 18px}.assignment-meta{display:flex;justify-content:space-between;gap:12px;color:#bbd5ef;font-weight:650;font-size:13px}.assignment h2{font-size:22px;margin:4px 0}.assignment p{margin:0;max-width:95ch}
 #playGuide{color:#f0f0f0;background:#2d3034;border:1px solid #686e77;border-radius:9px;padding:0;width:min(660px,93vw);max-height:82vh;overflow:auto;box-shadow:0 20px 90px #0008}#playGuide::backdrop{background:#000a}.guide-heading{display:flex;position:sticky;top:0;align-items:center;justify-content:space-between;padding:12px 18px;background:#292d32;border-bottom:1px solid #50555b}.guide-heading h2{font-size:21px}.guide-body{padding:4px 20px 18px}.guide-body h3{font-size:16px;color:#b9dbff;margin:20px 0 8px}.guide-body dl{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:10px 16px;margin:0}.guide-body dt{font-weight:650}.guide-body dd{margin:0;color:#e0e3e5}.guide-body kbd{font:600 13px system-ui;background:#41474f;padding:1px 4px;border:1px solid #68717c;border-radius:4px}
-@media(max-width:520px){.guide-body dl{display:block}.guide-body dt{margin-top:8px}.guide-body dd{margin-top:2px}.game-header{font-size:13px}}
+@media(max-width:520px){.guide-body dl{display:block}.guide-body dt{margin-top:8px}.guide-body dd{margin-top:2px}}
 
 #kindFilter{display:flex;align-items:center;gap:5px;background:#383838;padding:5px 10px;border-bottom:1px solid #272727;font-size:12px}
 #kindFilter svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
@@ -94,8 +96,11 @@ main>h1{margin:0 0 12px}.assignment{background:#31353b;border:1px solid #494f57;
 .adjust-body{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;padding:15px;align-items:center}.adjust-settings{display:grid;grid-template-columns:1fr 64px;gap:5px;align-items:center}.adjust-settings label{font-weight:600}.adjust-settings input[type=number]{box-sizing:border-box;width:100%;padding:5px}.adjust-settings input[type=range]{grid-column:1/-1;width:100%;accent-color:#90c5f2;margin:3px 0 13px}#adjustPreview{width:100%;max-height:26vh;object-fit:contain}button.kind-thumb.adjust-thumb{padding:0;border:0;border-radius:0;min-height:0}.adjust-thumb b{pointer-events:none}
 @media(max-width:490px){.adjust-body{grid-template-columns:1fr}}
 
-.session-navigation{display:flex;align-items:center;gap:8px 14px;justify-content:space-between;flex-wrap:wrap;margin:10px 0 14px}
-.session-navigation .picker{margin:0;min-width:0;max-width:100%}.session-navigation .picker select{max-width:min(75vw,36em)}
+.session-navigation{display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"title help" "controls recap";gap:8px 14px;align-items:center;margin:0 0 14px}
+.session-navigation h1{grid-area:title}.session-navigation #helpOpen{grid-area:help;align-self:end}.session-navigation #openRecap{grid-area:recap;align-self:start}
+.session-navigation .session-buttons{grid-area:controls;min-width:0;justify-content:space-between}
+.session-navigation #helpOpen,.session-navigation #openRecap{white-space:nowrap}
+.session-navigation .picker{margin:0;min-width:0;max-width:100%}.session-navigation .picker select{max-width:min(100%,36em)}
 #recapDialog{width:min(650px,94vw);max-height:87vh;max-height:87dvh;padding:0;border:1px solid #687481;border-radius:8px;background:#2c3035;color:#f2f5f7;overflow:auto}
 #recapDialog::backdrop{background:#000a}.recap-heading{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#282c31;border-bottom:1px solid #505965}.recap-heading h2{font-size:21px}
 .recap-content{padding:14px 16px}.recap-content p{margin:0 0 10px}.recap-content table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
@@ -161,8 +166,8 @@ figure:not(:has(canvas.can-brush))>#maskBrushCursor{display:none}
 .set-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#282c31;border-bottom:1px solid #505965}.set-header h2{font-size:21px;margin:0}
 .set-content{padding:16px}.set-content label{display:block;font-weight:600;margin-bottom:4px}.set-content input,.set-content select{display:block;min-width:0;width:100%;margin:0;padding:7px;color:#fff;border:1px solid #737981;border-radius:4px;background:#26292d;font:inherit}.set-content p{margin:4px 0 8px}.set-content .add-to-set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .set-content .set-field{margin-bottom:16px}.set-items{padding-left:30px;margin:8px 0 16px}.set-items li{padding:5px 0;border-bottom:1px solid #51575e}.set-item{display:flex;gap:8px;align-items:center;justify-content:space-between}.set-item span{min-width:0;overflow-wrap:anywhere}.set-item div{display:flex;gap:3px;flex-shrink:0}.set-item button{min-width:30px;font:600 17px/1 system-ui}.set-actions,.session-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.set-content [hidden],#assignedSet[hidden]{display:none}.set-content .set-feedback{font-size:14px;color:#d5e6fb}
-#assignedSet{margin:4px 0 12px;padding:8px 12px;border-left:3px solid #91bce2;background:#353d45;overflow-wrap:anywhere}#assignedSet strong{margin-right:8px}#assignedSet button{font-size:13px;padding:4px 8px}.session-navigation .picker select{max-width:min(95%,36em)}
-@media(max-width:520px){.set-content{padding:12px}.set-item{gap:4px}.session-navigation .picker{width:100%}}
+#assignedSet{margin:4px 0 12px;padding:8px 12px;border-left:3px solid #91bce2;background:#353d45;overflow-wrap:anywhere}#assignedSet strong{margin-right:8px}#assignedSet button{font-size:13px;padding:4px 8px}
+@media(max-width:520px){.set-content{padding:12px}.set-item{gap:4px}.session-navigation h1{font-size:clamp(26px,8.2vw,32px)}.session-navigation .session-buttons{gap:6px}.session-navigation .picker{width:100%}.session-navigation .picker select{display:block;width:100%}}
 @media print{#recapSetName{color:black}}
 
 #roundSelect,#setChoice,#retrySkill{color-scheme:dark}
@@ -333,8 +338,111 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #propertiesAdjustmentValues{font-size:12px;color:#dedede;font-variant-numeric:tabular-nums}
 #propertiesLayerActions button{font-size:12px;padding:4px 7px;min-height:26px}
 #transformOptions .skew-pair{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;max-width:100%}
+
+/* Properties dock: its tab, layer identity, and independent Photoshop-style sections. */
+#transformProperties{--property-line:#292929;--property-root:#383838;background:var(--property-root);color:#ededed}
+#transformProperties>.properties-tab{background:#353535;border-bottom:1px solid #222;padding:0 8px 0 0;min-height:28px;gap:0;display:flex;justify-content:space-between;list-style:none}
+#transformProperties>.properties-tab h2{display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 11px;border-right:1px solid #252525;border-bottom:1px solid #535353;background:#454545;color:#fff;font:600 12px/1.2 "Segoe UI",Arial,sans-serif}
+#transformProperties>.properties-tab::before{display:none}
+#transformProperties>.properties-tab::after{content:'';width:6px;height:6px;border-right:1.5px solid #c7c7c7;border-bottom:1.5px solid #c7c7c7;transform:rotate(-45deg);margin-right:4px}
+#transformProperties[open]>.properties-tab::after{transform:rotate(45deg)}
+#transformProperties .property-body{padding:0}
+.properties-context{min-height:33px;display:flex;align-items:center;gap:7px;padding:5px 12px;background:#3a3a3a;border-bottom:1px solid var(--property-line)}
+.property-symbols{position:absolute;width:0;height:0;pointer-events:none}
+.property-context-icon{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.45;color:#e7e7e7;stroke-linecap:round;stroke-linejoin:round}
+#propertiesType{font-size:13px;font-weight:600}
+#transformProperties[data-context=adjustment] #propertiesAdjustmentValues{display:none}
+#propertiesName{max-width:49%;font-size:11px;color:#c7c7c7}
+#transformProperties .property-section{margin:0;border-bottom:1px solid var(--property-line)}
+#transformProperties .property-section>summary{display:flex;align-items:center;gap:7px;min-height:27px;padding:5px 11px;list-style:none;font:600 12px/1.3 "Segoe UI",Arial,sans-serif;color:#ededed;background:transparent;border:0;cursor:pointer}
+#transformProperties .property-section>summary::before{display:block;content:'';width:0;height:0;border:0;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;border-left:5px solid #d0d0d0;transform:none}
+#transformProperties .property-section[open]>summary::before{transform:rotate(90deg)}
+.property-section-body{padding:0 11px 7px 23px}
+#transformProperties .property-transform-row{display:grid;grid-template-columns:minmax(0,93px) minmax(0,93px) 25px;align-items:center;gap:6px;max-width:100%;margin:0 0 4px}
+#transformProperties .property-transform-row:last-child{margin-bottom:0}
+#transformProperties .property-field{display:grid;grid-template-columns:13px minmax(0,1fr);align-items:center;gap:4px;font:12px/1.2 "Segoe UI",Arial,sans-serif}
+#transformProperties .property-field>span:first-child{color:#dcdcdc;text-align:center;font-weight:500}
+#transformProperties .property-angle-icon{font-size:19px;line-height:17px}
+#transformProperties .property-number{max-width:none;min-width:0;min-height:22px;display:flex;padding:2px 5px;gap:2px;border:1px solid #696969;border-radius:3px;background:#282828;color:#c8c8c8;font:12px/1.2 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#transformProperties .property-number input{text-align:left;font:inherit}
+#transformProperties #propertiesLink,#transformProperties .property-tool-icon,#transformProperties .property-arrange-buttons button{box-sizing:border-box;display:inline-grid;place-items:center;min-width:0;min-height:0;padding:1px;border:1px solid transparent;background:transparent;color:#e4e4e4;border-radius:3px}
+#transformProperties #propertiesLink{justify-self:start;width:24px;height:22px}
+#transformProperties #propertiesLink[aria-pressed=true]{background:#4a4a4a;border-color:#777}
+#transformProperties #propertiesLink:hover:enabled,#transformProperties .property-tool-icon:hover:enabled,#transformProperties .property-arrange-buttons button:hover:enabled{background:#535353;border-color:#848484}
+#transformProperties #propertiesLink svg,.property-tool-icon svg{display:block;width:17px;height:17px}
+.property-flips{grid-column:2/4;display:flex;gap:5px;align-items:center}
+#transformProperties .property-tool-icon{width:24px;height:22px}
+.property-arrange-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.align-icon-group{display:inline-flex;gap:1px;padding-right:5px}.align-icon-group+.align-icon-group{border-left:1px solid #626262;padding-left:4px}
+#transformProperties .property-arrange-buttons button{width:22px;height:22px}
+.property-arrange-buttons svg{display:block;width:16px;height:16px;stroke-linecap:round;stroke-linejoin:round}
+.property-arrange-buttons .bars{fill:currentColor;stroke:none}
+.property-align-reference{display:flex;align-items:center;gap:8px;margin-top:5px;color:#d7d7d7;font-size:12px}
+#transformProperties .property-section select{appearance:none;-webkit-appearance:none;color-scheme:dark;min-height:23px;padding:2px 23px 2px 6px;border:1px solid #666;border-radius:3px;background-color:#303030;color:#f1f1f1;background-image:linear-gradient(45deg,transparent 50%,#d9d9d9 51%),linear-gradient(135deg,#d9d9d9 50%,transparent 51%);background-position:calc(100% - 10px) center,calc(100% - 6px) center;background-size:4px 4px;background-repeat:no-repeat}
+#transformProperties .property-section select:disabled{color:#b7b7b7}
+#propertiesExtra .property-target,#propertiesExtra .property-footer{max-width:270px;justify-content:space-between;gap:9px;margin:4px 0;font:12px/1.4 "Segoe UI",Arial,sans-serif}
+#propertiesExtra .property-target label{font-weight:400}
+#propertiesExtra select{max-width:65%}
+#propertiesShear{display:grid;grid-template-columns:repeat(2,minmax(0,111px));gap:7px;margin-top:7px}
+#propertiesShear .property-field{grid-template-columns:auto minmax(0,1fr)}
+#propertiesNote:not([hidden]){margin:6px 12px 8px;font-size:12px;color:#ddd}
+#propertiesActions:not([hidden]),#propertiesLayerActions:not([hidden]){padding:5px 10px}
+#propertiesActions:not([hidden]){margin:0;border-top:1px solid #303030}
+#transformProperties .property-section[hidden],#propertiesShear[hidden],#transformProperties[data-context=mask]:not([data-mask-transform]) .properties-transform,#transformProperties[data-context=mask]:not([data-mask-transform]) .properties-extra{display:none}
+@media(pointer:coarse),(max-width:520px){
+ #transformProperties .property-transform-row{grid-template-columns:minmax(0,105px) minmax(0,105px) 30px}
+ #transformProperties .property-section>summary{min-height:31px}
+ #transformProperties .property-number,#transformProperties .property-section select{min-height:29px}
+ #transformProperties #propertiesLink,#transformProperties .property-tool-icon,#transformProperties .property-arrange-buttons button{width:28px;height:29px}
+}
+
+
+#transformProperties .property-section[hidden]{display:none}
+#transformProperties .context-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px;align-items:center}
+#transformProperties .context-controls label,.context-number,.context-smart{display:flex;align-items:center;gap:5px;min-width:0}
+#transformProperties .context-controls label{justify-content:space-between;color:#ddd;font-size:12px}
+#transformProperties .context-controls select,#transformProperties .context-controls input[type=number]{min-width:0;width:100%;height:25px;padding:2px 4px;box-sizing:border-box;color:#eee;background:#252525;border:1px solid #595959;border-radius:3px;font:inherit;font-size:12px}
+#transformProperties .context-controls input[type=color]{width:42px;height:24px;padding:1px;border:1px solid #727272;background:#333;cursor:pointer}
+#transformProperties .context-number{max-width:82px;color:#aaa}
+#transformProperties .adjustment-values{grid-template-columns:1fr}
+#transformProperties .adjustment-values input[type=number]{width:76px}
+#transformProperties .context-controls output,.context-smart>span{font-size:12px;color:#cfcfcf}
+#transformProperties .context-smart{flex-wrap:wrap;justify-content:space-between}
+
+
+#maskProperties2025[hidden]{display:none}
+#maskProperties2025{padding:7px 12px 5px;min-width:0}
+.mask-property-summary{display:flex;align-items:center;gap:7px;font-weight:600;margin:0 0 12px}
+#maskPropertiesThumb{display:block;width:34px;height:26px;background:#121212;border:1px solid #9d9d9d}
+.mask-property-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 7px;margin:0 0 6px}
+.mask-property-row>span{display:inline-flex;align-items:center;justify-content:flex-end;background:#252525;border:1px solid #606060;border-radius:2px;padding-right:4px;font-size:12px;min-width:72px}
+.mask-property-row input[type=number]{min-width:0;width:55px;text-align:right;background:transparent;color:inherit;border:0;padding:2px;font:inherit}
+.mask-property-row input[type=range]{appearance:none;-webkit-appearance:none;grid-column:1/-1;box-sizing:border-box;width:100%;height:26px;cursor:pointer;margin:0;padding:0 1px;background:transparent;border:0;border-radius:2px;touch-action:pan-y}
+.mask-property-row input[type=range]:focus-visible{outline:2px solid #86bdf5;outline-offset:1px}
+.mask-property-row input[type=range]::-webkit-slider-runnable-track{height:2px;border:0;background:#7b7b7b;border-radius:0}
+.mask-property-row input[type=range]::-moz-range-track{height:2px;border:0;background:#7b7b7b;border-radius:0}
+.mask-property-row input[type=range]::-moz-range-progress{height:2px;background:#7b7b7b}
+.mask-property-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:11px;height:8px;margin-top:1px;border:0;border-radius:0;background:#d5d5d5;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mask-property-row input[type=range]::-moz-range-thumb{box-sizing:border-box;width:11px;height:8px;margin:0;transform:translateY(5px);border:0;border-radius:0;background:#d5d5d5;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#maskActions2025{border-top:1px solid #454545;margin-top:4px}
+#maskActions2025 summary{display:list-item;cursor:pointer;padding:6px 0;min-height:24px;font-size:12px;color:#d1d1d1}
+#maskActions2025 summary:focus-visible{outline:2px solid #86bdf5;outline-offset:1px}
+.mask-action-controls{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:2px 0 5px}
+.mask-action-controls button{padding:4px 7px;min-height:25px;font-size:12px}
+.mask-action-controls [hidden]{display:none}
+#maskTransformDisclosure{margin:0}
+
+
+#transformProperties[data-context="document"] #propertiesNote{display:none}
+.canvas-properties{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px;row-gap:5px;margin:0}
+.canvas-properties dt{color:#c9c9c9}.canvas-properties dd{margin:0;color:#f4f4f4;font-variant-numeric:tabular-nums}
 </style></head><body>
-<header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><div class="session-buttons"><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div></div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
+<main><div class="session-navigation">
+ <h1>Layer Logic</h1>
+ <button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button>
+ <div class="session-buttons"><label class="picker">Challenge <select id="roundSelect"></select></label><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button></div>
+ <button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button>
+</div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
  <div class="art-tool-stack">
   <button type="button" id="moveTool" class="art-tool" aria-label="Move tool" title="Move tool (V)" aria-keyshortcuts="V" aria-pressed="true">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l4.1 4.7h-2.9v4.6h4.6V7.9l4.7 4.1-4.7 4.1v-2.9h-4.6v4.6h2.9L12 22.5l-4.1-4.7h2.9v-4.6H6.2v2.9L1.5 12l4.7-4.1v2.9h4.6V6.2H7.9z"/></svg>
@@ -415,18 +523,63 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
  <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
  <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
 </div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="smartGuideOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true"><path id="smartGuideLines"/></svg><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-edge="n"><title>Top edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="e"><title>Right edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="s"><title>Bottom edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-edge="w"><title>Left edge</title><circle class="transform-hit" r="9"/><rect class="transform-handle-mark" x="-3.5" y="-3.5" width="7" height="7"/></g><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><path class="corner-turn" data-rotate-corner="nw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="ne" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="se" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="sw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><aside class="inspector-dock" aria-label="Document panels"><details id="transformProperties" open>
-  <summary><h2>Properties</h2><span id="propertiesName"></span></summary>
-  <div class="property-body">
-   <div class="property-target"><label for="propertiesTarget">Transform</label><select id="propertiesTarget" aria-label="Properties transform target"><option value="layer">Whole layer</option><option value="mask">Layer mask</option><option value="pixels">Selected pixels</option><option value="selection">Selection bounds</option><option value="document">Document</option></select></div>
-   <div id="propertiesFrame"><div class="property-controls"><label class="property-field" title="Properties width along the transform frame"><span>W</span><span class="property-number"><input id="propertiesW" aria-label="Properties width along the transform frame" type="number" inputmode="decimal" step="any" required min="0.01"><span aria-hidden="true">px</span></span></label><label class="property-field" title="Properties height along the transform frame"><span>H</span><span class="property-number"><input id="propertiesH" aria-label="Properties height along the transform frame" type="number" inputmode="decimal" step="any" required min="0.01"><span aria-hidden="true">px</span></span></label><label class="property-field" title="Properties reference point X"><span>X</span><span class="property-number"><input id="propertiesX" aria-label="Properties reference point X" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">px</span></span></label><label class="property-field" title="Properties reference point Y"><span>Y</span><span class="property-number"><input id="propertiesY" aria-label="Properties reference point Y" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">px</span></span></label><label class="property-field" title="Properties rotation angle"><span>Angle</span><span class="property-number"><input id="propertiesAngle" aria-label="Properties rotation angle" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">°</span></span></label>
-   <button type="button" id="propertiesLink" aria-label="Link Properties width and height" aria-pressed="true" title="Link width and height"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 12 4-4M8 7l2-2a3.4 3.4 0 0 1 5 5l-2 2m-1 1-2 2a3.4 3.4 0 0 1-5-5l2-2"/></svg> Proportions</button><label class="property-field" title="Properties horizontal skew"><span>H skew</span><span class="property-number"><input id="propertiesSkewX" aria-label="Properties horizontal skew" type="number" inputmode="decimal" step="any" required min="-85" max="85"><span aria-hidden="true">°</span></span></label><label class="property-field" title="Properties vertical skew"><span>V skew</span><span class="property-number"><input id="propertiesSkewY" aria-label="Properties vertical skew" type="number" inputmode="decimal" step="any" required min="-85" max="85"><span aria-hidden="true">°</span></span></label></div>
-   <div class="property-footer"><label for="propertiesReference">Reference point</label><select id="propertiesReference"><option value="nw">Top left</option><option value="n">Top center</option><option value="ne">Top right</option><option value="w">Middle left</option><option value="c" selected>Center</option><option value="e">Middle right</option><option value="sw">Bottom left</option><option value="s">Bottom center</option><option value="se">Bottom right</option></select></div></div>
+  <summary class="properties-tab" title="Expand or collapse Properties"><h2>Properties</h2></summary>
+  <div class="property-body"><svg aria-hidden="true" width="0" height="0" class="property-symbols"><defs><symbol viewBox="0 0 20 20" id="propertySymbol-pixel"><rect x="2" y="2.5" width="16" height="15" rx="1"/><path d="m3 14 4.5-6 3 4 2.5-3 4 5"/><circle cx="13.6" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-shape"><path d="M4.5 4.5h11v11h-11z"/><path fill="currentColor" d="M2.5 2.5h4v4h-4zm11 0h4v4h-4zm0 11h4v4h-4zm-11 0h4v4h-4z"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-type"><path d="M3 4h14v4h-1.4l-.7-2.4h-3.5v10l2.2.5v1.1H6.3v-1.1l2.3-.5v-10H5.2l-.8 2.4H3Z" fill="currentColor" stroke="none"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-smart"><rect x="2" y="3" width="14" height="13" rx="1"/><path d="m3.5 13 4-5 3.1 3.5 2-2.4"/><path fill="#444" d="M11 11h5l2.5 2.5v5H11z"/><path d="M15.5 11v3h3"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-group"><path d="M2 5h6l2 2h8v9H2z"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-multiple"><path d="M2 6l8-3 8 3-8 3zM2 10l8 3 8-3M2 14l8 3 8-3"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-mask"><rect x="1.5" y="4" width="17" height="12" rx="1"/><circle cx="10" cy="10" r="3.4" fill="currentColor"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-adjustment"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-document"><path d="M4 1.5h8l4 4v13H4zM12 1.5v4h4"/></symbol><symbol viewBox="0 0 20 20" id="propertySymbol-selection"><rect x="2" y="4" width="16" height="12" stroke-dasharray="2.7 1.7"/></symbol></defs></svg>
+   <div class="properties-context"><svg class="property-context-icon" viewBox="0 0 20 20" aria-hidden="true"><use id="propertiesGlyphUse" href="#propertySymbol-document"/></svg><strong id="propertiesType">Document</strong><span id="propertiesName"></span></div>
+   <div id="maskProperties2025" hidden>
+    <div class="mask-property-summary"><canvas id="maskPropertiesThumb" width="64" height="48" aria-hidden="true"></canvas><span>Layer Mask</span></div>
+    <div class="mask-property-row"><label for="maskDensity">Density</label><span><input id="maskDensity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Mask density">%</span>
+     <input id="maskDensitySlider" type="range" min="0" max="100" step="1" aria-label="Mask density slider"></div>
+    <div class="mask-property-row"><label for="maskFeather">Feather</label><span><input id="maskFeather" type="number" inputmode="decimal" min="0" max="1000" step="0.1" aria-label="Mask feather">px</span>
+     <input id="maskFeatherSlider" type="range" min="0" max="1000" step="1" aria-label="Mask feather slider"></div>
+    <details id="maskActions2025"><summary>Mask actions</summary><div class="mask-action-controls">
+     <button type="button" id="propertiesMaskLink" hidden>Unlink mask</button><button type="button" id="propertiesPaintMask" hidden>Paint mask</button>
+     <button id="maskTransformDisclosure" type="button" aria-expanded="false">Transform mask</button>
+    </div></details>
+   </div>
+   <details id="propertiesTransformSection" class="property-section properties-transform" open><summary>Transform</summary>
+    <div class="property-section-body"><div id="propertiesFrame">
+     <div class="property-transform-row"><label class="property-field" title="Properties width along the transform frame"><span>W</span><span class="property-number"><input id="propertiesW" aria-label="Properties width along the transform frame" type="number" inputmode="decimal" step="any" required min="0.01"><span aria-hidden="true">px</span></span></label><label class="property-field" title="Properties height along the transform frame"><span>H</span><span class="property-number"><input id="propertiesH" aria-label="Properties height along the transform frame" type="number" inputmode="decimal" step="any" required min="0.01"><span aria-hidden="true">px</span></span></label><button type="button" id="propertiesLink" aria-label="Link Properties width and height" aria-pressed="true" title="Link width and height"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 12 4-4M8 7l2-2a3.4 3.4 0 0 1 5 5l-2 2m-1 1-2 2a3.4 3.4 0 0 1-5-5l2-2"/></svg></button></div>
+     <div class="property-transform-row"><label class="property-field" title="Properties reference point X"><span>X</span><span class="property-number"><input id="propertiesX" aria-label="Properties reference point X" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">px</span></span></label><label class="property-field" title="Properties reference point Y"><span>Y</span><span class="property-number"><input id="propertiesY" aria-label="Properties reference point Y" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">px</span></span></label></div>
+     <div class="property-transform-row"><label class="property-field" title="Properties rotation angle"><span aria-hidden="true" class="property-angle-icon">∠</span><span class="property-number"><input id="propertiesAngle" aria-label="Properties rotation angle" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">°</span></span></label><div class="property-flips"><button type="button" id="propertiesFlipX" class="property-tool-icon" aria-label="Flip horizontal" title="Flip horizontal"><svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(0 10 10)"><path d="M9.8 2v16" fill="none" stroke="currentColor" stroke-dasharray="2 1.2"/><path d="M2 15 7.5 5v10Zm10.5-10L18 15h-5.5z" fill="none" stroke="currentColor"/><path d="M2 15 7.5 5v10Z" fill="currentColor"/></g></svg></button><button type="button" id="propertiesFlipY" class="property-tool-icon" aria-label="Flip vertical" title="Flip vertical"><svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(90 10 10)"><path d="M9.8 2v16" fill="none" stroke="currentColor" stroke-dasharray="2 1.2"/><path d="M2 15 7.5 5v10Zm10.5-10L18 15h-5.5z" fill="none" stroke="currentColor"/><path d="M2 15 7.5 5v10Z" fill="currentColor"/></g></svg></button></div></div>
+    </div></div>
+   </details>
+   <details id="contextCharacter" class="property-section" hidden open><summary>Character</summary>
+ <div class="property-section-body context-controls">
+  <select id="characterFamily" aria-label="Font family"><option value="system-ui">System Sans</option><option value="Georgia">Georgia</option><option value="monospace">Monospace</option></select>
+  <select id="characterWeight" aria-label="Font weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra Bold</option><option value="900">Black</option><option value="1000">Heavy</option></select>
+  <label>Size <span class="context-number"><input id="characterSize" type="number" min="1" max="512" step="any" aria-label="Font size in points"> pt</span></label>
+  <label>Color <input id="characterColor" type="color" aria-label="Text color"></label>
+ </div></details>
+<details id="contextAppearance" class="property-section" hidden open><summary>Appearance</summary>
+ <div class="property-section-body context-controls"><label>Fill <input id="shapeFillColor" type="color" aria-label="Shape fill color"></label><output id="shapeColorValue" for="shapeFillColor"></output></div>
+</details>
+<details id="contextAdjustment" class="property-section" hidden open><summary>Brightness/Contrast</summary>
+ <div class="property-section-body context-controls adjustment-values"><label>Brightness <input id="propertiesBrightness" type="number" min="-150" max="150" step="1"></label><label>Contrast <input id="propertiesContrast" type="number" min="-50" max="100" step="1"></label></div>
+</details>
+<details id="contextSmart" class="property-section" hidden open><summary>Embedded Smart Object</summary>
+ <div class="property-section-body context-smart"><span id="smartSource"></span></div>
+</details>
+   <details id="propertiesArrange" class="property-section" open><summary>Align and Distribute</summary>
+    <div class="property-section-body"><div class="property-arrange-buttons" role="group" aria-label="Alignment and spacing controls"><span class="align-icon-group"><button type="button" data-properties-layout="left" aria-label="Align left edges" title="Align left edges" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 2v16"/><path class="bars" d="M6 4h7v4H6zm0 7h11v4H6z"/></svg></button><button type="button" data-properties-layout="center-x" aria-label="Align horizontal centers" title="Align horizontal centers" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16"/><path class="bars" d="M6 4h8v4H6zm-3 7h14v4H3z"/></svg></button><button type="button" data-properties-layout="right" aria-label="Align right edges" title="Align right edges" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 2v16"/><path class="bars" d="M7 4h7v4H7zM3 11h11v4H3z"/></svg></button></span><span class="align-icon-group"><button type="button" data-properties-layout="top" aria-label="Align top edges" title="Align top edges" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.5h16"/><path class="bars" d="M4 6h4v7H4zm7 0h4v11h-4z"/></svg></button><button type="button" data-properties-layout="center-y" aria-label="Align vertical centers" title="Align vertical centers" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16"/><path class="bars" d="M4 6h4v8H4zm7-3h4v14h-4z"/></svg></button><button type="button" data-properties-layout="bottom" aria-label="Align bottom edges" title="Align bottom edges" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16.5h16"/><path class="bars" d="M4 7h4v7H4zm7-4h4v11h-4z"/></svg></button></span><span class="align-icon-group"><button type="button" data-properties-layout="gap-x" aria-label="Distribute horizontal spacing" title="Distribute horizontal spacing" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M2 4h2v12H2zm14 0h2v12h-2z"/><path d="M6 10h8m-6-2-2 2 2 2m4-4 2 2-2 2"/></svg></button><button type="button" data-properties-layout="gap-y" aria-label="Distribute vertical spacing" title="Distribute vertical spacing" disabled><svg fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M4 2h12v2H4zm0 14h12v2H4z"/><path d="M10 6v8m-2-6 2-2 2 2m-4 4 2 2 2-2"/></svg></button></span></div>
+     <label class="property-align-reference">Align To <select id="propertiesAlignTo" aria-label="Properties Align To"><option value="selection">Selection</option><option value="canvas">Canvas</option></select></label>
+    </div></details>
+   <details id="propertiesExtra" class="property-section properties-extra"><summary>Transform options</summary><div class="property-section-body"><div class="property-target"><label for="propertiesTarget">Transform target</label><select id="propertiesTarget" aria-label="Properties transform target"><option value="layer">Whole layer</option><option value="mask">Layer mask</option><option value="pixels">Selected pixels</option><option value="selection">Selection bounds</option><option value="document">Document</option></select></div><div class="property-footer"><label for="propertiesReference">Reference point</label><select id="propertiesReference"><option value="nw">Top left</option><option value="n">Top center</option><option value="ne">Top right</option><option value="w">Middle left</option><option value="c" selected>Center</option><option value="e">Middle right</option><option value="sw">Bottom left</option><option value="s">Bottom center</option><option value="se">Bottom right</option></select></div><div id="propertiesShear"><label class="property-field" title="Properties horizontal skew"><span>H skew</span><span class="property-number"><input id="propertiesSkewX" aria-label="Properties horizontal skew" type="number" inputmode="decimal" step="any" required min="-85" max="85"><span aria-hidden="true">°</span></span></label><label class="property-field" title="Properties vertical skew"><span>V skew</span><span class="property-number"><input id="propertiesSkewY" aria-label="Properties vertical skew" type="number" inputmode="decimal" step="any" required min="-85" max="85"><span aria-hidden="true">°</span></span></label></div></div></details>
    <p id="propertiesNote" hidden></p>
+   <details id="propertiesDocument" class="property-section" open hidden>
+    <summary>Canvas</summary>
+    <div class="property-section-body"><dl class="canvas-properties">
+     <dt>W</dt><dd><output id="documentWidth" aria-label="Canvas width"></output></dd>
+     <dt>H</dt><dd><output id="documentHeight" aria-label="Canvas height"></output></dd>
+     <dt>Resolution</dt><dd>72 pixels/inch</dd>
+     <dt>Mode</dt><dd>RGB Color</dd><dt>Depth</dt><dd>8 Bits/Channel</dd>
+    </dl></div>
+   </details>
    <div id="propertiesLayerActions" hidden>
     <span id="propertiesAdjustmentValues" hidden></span>
     <button type="button" id="propertiesEditAdjustment" hidden>Edit Brightness/Contrast…</button>
-    <button type="button" id="propertiesMaskLink" hidden>Unlink mask</button>
-    <button type="button" id="propertiesPaintMask" hidden>Paint mask</button>
+    
+    
    </div>
    <div id="propertiesActions" hidden><button type="button" id="propertiesCancel">Cancel</button><button type="button" class="primary" id="propertiesApply">Apply</button></div>
   </div></details><section class="panel"><div class="layer-panel-heading"><h2>Layers</h2><button id="layerMultiSelect" type="button" aria-label="Select multiple layers" aria-pressed="false" title="Tap layer names to add or remove them">Select multiple</button></div><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
@@ -550,7 +703,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 </dialog><dialog id="playGuide" aria-labelledby="guideTitle">
   <div class="guide-heading"><h2 id="guideTitle">How to Play</h2><form method="dialog"><button autofocus aria-label="Close How to Play">Close</button></form></div>
   <div class="guide-body">
-   <p>Read the challenge, edit the layer stack, then choose <strong>Check work</strong>. Layers higher in the stack appear in front of those below.</p>
+   <p>Layer Logic models Adobe Photoshop 2025 for desktop (v26.x). Read the challenge, edit the artwork or layers, then choose <strong>Check work</strong>. Layers higher in the stack appear in front of those below.</p>
    <h3>Selection and movement</h3>
    <dl>
     <dt>Filter by kind</dt><dd>Click the icons above the layer controls to show matching layer types. Click the switch at the right to show the full stack again before reordering or clipping.</dd>
@@ -558,7 +711,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Reorder</dt><dd>Drag the selected rows or click their up and down buttons to change stacking order.</dd>
     <dt>Free Transform · Ctrl + T</dt><dd>Choose the four-arrow Move tool (V) and click <strong>Free Transform</strong>, or right-click inside a selection and choose it there. Ctrl + T (⌘ + T on Mac) opens the same controls when the browser passes the shortcut to the game. On a single pixel layer, an active selection limits the edit to the pixels inside it. Type, Shape, and Smart Object layers transform as whole layers. Drag inside the box to move or drag a square corner handle to scale. Hover just outside any corner until the curved two-headed arrow appears, then drag to rotate around the chosen reference point. Hold Shift to rotate in 15° increments. You can also drag the round rotation handle. Enter applies the transform. Escape cancels it.</dd>
     <dt>Horizontal and vertical skew</dt><dd>Choose a reference point, then enter a signed angle in <strong>H skew</strong> or <strong>V skew</strong>. Horizontal skew slides horizontal rows sideways. Vertical skew slides vertical columns up or down. The reference point stays fixed. Each field accepts angles from −85° to 85°. For mouse control, hold Ctrl + Shift (⌘ + Shift on Mac). Drag the top or bottom edge midpoint sideways for horizontal skew, or the left or right midpoint up or down for vertical skew. If the reference point lies on that edge, drag the opposite midpoint. To shear only the marching ants, start with Transform Selection.</dd>
-    <dt>Properties</dt><dd>The Properties panel above Layers lets you position or size the whole layer, selected pixels, or the selection outline. X and Y locate the chosen reference point. W and H are frame dimensions in pixels before rotation and skew. Change a value to preview it, then press Enter or click Apply. Escape or Cancel restores the starting geometry. The options bar edits the same transform.</dd>
+    <dt>Properties</dt><dd>Open Transform in Properties above Layers to position or size the whole layer, selected pixels, or the selection outline. Open Transform options to choose a target or reference point. For a layer, Properties initially measures X and Y at its top-left corner. W and H are frame dimensions in pixels before rotation and skew. Change a value to preview it, then press Enter or click Apply. Escape or Cancel restores the starting geometry. The options bar edits the same transform.</dd>
     <dt>Reference point</dt><dd>Choose a square in the nine-point grid above the canvas. X and Y show that point’s position in document pixels. Set width, height, rotation, or skew to transform around it. For example, choose the upper-left point and set width to 50% with proportions linked. The upper-left corner stays in place. Hold Alt (Option on Mac) while dragging a corner to scale from the center temporarily. Arrow keys on the canvas nudge 1 px, or 10 px with Shift.</dd>
     <dt>Align To</dt><dd>Choose the Move tool (V), select artwork layers, then choose a reference in the options bar. <strong>Canvas</strong> aligns each selected layer to a document edge or center. <strong>Selection</strong> aligns layers to the bounds of the marching ants. Without an active outline, select two or more layers to align within their combined bounds. The outline stays in place.</dd>
     <dt>Distribute spacing</dt><dd>Select at least three independent layers. Distribute horizontal or vertical spacing makes the gaps between their edges equal. With Canvas or an active selection outline, the first and last layers sit at the two ends of that reference. For an ordinary layer selection, the two end layers stay in place. Groups and linked layers each move as a unit.</dd>
@@ -597,6 +750,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Clip a layer</dt><dd>Hold Alt (Option on Mac) over the boundary between two artwork rows. Click when the clipping cursor appears. Repeat to release. The right-click menu also offers this action.</dd>
     <dt>Brightness/Contrast</dt><dd>Select a layer and click the half-filled circle at the bottom of the panel. Choose Brightness/Contrast, adjust the preview, and click Create layer. Double-click the new layer’s adjustment thumbnail to edit it later. Clip it to restrict the effect to one layer. An active canvas selection becomes its mask. To replace a wrong mask, delete its thumbnail, choose Reselect diagonal area in a masking challenge, then add the mask again.</dd>
     <dt>Link artwork and its mask</dt><dd>The chain between a layer’s two thumbnails moves the artwork and mask together. Click it to unlink them, choose the artwork or mask thumbnail, then use Move (<kbd>V</kbd>) to drag that part. Arrow keys nudge 1 pixel, or 10 with Shift. For size, rotation, or skew, select the unlinked mask thumbnail and open Properties or Free Transform. Relink the mask to transform the artwork and its mask together.</dd>
+    <dt>Mask Properties</dt><dd>Select a mask thumbnail to adjust Density and Feather. Lower Density reveals some of the artwork hidden by black. Feather softens the mask edge in document pixels. Expand Mask actions to link, paint, or transform the mask.</dd>
     <dt>Paint a mask</dt><dd>Click the mask thumbnail and choose the Brush tool (<kbd>B</kbd>) on the left. Drag on the artwork with black to hide the layer or white to reveal it. Change the brush size above the canvas, or press <kbd>[</kbd> for smaller and <kbd>]</kbd> for larger. Choose Move (<kbd>V</kbd>) to reposition the selected thumbnail.</dd>
     <dt>Foreground and background</dt><dd>The front square holds the foreground color used by the brush. Click either square to choose black or white. Use the curved arrow (<kbd>X</kbd>) to swap them. Click the miniature swatches (<kbd>D</kbd>) to restore a black foreground and white background.</dd>
     <dt>Add a layer mask</dt><dd>Select a layer and click the rectangle-with-circle icon. A canvas selection becomes the visible area of the mask. With no canvas selection, the new mask is white and reveals the whole layer.</dd>
@@ -872,6 +1026,11 @@ document.addEventListener('maskbrushchange',()=>queueMicrotask(updateBrushCursor
 
 const playGuide=$('playGuide');
 $('helpOpen').onclick=()=>playGuide.showModal();
+for(const opener of [$('helpOpen'),$('openSets'),$('openRecap')]){
+ const dialog=$(opener.getAttribute('aria-controls'));
+ activateButtonOnTap(opener);
+ activateButtonOnTap(dialog.querySelector('.guide-heading button,.set-header button,.recap-heading button'));
+}
 playGuide.addEventListener('click',event=>{
  if(event.target!==playGuide)return;
  const bounds=playGuide.getBoundingClientRect();
@@ -1059,7 +1218,7 @@ function initialHeadlineMask(){
  mask.strokes.push({color:'black',size:110,points:[[345,151],[449,148]]});
  return mask;
 }
-function drawMaskLessonHeadline(c){
+function drawMaskLessonHeadline(c,style){
  c.save();
  c.fillStyle='#fff4d8';
  c.font='900 141px system-ui';
@@ -1068,10 +1227,10 @@ function drawMaskLessonHeadline(c){
  const midM=gaWidth+mWidth/2;
  const stretch=Math.min(294/midM,276/(wordWidth-midM));
  c.translate(332-stretch*midM,0);c.scale(stretch,1);
- c.fillText('GAME',0,187);
+ characterBrush(c,'900 141px system-ui','#fff4d8',style);c.fillText('GAME',0,187);
  c.restore();
  c.save();
- c.fillStyle='#fff4d8';c.font='900 88px system-ui';c.fillText('NIGHT',28,357,360);
+ characterBrush(c,'900 88px system-ui','#fff4d8',style);c.fillText('NIGHT',28,357,360);
  c.restore();
 }
 
@@ -1244,7 +1403,7 @@ for(const [spartanLesson,practiceKey,title,brief] of spartanChallenges){
  rounds.push({spartanLesson,practiceKey,title,brief,skill:spartanLesson==='quick'?'Quick Mask':'Selection tools',
   layers:['Helmet emblem','Rally pennants','Poster stock'],sceneObjects:spartanObjects});
 }
-function drawSpartanPoster(c,id){
+function drawSpartanPoster(c,id,style){
  const navy='#172747',yellow='#FFDF00',paper='#f4eedc',ink='#112541';
  const fill=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
  const text=(word,x,y,font,color)=>{c.fillStyle=color;c.font=font;c.fillText(word,x,y)};
@@ -1264,7 +1423,7 @@ function drawSpartanPoster(c,id){
   text('ADMIT ONE',421,395,'800 20px system-ui',navy);
   for(let i=0;i<5;i++)fill(574+i*3,377,i%3===0?2:1,24,ink);
  }else if(id==='Rally pennants'){
-  for(const flag of spartanFlags)polygon(c,flag.points,flag.color);
+  for(const flag of spartanFlags)polygon(c,flag.points,style?.shapeFill||flag.color);
  }else if(id==='Helmet emblem'){
   // The crest, crown and angular cheek guard are one Smart Object.
   c.fillStyle=ink;c.beginPath();c.moveTo(365,241);
@@ -1305,7 +1464,7 @@ function spartanStartingArea(task){
   {op:'add',kind:'ellipse',points:[[561,206],[587,232]]}]};
 }
 function spartanArtworkChanged(id){
- if(!layerArtRecords.has(id))return false;
+ if(!layerArtRecords.has(id)&&!getLayerProps(id).authoredStyle)return false;
  const original=layerSurface(artworkCanvas).getContext('2d'),edited=layerSurface(artworkCanvas).getContext('2d');
  draw(id,original);drawLayerContent(id,edited);
  const baseline=original.getImageData(0,0,640,440).data,current=edited.getImageData(0,0,640,440).data;
@@ -1629,6 +1788,7 @@ function yearbookFeedback(){
  if(!masks.has(id))return 'Senior portrait needs its original oval layer mask. Undo the deletion or reset the round.';
  if(masks.size!==1||layerKind(id)!=='Smart Object'||layerArtRecords.has(id)||layerArtRecords.has(yearbookPage)||!layerDocumentMatrix(yearbookPage,false).isIdentity)
   return 'Keep the original portrait and yearbook page intact. Move the portrait using the Move tool.';
+ if(maskTuningFor(id))return 'Restore the oval mask to Density 100% and Feather 0 px.';
  if([id,yearbookPage].some(k=>{const p=getLayerProps(k);return p.fill!==100||p.opacity!==100||p.mode!=='source-over'||p.stroke||p.shadow})||
   workshopAlphaDifference(rasterMask(masks.get(id)),rasterMask(yearbookMask()))>.004)
   return 'Keep the original oval and its full coverage. Undo any mask painting or layer effects.';
@@ -1656,11 +1816,11 @@ const gateExercise={transformLesson:'gate-proof',workshopDocument:'Spartan Ticke
   {layer:'Gate tickets',label:'Blue admission ticket',parts:gateOutline('blue').parts}]};
 rounds.push(
  {...gateExercise,moveStudy:'outline',practiceKey:'transform-ticket-outline',title:'Move only the ticket outline',skill:'Transform Selection',
-  brief:'Frame the blue ticket with the existing outline while both printed tickets stay in place. In Properties, choose Selection bounds. Choose the center reference point, enter X 488 and Y 199, then apply. You can also right-click inside the gold ticket and choose Transform Selection.',
+  brief:'Frame the blue ticket with the existing outline while both printed tickets stay in place. In Properties, expand Transform options and set Transform target to Selection bounds. Choose the center reference point, enter X 488 and Y 199, then apply. You can also right-click inside the gold ticket and choose Transform Selection.',
   targetHint:'The blue ticket has the active outline. Both tickets still occupy their original registration marks.',
   approved:'Both tickets stayed in place. Only the selection moved.'},
  {...gateExercise,moveStudy:'pixels',practiceKey:'transform-ticket-pixels',title:'Move the gold ticket',skill:'Selected pixels',
-  brief:'Move the gold ticket itself into the empty Issue bay at lower right. In Properties, choose Selected pixels, or right-click inside the selection and choose Free Transform. Place the ticket’s center at X 488, Y 335 and apply. Keep the blue ticket in place.',
+  brief:'Move the gold ticket itself into the empty Issue bay at lower right. In Properties, expand Transform options and set Transform target to Selected pixels. You can also right-click inside the selection and choose Free Transform. Place the ticket’s center at X 488, Y 335 and apply. Keep the blue ticket in place.',
   targetHint:'The gold ticket fills the Issue bay. Its original bay is empty and the blue ticket stays put.',
   approved:'The gold ticket moved to Issue. The blue ticket and registration sheet stayed in place.'},
  {transformLesson:'standard',moveStudy:'pennant',practiceKey:'swing-the-pennant',title:'Swing the pennant',skill:'Transform reference points',
@@ -1705,7 +1865,7 @@ function gatePlateSheet(c){
  c.fillStyle=paper;c.font='bold 12px monospace';c.fillText('SPARTAN TICKET OFFICE',30,424);
  c.textAlign='right';c.fillText('GATE  /  01',610,424);
 }
-function rallyDisplay(c,id){
+function rallyDisplay(c,id,style){
  const [x,y]=flagFastener,navy='#163551',cream='#f8f1dc',gold='#ffce52';
  if(id==='Brass fastener'){
   circle(c,x,y,7,navy);circle(c,x,y,4.8,gold);circle(c,x-1.1,y-1.4,1.35,'#fff6c4');return;
@@ -1722,14 +1882,14 @@ function rallyDisplay(c,id){
   c.fillStyle=navy;c.fillRect(0,383,640,57);c.fillStyle=cream;c.font='bold 13px monospace';c.fillText('HOME COLLECTION  /  RALLY PENNANT',30,416);
  }else if(id==='Pennant fabric'){
   c.translate(x,y);c.beginPath();c.moveTo(0,0);c.lineTo(280,44);c.lineTo(0,90);c.closePath();c.clip();
-  c.fillStyle='#244d8a';c.fillRect(0,0,280,90);c.fillStyle=gold;c.fillRect(0,0,9,90);
+  c.fillStyle=style?.shapeFill||'#244d8a';c.fillRect(0,0,280,90);c.fillStyle=gold;c.fillRect(0,0,9,90);
   c.strokeStyle=gold;c.lineWidth=3;c.beginPath();c.moveTo(9,5);c.lineTo(248,44);c.lineTo(9,85);c.stroke();
   c.fillStyle=cream;c.font='900 24px system-ui';c.fillText('SPARTANS',21,54);
  }
 }
-function drawMoveStudy(c,id,r){
+function drawMoveStudy(c,id,r,style){
  c.save();
- if(r.moveStudy==='pennant')rallyDisplay(c,id);
+ if(r.moveStudy==='pennant')rallyDisplay(c,id,style);
  else if(id==='Registration sheet')gatePlateSheet(c);
  else if(id==='Gate tickets'||id==='@gate-issued'){
   gateTicket(c,...gatePlate[id==='@gate-issued'?'issue':'gold'],true);
@@ -1843,8 +2003,8 @@ function drawGateProof(c,id){
  }
  c.restore();
 }
-function drawWorkshopArt(c,id,r){
- if(r.moveStudy){drawMoveStudy(c,id,r);return true}
+function drawWorkshopArt(c,id,r,style){
+ if(r.moveStudy){drawMoveStudy(c,id,r,style);return true}
  if(r.transformLesson==='lineup'){drawLineupPoster(c,id);return true}
  if(r.transformLesson==='yearbook'){drawYearbookArt(c,id);return true}
  if(r.transformLesson==='tomato'){
@@ -1871,7 +2031,7 @@ function drawWorkshopArt(c,id,r){
   c.save();c.translate(350,260);c.scale(.60,.60);c.translate(-90,-258);
   polygon(c,spartanFlags[0].points,spartanFlags[0].color);c.restore();return true;
  }
- drawSpartanPoster(c,id);
+ drawSpartanPoster(c,id,style);
  if(id==='Poster stock'&&r.transformLesson==='pennant'){
   polygon(c,[[322,243],[325,243],[338,286],[335,286]],'#979084');
  }
@@ -2389,7 +2549,65 @@ function refreshMaskTransformThumb(id){
 }
 function applyMaskOffset(context,id){context.transform(...affineValues(maskDocumentMatrix(id)))}
 function defaultMaskPlacement(artPlacement){return artPlacement===applyLayerOffset?applyMaskOffset:artPlacement}
+
+const defaultMaskTuning={density:100,feather:0};
+let maskTunings=new Map(),maskTuningDraft=null;
+const maskAppearanceCache=new Map(),maskPlacementProbe=document.createElement('canvas').getContext('2d');
+function maskTuningFor(id){
+ const settings=maskTuningDraft?.id===id?maskTuningDraft.value:maskTunings.get(id);
+ return settings&&(settings.density!==100||settings.feather!==0)?settings:null;
+}
+// Three separable box passes approximate a Gaussian in document pixels. Blend adjacent
+// window sizes for continuous fractional radii, and extend edge samples at document edges.
+function smoothMaskAxis(src,dst,w,h,r,mix,vertical){
+ const step=vertical?w:1,length=vertical?h:w,lines=vertical?w:h;
+ const inner=2*r+1,outer=inner+2;
+ for(let line=0;line<lines;line++){
+  const base=vertical?line:line*w,end=base+(length-1)*step;
+  let sum=src[base]*(r+1);
+  for(let n=1;n<=Math.min(r,length-1);n++)sum+=src[base+n*step];
+  if(r>=length)sum+=src[end]*(r-length+1);
+  for(let n=0,i=base;n<length;n++,i+=step){
+   const first=src[Math.max(base,i-(r+1)*step)],last=src[Math.min(end,i+(r+1)*step)];
+   dst[i]=(1-mix)*sum/inner+mix*(sum+first+last)/outer;
+   sum+=last-src[Math.max(base,i-r*step)];
+  }
+ }
+}
+function softenMaskPixels(surface,sigma){
+ const w=surface.width,h=surface.height,c=surface.getContext('2d'),image=c.getImageData(0,0,w,h),rgba=image.data;
+ const a=new Float32Array(w*h),b=new Float32Array(w*h);
+ for(let i=0;i<a.length;i++)a[i]=rgba[i*4+3];
+ const r=Math.floor((Math.sqrt(1+4*sigma*sigma)-1)/2);
+ const mix=(sigma*sigma-r*(r+1))/(2*r+2);
+ for(let n=0;n<3;n++){smoothMaskAxis(a,b,w,h,r,mix,false);smoothMaskAxis(b,a,w,h,r,mix,true)}
+ for(let i=0;i<a.length;i++){const p=i*4;rgba[p]=rgba[p+1]=rgba[p+2]=255;rgba[p+3]=Math.round(a[i])}
+ c.putImageData(image,0,0);
+}
+function renderedMaskAppearance(id,mask,size,place){
+ const {density,feather}=maskTuningFor(id)||defaultMaskTuning;
+ maskPlacementProbe.resetTransform();place(maskPlacementProbe,id);
+ const matrix=maskPlacementProbe.getTransform(),bounded=!!transformedWhiteMask(id);
+ const key=[size.width,size.height,...affineValues(matrix),feather,+bounded].join(',');
+ let entry=maskAppearanceCache.get(id);
+ if(!entry||entry.mask!==mask||entry.key!==key||maskStroke?.preview===mask){
+  const soft=layerSurface(size),c=soft.getContext('2d',{willReadFrequently:true});
+  if(mask==='white'&&!bounded){c.fillStyle='white';c.fillRect(0,0,soft.width,soft.height)}
+  else{c.setTransform(matrix);c.drawImage(rasterMask(mask),0,0);c.resetTransform();if(feather>0)softenMaskPixels(soft,feather)}
+  entry={mask,key,soft};maskAppearanceCache.set(id,entry);
+ }
+ if(density===100)return entry.soft;
+ if(entry.density!==density){
+  const out=layerSurface(size),c=out.getContext('2d');c.drawImage(entry.soft,0,0);
+  // Painting a partial white reveal over alpha gives 1 - density * (1 - coverage).
+  c.fillStyle='white';c.globalAlpha=1-density/100;c.fillRect(0,0,out.width,out.height);
+  entry.result=out;entry.density=density;
+ }
+ return entry.result;
+}
+
 function documentMaskCoverage(id){
+ if(maskTuningFor(id))return renderedMaskAppearance(id,masks.get(id),artworkCanvas,(c,key)=>c.transform(...affineValues(maskDocumentMatrix(key,false))));
  const matrix=maskDocumentMatrix(id,false),source=rasterMask(masks.get(id));
  if(matrix.isIdentity)return source;
  const target=layerSurface(artworkCanvas),c=target.getContext('2d');
@@ -2436,6 +2654,7 @@ function maskLinkButton(id){
 function linkSetFor(id){return linkSets.find(set=>set.includes(id))}
 function pruneLayerLinks(){
  for(const id of maskPlacements.keys())if(!masks.has(id))maskPlacements.delete(id);
+ for(const id of maskTunings.keys())if(!masks.has(id)){maskTunings.delete(id);maskAppearanceCache.delete(id)}
  linkSets=linkSets.map(set=>set.filter(id=>parent(id)!==undefined)).filter(set=>set.length>1);
  for(const id of layerOffsets.keys())if(!parent(id))layerOffsets.delete(id);
 }
@@ -2550,7 +2769,7 @@ function syncLayoutButtons(){
   button.title=button.getAttribute('aria-label')+' · '+(button.disabled?hint:'Use '+reference+'.');
  }
 }
-$('layoutReference').addEventListener('change',syncLayoutButtons);
+$('layoutReference').addEventListener('change',()=>{syncLayoutButtons();syncPropertiesAlignment()});
 function applyLayoutCommand(command){
  const sets=selectedLayoutUnits(),spread=command.startsWith('gap');
  if(sets.length<layoutMinimum(command))return;
@@ -2659,7 +2878,10 @@ function layerLocalBounds(id){
  const canvas=layerSurface(artworkCanvas),c=canvas.getContext('2d',{willReadFrequently:true});
  drawLayerContent(id,c);
  const mask=masks.get(id);
- if(mask&&(mask!=='white'||transformedWhiteMask(id))&&maskIsLinked(id)){
+ if(mask&&maskTuningFor(id)&&maskIsLinked(id)){
+  c.globalCompositeOperation='destination-in';
+  c.drawImage(renderedMaskAppearance(id,mask,canvas,brush=>{if(maskPlacements.has(id))brush.transform(...maskPlacements.get(id).matrix)}),0,0);
+ }else if(mask&&(mask!=='white'||transformedWhiteMask(id))&&maskIsLinked(id)){
   if(maskPlacements.has(id))c.transform(...maskPlacements.get(id).matrix);
   c.globalCompositeOperation='destination-in';c.drawImage(rasterMask(mask),0,0);
  }
@@ -2684,7 +2906,7 @@ function layerTransformBox(ids,maskId=null){
   // A group transform can give this member an arbitrary affine pose. Its
   // first axis supplies the angle; removing it leaves a horizontal shear.
   const det=base.a*base.d-base.b*base.c;
-  if(det>0){
+  if(Math.abs(det)>1e-12){
    const slope=(base.a*base.c+base.b*base.d)/det;
    const degrees=Math.atan(slope)*180/Math.PI;
    if(Math.abs(degrees)<=85)skewX=Math.abs(degrees)<1e-9?0:degrees;
@@ -2916,7 +3138,7 @@ function previewLayerTransform(changes){
  const baseFrame=transformFrame(box.angle,box.skewX,box.skewY,box.residualX);
  const frame=transformFrame(session.angle,session.skewX,session.skewY,session.residualX);
  session.delta=new DOMMatrix().translate(session.cx,session.cy).multiply(frame)
-  .scale(session.scaleX,session.scaleY).multiply(baseFrame.inverse()).translate(-box.cx,-box.cy);
+  .scale(session.scaleX*(session.flipX?-1:1),session.scaleY*(session.flipY?-1:1)).multiply(baseFrame.inverse()).translate(-box.cx,-box.cy);
  paint();return true;
 }
 function layerTransformCorners(){
@@ -2965,11 +3187,15 @@ function finishLayerTransform(commit){
    const [a,b,c,d,x,y]=values;
    const placed={x,y};
    if(a!==1||b!==0||c!==0||d!==1)placed.linear=[a,b,c,d];
-   if(placed.linear&&session.ids.length===1&&(session.skewX||session.skewY||session.residualX))
+   if(placed.linear&&session.ids.length===1&&(session.skewX||session.skewY||session.residualX||session.flipX||session.flipY||previous.get(id)?.transformAxes))
     placed.transformAxes={angle:session.angle,skewX:session.skewX,skewY:session.skewY,residualX:session.residualX||0};
    if(x||y||placed.linear)layerOffsets.set(id,placed);else layerOffsets.delete(id);
   }
-  if(affineValues(session.delta).slice(0,4).some((value,i)=>Math.abs(value-identity[i])>1e-8)){
+  // A flip alone only reverses the existing sample order. Keep the original
+  // pixel asset, including any portion outside the document, for a reversible flip.
+  const pureFlip=(session.flipX||session.flipY)&&session.scaleX===1&&session.scaleY===1&&
+   session.angle===session.initial.angle&&session.skewX===(session.initial.skewX||0)&&session.skewY===(session.initial.skewY||0);
+  if(!pureFlip&&affineValues(session.delta).slice(0,4).some((value,i)=>Math.abs(value-identity[i])>1e-8)){
    // Every committed size/angle edit samples a pixel layer once at its new
    // resolution. Editable artwork and Smart Objects retain their master.
    const rasters=new Map();
@@ -3374,7 +3600,7 @@ function wandSampleSurface(){
  if(activeMask===id&&masks.has(id)){
   const surface=layerSurface(artworkCanvas),c=surface.getContext('2d');
   c.fillStyle='black';c.fillRect(0,0,surface.width,surface.height);
-  applyMaskOffset(c,id);c.drawImage(rasterMask(masks.get(id)),0,0);
+  c.drawImage(documentMaskCoverage(id),0,0);
   return surface;
  }
  if(isBrightnessLayer(id)){
@@ -4022,7 +4248,10 @@ function paintMaskThumbnail(tile,mask,id){
  const c=tile.firstElementChild.getContext('2d');
  c.fillStyle='#000';c.fillRect(0,0,c.canvas.width,c.canvas.height);
  c.save();c.scale(c.canvas.width/artworkCanvas.width,c.canvas.height/artworkCanvas.height);
- applyMaskOffset(c,id);c.drawImage(rasterMask(mask),0,0);c.restore();
+ if(maskTuningFor(id))c.drawImage(renderedMaskAppearance(id,mask,artworkCanvas,applyMaskOffset),0,0);
+ else{applyMaskOffset(c,id);c.drawImage(rasterMask(mask),0,0)}
+ c.restore();
+ paintMaskInspectorThumbnail(id,mask);
  tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':mask?.selection?'Mask from selection':'Painted layer mask';
  tile.setAttribute('aria-label',tile.title);
 }
@@ -4250,8 +4479,8 @@ function loadLayerSelection(id,isMask=false,op='replace'){
  if(!labels.has(id)||(isMask?!masks.has(id):tree.has(id)||layerKind(id)==='Adjustment'))return;
  cancelSelectionGesture(false);cancelObjectGesture();
  const c=layerSurface(artworkCanvas).getContext('2d');
- (isMask?applyMaskOffset:applyLayerOffset)(c,id);
- if(isMask)c.drawImage(rasterMask(masks.get(id)),0,0);else drawLayerContent(id,c);
+ if(isMask)c.drawImage(documentMaskCoverage(id),0,0);
+ else{applyLayerOffset(c,id);drawLayerContent(id,c)}
  const source=(isMask?'mask-thumbnail:':'art-thumbnail:')+id;
  const changed=combineCanvasSelection(c.canvas,op,source);
  $('feedback').textContent=!changed&&areaSelected?'The selection is already the same.':areaSelected?'Selection loaded from the '+(isMask?'mask':'artwork')+' thumbnail of '+labels.get(id)+'.':'No pixels selected.';
@@ -4447,7 +4676,7 @@ function rememberEdit(){
    clips: [...clips], layerArt: [...layerArtRecords], areaSelected, pixelCount, groupCount,
    propertyState: [...propertyState],
    linkSets: linkSets,
-   layerOffsets: [...layerOffsets], maskPlacements: [...maskPlacements]
+   layerOffsets: [...layerOffsets], maskPlacements: [...maskPlacements], maskTunings: [...maskTunings]
  });
  const panel = {selected: [...selected], closed: [...closed], activeMask, anchor};
  const selectionExercise = ['Type', 'Smart Object', 'mask'].includes(rounds[round].audit);
@@ -4504,7 +4733,7 @@ function travelHistory(redo){
  propertyState = new Map(data.propertyState);
  linkSets = data.linkSets;
  layerOffsets = new Map(data.layerOffsets);
- maskPlacements=new Map(data.maskPlacements||[]);
+ maskPlacements=new Map(data.maskPlacements||[]);maskTunings=new Map(data.maskTunings||[]);maskTuningDraft=null;maskAppearanceCache.clear();
  selected = new Set(panel.selected);
  closed = new Set(panel.closed);
  activeMask = panel.activeMask;
@@ -4825,10 +5054,20 @@ $('restoreSelection').onclick=()=>{areaSelected=true;render()};
 function diagonal(c){c.beginPath();c.moveTo(0,0);c.lineTo(530,0);c.lineTo(0,360);c.closePath()}
 function polygon(ctx,points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
 function circle(ctx,x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
-function drawCommission(name,c,r){
- const {shape,ink,paper,accent,word,project}=r;
+
+// The teaching documents use 72 ppi, so one point is one canvas pixel.
+function characterBrush(ctx,font,color,style){
+ ctx.fillStyle=style?.textColor||color;
+ if(style?.family||style?.weight||style?.size){
+  const [weight,size,family]=font.split(' ');
+  ctx.font=(style.weight||weight)+' '+(style.size?style.size+'px':size)+' '+(style.family||family);
+ }else ctx.font=font;
+}
+
+function drawCommission(name,c,r,style){
+ const {shape,ink,paper,word,project}=r,accent=style?.shapeFill||r.accent;
  if(name==='Paper'){c.fillStyle=paper;c.fillRect(0,0,640,440);c.fillStyle='#fff';c.font='bold 16px monospace';c.fillText(project.toUpperCase(),32,42);c.fillRect(32,384,576,2);c.fillText('CURIOFORGE   /   PRINT STUDIO',32,414)}
- if(name==='Title'){c.fillStyle='#fff2db';c.font='900 112px system-ui';c.fillText(word,32,268,570)}
+ if(name==='Title'){characterBrush(c,'900 112px system-ui','#fff2db',style);c.fillText(word,32,268,570)}
  if(name===shape){c.fillStyle=accent;c.beginPath();
   switch(shape){
    case 'Vinyl record':c.arc(350,224,140,0,Math.PI*2);c.moveTo(372,224);c.arc(350,224,22,0,Math.PI*2,true);break;
@@ -4847,9 +5086,17 @@ function drawCommission(name,c,r){
   else{for(let y=-220;y<620;y+=19){c.beginPath();c.moveTo(-20,y);c.bezierCurveTo(150,y-65,380,y+(ink==='Ripples'?90:-115),660,y+(ink==='Leaf veins'?-165:18));c.stroke()}}
  }
 }
-function draw(name,ctx){
- if(rounds[round].transformLesson&&drawWorkshopArt(ctx,name,rounds[round]))return;
- if(rounds[round].spartanLesson){drawSpartanPoster(ctx,name);return}
+const sandwichArtwork={
+  'Bottom bun':[132,242,376,79,46,'#bb722e'],
+  'Cheese':[128,228,384,45,12,'#ffbf31'],
+  'Tomato':[135,209,370,52,24,'#d94330'],
+  'Lettuce':[122,193,396,54,25,'#6ca343'],
+  'Sesame bun':[132,116,376,115,[100,100,20,20],'#dc9345']
+};
+
+function draw(name,ctx,style){
+ if(rounds[round].transformLesson&&drawWorkshopArt(ctx,name,rounds[round],style))return;
+ if(rounds[round].spartanLesson){drawSpartanPoster(ctx,name,style);return}
  if(rounds[round].selectionLesson){drawSelectionProof(ctx,name,rounds[round]);return}
  if(isBrightnessLayer(name))return;
  if(name.startsWith('@pixel'))return;
@@ -4857,31 +5104,25 @@ function draw(name,ctx){
   const c=ctx;
   if(name==='Backdrop'){c.fillStyle='#182c37';c.fillRect(0,0,640,440)}
   if(name==='Sleeve art'){c.fillStyle='#208782';c.fillRect(46,40,540,355);for(let x=-120;x<600;x+=28)polygon(c,[[x,390],[x+8,390],[x+220,45],[x+212,45]],'#61bbb0')}
-  if(name==='Disc'){circle(c,410,192,110,'#282838');circle(c,410,192,39,'#ffa948')}
-  if(name==='Beam')polygon(c,[[20,330],[622,240],[622,280],[20,370]],'#fbad54');
-  if(name==='Edition'||name==='Opening night'){const title=name==='Opening night';c.fillStyle='#fff1d1';c.font=title?'900 62px system-ui':'bold 19px monospace';c.fillText(title?'AFTER HOURS':'SLEEVE STUDIES   /   01',47,title?212:90)}
+  if(name==='Disc'){circle(c,410,192,110,style?.shapeFill||'#282838');circle(c,410,192,39,'#ffa948')}
+  if(name==='Beam')polygon(c,[[20,330],[622,240],[622,280],[20,370]],style?.shapeFill||'#fbad54');
+  if(name==='Edition'||name==='Opening night'){const title=name==='Opening night';characterBrush(c,title?'900 62px system-ui':'bold 19px monospace','#fff1d1',style);c.fillText(title?'AFTER HOURS':'SLEEVE STUDIES   /   01',47,title?212:90)}
   if(name==='Warmth'){c.fillStyle='rgba(255,145,65,.09)';c.fillRect(0,0,640,440)}
   return;
  }
 
- if(rounds[round].project&&name!=='Guides'){drawCommission(name,ctx,rounds[round]);return}
+ if(rounds[round].project&&name!=='Guides'){drawCommission(name,ctx,rounds[round],style);return}
 
- const ingredient={
-  'Bottom bun':[132,242,376,79,46,'#bb722e'],
-  'Cheese':[128,228,384,45,12,'#ffbf31'],
-  'Tomato':[135,209,370,52,24,'#d94330'],
-  'Lettuce':[122,193,396,54,25,'#6ca343'],
-  'Sesame bun':[132,116,376,115,[100,100,20,20],'#dc9345']
- }[name];
+ const ingredient=sandwichArtwork[name];
  if(ingredient){
   const [x,y,w,h,r,color]=ingredient;
-  ctx.fillStyle=color;ctx.strokeStyle='#663e27';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke();
+  ctx.fillStyle=style?.shapeFill||color;ctx.strokeStyle='#663e27';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke();
   if(name==='Sesame bun'){ctx.fillStyle='#ffe4ad';for(let i=0;i<18;i++){const sx=190+(i%6)*48+(Math.floor(i/6)%2)*12,sy=151+Math.floor(i/6)*23;ctx.beginPath();ctx.ellipse(sx,sy,7,2.6,i%2?.4:-.4,0,Math.PI*2);ctx.fill()}}
   return;
  }
  if(name==='Gym wall'){ctx.fillStyle='#eba844';ctx.fillRect(0,0,640,440);ctx.strokeStyle='#d59436';for(let y=0;y<440;y+=40){ctx.strokeRect(-2,y,645,40);for(let x=y%80;x<640;x+=120)ctx.strokeRect(x,y,120,40)}ctx.fillStyle='#244439';ctx.font='bold 18px monospace';ctx.fillText('FIELDHOUSE   /   FRIDAY NIGHT',24,38);ctx.fillRect(0,396,640,44);ctx.fillStyle='white';ctx.fillText('HOME COURT                         7 PM',24,424)}
- if(name==='Headline'&&rounds[round].maskLesson){drawMaskLessonHeadline(ctx);return}
- if(name==='Headline'){ctx.fillStyle='#fff4d8';ctx.font='1000 110px system-ui';ctx.fillText('GAME',20,158);ctx.fillText('NIGHT',20,258)}
+ if(name==='Headline'&&rounds[round].maskLesson){drawMaskLessonHeadline(ctx,style);return}
+ if(name==='Headline'){characterBrush(ctx,'1000 110px system-ui','#fff4d8',style);ctx.fillText('GAME',20,158);ctx.fillText('NIGHT',20,258)}
  if(name==='Player'){polygon(ctx,[[280,209],[317,184],[359,192],[398,214],[450,164],[474,181],[409,267],[374,255],[391,394],[250,394],[268,278],[218,323],[191,301]],'#825039');circle(ctx,332,151,42,'#825039');ctx.fillStyle='#25302a';ctx.beginPath();ctx.arc(331,141,40,Math.PI,2*Math.PI);ctx.fill();polygon(ctx,[[284,204],[309,190],[319,218],[343,220],[358,191],[378,206],[366,255],[389,391],[248,391],[268,254]],'#126459');ctx.font='bold 58px monospace';ctx.fillStyle='#ffdf91';ctx.fillText('24',281,304);circle(ctx,466,150,40,'#da652f');ctx.strokeStyle='#633824';ctx.lineWidth=3;ctx.beginPath();ctx.arc(466,150,40,0,Math.PI*2);ctx.moveTo(426,150);ctx.lineTo(506,150);ctx.moveTo(466,110);ctx.quadraticCurveTo(441,154,466,190);ctx.stroke();ctx.lineWidth=1}
  if(name==='Guides'){ctx.strokeStyle='#00e5f5';ctx.lineWidth=3;ctx.strokeRect(40,45,560,346);ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,440);ctx.stroke();ctx.lineWidth=1}
  if(name==='Gold grain'){for(let y=0;y<440;y+=12)for(let x=0;x<640;x+=12)circle(ctx,x+(y%24)/2,y,2,'#fff0b0')}
@@ -4992,14 +5233,14 @@ function drawLayerContent(id,context){
 }
 function drawStoredLayerContent(id,context){
  const record=layerArtRecords.get(id);
- if(!record){draw(id,context);return}
+ if(!record){draw(id,context,getLayerProps(id).authoredStyle);return}
  if(record.asset){
   const asset=copiedPixelAssets.get(record.asset);
   context.save();
   if(asset.toLocal)context.transform(...asset.toLocal);
   context.drawImage(asset.canvas,asset.x,asset.y);
   context.restore();
- }else draw(record.origin,context);
+ }else draw(record.origin,context,getLayerProps(id).authoredStyle);
  // Erasures are in the source layer's own coordinates, including after a move.
  if(record.cuts?.length){
   context.save();context.globalCompositeOperation='destination-out';
@@ -5091,6 +5332,7 @@ function convertSmartBundle(id){
   if(propertyState.has(key))row.properties=propertyState.get(key);
   if(masks.has(key))row.mask=masks.get(key);
   if(maskPlacements.has(key))row.maskPlacement=maskPlacements.get(key);
+  if(maskTunings.has(key))row.maskTuning=maskTunings.get(key);
   if(layerOffsets.has(key))row.transform=layerOffsets.get(key);
   if(clips.has(key))row.clip=clips.get(key);
   if(tree.has(key))row.children=children(key).slice();
@@ -5204,6 +5446,7 @@ function duplicateSelectedLayers(commit=true){
   if(layerOffsets.has(id))layerOffsets.set(copy,{...layerOffsets.get(id)});
   if(masks.has(id))masks.set(copy,structuredClone(masks.get(id)));
   if(maskPlacements.has(id))maskPlacements.set(copy,structuredClone(maskPlacements.get(id)));
+  if(maskTunings.has(id))maskTunings.set(copy,{...maskTunings.get(id)});
   if(hidden.has(id))hidden.add(copy);
   if(closed.has(id))closed.add(copy);
   if(group)tree.set(copy,children(id).map(child=>cloneNode(child,false)));
@@ -5414,13 +5657,16 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,a
   const c=surface.getContext('2d');
   if(!invisible(name)){
    c.save();
-   const mask=masks.get(name);
-   if(mask==='diagonal'){
+   const mask=masks.get(name),tuned=mask&&useEditedPixels&&maskTuningFor(name);
+   if(mask==='diagonal'&&!tuned){
     applyMaskPlacement(c,name);diagonal(c);c.clip();c.resetTransform();
    }
    applyLayerOffset(c,name);
    if(useEditedPixels)drawLayerContent(name,c);else draw(name,c);
-   if(mask&&(typeof mask==='object'||(useEditedPixels&&mask==='white'&&transformedWhiteMask(name)))){
+   if(tuned){
+    c.resetTransform();c.globalCompositeOperation='destination-in';
+    c.drawImage(renderedMaskAppearance(name,mask,surface,applyMaskPlacement),0,0);
+   }else if(mask&&(typeof mask==='object'||(useEditedPixels&&mask==='white'&&transformedWhiteMask(name)))){
     c.resetTransform();applyMaskPlacement(c,name);
     c.globalCompositeOperation='destination-in';c.drawImage(rasterMask(mask),0,0);
    }
@@ -5467,7 +5713,9 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
   for(let i=0;i<256;i++)lut[i]=(i-127.5)*gain+127.5+brightness;
   let coverage=null;
   const layerMask=masks.get(id);
-  if(layerMask&&(layerMask!=='white'||(useEditedPixels&&transformedWhiteMask(id)))){
+  if(layerMask&&useEditedPixels&&maskTuningFor(id)){
+   coverage=renderedMaskAppearance(id,layerMask,dest.canvas,applyMaskPlacement).getContext('2d').getImageData(0,0,width,height).data;
+  }else if(layerMask&&(layerMask!=='white'||(useEditedPixels&&transformedWhiteMask(id)))){
    const mask=layerSurface(dest.canvas).getContext('2d');
    applyMaskPlacement(mask,id);
    if(layerMask==='diagonal'){diagonal(mask);mask.fill()}else mask.drawImage(rasterMask(layerMask),0,0);
@@ -5612,7 +5860,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  row.ondragover=e=>{if(!drag||selected.has(name)||parent(name)!==parent(anchor))return;e.preventDefault();clearMark();row.classList.add(below(e)?'over-bottom':'over-top')};
  row.ondragleave=clearMark;row.ondrop=e=>{e.preventDefault();clearMark();if(drag)dropAt(name,below(e));drag=false};row.ondragend=()=>{drag=false;clearMark()};
  const label=document.createElement('span');label.className='layername';label.textContent=labels.get(name);row.append(label);
- label.ondblclick=e=>{e.stopPropagation();if(layerMultiSelect.getAttribute('aria-pressed')!=='true')editName(name)};
+ label.ondblclick=e=>{e.stopPropagation();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&layerMultiSelect.getAttribute('aria-pressed')!=='true')editName(name)};
  row.oncontextmenu=e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();menuId=name;$('editAdjustment').hidden=!isBrightnessLayer(name);$('editAdjustment').disabled=isFullyLocked(name);const locked=isFullyLocked(name);
  $('rename').disabled=locked;$('ungroup').disabled=containsLockedLayer(name);
  $('removeMask').disabled=locked;$('clipAction').disabled=locked;
@@ -5681,7 +5929,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  $('rows').append(row)});refreshSelection()}
 function start(keepHistory=false){layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
@@ -5990,6 +6238,7 @@ function startTransformUI(mode='content',fromProperties=false){
  const session=boundary?beginSelectionBoundaryTransform():beginLayerTransform(mode==='layer');
  if(!session)return;
  const panelTarget=session.mode||'layer';
+ inspector.resume=fromProperties?null:{target:inspector.target,reference:inspector.reference,linked:inspector.linked};
  if(fromProperties||(inspector.preferred&&inspector.target===panelTarget)){
   session.reference=inspector.reference;
  }
@@ -6010,6 +6259,7 @@ function startTransformUI(mode='content',fromProperties=false){
  $('feedback').textContent=target+transformHelp;
 }
 function leaveTransformUI(){
+ if(inspector.resume){Object.assign(inspector,inspector.resume);inspector.resume=null}
  const pointer=transformDrag?.id;transformDrag=null;transformOverlay.removeAttribute('data-turning');
  if(pointer!=null&&transformOverlay.hasPointerCapture(pointer))transformOverlay.releasePointerCapture(pointer);
  for(const el of transformInert)el.inert=false;
@@ -6031,6 +6281,24 @@ function acceptTransformUI(apply){
 }
 function setTransformPreview(values,skipInput){
  previewLayerTransform(values);syncTransformBounds(skipInput);
+}
+function flipPropertiesArtwork(horizontal){
+ const previewing=!!layerTransformSession;
+ if(!previewing&&(activeMask!==null||isBrightnessLayer(propertyLayer())))return;
+ const session=layerTransformSession||beginLayerTransform(true);
+ if(!session)return;
+ const flag=horizontal?'flipX':'flipY';
+ session[flag]=!session[flag];
+ // The Properties buttons mirror about the center of the displayed bounds.
+ // The box, its positive size fields, and its mouse handles stay in place.
+ previewLayerTransform({});
+ if(previewing){syncTransformBounds();return}
+ if(finishLayerTransform(true))$('feedback').textContent=horizontal?'Flipped horizontally.':'Flipped vertically.';
+}
+for(const [id,horizontal] of [['propertiesFlipX',true],['propertiesFlipY',false]]){
+ const button=$(id);
+ button.onclick=()=>flipPropertiesArtwork(horizontal);
+ activateButtonOnTap(button);
 }
 function editTransformValue(key,value,input){
   const scale=key==='scaleX'||key==='scaleY',next={[key]:value};
@@ -6261,7 +6529,7 @@ window.addEventListener('resize',()=>syncTransformBounds(document.activeElement)
 const inspectorTargetOptions=Array.from($('propertiesTarget').options);
 const inspector={
  fields:{cx:$('propertiesX'),cy:$('propertiesY'),scaleX:$('propertiesW'),scaleY:$('propertiesH'),angle:$('propertiesAngle'),skewX:$('propertiesSkewX'),skewY:$('propertiesSkewY')},
- target:'layer',reference:'c',linked:true,preferred:false,context:'',frame:null,editing:null,queued:false
+ target:'layer',reference:'nw',linked:true,preferred:false,context:'',frame:null,editing:null,queued:false
 };
 function idleInspectorFrame(mode,id){
  const snapshot=currentSnapshot?.documentState,ident=inspector.context;
@@ -6276,8 +6544,9 @@ function syncLayerPropertyActions(){
  const available=!layerTransformSession&&!quickMaskActive&&$('transformProperties').open;
  const actions=$('propertiesLayerActions'),edit=$('propertiesEditAdjustment'),values=$('propertiesAdjustmentValues'),
   link=$('propertiesMaskLink'),brush=$('propertiesPaintMask');
- actions.hidden=!available||(!mask&&!adjustment);
- if(actions.hidden)return;
+ actions.hidden=!available||!adjustment;
+ link.hidden=brush.hidden=!available||!mask;
+ if(!available||(!mask&&!adjustment))return;
  edit.hidden=values.hidden=!adjustment;
  link.hidden=brush.hidden=!mask;
  if(adjustment){
@@ -6311,7 +6580,7 @@ function syncInspector(skipInput){
  const independentMask=activeMask!==null&&!maskIsLinked(activeMask);
  const context=JSON.stringify([round,...selected,activeMask,independentMask,filterActive(),soloLayerId]);
  if(!t&&inspector.context!==context){
-  inspector.context=context;inspector.preferred=false;inspector.target=independentMask?'mask':'layer';inspector.reference='c';inspector.linked=true;inspector.frame=null;
+  inspector.context=context;inspector.preferred=false;inspector.target=independentMask?'mask':'layer';inspector.reference=activeMask===null&&count?'nw':'c';inspector.linked=true;inspector.frame=null;
  }
  const target=$('propertiesTarget'),pixel=regionPixelTarget();
  const modes={layer:!!count&&!independentMask,mask:independentMask,pixels:!!pixel,selection:!!areaSelected,document:!count};
@@ -6327,15 +6596,23 @@ function syncInspector(skipInput){
  target.value=inspector.target=current;
  target.disabled=!!t||Object.values(modes).filter(Boolean).length<2;
  target.title=t?'Apply or cancel to change the transform target.':'Choose what to transform.';
- $('propertiesName').textContent=current==='document'?'Document':current==='selection'?'Selection bounds':
-  count===1?(labels.get(id)||'Artwork')+(current==='mask'?' · layer mask':activeMask?' · linked mask':''):count+' layers';
- const caption=$('propertiesName');
- if(current==='layer'&&count===1&&activeMask===null){
-  const kind=tree.has(id)?'Group':layerKind(id)||'Artwork';
-  const type=kind==='Group'||kind==='Smart Object'?kind:kind+' layer';
-  caption.textContent=type+' · '+(labels.get(id)||id);
- }
- caption.title=caption.textContent;
+ const kind=id?(tree.has(id)?'Group':layerKind(id)):null;
+ const view=current==='document'?'document':current==='selection'?'selection':activeMask!==null?'mask':count>1?'multiple':
+  kind==='Adjustment'?'adjustment':'layer';
+ const panel=$('transformProperties');
+ panel.dataset.context=view;panel.dataset.kind=kind||'';
+ const type=view==='layer'?({Pixel:'Pixel Layer',Type:'Type Layer',Shape:'Shape Layer','Smart Object':'Smart Object',Group:'Group'}[kind]||'Layer'):
+  {document:'Document',selection:'Selection',mask:'Masks',multiple:'Multiple Layers',adjustment:'Adjustment Layer'}[view];
+ const glyph=view==='layer'?({Pixel:'pixel',Type:'type',Shape:'shape','Smart Object':'smart',Group:'group'}[kind]||'pixel'):view;
+ $('propertiesType').textContent=type;
+ $('propertiesGlyphUse').setAttribute('href','#propertySymbol-'+glyph);
+ const note=current==='pixels'?'Selected pixels':view==='document'?'':view==='selection'?'Selection bounds':count===1?(labels.get(id)||id):count+' selected';
+ $('propertiesName').textContent=note;$('propertiesName').title=note;
+ $('propertiesTransformSection').hidden=view==='document'||view==='adjustment';
+ $('propertiesExtra').hidden=(view==='document'||view==='adjustment')&&target.options.length<2;
+ $('propertiesArrange').hidden=!['layer','multiple'].includes(view)||current!=='layer';
+ syncPropertiesAlignment();
+ document.dispatchEvent(new Event('propertiescontextchange'));
  $('propertiesActions').hidden=!t;
  if(!$('transformProperties').open&&!t)return;
  let reason='',box=t;
@@ -6351,6 +6628,9 @@ function syncInspector(skipInput){
  }
  $('propertiesNote').hidden=!reason;$('propertiesNote').textContent=reason;
  $('propertiesFrame').hidden=!box;
+ $('propertiesReference').disabled=!box;
+ $('propertiesFlipX').disabled=$('propertiesFlipY').disabled=!box||quickMaskActive;
+ $('propertiesShear').hidden=!box;
  for(const input of Object.values(inspector.fields))input.disabled=!box;
  if(!box)return;
  if(t){inspector.reference=t.reference||'c';inspector.linked=$('transformLink').getAttribute('aria-pressed')==='true'}
@@ -6365,13 +6645,39 @@ function syncInspector(skipInput){
   if(input!==skipInput&&input!==inspector.editing)input.value=String(Math.round(values[key]*10000)/10000);
  }
 }
+
+function syncPropertiesAlignment(){
+ const group=$('propertiesArrange'),target=$('propertiesAlignTo');
+ if(!group||!target)return;
+ target.value=$('layoutReference').value;
+ const unavailable=group.hidden||quickMaskActive||!!layerTransformSession||activeMask!==null;
+ target.disabled=unavailable;
+ const count=unavailable?0:selectedLayoutUnits().length;
+ for(const button of group.querySelectorAll('[data-properties-layout]')){
+  const needed=layoutMinimum(button.dataset.propertiesLayout);
+  button.disabled=unavailable||count<needed;
+  button.title=button.getAttribute('aria-label')+(button.disabled?(needed===1?' · Select an unlocked artwork layer.':needed===2?' · Select two layers, make a selection, or choose Canvas.':' · Select three independent layers.'):'');
+ }
+}
+$('propertiesAlignTo').addEventListener('change',()=>{
+ if($('propertiesAlignTo').disabled)return;
+ $('layoutReference').value=$('propertiesAlignTo').value;
+ $('layoutReference').dispatchEvent(new Event('change',{bubbles:true}));
+});
+$('propertiesArrange').addEventListener('click',event=>{
+ const button=event.target.closest('[data-properties-layout]');
+ if(!button||button.disabled||layerTransformSession||$('propertiesArrange').hidden)return;
+ applyLayoutCommand(button.dataset.propertiesLayout);
+});
+for(const button of $('propertiesArrange').querySelectorAll('button'))activateButtonOnTap(button);
+
 function scheduleInspector(){
  if(inspector.queued)return;inspector.queued=true;
  queueMicrotask(()=>{inspector.queued=false;syncInspector()});
 }
 $('transformProperties').addEventListener('toggle',()=>syncInspector());
 $('propertiesTarget').addEventListener('change',()=>{
- inspector.target=$('propertiesTarget').value;inspector.reference='c';inspector.frame=null;syncInspector();
+ inspector.target=$('propertiesTarget').value;inspector.reference=inspector.target==='layer'&&activeMask===null?'nw':'c';inspector.frame=null;syncInspector();
 });
 $('propertiesReference').addEventListener('change',()=>{
  inspector.reference=$('propertiesReference').value;inspector.preferred=!layerTransformSession;
@@ -6400,6 +6706,171 @@ $('propertiesApply').onclick=()=>acceptTransformUI(true);
 $('propertiesCancel').onclick=()=>acceptTransformUI(false);
 for(const button of [$('propertiesLink'),$('propertiesApply'),$('propertiesCancel')])activateButtonOnTap(button);
 for(const event of ['transformavailabilitychange','maskbrushchange','layertransformend'])document.addEventListener(event,scheduleInspector);
+
+
+function characterDefaults(origin,r){
+ if(origin==='Title'&&r.project)return {family:'system-ui',weight:900,size:112,textColor:'#fff2db'};
+ if(origin==='Edition')return {family:'monospace',weight:700,size:19,textColor:'#fff1d1'};
+ if(origin==='Opening night')return {family:'system-ui',weight:900,size:62,textColor:'#fff1d1'};
+ if(origin==='Headline')return {family:'system-ui',weight:r.maskLesson?900:1000,size:r.maskLesson?null:110,textColor:'#fff4d8'};
+ return null;
+}
+function shapeFillDefaults(origin,r){
+ if(origin===r.shape)return [r.accent];
+ if(sandwichArtwork[origin])return [sandwichArtwork[origin][5]];
+ if(origin==='Disc')return ['#282838'];
+ if(origin==='Beam')return ['#fbad54'];
+ if(origin==='Pennant fabric')return ['#244d8a'];
+ if(origin==='Rally pennants')return [...new Set(spartanFlags.map(flag=>flag.color.toLowerCase()))];
+ return null;
+}
+function contextArtwork(){
+ const id=propertyLayer();
+ if(!id||tree.has(id)||activeMask!==null||inspector.target!=='layer')return null;
+ const record=layerArtRecords.get(id),origin=record?.origin||id,kind=layerKind(id),r=rounds[round];
+ const character=kind==='Type'&&characterDefaults(origin,r),colors=kind==='Shape'&&shapeFillDefaults(origin,r);
+ return {id,record,kind,character,colors,style:getLayerProps(id).authoredStyle||{},
+  editable:!layerTransformSession&&!quickMaskActive&&propertyEnabled(id,'mode')};
+}
+const characterFields={family:$('characterFamily'),weight:$('characterWeight'),size:$('characterSize'),textColor:$('characterColor')};
+function syncContextProperties(){
+ const state=contextArtwork();
+ const character=state?.character,colors=state?.colors,adjustment=state&&isBrightnessLayer(state.id),smart=state?.kind==='Smart Object'&&(state.record?.embedded||state.record?.embeddedKind);
+ $('contextCharacter').hidden=!character;$('contextAppearance').hidden=!colors;
+ $('contextAdjustment').hidden=!adjustment;$('contextSmart').hidden=!smart;
+ if(!state)return;
+ if(character)for(const [key,field] of Object.entries(characterFields)){
+  const value=state.style[key]??character[key];
+  if(document.activeElement!==field||field.disabled)field.value=value??'';
+  if(key==='size')field.placeholder=value==null?'Mixed':'';
+  field.disabled=!state.editable;
+ }
+ if(colors){
+  const override=state.style.shapeFill,field=$('shapeFillColor');
+  field.value=override||colors[0];field.disabled=!state.editable;
+  $('shapeColorValue').value=!override&&colors.length>1?'Mixed colors':field.value.toUpperCase();
+ }
+ if(adjustment)for(const key of ['brightness','contrast']){
+  const field=$(key==='brightness'?'propertiesBrightness':'propertiesContrast');
+  if(document.activeElement!==field||field.disabled)field.value=getLayerProps(state.id)[key]||0;
+  field.disabled=!state.editable;
+ }
+ if(smart){
+  const record=state.record,embedded=record?.embedded;
+  const source=embedded?embedded.rows.filter(row=>!row.children).length:null;
+  $('smartSource').textContent=source!=null?source+' embedded '+(source===1?'layer':'layers'):
+   record?.embeddedKind?record.embeddedKind+' source':'';
+ }
+}
+function setAuthoredStyle(key,value){
+ const state=contextArtwork();
+ if(!state?.editable)return;
+ if(key==='shapeFill'?!state.colors:!state.character)return;
+ const props=getLayerProps(state.id),style={...state.style};
+ const base=key==='shapeFill'?(state.colors.length===1?state.colors[0]:null):state.character[key];
+ if(value===base||value==null)delete style[key];else style[key]=value;
+ if(JSON.stringify(style)===JSON.stringify(state.style))return;
+ const next={...props};
+ if(Object.keys(style).length)next.authoredStyle=style;else delete next.authoredStyle;
+ propertyState.set(state.id,next);edited();
+}
+for(const [key,field] of Object.entries(characterFields))field.addEventListener('change',()=>{
+ if(key==='size'&&(!field.value||!field.validity.valid)){field.value=contextArtwork()?.style.size??contextArtwork()?.character?.size??'';return}
+ setAuthoredStyle(key,key==='weight'||key==='size'?Number(field.value):field.value);
+});
+$('shapeFillColor').onchange=e=>setAuthoredStyle('shapeFill',e.target.value.toLowerCase());
+for(const [key,id] of [['brightness','propertiesBrightness'],['contrast','propertiesContrast']]){
+ $(id).onchange=e=>{
+  const state=contextArtwork(),field=e.target;if(!state?.editable||!isBrightnessLayer(state.id))return;
+  if(!field.value||!field.validity.valid){field.value=getLayerProps(state.id)[key]||0;return}
+  updateProperty(key,field.valueAsNumber);
+ };
+}
+document.addEventListener('propertiescontextchange',syncContextProperties);
+
+
+const maskPropertyFields=[
+ {key:'density',field:$('maskDensity'),range:$('maskDensitySlider')},
+ {key:'feather',field:$('maskFeather'),range:$('maskFeatherSlider')}
+];
+let maskInspectorKey='',shownMaskTransform=false;
+function paintMaskInspectorThumbnail(id,mask){
+ if(id!==activeMask||!$('transformProperties').open)return;
+ const thumb=$('maskPropertiesThumb'),c=thumb.getContext('2d');
+ c.fillStyle='#000';c.fillRect(0,0,thumb.width,thumb.height);
+ c.save();c.scale(thumb.width/artworkCanvas.width,thumb.height/artworkCanvas.height);
+ if(maskTuningFor(id))c.drawImage(renderedMaskAppearance(id,mask,artworkCanvas,applyMaskOffset),0,0);
+ else{applyMaskOffset(c,id);c.drawImage(rasterMask(mask),0,0)}
+ c.restore();
+}
+function syncMaskProperties(skip){
+ const section=$('transformProperties'),view=section.dataset.context,id=activeMask,panel=$('maskProperties2025');
+ const show=id!==null&&masks.has(id)&&selected.size===1&&(!view||view==='mask');
+ panel.hidden=!show;
+ const key=JSON.stringify([round,show?id:null]);
+ if(key!==maskInspectorKey){maskInspectorKey=key;shownMaskTransform=false;$('maskActions2025').open=false}
+ const editing=show&&!!layerTransformSession;
+ section.toggleAttribute('data-mask-transform',show&&(shownMaskTransform||editing));
+ if(!show)return;
+ const current=maskTuningFor(id)||defaultMaskTuning,locked=isFullyLocked(id)||editing||quickMaskActive;
+ paintMaskInspectorThumbnail(id,maskStroke?.id===id?maskStroke.preview:masks.get(id));
+ for(const {key,field,range} of maskPropertyFields){
+  const value=current[key];field.disabled=range.disabled=locked;
+  if(field!==skip&&!(document.activeElement===field&&maskTuningDraft))field.value=String(value);
+  if(range!==skip)range.value=String(key==='feather'?Math.round(Math.sqrt(value/1000)*1000):value);
+  range.setAttribute('aria-valuetext',value+(key==='feather'?' pixels':' percent'));
+ }
+ const button=$('maskTransformDisclosure');
+ button.textContent=maskIsLinked(id)?'Transform linked layer and mask':'Transform mask';
+ button.disabled=editing;button.setAttribute('aria-expanded',String(shownMaskTransform||editing));
+}
+function previewMaskTuning(spec,control){
+ const id=activeMask,value=control.valueAsNumber;
+ if(id===null||!masks.has(id)||isFullyLocked(id)||layerTransformSession||!Number.isFinite(value)||!control.validity.valid)return;
+ const settings=maskTuningFor(id)||defaultMaskTuning;
+ const amount=spec.key==='feather'&&control===spec.range?Math.round(value*value/100)/10:value;
+ maskTuningDraft={id,value:{...settings,[spec.key]:amount}};
+ scenePickCache=null;paint();refreshMaskTransformThumb(id);syncMaskProperties(control);
+}
+function commitMaskTuning(){
+ const draft=maskTuningDraft;if(!draft)return;
+ maskTuningDraft=null;
+ if(draft.id!==activeMask||!masks.has(draft.id)||isFullyLocked(draft.id)||layerTransformSession){paint();syncMaskProperties();return}
+ const previous=maskTunings.get(draft.id)||defaultMaskTuning;
+ const {density,feather}=draft.value;
+ if(previous.density===density&&previous.feather===feather){syncMaskProperties();return}
+ if(density===100&&feather===0){maskTunings.delete(draft.id);maskAppearanceCache.delete(draft.id)}
+ else maskTunings.set(draft.id,{density,feather});
+ scenePickCache=null;edited();syncMaskProperties();
+}
+for(const spec of maskPropertyFields)for(const control of [spec.field,spec.range]){
+ control.addEventListener('input',()=>previewMaskTuning(spec,control));
+ control.addEventListener('change',commitMaskTuning);
+ control.addEventListener('blur',()=>{if(!control.validity.valid||control.value===''){maskTuningDraft=null;scenePickCache=null;paint();refreshMaskTransformThumb(activeMask)}else commitMaskTuning();syncMaskProperties()});
+ control.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();commitMaskTuning();control.blur()}
+  if(event.key==='Escape'){event.preventDefault();maskTuningDraft=null;scenePickCache=null;paint();refreshMaskTransformThumb(activeMask);syncMaskProperties()}
+ });
+}
+$('maskTransformDisclosure').onclick=()=>{
+ shownMaskTransform=!shownMaskTransform;syncMaskProperties();
+ if(shownMaskTransform)syncInspector();
+};
+$('maskActions2025').addEventListener('toggle',()=>{
+ if(!$('maskActions2025').open&&shownMaskTransform){shownMaskTransform=false;syncMaskProperties()}
+});
+document.addEventListener('propertiescontextchange',()=>syncMaskProperties());
+activateButtonOnTap($('maskActions2025').querySelector('summary'));
+activateButtonOnTap($('maskTransformDisclosure'));
+
+// Practice documents have fixed dimensions so challenge coordinates remain meaningful.
+document.addEventListener('propertiescontextchange',()=>{
+ const canvasInfo=$('propertiesDocument');
+ canvasInfo.hidden=$('transformProperties').dataset.context!=='document';
+ if(canvasInfo.hidden)return;
+ $('documentWidth').textContent=artworkCanvas.width+' px';
+ $('documentHeight').textContent=artworkCanvas.height+' px';
+});
 
 activatePracticeLink();
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};
