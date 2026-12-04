@@ -36,6 +36,11 @@ figure canvas{touch-action:pan-y}
 figure canvas.can-move{touch-action:none;cursor:move}
 figure canvas.can-brush{touch-action:none}
 .row button.maskthumb{padding:0;overflow:hidden;background:#080808}
+.row button.mask-link-toggle{box-sizing:border-box;flex:0 0 19px;align-self:center;margin:0 -5px;padding:0;width:19px;min-width:19px;height:29px;display:grid;place-items:center;background:transparent;border:1px solid transparent;color:#f1f1f1}
+.mask-link-toggle svg{display:block;width:16px;height:16px;pointer-events:none}
+.mask-link-toggle[aria-pressed=false] svg{opacity:.45}
+.row button.mask-link-toggle:hover,.row button.mask-link-toggle:focus-visible{background:#4a5058;border-color:#939da8}
+.row button.mask-link-toggle:focus-visible{outline:2px solid #abd7ff;outline-offset:1px}
 .maskthumb canvas{display:block;width:100%;height:100%}
 #linkLayers[aria-pressed=true]{background:#425b79}
 
@@ -229,6 +234,19 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #moveOptions button,#transformOptions button{touch-action:manipulation}
 #moveOptions strong,#transformOptions strong{font-weight:650}
 #moveOptions button,#transformOptions button{padding:4px 8px;border:1px solid #717171;background:#414141;color:#fff;border-radius:4px;min-height:29px;font:inherit}
+
+#moveOptions .arrange-tools{display:inline-flex;align-items:center;border-left:1px solid #5d5d5d;padding-left:4px;gap:1px}
+#moveOptions [data-layout]{display:grid;place-items:center;width:27px;height:29px;min-height:0;padding:2px;border-color:transparent;background:transparent}
+#moveOptions [data-layout]:disabled{color:#969696;opacity:.55}
+#moveOptions [data-layout] svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round}
+#moveOptions [data-layout] .bars{fill:currentColor;stroke:none}
+#moveOptions .smart-guides-toggle{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
+#smartGuides{margin:0;accent-color:#98c8fa}
+#smartGuideOverlay{position:absolute;pointer-events:none;overflow:hidden;z-index:2}
+#smartGuideOverlay[hidden]{display:none}
+#smartGuideLines{fill:none;stroke:#f225d1;stroke-width:1.4;vector-effect:non-scaling-stroke}
+@media(max-width:620px){#moveOptions{gap:5px}#moveOptions [data-layout]{width:30px;height:32px}}
+
 #moveOptions button:hover:enabled,#transformOptions button:hover{background:#535353}
 #freeTransform{display:inline-flex;align-items:center;gap:6px}
 #freeTransform svg,#transformLink svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none}
@@ -253,8 +271,10 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #transformPivotMark .ref-shadow{stroke:#182636;stroke-width:3px}
 #transformPivotMark .ref-ink{stroke:#e6f4ff;stroke-width:1.3px}
 @media(pointer:coarse),(max-width:600px){#transformReference{--dot-hit:24px}#transformReference button::after{width:9px;height:9px}}
-#transformOverlay{position:absolute;z-index:2;display:block;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#transformOverlay{position:absolute;z-index:2;display:block;overflow:visible;clip-path:inset(-10px -12px);touch-action:none;user-select:none;-webkit-user-select:none}
 #transformOverlay:focus{outline:none}
+#transformOverlay .corner-turn{fill:transparent;pointer-events:fill}
+#transformOverlay[data-turning],#transformOverlay[data-turning] *{cursor:var(--turn-cursor)!important}
 #transformBox{stroke:#83c1ff;stroke-width:1.5px;vector-effect:non-scaling-stroke;fill:transparent;cursor:move}
 #transformOverlay .transform-under{fill:none;stroke:#162335;stroke-width:3px;vector-effect:non-scaling-stroke;pointer-events:none}
 #transformStem{stroke:#9acbff;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -273,6 +293,13 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 #cutLayerDialog::backdrop{background:#000a}
 .cut-choices{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cut-choices button{min-height:35px}
+.layer-panel-heading{display:flex;align-items:center;justify-content:space-between;background:#434343;border-bottom:1px solid #171717}
+.layer-panel-heading h2{border:0;background:none}
+.panel:has(#layerMultiSelect[aria-pressed="true"]) .row{touch-action:manipulation}
+#layerMultiSelect{display:none;margin:3px 8px;padding:4px 9px;min-height:32px;border:1px solid #737373;border-radius:4px;background:#353535;color:#f2f2f2;font-size:12px;touch-action:manipulation}
+#layerMultiSelect[aria-pressed="true"]{background:#264d76;border-color:#9cccff;color:#fff}
+@media(any-pointer:coarse){#layerMultiSelect{display:inline-block}}
+#layerMultiSelect.has-touch{display:inline-block}
 </style></head><body>
 <header class="game-header"><span>CurioForge <span class="header-divider">/</span> Photoshop practice</span><button type="button" id="helpOpen" aria-haspopup="dialog" aria-controls="playGuide">How to Play</button></header><main><h1>Layer Logic</h1><div class="session-navigation"><label class="picker">Challenge <select id="roundSelect"></select></label><div class="session-buttons"><button type="button" id="openSets" aria-haspopup="dialog" aria-controls="practiceBuilder">Teacher practice sets</button><button type="button" id="openRecap" aria-haspopup="dialog" aria-controls="recapDialog">Session recap</button></div></div><div id="assignedSet" hidden><strong id="assignedSetName"></strong><button type="button" id="leaveSet">Open mixed practice</button></div><section class="assignment" aria-labelledby="title"><div class="assignment-meta"><span>Challenge instructions</span><small id="progress"></small></div><h2 id="title"></h2><p id="brief"></p><button type="button" id="repairHint" hidden aria-controls="repairHintText" aria-expanded="false">Diagnostic hint</button><p id="repairHintText" hidden></p></section><div class="studio"><div id="artTools" role="toolbar" aria-label="Artwork tools" aria-orientation="vertical">
  <div class="art-tool-stack">
@@ -318,7 +345,8 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
   </button>
  </div>
 </div><figure><figcaption class="artwork-heading"><span id="documentName">Game Night.psd · RGB/8</span><button type="button" id="showTarget" aria-haspopup="dialog" aria-controls="targetDialog">Show Target</button><div id="moveOptions" role="group" aria-label="Move tool options" hidden><strong>Move</strong>
- <button type="button" id="freeTransform" aria-keyshortcuts="Control+T Meta+T" aria-controls="transformOptions"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4h10m1 1v10M15 16H5m-1-1V5"/><path d="M2 2h4v4H2zM14 2h4v4h-4zM2 14h4v4H2zM14 14h4v4h-4z"/></svg>Free Transform</button></div>
+ <button type="button" id="freeTransform" aria-keyshortcuts="Control+T Meta+T" aria-controls="transformOptions"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 4h10m1 1v10M15 16H5m-1-1V5"/><path d="M2 2h4v4H2zM14 2h4v4h-4zM2 14h4v4H2zM14 14h4v4h-4z"/></svg>Free Transform</button>
+<span class="arrange-tools" role="group" aria-label="Align selected layers"><button type="button" data-layout="left" aria-label="Align left edges" title="Align left edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 2v16"/><path class="bars" d="M6 4h7v4H6zm0 7h11v4H6z"/></svg></button><button type="button" data-layout="center-x" aria-label="Align horizontal centers" title="Align horizontal centers" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16"/><path class="bars" d="M6 4h8v4H6zm-3 7h14v4H3z"/></svg></button><button type="button" data-layout="right" aria-label="Align right edges" title="Align right edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 2v16"/><path class="bars" d="M7 4h7v4H7zM3 11h11v4H3z"/></svg></button></span><span class="arrange-tools" role="group" aria-label="Align selected layers vertically"><button type="button" data-layout="top" aria-label="Align top edges" title="Align top edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.5h16"/><path class="bars" d="M4 6h4v7H4zm7 0h4v11h-4z"/></svg></button><button type="button" data-layout="center-y" aria-label="Align vertical centers" title="Align vertical centers" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16"/><path class="bars" d="M4 6h4v8H4zm7-3h4v14h-4z"/></svg></button><button type="button" data-layout="bottom" aria-label="Align bottom edges" title="Align bottom edges" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16.5h16"/><path class="bars" d="M4 7h4v7H4zm7-4h4v11h-4z"/></svg></button></span><span class="arrange-tools" role="group" aria-label="Distribute selected layers"><button type="button" data-layout="gap-x" aria-label="Distribute horizontal spacing" title="Distribute horizontal spacing" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M2 4h2v12H2zm14 0h2v12h-2z"/><path d="M6 10h8m-6-2-2 2 2 2m4-4 2 2-2 2"/></svg></button><button type="button" data-layout="gap-y" aria-label="Distribute vertical spacing" title="Distribute vertical spacing" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M4 2h12v2H4zm0 14h12v2H4z"/><path d="M10 6v8m-2-6 2-2 2 2m-4 4 2 2 2-2"/></svg></button></span><label class="smart-guides-toggle" title="Snap to layer and canvas edges or centers while dragging"><input id="smartGuides" type="checkbox">Smart Guides</label></div>
 <div id="transformOptions" role="group" aria-label="Free Transform controls" hidden><strong>Free Transform</strong>
  <div id="transformReference" role="radiogroup" aria-label="Transform reference point" title="Transform reference point"><button type="button" role="radio" data-ref="nw" title="Top left reference point" aria-label="Top left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="n" title="Top center reference point" aria-label="Top center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="ne" title="Top right reference point" aria-label="Top right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="w" title="Middle left reference point" aria-label="Middle left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="c" title="Center reference point" aria-label="Center" aria-checked="true" tabindex="0"></button><button type="button" role="radio" data-ref="e" title="Middle right reference point" aria-label="Middle right" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="sw" title="Bottom left reference point" aria-label="Bottom left" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="s" title="Bottom center reference point" aria-label="Bottom center" aria-checked="false" tabindex="-1"></button><button type="button" role="radio" data-ref="se" title="Bottom right reference point" aria-label="Bottom right" aria-checked="false" tabindex="-1"></button></div>
  <div class="transform-fields">
@@ -350,7 +378,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
 </div><div id="quickMaskOptions" role="group" aria-label="Quick Mask controls" hidden><strong>Quick Mask</strong><span>Red shows protected areas.</span><button type="button" id="quickMaskDone">Finish (Q)</button><button type="button" id="quickMaskCancel">Cancel</button></div><div id="brushOptions" role="group" aria-label="Brush options" hidden>
  <label for="brushDiameter">Brush size</label><input type="range" id="brushDiameter" min="4" max="160" step="1" value="40" aria-describedby="brushReading">
  <output id="brushReading" for="brushDiameter">40 px</output><span id="inkEffect">Black hides</span>
-</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><h2>Layers</h2><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
+</div></figcaption><canvas width="640" height="440" aria-label="Basketball poster preview"></canvas><svg id="smartGuideOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true"><path id="smartGuideLines"/></svg><svg id="transformOverlay" hidden viewBox="0 0 640 440" preserveAspectRatio="none" tabindex="-1" role="group" aria-label="Free Transform bounds. Arrow keys move the artwork. Enter applies and Escape cancels."><polygon class="transform-under"/><polygon id="transformBox" data-transform-handle="move"/><line id="transformStem"/><g data-transform-handle="nw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="ne"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="se"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><g data-transform-handle="sw"><circle class="transform-hit" r="12"/><rect class="transform-handle-mark" x="-4" y="-4" width="8" height="8"/></g><path class="corner-turn" data-rotate-corner="nw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="ne" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="se" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><path class="corner-turn" data-rotate-corner="sw" aria-hidden="true" d="M26 0A26 26 0 1 0 0 26L0 7A7 7 0 1 1 7 0Z"/><g data-transform-handle="rotate"><circle class="transform-hit" r="12"/><circle class="transform-handle-mark" r="5"/></g><g id="transformPivotMark" aria-hidden="true" pointer-events="none"><g class="ref-shadow"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g><g class="ref-ink"><circle r="4"/><path d="M-8 0h5m6 0h5M0-8v5m0 6v5"/></g></g></svg><svg id="selectionOverlay" aria-hidden="true" hidden viewBox="0 0 640 440" preserveAspectRatio="none"><g><path id="selectionLine" class="outline-dark"/><path id="selectionAnts" class="outline-light"/></g><g><path id="gestureLine" class="outline-dark"/><path id="gestureAnts" class="outline-light"/><circle id="firstVertex" r="4" fill="white" stroke="#181818" stroke-width="1.5" visibility="hidden"/></g></svg><canvas id="quickMaskOverlay" width="640" height="440" aria-hidden="true" hidden></canvas><div class="docinfo">640 × 440 px<span id="soloStatus" hidden><span id="soloName"></span> <button type="button" id="exitSolo">Restore visibility</button></span><span id="selectionStatus" class="selection-status" hidden>Selection active <button type="button" id="deselectCanvas" aria-keyshortcuts="Control+D Meta+D">Deselect</button></span></div><span id="maskBrushCursor" aria-hidden="true" hidden></span></figure><section class="panel"><div class="layer-panel-heading"><h2>Layers</h2><button id="layerMultiSelect" type="button" aria-label="Select multiple layers" aria-pressed="false" title="Tap layer names to add or remove them">Select multiple</button></div><div id="kindFilter" aria-label="Filter layers by kind" role="group"><span class="kind-label"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 4 4"/></svg>Kind</span><div class="kind-choices"><button type="button" data-filter-kind="Pixel" title="Filter Pixel layers" aria-label="Filter Pixel layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="1"/><circle cx="6.5" cy="7" r=".8"/><path d="m4 13 3.5-3.5 2.2 2 2.5-3 2.5 3"/></svg></button><button type="button" data-filter-kind="Adjustment" title="Filter Adjustment layers" aria-label="Filter Adjustment layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-filter-kind="Type" title="Filter Type layers" aria-label="Filter Type layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 4v2.4M15 4v2.4M9 4v10.5M6 14.5h6"/></svg></button><button type="button" data-filter-kind="Shape" title="Filter Shape layers" aria-label="Filter Shape layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4h10v10H4z"/><path fill="currentColor" d="M2.5 2.5h3v3h-3zM12.5 2.5h3v3h-3zM12.5 12.5h3v3h-3zM2.5 12.5h3v3h-3z"/></svg></button><button type="button" data-filter-kind="Smart Object" title="Filter Smart Object layers" aria-label="Filter Smart Object layers" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5h7l3 3V10M10.5 2.8V6h3m-6 8H4V2.5"/><path d="m9 10 3.2-1.4L16 10.3v4.5l-3.7 1.5L9 14.8zm0 0 3.3 1.6 3.7-1.3m-3.7 1.3v4.7"/></svg></button></div><button type="button" id="kindFilterPower" aria-pressed="false" title="Toggle layer filtering" aria-label="Toggle layer filtering"><span></span></button></div><div id="layer-properties" role="group" aria-label="Layer properties">
 <select id="layer-mode" aria-label="Blend mode" title="Blend mode"></select>
 <label class="percent-control">Opacity<span class="percent-field"><input id="layer-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Layer opacity percentage"><span aria-hidden="true">%</span></span></label>
 <div class="lock-controls"><span>Lock</span>
@@ -391,7 +419,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
  <div class="set-header"><h2 id="builderTitle">Teacher practice sets</h2><button type="button" id="closeSets">Close</button></div>
  <div class="set-content">
   <div class="set-field"><label for="setName">Set name</label><input id="setName" maxlength="70" placeholder="e.g. Mask essentials"></div>
-  <label for="setChoice">Choose a challenge</label><div class="add-to-set"><select id="setChoice"></select><button type="button" id="addSetItem">Add</button></div>
+  <label for="setChoice">Choose a challenge or practice set</label><div class="add-to-set"><select id="setChoice"></select><button type="button" id="addSetItem">Add</button></div>
   <p id="emptySet">Add challenges in the order students should play them.</p>
   <ol id="setItems" class="set-items" aria-label="Challenges in assignment order"></ol>
   <div class="set-actions"><button type="button" class="primary" id="copySet">Copy student link</button><button type="button" id="playSet">Open set</button></div>
@@ -475,10 +503,12 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
    <h3>Selection and movement</h3>
    <dl>
     <dt>Filter by kind</dt><dd>Click the icons above the layer controls to show matching layer types. Click the switch at the right to show the full stack again before reordering or clipping.</dd>
-    <dt>Select layers</dt><dd>Click a row. Shift-click extends a range. Ctrl-click (⌘-click on Mac) adds or removes individual layers in the same folder.</dd>
+    <dt>Select layers</dt><dd>Click a row. Shift-click extends a range. Ctrl-click (⌘-click on Mac) adds or removes individual layers in the same folder. On touch, turn on Select multiple in the Layers heading and tap layer names to add or remove them. Tap Select multiple again to return to single selection.</dd>
     <dt>Reorder</dt><dd>Drag the selected rows or click their up and down buttons to change stacking order.</dd>
-    <dt>Free Transform · Ctrl + T</dt><dd>Choose the four-arrow Move tool (V) and click <strong>Free Transform</strong>, or right-click inside a selection and choose it there. Ctrl + T (⌘ + T on Mac) opens the same controls when the browser passes the shortcut to the game. On a single pixel layer, an active selection limits the edit to the pixels inside it. Type, Shape, and Smart Object layers transform as whole layers. Drag inside the box to move, drag a corner to scale, or drag the round handle to rotate. Enter applies the transform. Escape cancels it.</dd>
+    <dt>Free Transform · Ctrl + T</dt><dd>Choose the four-arrow Move tool (V) and click <strong>Free Transform</strong>, or right-click inside a selection and choose it there. Ctrl + T (⌘ + T on Mac) opens the same controls when the browser passes the shortcut to the game. On a single pixel layer, an active selection limits the edit to the pixels inside it. Type, Shape, and Smart Object layers transform as whole layers. Drag inside the box to move or drag a square corner handle to scale. Hover just outside any corner until the curved two-headed arrow appears, then drag to rotate around the chosen reference point. Hold Shift to rotate in 15° increments. You can also drag the round rotation handle. Enter applies the transform. Escape cancels it.</dd>
     <dt>Reference point</dt><dd>Choose a square in the nine-point grid above the canvas. X and Y show that point’s position in document pixels. Set width, height, or angle to scale or rotate about it. For example, choose the upper-left point and set width to 50% with proportions linked. The upper-left corner stays in place. Hold Alt (Option on Mac) while dragging a corner to scale from the center temporarily. Arrow keys on the canvas nudge 1 px, or 10 px with Shift.</dd>
+    <dt>Align and distribute</dt><dd>With the Move tool (V), select two or more artwork layers and use the alignment icons in the options bar. The edge buttons align to the outermost selected edge. Center buttons align to the midpoint of the selection’s combined bounds. Select at least three layers for <strong>Distribute horizontal spacing</strong> or <strong>Distribute vertical spacing</strong>. The two end layers stay in place and the gaps between the artwork edges become equal. Each group or linked set moves as a unit.</dd>
+    <dt>Smart Guides</dt><dd>Turn on Smart Guides in the Move options bar. Drag near an artwork or canvas edge or center to snap into alignment. A magenta line shows the matching edges or centers. Arrow keys still allow exact nudges.</dd>
     <dt>Link and move together</dt><dd>Select two or more artwork layers and click the chain icon. Drag on the canvas to move the selected artwork. For precise movement, focus a layer row and use the arrow keys to move its artwork by one pixel. Shift + arrow moves it ten pixels. Select one linked layer and click the chain to unlink it.</dd>
    </dl>
    <h3>Layer controls</h3>
@@ -512,7 +542,8 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
    <dl>
     <dt>Clip a layer</dt><dd>Hold Alt (Option on Mac) over the boundary between two artwork rows. Click when the clipping cursor appears. Repeat to release. The right-click menu also offers this action.</dd>
     <dt>Brightness/Contrast</dt><dd>Select a layer and click the half-filled circle at the bottom of the panel. Choose Brightness/Contrast, adjust the preview, and click Create layer. Double-click the new layer’s adjustment thumbnail to edit it later. Clip it to restrict the effect to one layer. An active canvas selection becomes its mask. To replace a wrong mask, delete its thumbnail, choose Reselect diagonal area in a masking challenge, then add the mask again.</dd>
-    <dt>Paint a mask</dt><dd>Click the mask thumbnail and choose the Brush tool (<kbd>B</kbd>) on the left. Drag on the artwork with black to hide the layer or white to reveal it. Change the brush size above the canvas, or press <kbd>[</kbd> for smaller and <kbd>]</kbd> for larger. Choose Move (<kbd>V</kbd>) to return to moving artwork.</dd>
+    <dt>Link artwork and its mask</dt><dd>The chain between a layer’s two thumbnails moves the artwork and mask together. Click it to unlink them, choose the artwork or mask thumbnail, then use Move (<kbd>V</kbd>) to drag that part. Arrow keys nudge 1 pixel, or 10 with Shift. Click between the thumbnails again to relink them at their current positions.</dd>
+    <dt>Paint a mask</dt><dd>Click the mask thumbnail and choose the Brush tool (<kbd>B</kbd>) on the left. Drag on the artwork with black to hide the layer or white to reveal it. Change the brush size above the canvas, or press <kbd>[</kbd> for smaller and <kbd>]</kbd> for larger. Choose Move (<kbd>V</kbd>) to reposition the selected thumbnail.</dd>
     <dt>Foreground and background</dt><dd>The front square holds the foreground color used by the brush. Click either square to choose black or white. Use the curved arrow (<kbd>X</kbd>) to swap them. Click the miniature swatches (<kbd>D</kbd>) to restore a black foreground and white background.</dd>
     <dt>Add a layer mask</dt><dd>Select a layer and click the rectangle-with-circle icon. A canvas selection becomes the visible area of the mask. With no canvas selection, the new mask is white and reveals the whole layer.</dd>
     <dt>Delete</dt><dd>Select the mask thumbnail and click the trash can to delete just the mask. Select the artwork thumbnail or layer row to delete the layer.</dd>
@@ -523,7 +554,7 @@ figure #quickMaskOverlay[hidden],figure.quick-mask-editing #selectionOverlay,fig
     <dt>Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> on Mac.</dd>
     <dt>Compare your artwork</dt><dd>Click Show Target above the canvas for a side-by-side view of your work and the finished artwork. Choose Back to editing to continue.</dd>
     <dt>Fix the File</dt><dd>Compare the damaged file with Show Target and decide what to repair. After your first unsuccessful check, choose Diagnostic hint if you want a clue.</dd>
-    <dt>Teacher practice sets</dt><dd>Name a set, add challenges, and arrange them with the arrow buttons. Copy student link shares that order and opens a recap for the assignment. Open set lets you try it in this browser.</dd>
+    <dt>Teacher practice sets</dt><dd>Choose individual challenges or add a ready-made set, then arrange them with the arrow buttons. You can also give the assignment a name. Copy student link shares that order and opens a recap for the assignment. Open set lets you try it in this browser.</dd>
     <dt>Session recap</dt><dd>See results by skill, print an exit ticket, or retry challenges that needed another check. Starting focused practice opens fresh copies of those challenges. Use New session for a fresh set of results.</dd>
     <dt>Choose a challenge</dt><dd>Use the Challenge menu to jump into a project. Reset round restores its starting artwork.</dd>
    </dl>
@@ -1007,7 +1038,7 @@ function maskLessonFeedback(r){
  drawMaskLessonHeadline(type);
  const w=type.canvas.width,h=type.canvas.height;
  const ink=type.getImageData(0,0,w,h).data;
- const reveal=rasterMask(mask).getContext('2d').getImageData(0,0,w,h).data;
+ const reveal=documentMaskCoverage('Headline').getContext('2d').getImageData(0,0,w,h).data;
  // Inspect coverage of actual letter pixels. Empty areas and a soft band at the hairline
  // are intentionally ungraded so different brush sizes and paths can produce a correct edit.
  const total=[0,0,0,0],good=[0,0,0,0];
@@ -1120,7 +1151,7 @@ function selectionLessonFeedback(r){
   const allowed=r.selectionLesson==='pennant'?['polygon','lasso']:[r.selectionGoal.parts[0].kind];
   if(!parts.some(p=>allowed.includes(p.kind)))return 'Use the selection tool named in the brief to follow the printed outline.';
  }
- const actual=(id?rasterMask(mask):rasterSelection(selection)).getContext('2d').getImageData(0,0,640,440).data;
+ const actual=(id?documentMaskCoverage(id):rasterSelection(selection)).getContext('2d').getImageData(0,0,640,440).data;
  const goal=rasterSelection(r.selectionGoal).getContext('2d').getImageData(0,0,640,440).data;
  let inside=0,missing=0,outside=0,clear=0,leak=0;
  for(let y=0;y<440;y++)for(let x=0;x<640;x++){
@@ -1275,6 +1306,129 @@ function spartanFeedback(r){
 }
 
 
+
+const lineupLogos=[
+ {id:'Quarry Print',x:44,y:321,width:148,height:42},
+ {id:'Rise',x:305,y:296,width:84,height:52},
+ {id:'Relay Radio',x:400,y:344,width:196,height:44}
+];
+const lineupBaseline=388;
+const lineupPaper='Rally poster';
+const lineupRound={
+ transformLesson:'lineup',practiceKey:'pep-rally-lineup',title:'Pep Rally Lineup',skill:'Align & distribute',
+ workshopDocument:'Pep Rally Lineup',layers:[...lineupLogos.map(item=>item.id),lineupPaper],
+ startLayer:lineupLogos[0].id,kinds:Object.fromEntries(lineupLogos.map(item=>[item.id,'Smart Object'])),
+ sceneObjects:lineupLogos.map(({id})=>({layer:id,label:id})),
+ brief:'Use the Move tool (V) to arrange all three sponsor logos. Select Quarry Print, Rise, and Relay Radio in the Layers panel. Align their bottom edges with the two gold corner marks, then distribute the horizontal space between them evenly. Keep the outer logos at the ends of the strip and preserve each logo’s size.',
+ targetHint:'Follow the bottom of each logo from the left gold mark to the right gold mark. Compare the empty space on either side of Rise.',
+ approved:'The three logos sit on one baseline with equal space on either side of Rise.'
+};
+
+function drawLineupPoster(c,id){
+ const cream='#fff8e6',navy='#122846',blue='#0038a8',gold='#ffdf00';
+ c.save();
+ if(id===lineupPaper){
+  c.fillStyle=blue;c.fillRect(0,0,640,440);
+  c.fillStyle=navy;c.fillRect(0,0,640,40);
+  c.fillStyle=cream;c.font='700 13px monospace';c.fillText('EAST ASCENSION ATHLETICS',36,25);
+  c.textAlign='right';c.fillText('FIELDHOUSE',604,25);c.textAlign='left';
+  // Radiating ink strokes surround the megaphone and keep clear of the headline.
+  c.save();c.beginPath();c.rect(325,40,315,217);c.clip();c.strokeStyle='#315cbb';c.lineWidth=1;
+  for(let y=-220;y<610;y+=26){c.beginPath();c.moveTo(366,208);c.lineTo(664,y);c.stroke()}
+  c.restore();
+  c.fillStyle=cream;c.font='italic 900 81px system-ui';c.fillText('PEP',32,137);
+  c.fillStyle=gold;c.fillText('RALLY',26,215);
+  c.save();c.translate(457,158);c.rotate(-.27);
+  polygon(c,[[-43,12],[-14,16],[-6,60],[-28,60]],gold);
+  polygon(c,[[-31,-14],[73,-49],[73,49],[-31,17]],navy);
+  polygon(c,[[-32,-16],[66,-47],[66,40],[-32,13]],cream);
+  polygon(c,[[-31,5],[66,17],[66,40],[-32,13]],'#a9c6f2');
+  c.fillStyle=gold;c.fillRect(-65,-20,35,37);c.fillStyle=navy;c.fillRect(-61,-13,4,22);
+  c.fillStyle=navy;c.beginPath();c.ellipse(69,-3,12,47,0,0,Math.PI*2);c.fill();
+  c.strokeStyle=gold;c.lineWidth=5;c.beginPath();c.ellipse(69,-3,12,47,0,0,Math.PI*2);c.stroke();
+  c.lineWidth=4;c.lineCap='round';
+  for(const [y,dy] of [[-24,-8],[-3,0],[19,8]]){c.beginPath();c.moveTo(92,y);c.lineTo(108,y+dy);c.stroke()}
+  c.restore();
+  c.fillStyle=gold;c.fillRect(0,255,640,6);
+  c.fillStyle=cream;c.fillRect(0,261,640,148);
+  c.fillStyle=navy;c.font='800 14px monospace';c.fillText('COMMUNITY PARTNERS',44,285);
+  c.fillStyle='#b99125';c.fillRect(210,279,386,1);
+  c.fillStyle='#ac8315';
+  for(const [x,direction] of [[44,-1],[596,1]]){
+   c.fillRect(direction<0?x-13:x,387,13,2);c.fillRect(x-1,389,2,6);
+  }
+  c.fillStyle=navy;c.fillRect(0,409,640,31);c.fillStyle=cream;
+  c.font='700 12px monospace';c.fillText('HOME OF THE SPARTANS',44,429);
+  c.fillStyle=gold;for(let i=0;i<4;i++)polygon(c,[[557+i*10,418],[562+i*10,418],[557+i*10,430],[552+i*10,430]],gold);
+ }else{
+  const item=lineupLogos.find(logo=>logo.id===id);
+  if(item){
+   c.translate(item.x,item.y);
+   const w=item.width,h=item.height;
+   if(id==='Quarry Print'){
+    polygon(c,[[0,0],[w-9,0],[w,9],[w,h],[9,h],[0,h-9]],navy);
+    polygon(c,[[11,29],[22,9],[34,29]],'#8edaca');
+    polygon(c,[[22,29],[31,15],[40,29]],'#e5f1d9');
+    c.fillStyle=cream;c.font='800 16px Georgia';c.fillText('QUARRY',46,21);
+    c.font='700 10px monospace';c.fillText('PRINT CO.',47,33);
+   }else if(id==='Rise'){
+    c.fillStyle='#ffc35a';c.beginPath();c.roundRect(0,0,w,h,15);c.fill();
+    c.strokeStyle='#692e26';c.lineWidth=2;c.beginPath();c.arc(42,17,5,Math.PI,0);c.stroke();
+    c.fillStyle='#692e26';c.fillRect(31,17,22,2);c.fillRect(38,8,1,3);c.fillRect(45,8,1,3);
+    c.font='italic 900 23px Georgia';c.textAlign='center';c.fillText('Rise',42,41);
+   }else{
+    c.fillStyle='#1b685e';c.fillRect(0,0,w,h);c.fillStyle='#a8e2cd';c.fillRect(0,0,5,h);
+    c.fillStyle=cream;
+    for(const [i,n] of [6,16,28,20,10].entries())c.fillRect(15+5*i,(h-n)/2,3,n);
+    c.font='800 22px system-ui';c.fillText('RELAY',50,30);
+    c.font='700 11px monospace';c.fillText('RADIO',137,28);
+   }
+  }
+ }
+ c.restore();
+}
+
+function lineupTarget(r,boxes){
+ const [first,middle,last]=lineupLogos;
+ const gap=(last.x-first.x-first.width-middle.width)/2;
+ return {stack:r.layers,masks:new Map(),clips:new Map(),areaSelected:false,useEditedPixels:false,
+  documentBackdrop:false,invisible:()=>false,getLayerProps:()=>defaultProps,applyLayerOffset:(ctx,id)=>{
+   const index=lineupLogos.findIndex(item=>item.id===id);
+   if(index<0)return;
+   const item=lineupLogos[index];
+   const left=boxes?boxes[index].left:index===1?first.x+first.width+gap:item.x;
+   const bottom=boxes?boxes[index].bottom:lineupBaseline;
+   ctx.translate(left-item.x,bottom-item.height-item.y);
+  }};
+}
+
+function lineupFeedback(r){
+ if(soloLayerId||r.layers.some(invisible))return 'Show the full poster and all three sponsor logos.';
+ const boxes=lineupLogos.map(item=>layoutBoundsForLayer(item.id));
+ if(boxes.some((b,i)=>!b||Math.abs(b.right-b.left-lineupLogos[i].width)>1||Math.abs(b.bottom-b.top-lineupLogos[i].height)>1))
+  return 'Keep each logo at its original size. Use the Move tool to change its position.';
+ const [first,middle,last]=boxes;
+ if(Math.abs(first.left-lineupLogos[0].x)>3||Math.abs(last.right-lineupLogos[2].x-lineupLogos[2].width)>3)
+  return 'Place the left edge of Quarry Print and the right edge of Relay Radio at their gold corner marks.';
+ const level=boxes.every(b=>Math.abs(b.bottom-lineupBaseline)<=3)&&Math.max(...boxes.map(b=>b.bottom))-Math.min(...boxes.map(b=>b.bottom))<=3;
+ const leftGap=middle.left-first.right,rightGap=last.left-middle.right;
+ const evenlySpaced=leftGap>0&&Math.abs(leftGap-rightGap)<=3;
+ if(!level)return (evenlySpaced?'The gaps are even. ':'')+'Select all three logos and align their bottom edges with the gold marks.';
+ if(!evenlySpaced)return 'The bottom edges are aligned. Use Distribute horizontal spacing to make the empty spaces on either side of Rise equal.';
+ // Check the visible result at the student's measured positions so a valid
+ // manual nudge within tolerance grades the same as the alignment controls.
+ const current=workshopCanvas(ctx=>paintComposition(ctx,workingComposition(masks,false)));
+ const target=workshopCanvas(ctx=>paintComposition(ctx,lineupTarget(r,boxes)));
+ const actual=current.getContext('2d').getImageData(0,0,640,440).data;
+ const expected=target.getContext('2d').getImageData(0,0,640,440).data;
+ let different=0;
+ for(let i=0;i<actual.length;i+=4){
+  if(Math.max(Math.abs(actual[i]-expected[i]),Math.abs(actual[i+1]-expected[i+1]),Math.abs(actual[i+2]-expected[i+2]),Math.abs(actual[i+3]-expected[i+3]))>16)different++;
+ }
+ if(different>200)return 'The spacing and baseline look right. Restore the visible sponsor artwork and the original poster behind it.';
+ return '';
+}
+
 const workshopSpartan=['Helmet emblem','Rally pennants','Poster stock'];
 const workshopKinds={'Helmet emblem':'Smart Object','Rally pennants':'Shape'};
 const workshopSandwich=['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun','Deli paper'];
@@ -1306,6 +1460,301 @@ const workshopRounds=[
   approved:'Ticket separated. The soloed source contains the blue seal and a transparent space where the ticket was.'}
 ];
 rounds.push(...workshopRounds);
+rounds.push(lineupRound);
+
+const yearbookPortrait='Senior portrait',yearbookPage='Yearbook spread';
+const portraitCrop={cx:188,cy:233,rx:75,ry:92,dx:250,photoX:30,photoY:-10};
+rounds.push({
+ transformLesson:'yearbook',practiceKey:'frame-the-yearbook-portrait',title:'Yearbook Portrait',skill:'Moving linked masks',
+ workshopDocument:'Senior Spotlight',layers:[yearbookPortrait,yearbookPage],kinds:{[yearbookPortrait]:'Smart Object'},
+ initialProps:{[yearbookPage]:{lockAll:true}},startLayer:yearbookPortrait,
+ brief:'Use the Move tool (V). Click the chain between the Senior portrait thumbnails to unlink the mask, then select the artwork thumbnail. Center Jordan in the crop proof by moving the portrait 30 px right and 10 px up. Click the chain again to relink the mask. Move the framed portrait together into the gold oval 250 px to the right. You can drag or use the arrow keys. Shift + Arrow moves 10 px.',
+ targetHint:'In the finished spread, Jordan is centered inside the gold oval above the name. The crop proof on the left is empty.',
+ approved:'Portrait ready for print. You centered Jordan inside the mask and moved the framed portrait into the layout as a unit.'
+});
+function yearbookMask(){
+ const {cx,cy,rx,ry}=portraitCrop;
+ return maskFromSelection({parts:[{kind:'ellipse',op:'replace',points:[[cx-rx,cy-ry],[cx+rx,cy+ry]]}]});
+}
+function drawYearbookArt(c,id){
+ const {cx,cy,rx,ry,dx}=portraitCrop;
+ c.save();
+ if(id===yearbookPage){
+  const navy='#142845',ink='#203350',paper='#f5f1e7',gold='#c58e30',slate='#52657b';
+  c.fillStyle=paper;c.fillRect(0,0,640,440);
+  c.fillStyle='#eae6dc';c.fillRect(0,106,312,267);
+  c.fillStyle=navy;c.fillRect(0,0,640,11);
+  c.fillStyle=ink;c.font='700 13px monospace';c.fillText('EAST ASCENSION HIGH SCHOOL',30,38);
+  c.font='bold 39px Georgia,serif';c.fillText('Senior spotlight',28,83);
+  c.textAlign='right';c.font='700 16px monospace';c.fillText('CLASS OF 2027',610,80);
+  c.fillStyle=ink;c.fillRect(30,101,580,2);
+  c.textAlign='center';c.font='700 13px monospace';
+  c.fillStyle=slate;c.fillText('CROP PROOF',cx,127);
+  c.strokeStyle='#85929c';c.setLineDash([4,5]);c.lineWidth=1.5;
+  c.beginPath();c.ellipse(cx,cy,rx+2,ry+2,0,0,Math.PI*2);c.stroke();c.setLineDash([]);
+  // Crop marks make the frame position readable on either side of the photograph.
+  c.beginPath();for(const sign of [-1,1]){
+   c.moveTo(cx+(rx+6)*sign,cy);c.lineTo(cx+(rx+15)*sign,cy);
+   c.moveTo(cx,cy+(ry+5)*sign);c.lineTo(cx,cy+(ry+10)*sign);
+  }c.stroke();
+  c.fillStyle='#efe3c9';c.beginPath();c.ellipse(cx+dx,cy,rx+4,ry+4,0,0,Math.PI*2);c.fill();
+  c.lineWidth=2.5;c.strokeStyle=gold;c.stroke();
+  c.fillStyle=ink;c.font='bold 23px Georgia,serif';c.fillText('Jordan Avery',cx+dx,355);
+  c.font='700 12px monospace';c.fillStyle=slate;c.fillText('VISUAL ARTS',cx+dx,374);
+  c.strokeStyle=ink;c.lineWidth=1;c.beginPath();c.moveTo(30,392);c.lineTo(610,392);c.stroke();
+  c.textAlign='left';c.fillStyle=ink;c.font='700 12px monospace';c.fillText('EAHS  /  THE YEARBOOK',30,417);
+  c.textAlign='right';c.fillText('SENIOR PROFILES    27',610,417);
+ }else if(id===yearbookPortrait){
+  // An original screen-printed studio portrait, drawn at its full source extent.
+  // Before cropping, the student's face is visibly left of the proof's center.
+  c.translate(cx-portraitCrop.photoX,cy-portraitCrop.photoY);
+  const wash=c.createLinearGradient(-116,-120,108,105);
+  wash.addColorStop(0,'#8aafbc');wash.addColorStop(.53,'#bad3cf');wash.addColorStop(1,'#e5dbbb');
+  c.fillStyle=wash;c.fillRect(-124,-120,248,244);c.beginPath();c.rect(-124,-120,248,244);c.clip();
+  for(let y=-118;y<125;y+=8){c.fillStyle=(y+118)%16?'#ffffff18':'#263d5112';c.fillRect(-124,y,248,1)}
+  const shape=(data,fill)=>{c.fillStyle=fill;c.fill(new Path2D(data))};
+  const line=(data,color,width=1.5)=>{c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke(new Path2D(data))};
+  shape('M-76 125 Q-82 71 -51 54 Q-43 49 -20 40 L18 40 Q55 48 69 69 Q78 91 82 125Z','#193b66');
+  shape('M-16 17 L16 16 L19 44 L4 60 L-8 58 L-21 43Z','#a86246');
+  shape('M-17 24 Q-4 33 14 23 Q13 35 5 39 Q-1 42 -17 34Z','#86513e');
+  shape('M-52 59 L-21 42 Q-2 63 18 42 L46 54 L35 119 L-37 119Z','#e1ac50');
+  shape('M-50 52 L-24 42 L-4 116 L-37 126 L-77 123 Q-79 73 -50 52Z','#244c73');
+  shape('M20 41 L49 49 Q74 59 80 125 L31 125 L9 115Z','#295579');
+  line('M-25 45 L-37 58 L-25 64 L-29 70 L-11 103 M22 44 L36 57 L26 63 L30 70 L19 94','#76a5b2',2);
+  c.fillStyle='#fdcd61';c.fillRect(39,81,16,3);
+  shape('M-32 -12 Q-35 -51 -21 -62 Q1 -78 24 -56 Q40 -41 33 -12 L29 6 Q23 23 6 30 Q-6 34 -23 18 Q-32 9 -32 -12Z','#bc7956');
+  shape('M-22 -35 Q-10 -51 9 -47 Q27 -46 29 -31 L26 0 Q20 18 10 22 Q-1 26 -14 15 Q-23 6 -23 -9Z','#cf8c66');
+  shape('M-26 -21 Q-37 -28 -39 -17 Q-40 -6 -28 -2 L-24 -5Z','#b87557');
+  shape('M28 -23 Q36 -30 39 -21 Q40 -11 31 -4 L26 -6Z','#bd7856');
+  const ink='#243143';
+  shape('M-34 -8 Q-43 -18 -40 -38 Q-47 -50 -36 -59 Q-36 -77 -23 -76 Q-14 -89 -1 -82 Q18 -91 26 -76 Q43 -74 41 -57 Q50 -45 40 -34 L33 -14 L28 -16 L28 -35 Q12 -34 5 -43 Q-8 -35 -21 -43 Q-30 -36 -29 -19Z',ink);
+  for(const [x,y,r] of [[-33,-48,10],[-26,-65,12],[-11,-73,12],[4,-72,14],[18,-73,8],[29,-61,11],[34,-45,8]]){
+   c.fillStyle='#344052';c.beginPath();c.arc(x,y,r,Math.PI*1.03,Math.PI*1.77);c.lineWidth=2;c.strokeStyle='#49505a';c.stroke();
+  }
+  line('M-21 -24 Q-14 -28 -7 -25 M7 -25 Q15 -29 22 -25',ink,2.6);
+  shape('M-20 -18 Q-14 -22 -7 -17 Q-13 -14 -20 -18Z','#f6e3ca');
+  shape('M8 -17 Q14 -22 21 -18 Q14 -15 8 -17Z','#f6e3ca');
+  circle(c,-13.6,-17.9,2.1,ink);circle(c,14.5,-18.2,2.1,ink);
+  line('M0 -17 Q-2 -7 -4 -3 Q-1 0 3 -2','#9a6049',1.8);
+  shape('M-11 7 Q-2 13 12 5 Q6 17 -2 15 Q-9 14 -11 7Z','#824b43');
+  shape('M-10 7 Q-2 11 11 5 Q4 12 -4 11Z','#f6d6b0');
+  circle(c,-31,0,2.2,'#edc574');circle(c,31,-2,2.2,'#edc574');
+ }
+ c.restore();
+}
+function yearbookTarget(r){
+ const {dx,photoX,photoY}=portraitCrop;
+ // Relative mask coordinates allow the same unedited painter to produce the final frame.
+ const mask=yearbookMask();
+ mask.x=photoX;mask.y=photoY;
+ return {stack:r.layers,clips:new Map(),masks:new Map([[yearbookPortrait,mask]]),areaSelected:false,
+  useEditedPixels:false,invisible:()=>false,getLayerProps:()=>defaultProps,
+  applyLayerOffset:(c,id)=>{if(id===yearbookPortrait)c.translate(dx+photoX,photoY)}};
+}
+function yearbookNear(x,y,dx,dy,slop=6){return Math.abs(x-dx)<=slop&&Math.abs(y-dy)<=slop}
+function yearbookEvidence(){
+ const art=layerDocumentMatrix(yearbookPortrait,false),mask=maskDocumentMatrix(yearbookPortrait,false);
+ const ax=art.e,ay=art.f,mx=mask.e,my=mask.f,linked=maskIsLinked(yearbookPortrait);
+ const previous=currentSnapshot?JSON.parse(currentSnapshot.documentState).yearbookMove:null;
+ const {photoX,photoY}=portraitCrop;
+ let framed=!!previous?.framed,movedPair=!!previous?.movedPair;
+ if(!masks.has(yearbookPortrait)||(ax===0&&ay===0&&mx===0&&my===0&&linked)){
+  framed=false;movedPair=false;
+ }else if(previous){
+  const maskDX=mx-previous.mx,maskDY=my-previous.my,artDX=ax-previous.ax,artDY=ay-previous.ay;
+  if(!linked&&!previous.linked&&!maskDX&&!maskDY&&(artDX||artDY)&&yearbookNear(ax-mx,ay-my,photoX,photoY))framed=true;
+  if(framed&&linked&&previous.linked&&(maskDX||maskDY)&&yearbookNear(artDX,artDY,maskDX,maskDY,.001))movedPair=true;
+ }
+ return {ax,ay,mx,my,linked,framed,movedPair};
+}
+function yearbookFeedback(){
+ const id=yearbookPortrait,{dx,photoX,photoY}=portraitCrop;
+ const pose=yearbookEvidence(),art=layerDocumentMatrix(id,false),mask=maskDocumentMatrix(id,false);
+ if(stack.length!==2||stack[0]!==id||invisible(id)||invisible(yearbookPage)||soloLayerId||clips.size)
+  return 'Show both original layers with Senior portrait above Yearbook spread. Exit Solo if it is on.';
+ if(!masks.has(id))return 'Senior portrait needs its original oval layer mask. Undo the deletion or reset the round.';
+ if(masks.size!==1||layerKind(id)!=='Smart Object'||layerArtRecords.has(id)||layerArtRecords.has(yearbookPage)||!layerDocumentMatrix(yearbookPage,false).isIdentity)
+  return 'Keep the original portrait and yearbook page intact. Move the portrait using the Move tool.';
+ if([id,yearbookPage].some(k=>{const p=getLayerProps(k);return p.fill!==100||p.opacity!==100||p.mode!=='source-over'||p.stroke||p.shadow})||
+  workshopAlphaDifference(rasterMask(masks.get(id)),rasterMask(yearbookMask()))>.004)
+  return 'Keep the original oval and its full coverage. Undo any mask painting or layer effects.';
+ const sizeKept=m=>yearbookNear(m.a,m.d,1,1,.001)&&yearbookNear(m.b,m.c,0,0,.001);
+ if(!sizeKept(art)||!sizeKept(mask))return 'The portraits should be the same size. Undo the rotation or scaling and use the Move tool.';
+ if(!pose.framed||!yearbookNear(pose.ax-pose.mx,pose.ay-pose.my,photoX,photoY)){
+  if(pose.linked)return 'Both thumbnails move together while the chain is on. Unlink them, click the portrait thumbnail, and center Jordan inside the oval.';
+  return 'Keep the oval still and move the portrait artwork. From its original crop, Jordan needs to move 30 px right and 10 px up.';
+ }
+ if(!pose.linked)return 'Jordan is centered. Click the space between the thumbnails to relink the mask before placing the portrait.';
+ if(!yearbookNear(pose.mx,pose.my,dx,0)||!pose.movedPair)return 'The crop is centered and linked. Move both thumbnails together into the gold oval on the right.';
+ return '';
+}
+
+
+const gatePlate={gold:[52,158],blue:[388,158],issue:[388,294],w:200,h:82};
+const flagFastener=[160,162];
+function gateOutline(mark){
+ const [x,y]=gatePlate[mark];
+ return {parts:[{op:'replace',kind:'rect',source:'ticket-proof-outline',points:[[x,y],[x+gatePlate.w,y+gatePlate.h]]}]};
+}
+const gateExercise={transformLesson:'gate-proof',workshopDocument:'Spartan Ticket Office',
+ layers:['Gate tickets','Registration sheet'],kinds:{'Gate tickets':'Pixel'},startLayer:'Gate tickets',
+ sceneObjects:[{layer:'Gate tickets',label:'Gold admission ticket',subject:true,parts:gateOutline('gold').parts},
+  {layer:'Gate tickets',label:'Blue admission ticket',parts:gateOutline('blue').parts}]};
+rounds.push(
+ {...gateExercise,moveStudy:'outline',practiceKey:'transform-ticket-outline',title:'Move only the ticket outline',skill:'Transform Selection',
+  brief:'The gold ticket is already selected. Right-click inside its outline and choose Transform Selection. Move the outline to frame the blue ticket, keeping both printed tickets in place. For precise placement, use the center reference point at X 488, Y 199. Apply and leave the outline active.',
+  targetHint:'The blue ticket has the active outline. Both tickets still occupy their original registration marks.',
+  approved:'Both tickets stayed in place. Only the selection moved.'},
+ {...gateExercise,moveStudy:'pixels',practiceKey:'transform-ticket-pixels',title:'Move the gold ticket',skill:'Selected pixels',
+  brief:'Begin with the same two tickets. This time, right-click inside the gold ticket selection and choose Free Transform. Move the complete gold ticket to the empty Issue bay at lower right. Its center belongs at X 488, Y 335. Keep the blue ticket in place.',
+  targetHint:'The gold ticket fills the Issue bay. Its original bay is empty and the blue ticket stays put.',
+  approved:'The gold ticket moved to Issue. The blue ticket and registration sheet stayed in place.'},
+ {transformLesson:'standard',moveStudy:'pennant',practiceKey:'swing-the-pennant',title:'Swing the pennant',skill:'Transform reference points',
+  workshopDocument:'Rally Standard',layers:['Brass fastener','Pennant fabric','Display board'],startLayer:'Pennant fabric',kinds:{'Pennant fabric':'Shape'},
+  sceneObjects:[{layer:'Pennant fabric',label:'Rally pennant',subject:true}],
+  brief:'Rotate Pennant fabric 20° clockwise, keeping its upper-left corner attached to the brass pin. Enter Free Transform and choose the top-left reference point. Drag just outside a corner or enter 20° in the angle field. Keep the pennant at its original size.',
+  targetHint:'The pennant angles down from the brass fastener. The upper-left corner of the fabric still touches the pin.',
+  approved:'The pennant turned 20° clockwise around its fastener.'}
+);
+function moveStudyStart(r){return r.moveStudy==='pennant'?false:gateOutline('gold')}
+function gateTicket(c,x,y,gold){
+ const w=gatePlate.w,h=gatePlate.h,ink=gold?'#273352':'#f5f3df';
+ c.save();c.translate(x,y);c.beginPath();
+ c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,32);c.arc(w,41,9,-Math.PI/2,Math.PI/2,true);
+ c.lineTo(w,h);c.lineTo(0,h);c.lineTo(0,50);c.arc(0,41,9,Math.PI/2,-Math.PI/2,true);
+ c.closePath();c.clip();c.fillStyle=gold?'#ffce52':'#244d8a';c.fillRect(0,0,w,h);
+ c.strokeStyle=ink;c.lineWidth=1;c.strokeRect(7.5,7.5,w-15,h-15);
+ c.beginPath();c.setLineDash([3,3]);c.moveTo(155.5,8);c.lineTo(155.5,74);c.stroke();c.setLineDash([]);
+ c.fillStyle=ink;c.font='bold 10px monospace';c.fillText('EAHS  /  ADMISSION',16,24);
+ c.font='900 23px system-ui';c.fillText(gold?'GOLD PASS':'BLUE PASS',15,53);
+ c.font='bold 9px monospace';c.fillText('HOME STANDS   •   SEALED',16,66);
+ c.translate(178,64);c.rotate(-Math.PI/2);c.font='bold 12px monospace';c.fillText(gold?'N° 021':'N° 022',0,0);c.restore();
+}
+function gatePlateSheet(c){
+ const navy='#18304e',paper='#f4f0e4';
+ c.fillStyle=paper;c.fillRect(0,0,640,440);
+ c.fillStyle=navy;c.fillRect(0,0,640,40);c.fillRect(0,398,640,42);
+ c.fillStyle=paper;c.font='bold 13px monospace';c.fillText('EAST ASCENSION  /  ATHLETICS',30,25);
+ c.textAlign='right';c.fillText('BOX OFFICE',610,25);c.textAlign='left';
+ c.fillStyle=navy;c.font='bold 43px Georgia';c.fillText('Gate pass register',46,97);
+ c.strokeStyle='#bcb8aa';c.lineWidth=1;c.beginPath();c.moveTo(46,115);c.lineTo(594,115);c.stroke();
+ for(const [key,caption] of [['gold','GOLD MASTER'],['blue','BLUE MASTER'],['issue','ISSUE BAY']]){
+  const [x,y]=gatePlate[key],{w,h}=gatePlate;
+  c.fillStyle=navy;c.font='bold 12px monospace';c.fillText(caption,x,y-12);
+  c.fillStyle='#e7e2d3';c.fillRect(x,y,w,h);c.strokeStyle='#65717a';c.lineWidth=1.2;
+  for(const [cornerX,cornerY,dx,dy] of [[x,y,1,1],[x+w,y,-1,1],[x+w,y+h,-1,-1],[x,y+h,1,-1]]){
+   c.beginPath();c.moveTo(cornerX-3*dx,cornerY+9*dy);c.lineTo(cornerX-3*dx,cornerY-3*dy);c.lineTo(cornerX+9*dx,cornerY-3*dy);c.stroke();
+  }
+ }
+ c.fillStyle=navy;c.font='italic 25px Georgia';c.fillText('Home stands',52,327);
+ c.font='12px monospace';c.fillText('SINGLE-GAME TICKETS',53,352);
+ c.fillStyle=paper;c.font='bold 12px monospace';c.fillText('SPARTAN TICKET OFFICE',30,424);
+ c.textAlign='right';c.fillText('GATE  /  01',610,424);
+}
+function rallyDisplay(c,id){
+ const [x,y]=flagFastener,navy='#163551',cream='#f8f1dc',gold='#ffce52';
+ if(id==='Brass fastener'){
+  circle(c,x,y,7,navy);circle(c,x,y,4.8,gold);circle(c,x-1.1,y-1.4,1.35,'#fff6c4');return;
+ }
+ if(id==='Display board'){
+  c.fillStyle=cream;c.fillRect(0,0,640,440);c.fillStyle=navy;c.fillRect(0,0,640,38);
+  c.font='bold 13px monospace';c.fillStyle=cream;c.fillText('EAST ASCENSION  /  SPIRIT SHOP',30,24);
+  c.fillStyle=navy;c.font='bold 42px Georgia';c.fillText('Rally standard',45,96);
+  c.strokeStyle='#b9b5a7';c.beginPath();c.moveTo(45,116);c.lineTo(595,116);c.stroke();
+  c.fillStyle='#aa8150';c.fillRect(x-9,y-14,9,201);c.fillStyle='#735432';c.fillRect(x-9,y-14,3,201);
+  c.fillStyle=navy;c.fillRect(x-27,350,44,8);circle(c,x-5,y-15,8,'#d3a556');
+  c.fillStyle=navy;c.font='bold 11px monospace';c.fillText('PIVOT',80,183);
+  c.strokeStyle=navy;c.lineWidth=1;c.beginPath();c.moveTo(119,179);c.lineTo(141,165);c.lineTo(150,165);c.stroke();
+  c.fillStyle=navy;c.fillRect(0,383,640,57);c.fillStyle=cream;c.font='bold 13px monospace';c.fillText('HOME COLLECTION  /  RALLY PENNANT',30,416);
+ }else if(id==='Pennant fabric'){
+  c.translate(x,y);c.beginPath();c.moveTo(0,0);c.lineTo(280,44);c.lineTo(0,90);c.closePath();c.clip();
+  c.fillStyle='#244d8a';c.fillRect(0,0,280,90);c.fillStyle=gold;c.fillRect(0,0,9,90);
+  c.strokeStyle=gold;c.lineWidth=3;c.beginPath();c.moveTo(9,5);c.lineTo(248,44);c.lineTo(9,85);c.stroke();
+  c.fillStyle=cream;c.font='900 24px system-ui';c.fillText('SPARTANS',21,54);
+ }
+}
+function drawMoveStudy(c,id,r){
+ c.save();
+ if(r.moveStudy==='pennant')rallyDisplay(c,id);
+ else if(id==='Registration sheet')gatePlateSheet(c);
+ else if(id==='Gate tickets'||id==='@gate-issued'){
+  gateTicket(c,...gatePlate[id==='@gate-issued'?'issue':'gold'],true);
+  gateTicket(c,...gatePlate.blue,false);
+ }
+ c.restore();
+}
+function moveStudyTarget(r){
+ const task=r.moveStudy;
+ return {stack:task==='pixels'?['@gate-issued','Registration sheet']:r.layers,masks:new Map(),clips:new Map(),areaSelected:task==='pennant'?false:gateOutline(task==='outline'?'blue':'issue'),
+  useEditedPixels:false,documentBackdrop:false,invisible:()=>false,getLayerProps:()=>defaultProps,
+  applyLayerOffset(c,id){if(task==='pennant'&&id==='Pennant fabric'){const [x,y]=flagFastener;c.translate(x,y);c.rotate(20*Math.PI/180);c.translate(-x,-y)}}};
+}
+function platePixels(canvas){return canvas.getContext('2d').getImageData(0,0,640,440).data}
+// Compare premultiplied color and coverage to distinguish a moved gold ticket from
+// a duplicated ticket, a moved blue ticket, or the registration sheet showing through.
+function platePixelError(actual,goal,region=[0,0,640,440]){
+ const [x,y,w,h]=region;let difference=0,weight=0;
+ for(let j=y;j<y+h;j++)for(let k=x;k<x+w;k++){
+  const i=4*(j*640+k),a=actual[i+3]/255,b=goal[i+3]/255;
+  difference+=255*Math.abs(a-b);
+  for(let c=0;c<3;c++)difference+=Math.abs(actual[i+c]*a-goal[i+c]*b);
+  weight+=1020*Math.max(a,b);
+ }
+ return difference/Math.max(1,weight);
+}
+function moveStudyFeedback(r){
+ const task=r.moveStudy,id=r.startLayer;
+ if(soloLayerId||r.layers.some(invisible))return 'Show all original layers to check the complete proof.';
+ if(stack.length!==r.layers.length||masks.size||clips.size||r.layers.some(layer=>{
+  const p=getLayerProps(layer);return p.opacity!==100||p.fill!==100||p.mode!=='source-over'||p.stroke||p.shadow;
+ }))return 'Keep the original layers and their appearance. Use the transform on the selected artwork or outline.';
+ if(r.layers.some(layer=>layer!==id&&(!layerDocumentMatrix(layer,false).isIdentity||spartanArtworkChanged(layer))))
+  return task==='pennant'?'Restore the display board and brass fastener. Only the fabric should turn.':'The registration sheet moved or changed. Work on Gate tickets.';
+ if(task==='pennant'){
+  const m=layerDocumentMatrix(id,false),turn=Math.atan2(m.b,m.a)*180/Math.PI;
+  if(Math.abs(turn-20)>2)return 'Rotate the fabric clockwise to 20°. Use the angle field for a precise turn.';
+  const [x,y]=flagFastener,p=m.transformPoint({x,y});
+  if(Math.hypot(p.x-x,p.y-y)>4)return 'Your angle is right. Undo and choose the top-left reference point to keep the fabric on the brass pin.';
+  if(Math.abs(Math.hypot(m.a,m.b)-1)>.025||Math.abs(Math.hypot(m.c,m.d)-1)>.025||m.a*m.d-m.b*m.c<=0||spartanArtworkChanged(id))
+   return 'Keep the original size and printed design of the pennant. Apply rotation at 100% width and height.';
+  if(stack.indexOf('Brass fastener')>stack.indexOf(id)||stack.indexOf('Display board')<stack.indexOf(id))return 'Keep the brass fastener above the fabric and the display board behind it.';
+  return '';
+ }
+ if(stack.indexOf(id)>stack.indexOf('Registration sheet'))return 'Keep Gate tickets above the registration sheet.';
+ const actual=platePixels(rawLayerForFx(id)),original=platePixels(workshopCanvas(c=>drawMoveStudy(c,id,r)));
+ const originalError=platePixelError(actual,original);
+ if(task==='outline'){
+  if(originalError>.002)return 'The artwork moved with the outline. Undo, then choose Transform Selection.';
+  if(!areaSelected||!selectionToolEvidence(areaSelected).some(p=>p.source==='ticket-proof-outline'))
+   return 'Recover the original ticket outline with Undo or Reset round, then use Transform Selection.';
+  const b=selectionBoundaryBox(areaSelected),[x,y]=gatePlate.blue;
+  if(!b||Math.abs(b.cx-x-gatePlate.w/2)>4||Math.abs(b.cy-y-gatePlate.h/2)>4||Math.abs(b.width-gatePlate.w)>5||Math.abs(b.height-gatePlate.h)>5||
+     workshopAlphaDifference(rasterSelection(areaSelected),rasterSelection(gateOutline('blue')))>.095)
+   return 'Fit the outline around the blue ticket. Its center is X 488, Y 199. Keep the original width and height.';
+  return '';
+ }
+ if(originalError<.002){
+  const contour=areaSelected&&selectionBoundaryBox(areaSelected);
+  return contour&&(Math.abs(contour.cx-152)>4||Math.abs(contour.cy-199)>4)?
+   'The outline moved, but the gold ticket is still in its bay. Undo and use Free Transform on the selected ticket pixels.':
+   'Use Free Transform inside the gold ticket selection to move the printed ticket into the Issue bay.';
+ }
+ if(platePixelError(actual,original,[374,147,228,104])>.018)return 'The blue ticket changed. Keep it in its original bay while moving the gold ticket.';
+ let left=640,top=440,right=-1,bottom=-1;
+ for(let i=0;i<actual.length;i+=4){
+  if(actual[i+3]<160||actual[i]<190||actual[i+1]<112||actual[i]-actual[i+2]<95)continue;
+  const pixel=i/4,x=pixel%640,y=Math.floor(pixel/640);
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ if(right-left+1>gatePlate.w+4||bottom-top+1>gatePlate.h+4)return 'Keep one complete gold ticket. Its original bay should be empty.';
+ const [x,y]=gatePlate.issue;
+ if(Math.abs(left-x)>4||Math.abs(top-y)>4)return 'Center the gold ticket in the Issue bay at X 488, Y 335.';
+ if(Math.abs(right-left+1-gatePlate.w)>3||Math.abs(bottom-top+1-gatePlate.h)>3)return 'Keep the entire ticket at its original size.';
+ const target=platePixels(workshopCanvas(c=>{gateTicket(c,left,top,true);gateTicket(c,...gatePlate.blue,false)}));
+ if(platePixelError(actual,target)>.018)return 'Move the complete gold ticket, including its lettering and stub, and leave the rest of the sheet intact.';
+ return '';
+}
+
 function workshopFoilCoverage(){
  const full=spartanGoal('subject');
  return {parts:[...full.parts,{kind:'ellipse',op:'subtract',points:[[402,228],[447,273]]}]};
@@ -1341,6 +1790,9 @@ function drawGateProof(c,id){
  c.restore();
 }
 function drawWorkshopArt(c,id,r){
+ if(r.moveStudy){drawMoveStudy(c,id,r);return true}
+ if(r.transformLesson==='lineup'){drawLineupPoster(c,id);return true}
+ if(r.transformLesson==='yearbook'){drawYearbookArt(c,id);return true}
  if(r.transformLesson==='tomato'){
   if(id==='Deli paper'){
    c.save();c.fillStyle='#f4e4c5';c.fillRect(0,0,640,440);c.fillStyle='#315746';
@@ -1373,6 +1825,9 @@ function drawWorkshopArt(c,id,r){
 }
 
 function workshopTarget(r){
+ if(r.moveStudy)return moveStudyTarget(r);
+ if(r.transformLesson==='lineup')return lineupTarget(r);
+ if(r.transformLesson==='yearbook')return yearbookTarget(r);
  let order=r.layers;const targetMasks=new Map();
  if(r.transformLesson==='pennant')order=['Helmet emblem','@workshop-pennant','Rally pennants','Poster stock'];
  if(r.transformLesson==='tomato')order=['Sesame bun','@workshop-tomato',...r.layers.slice(1)];
@@ -1398,6 +1853,9 @@ function workshopAlphaDifference(actual,goal){
  return difference/Math.max(1,area);
 }
 function workshopFeedback(r){
+ if(r.moveStudy)return moveStudyFeedback(r);
+ if(r.transformLesson==='lineup')return lineupFeedback(r);
+ if(r.transformLesson==='yearbook')return yearbookFeedback();
  const task=r.transformLesson;
  if(task!=='ticket'&&soloLayerId)return 'Restore the full composition by turning off Solo Layer, then check the artwork.';
  const raster=makeLayerRaster({clips,masks,invisible:()=>false,getLayerProps,applyLayerOffset});
@@ -1426,7 +1884,7 @@ function workshopFeedback(r){
   if(!mask)return 'Add a layer mask to '+dest+' after loading the '+(reuse?'mask':'artwork')+' thumbnail on '+source+'.';
   if(!hasSource(mask,(reuse?'mask-thumbnail:':'art-thumbnail:')+source))
    return 'Load the '+(reuse?'black-and-white mask':'artwork')+' thumbnail on '+source+', then use that selection for the '+dest+' mask.';
-  if(workshopAlphaDifference(rasterMask(mask),goal)>.025||(reuse&&(!masks.has(source)||workshopAlphaDifference(rasterMask(masks.get(source)),goal)>.025)))
+  if(workshopAlphaDifference(documentMaskCoverage(dest),goal)>.025||(reuse&&(!masks.has(source)||workshopAlphaDifference(documentMaskCoverage(source),goal)>.025)))
    return reuse?'Keep the circular opening and the full helmet silhouette in both masks.':'Match the foil mask to the whole helmet silhouette.';
   if(stack.indexOf(dest)>stack.indexOf('Helmet emblem')||stack.indexOf('Helmet emblem')>stack.indexOf('Poster stock'))
    return 'Place the finish above Helmet emblem so the new mask can be seen on the poster.';
@@ -1654,6 +2112,15 @@ function readDraft(){
  }catch{}
  return {name:'',ids:[]};
 }
+const transformPracticeKeys=['transform-ticket-outline','transform-ticket-pixels','swing-the-pennant'];
+const readyMadeSets=[
+ {key:'what-moves',name:'What actually moves?',keys:transformPracticeKeys},
+ {key:'layers-in-motion',name:'Layers in Motion',keys:[...transformPracticeKeys,'frame-the-yearbook-portrait','pep-rally-lineup']}
+];
+function remainingPresetRounds(preset){
+ const ids=preset.keys.map(key=>rounds.findIndex((_,id)=>practiceKey(id)===key));
+ return ids.includes(-1)?[]:ids.filter(id=>!draftSet.ids.includes(id));
+}
 function renderBuilder(){
  const choices=$('setChoice'),prior=choices.value,groups=new Map();
  rounds.forEach((r,id)=>{
@@ -1668,7 +2135,13 @@ function renderBuilder(){
   for(const id of ids)group.append(new Option(rounds[id].title,id));
   choices.append(group);
  }
- if(prior&&[...choices.options].some(o=>o.value===prior))choices.value=prior;
+ const firstChallenge=choices.value;
+ const presets=document.createElement('optgroup');presets.label='Ready-made practice sets';
+ for(const preset of readyMadeSets){
+  if(remainingPresetRounds(preset).length)presets.append(new Option(preset.name+' ('+preset.keys.length+' challenges)','set/'+preset.key));
+ }
+ if(presets.children.length)choices.prepend(presets);
+ choices.value=prior&&[...choices.options].some(o=>o.value===prior)?prior:firstChallenge;
  choices.disabled=$('addSetItem').disabled=choices.options.length===0;
  $('emptySet').hidden=draftSet.ids.length>0;
  $('copySet').disabled=$('playSet').disabled=!draftSet.ids.length;
@@ -1700,7 +2173,17 @@ $('setItems').onclick=e=>{
 };
 $('addSetItem').onclick=()=>{
  if(!$('setChoice').options.length)return;
- draftSet.ids.push(Number($('setChoice').value));saveDraft();renderBuilder();
+ const value=$('setChoice').value;
+ if(value.startsWith('set/')){
+  const preset=readyMadeSets.find(item=>'set/'+item.key===value);
+  if(!preset)return;
+  const additions=remainingPresetRounds(preset);
+  if(!draftSet.ids.length&&!$('setName').value.trim())$('setName').value=preset.name;
+  draftSet.ids.push(...additions);saveDraft();renderBuilder();
+  $('setStatus').textContent='Added '+additions.length+(additions.length===1?' challenge':' challenges')+' from '+preset.name+'.';
+  return;
+ }
+ draftSet.ids.push(Number(value));saveDraft();renderBuilder();
  $('setStatus').textContent='Added '+rounds[draftSet.ids.at(-1)].title+' as challenge '+draftSet.ids.length+'.';
 };
 $('setName').oninput=saveDraft;
@@ -1829,8 +2312,64 @@ let layerOffsets=new Map();
 let layerTransformSession=null;
 let canvasMove=null;
 const artworkCanvas=document.querySelector('figure canvas');
+
+// A linked mask stores a transform relative to its artwork. An unlinked mask
+// stores a document transform, so artwork edits leave the frame in position.
+let maskPlacements=new Map();
+function maskIsLinked(id){return maskPlacements.get(id)?.linked!==false}
+function maskDocumentMatrix(id,includePreview=true){
+ const placement=maskPlacements.get(id);
+ if(!placement)return layerDocumentMatrix(id,includePreview);
+ const frame=new DOMMatrix(placement.matrix);
+ if(placement.linked)return layerDocumentMatrix(id,includePreview).multiply(frame);
+ if(includePreview&&canvasMove?.maskOnly===id)return new DOMMatrix().translate(canvasMove.dx,canvasMove.dy).multiply(frame);
+ return frame;
+}
+function applyMaskOffset(context,id){context.transform(...affineValues(maskDocumentMatrix(id)))}
+function defaultMaskPlacement(artPlacement){return artPlacement===applyLayerOffset?applyMaskOffset:artPlacement}
+function documentMaskCoverage(id){
+ const matrix=maskDocumentMatrix(id,false),source=rasterMask(masks.get(id));
+ if(matrix.isIdentity)return source;
+ const target=layerSurface(artworkCanvas),c=target.getContext('2d');
+ c.transform(...affineValues(matrix));c.drawImage(source,0,0);
+ return target;
+}
+function independentMoveMask(){
+ return activeMask!==null&&selected.size===1&&selected.has(activeMask)&&masks.has(activeMask)&&!maskIsLinked(activeMask)&&
+  !isPositionLocked(activeMask)&&(!filterActive()||matchesKind(activeMask))?activeMask:null;
+}
+function moveIndependentMask(id,dx,dy){
+ if(!dx&&!dy)return;
+ const matrix=new DOMMatrix().translate(dx,dy).multiply(maskDocumentMatrix(id,false));
+ maskPlacements.set(id,{linked:false,matrix:affineValues(matrix)});edited();
+}
+function toggleMaskLink(id){
+ if(!masks.has(id)||isFullyLocked(id))return;
+ const linked=maskIsLinked(id),frame=maskDocumentMatrix(id,false);
+ if(!selected.has(id)||selected.size!==1)select(id);
+ const next=linked?frame:layerDocumentMatrix(id,false).inverse().multiply(frame);
+ if(!linked&&next.isIdentity)maskPlacements.delete(id);
+ else maskPlacements.set(id,{linked:!linked,matrix:affineValues(next)});
+ edited();
+ const control=Array.from($('rows').children).find(row=>row.dataset.id===id)?.querySelector('.mask-link-toggle');
+ control?.focus({preventScroll:true});
+ $('feedback').textContent=linked?'Mask unlinked. Choose a thumbnail to move the artwork or mask independently.':'Mask linked. The artwork and mask move together.';
+}
+function maskLinkButton(id){
+ const button=document.createElement('button'),linked=maskIsLinked(id);
+ activateButtonOnTap(button);
+ button.type='button';button.className='mask-link-toggle';button.disabled=isFullyLocked(id);
+ button.title=(linked?'Unlink':'Link')+' mask and artwork';
+ button.setAttribute('aria-label','Link mask and artwork for '+labels.get(id));
+ button.setAttribute('aria-pressed',String(linked));
+ button.innerHTML=linked?'<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m8.5 6.5 2-2a3.5 3.5 0 0 1 5 5l-2 2m-2 2-2 2a3.5 3.5 0 0 1-5-5l2-2m1 4 5-5"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m10.5 5 1.8-1.8a3 3 0 0 1 4.3 4.3l-1.8 1.8M5.2 10.7l-1.8 1.8a3 3 0 0 0 4.3 4.3l1.8-1.8M5 4l1.6 2M14 14l1.6 2"/></svg>';
+ button.onclick=event=>{event.stopPropagation();toggleMaskLink(id)};
+ return button;
+}
+
 function linkSetFor(id){return linkSets.find(set=>set.includes(id))}
 function pruneLayerLinks(){
+ for(const id of maskPlacements.keys())if(!masks.has(id))maskPlacements.delete(id);
  linkSets=linkSets.map(set=>set.filter(id=>parent(id)!==undefined)).filter(set=>set.length>1);
  for(const id of layerOffsets.keys())if(!parent(id))layerOffsets.delete(id);
 }
@@ -1864,13 +2403,13 @@ function refreshLinkTools(){
  const mode=linkAction(),button=$('linkLayers');
  button.disabled=!mode;button.title=mode==='unlink'?'Unlink layers':'Link layers';
  button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(mode==='unlink'));
- artworkCanvas.classList.toggle('can-move',maskBrushTools.tool==='move'&&selected.size>0&&activeMask===null);
+ artworkCanvas.classList.toggle('can-move',maskBrushTools.tool==='move'&&selected.size>0&&(!activeMask||!isPositionLocked(activeMask)));
  artworkCanvas.classList.toggle('can-brush',maskBrushTools.tool==='brush'&&(quickMaskActive||canPaintMask()));
 }
 $('linkLayers').onclick=toggleLayerLinks;
 function moveTargets(){
  if(filterActive()&&[...selected].some(id=>!matchesKind(id)))return [];
- if(activeMask!==null)return [];
+ if(activeMask!==null&&!maskIsLinked(activeMask))return [];
  const reached=new Set(selected);
  for(const id of reached){
   for(const other of linkSetFor(id)||[])reached.add(other);
@@ -1879,6 +2418,137 @@ function moveTargets(){
  if([...reached].some(isPositionLocked))return [];
  return [...reached].filter(id=>!tree.has(id));
 }
+
+// Compare the actual ink of rotated, masked and clipped layers. Measuring in a
+// translated surface includes material outside the artboard as well.
+function layoutBoundsForLayer(id){
+ const view=workingComposition();
+ if(!view.stack.includes(id)||view.invisible(id)||layerKind(id)==='Adjustment'||!getLayerProps(id).opacity)return null;
+ const extent=regionSourceBounds(id,layerDocumentMatrix(id,false));
+ const ox=extent[0]-1,oy=extent[1]-1;
+ const w=Math.ceil(extent[2])-ox+1,h=Math.ceil(extent[3])-oy+1;
+ if(!Number.isFinite(w+h)||w<=0||h<=0)return null;
+ const scale=Math.min(1,1536/w,1536/h);
+ const rasterSize={width:Math.ceil(w*scale),height:Math.ceil(h*scale)};
+ function place(c,m){
+  c.scale(scale,scale);c.translate(-ox,-oy);c.transform(...affineValues(m));
+ }
+ const raster=makeLayerRaster({...view,rasterSize,
+  applyLayerOffset:(c,key)=>place(c,layerDocumentMatrix(key,false)),
+  applyMaskPlacement:(c,key)=>place(c,maskDocumentMatrix(key,false))});
+ const b=layerAlphaBounds(raster(id));
+ return b?{left:ox+b.left/scale,right:ox+b.right/scale,top:oy+b.top/scale,bottom:oy+b.bottom/scale}:null;
+}
+function combinedLayoutBounds(boxes){
+ if(!boxes.length)return null;
+ return {left:Math.min(...boxes.map(b=>b.left)),right:Math.max(...boxes.map(b=>b.right)),
+  top:Math.min(...boxes.map(b=>b.top)),bottom:Math.max(...boxes.map(b=>b.bottom))};
+}
+// A linked set or folder is one movable object, even if its member rows
+// and the folder are selected together.
+function selectedLayoutUnits(){
+ if(selected.size<2||activeMask!==null||!moveTargets().length)return [];
+ let units=[];
+ for(const id of selected){
+  const members=new Set([id]);
+  for(const key of members){
+   for(const other of linkSetFor(key)||[])members.add(other);
+   for(const child of children(key))members.add(child);
+  }
+  const rest=[];
+  for(const prior of units){
+   if([...prior].some(key=>members.has(key)))for(const key of prior)members.add(key);
+   else rest.push(prior);
+  }
+  rest.push(members);units=rest;
+ }
+ return units.map(members=>[...members].filter(key=>!tree.has(key)));
+}
+function syncLayoutButtons(){
+ const count=selectedLayoutUnits().length;
+ for(const button of $('moveOptions').querySelectorAll('[data-layout]')){
+  const spread=button.dataset.layout.startsWith('gap');
+  button.disabled=count<(spread?3:2);
+  button.title=button.getAttribute('aria-label')+(button.disabled?' · Select '+(spread?'three':'two')+' or more independent, unlocked layers.':'');
+ }
+}
+function applyLayoutCommand(command){
+ const sets=selectedLayoutUnits(),spread=command.startsWith('gap');
+ if(sets.length<(spread?3:2))return;
+ const units=sets.map(ids=>({ids,box:combinedLayoutBounds(ids.map(layoutBoundsForLayer).filter(Boolean))}));
+ if(units.some(unit=>!unit.box)){
+  $('feedback').textContent='Select layers with visible artwork to align or distribute.';return;
+ }
+ const horizontal=['left','center-x','right','gap-x'].includes(command);
+ const lo=horizontal?'left':'top',hi=horizontal?'right':'bottom';
+ const center=b=>(b[lo]+b[hi])/2;
+ const plans=[];
+ if(spread){
+  units.sort((a,b)=>center(a.box)-center(b.box));
+  const first=units[0].box,last=units[units.length-1].box;
+  const totalWidth=units.reduce((sum,unit)=>sum+unit.box[hi]-unit.box[lo],0);
+  const gap=(last[hi]-first[lo]-totalWidth)/(units.length-1);
+  let next=first[hi]+gap;
+  for(const unit of units.slice(1,-1)){
+   plans.push([unit.ids,next-unit.box[lo]]);
+   next+=unit.box[hi]-unit.box[lo]+gap;
+  }
+ }else{
+  const combined=combinedLayoutBounds(units.map(unit=>unit.box));
+  const anchor=b=>command===lo?b[lo]:command===hi?b[hi]:center(b);
+  for(const unit of units)plans.push([unit.ids,anchor(combined)-anchor(unit.box)]);
+ }
+ const changes=plans.filter(([,distance])=>Math.abs(distance)>1e-8);
+ for(const [ids,distance] of changes)moveArtwork(ids,horizontal?distance:0,horizontal?0:distance,false);
+ if(changes.length)edited();
+ $('feedback').textContent=(spread?'Equal spacing':'Alignment')+(changes.length?' applied.':' already matches.');
+}
+$('moveOptions').addEventListener('click',event=>{
+ const button=event.target.closest('[data-layout]');if(button&&!button.disabled)applyLayoutCommand(button.dataset.layout);
+});
+
+function guideGeometry(ids){
+ const moving=combinedLayoutBounds(ids.map(layoutBoundsForLayer).filter(Boolean));
+ const canvas={left:0,top:0,right:artworkCanvas.width,bottom:artworkCanvas.height};
+ const others=workingComposition().stack.filter(id=>!ids.includes(id)).map(layoutBoundsForLayer).filter(Boolean);
+ return {moving,targets:[...others,canvas]};
+}
+function nearbyGuide(from,targets,delta,axis,range){
+ const low=axis==='x'?'left':'top',high=axis==='x'?'right':'bottom';
+ const stops=b=>[b[low],(b[low]+b[high])/2,b[high]];
+ const moving=stops(from);let best=null;
+ for(const box of targets){
+  const fixed=stops(box);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+   if((i===1)!==(j===1))continue;
+   const d=fixed[j]-(moving[i]+delta),distance=Math.abs(d);
+   if(distance>range||(!delta&&distance>1e-7))continue;
+   const score=distance+(i===j?0:.001);
+   if(!best||score<best.score)best={box,coord:fixed[j],delta:delta+d,score};
+  }
+ }
+ return best;
+}
+function snapCanvasMove(rect){
+ const move=canvasMove,overlay=$('smartGuideOverlay');
+ overlay.setAttribute('hidden','');
+ if(!$('smartGuides').checked||move.maskOnly||(!move.dx&&!move.dy))return;
+ const sx=artworkCanvas.width/rect.width,sy=artworkCanvas.height/rect.height;
+ if(Math.hypot(move.dx/sx,move.dy/sy)<3)return;
+ const {moving,targets}=move.guides||(move.guides=guideGeometry(move.ids));
+ if(!moving)return;
+ const gx=nearbyGuide(moving,targets,move.dx,'x',4*sx),gy=nearbyGuide(moving,targets,move.dy,'y',4*sy);
+ if(!gx&&!gy)return;
+ if(gx)move.dx=gx.delta;
+ if(gy)move.dy=gy.delta;
+ const host=artworkCanvas.parentElement.getBoundingClientRect();
+ Object.assign(overlay.style,{left:(rect.left-host.left)+'px',top:(rect.top-host.top)+'px',width:rect.width+'px',height:rect.height+'px'});
+ let path='';
+ if(gx)path+='M'+gx.coord+' '+(Math.min(moving.top+move.dy,gx.box.top)-5*sy)+' V'+(Math.max(moving.bottom+move.dy,gx.box.bottom)+5*sy);
+ if(gy)path+=' M'+(Math.min(moving.left+move.dx,gy.box.left)-5*sx)+' '+gy.coord+' H'+(Math.max(moving.right+move.dx,gy.box.right)+5*sx);
+ $('smartGuideLines').setAttribute('d',path);overlay.removeAttribute('hidden');
+}
+
 function affineValues(matrix){
  return [matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f];
 }
@@ -1907,7 +2577,8 @@ function layerLocalBounds(id){
  const canvas=layerSurface(artworkCanvas),c=canvas.getContext('2d',{willReadFrequently:true});
  drawLayerContent(id,c);
  const mask=masks.get(id);
- if(mask&&mask!=='white'){
+ if(mask&&mask!=='white'&&maskIsLinked(id)){
+  if(maskPlacements.has(id))c.transform(...maskPlacements.get(id).matrix);
   c.globalCompositeOperation='destination-in';c.drawImage(rasterMask(mask),0,0);
  }
  const {width,height}=canvas,pixels=c.getImageData(0,0,width,height).data;
@@ -2068,7 +2739,7 @@ function commitPixelRegionTransform(s){
 function layerTransformUnavailable(){
  if(quickMaskActive)return 'Finish Quick Mask to transform a layer.';
  if(selectionGesture||maskStroke||canvasMove||objectGesture)return 'Finish the current gesture before transforming.';
- if(activeMask!==null)return 'Select the artwork thumbnail to transform the layer and its mask together.';
+ if(activeMask!==null)return 'Select the artwork thumbnail to use Free Transform.';
  if(!selected.size)return 'Select an artwork layer in the Layers panel.';
  const pixelTarget=regionPixelTarget();
  if(pixelTarget){
@@ -2184,38 +2855,47 @@ function finishLayerTransform(commit){
  document.dispatchEvent(new Event('layertransformend'));
  return !!(commit&&changed);
 }
-function moveArtwork(ids,dx,dy){
+function moveArtwork(ids,dx,dy,commit=true){
  if(!ids.length||(!dx&&!dy))return;
  for(const id of ids){
   const pos=layerOffsets.get(id)||{x:0,y:0};
   layerOffsets.set(id,{...pos,x:pos.x+dx,y:pos.y+dy});
  }
- edited();
+ if(commit)edited();
+}
+function nudgeMoveTarget(event,id){
+ const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+ if(!dir||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||layerTransformSession||quickMaskActive)return;
+ if(id&&!selected.has(id)){select(id);refreshSelection()}
+ const step=event.shiftKey?10:1,dx=step*dir[0],dy=step*dir[1],maskOnly=independentMoveMask();
+ event.preventDefault();
+ if(maskOnly)moveIndependentMask(maskOnly,dx,dy);else moveArtwork(moveTargets(),dx,dy);
+ if(id)focusRow(id);
 }
 $('rows').addEventListener('keydown',event=>{
- const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
- if(!dir||!event.target.classList.contains('row')||event.ctrlKey||event.metaKey||event.altKey)return;
- const id=event.target.dataset.id;
- if(!selected.has(id)){select(id);refreshSelection()}
- event.preventDefault();
- const step=event.shiftKey?10:1;
- moveArtwork(moveTargets(),step*dir[0],step*dir[1]);focusRow(id);
+ const row=event.target.closest('.row');
+ if(!row||event.target!==row&&!(maskBrushTools.tool==='move'&&event.target.closest('.maskthumb,.mask-link-toggle,.kind-thumb')))return;
+ nudgeMoveTarget(event,row.dataset.id);
+});
+for(const target of [artworkCanvas,$('moveTool')])target.addEventListener('keydown',event=>{
+ if(maskBrushTools.tool==='move')nudgeMoveTarget(event);
 });
 artworkCanvas.addEventListener('pointerdown',event=>{
  if(macLayerShortcuts&&event.button===0&&event.ctrlKey)event.stopImmediatePropagation();
 },true);
 artworkCanvas.addEventListener('pointerdown',event=>{
  if(maskBrushTools.tool!=='move'||!event.isPrimary||event.button!==0||canvasMove)return;
- const ids=moveTargets();
- if(!ids.length)return;
+ const maskOnly=independentMoveMask(),ids=maskOnly?[]:moveTargets();
+ if(!ids.length&&!maskOnly)return;
  event.preventDefault();
- canvasMove={ids,pointer:event.pointerId,startX:event.clientX,startY:event.clientY,dx:0,dy:0};
+ canvasMove={ids,maskOnly,pointer:event.pointerId,startX:event.clientX,startY:event.clientY,dx:0,dy:0};
  artworkCanvas.setPointerCapture(event.pointerId);
 });
 function updateCanvasMove(event){
  const box=artworkCanvas.getBoundingClientRect();
  canvasMove.dx=Math.round((event.clientX-canvasMove.startX)*artworkCanvas.width/box.width);
  canvasMove.dy=Math.round((event.clientY-canvasMove.startY)*artworkCanvas.height/box.height);
+ snapCanvasMove(box);
 }
 artworkCanvas.addEventListener('pointermove',event=>{
  if(canvasMove?.pointer!==event.pointerId)return;
@@ -2224,12 +2904,14 @@ artworkCanvas.addEventListener('pointermove',event=>{
 artworkCanvas.addEventListener('pointerup',event=>{
  if(canvasMove?.pointer!==event.pointerId)return;
  updateCanvasMove(event);
- const {ids,dx,dy}=canvasMove;canvasMove=null;
- moveArtwork(ids,dx,dy);paint();
+ const {ids,maskOnly,dx,dy}=canvasMove;canvasMove=null;
+ if(maskOnly)moveIndependentMask(maskOnly,dx,dy);else moveArtwork(ids,dx,dy);paint();
 });
-artworkCanvas.addEventListener('lostpointercapture',event=>{
+function cancelCanvasMove(event){
  if(canvasMove?.pointer===event.pointerId){canvasMove=null;paint()}
-});
+}
+artworkCanvas.addEventListener('pointercancel',cancelCanvasMove);
+artworkCanvas.addEventListener('lostpointercapture',cancelCanvasMove);
 
 
 // Selection geometry is stored in document coordinates. Boolean true is the original diagonal preset.
@@ -2554,7 +3236,7 @@ function wandSampleSurface(){
  if(activeMask===id&&masks.has(id)){
   const surface=layerSurface(artworkCanvas),c=surface.getContext('2d');
   c.fillStyle='black';c.fillRect(0,0,surface.width,surface.height);
-  applyLayerOffset(c,id);c.drawImage(rasterMask(masks.get(id)),0,0);
+  applyMaskOffset(c,id);c.drawImage(rasterMask(masks.get(id)),0,0);
   return surface;
  }
  if(isBrightnessLayer(id)){
@@ -3202,7 +3884,7 @@ function paintMaskThumbnail(tile,mask,id){
  const c=tile.firstElementChild.getContext('2d');
  c.fillStyle='#000';c.fillRect(0,0,c.canvas.width,c.canvas.height);
  c.save();c.scale(c.canvas.width/artworkCanvas.width,c.canvas.height/artworkCanvas.height);
- applyLayerOffset(c,id);c.drawImage(rasterMask(mask),0,0);c.restore();
+ applyMaskOffset(c,id);c.drawImage(rasterMask(mask),0,0);c.restore();
  tile.title=mask==='white'?'Reveal-all layer mask':mask==='diagonal'?'Diagonal layer mask':mask?.selection?'Mask from selection':'Painted layer mask';
  tile.setAttribute('aria-label',tile.title);
 }
@@ -3231,7 +3913,8 @@ function cancelMaskStroke(redraw=true){
  }
 }
 function appendMaskPoints(event){
- const box=artworkCanvas.getBoundingClientRect(),pos=maskStroke.path.toLocal?{x:0,y:0}:layerOffsets.get(maskStroke.id)||{x:0,y:0};
+ const box=artworkCanvas.getBoundingClientRect(),matrix=maskDocumentMatrix(maskStroke.id,false);
+ const pos=maskStroke.path.toLocal?{x:0,y:0}:{x:matrix.e,y:matrix.f};
  const events=event.getCoalescedEvents?.()||[];
  const points=maskStroke.path.points;
  for(const sample of [...events,event]){
@@ -3251,12 +3934,12 @@ artworkCanvas.addEventListener('pointerdown',event=>{
  event.preventDefault();
  const id=activeMask,original=masks.get(id);
  const path={color:maskBrushTools.foreground,size:maskBrushTools.size,points:[]};
- if(layerOffsets.get(id)?.linear){
-  path.toLocal=affineValues(layerDocumentMatrix(id,false).inverse());
+ const matrix=maskDocumentMatrix(id,false);
+ if(matrix.a!==1||matrix.b||matrix.c||matrix.d!==1){
+  path.toLocal=affineValues(matrix.inverse());
   if(areaSelected)path.selection=areaSelected;
  }else if(areaSelected){
-  const pos=layerOffsets.get(id);
-  path.selectionOffset=[-(pos?.x||0),-(pos?.y||0)];
+  path.selectionOffset=[-matrix.e,-matrix.f];
   if(areaSelected!==true)path.selection=areaSelected;
  }
  const preview={base:original.base||original,strokes:[...(original.strokes||[]),path]};
@@ -3339,6 +4022,15 @@ $('kindFilter').addEventListener('click',e=>{
 function visibleRows(id=roots,depth=0){
  return children(id).flatMap(key=>[[key,depth],...(tree.has(key)&&!closed.has(key)?visibleRows(key,depth+1):[])])
 }
+const layerMultiSelect=$('layerMultiSelect');
+layerMultiSelect.onclick=()=>layerMultiSelect.setAttribute('aria-pressed',String(layerMultiSelect.getAttribute('aria-pressed')!=='true'));
+// A hybrid laptop can report a fine pointer until its first pen or touch input.
+document.addEventListener('pointerdown',function detectLayerTouch(event){
+ if(event.pointerType==='touch'||event.pointerType==='pen'){
+  layerMultiSelect.classList.add('has-touch');
+  document.removeEventListener('pointerdown',detectLayerTouch,true);
+ }
+},true);
 function select(id,event={}){
  activeMask=null;
  if(rounds[round].audit&&passed)clearPass();
@@ -3420,7 +4112,7 @@ function loadLayerSelection(id,isMask=false,op='replace'){
  if(!labels.has(id)||(isMask?!masks.has(id):tree.has(id)||layerKind(id)==='Adjustment'))return;
  cancelSelectionGesture(false);cancelObjectGesture();
  const c=layerSurface(artworkCanvas).getContext('2d');
- applyLayerOffset(c,id);
+ (isMask?applyMaskOffset:applyLayerOffset)(c,id);
  if(isMask)c.drawImage(rasterMask(masks.get(id)),0,0);else drawLayerContent(id,c);
  const source=(isMask?'mask-thumbnail:':'art-thumbnail:')+id;
  const changed=combineCanvasSelection(c.canvas,op,source);
@@ -3612,11 +4304,12 @@ let currentSnapshot = null;
 
 function rememberEdit(){
  const documentState = JSON.stringify({
+   ...(rounds[round].transformLesson==='yearbook'?{yearbookMove:yearbookEvidence()}:{}),
    tree: [...tree], labels: [...labels], hidden: [...hidden], soloLayerId, masks: [...masks],
    clips: [...clips], layerArt: [...layerArtRecords], areaSelected, pixelCount, groupCount,
    propertyState: [...propertyState],
    linkSets: linkSets,
-   layerOffsets: [...layerOffsets]
+   layerOffsets: [...layerOffsets], maskPlacements: [...maskPlacements]
  });
  const panel = {selected: [...selected], closed: [...closed], activeMask, anchor};
  const selectionExercise = ['Type', 'Smart Object', 'mask'].includes(rounds[round].audit);
@@ -3673,6 +4366,7 @@ function travelHistory(redo){
  propertyState = new Map(data.propertyState);
  linkSets = data.linkSets;
  layerOffsets = new Map(data.layerOffsets);
+ maskPlacements=new Map(data.maskPlacements||[]);
  selected = new Set(panel.selected);
  closed = new Set(panel.closed);
  activeMask = panel.activeMask;
@@ -4183,7 +4877,7 @@ function drawStoredLayerContent(id,context){
 
 // Keep cropped RGBA data in memory once per extracted piece. History snapshots
 // only reference immutable assets and own the lifetime of the pixels they need.
-function cropLayerPixels(surface){
+function layerAlphaBounds(surface){
  const {width,height}=surface,rgba=surface.getContext('2d').getImageData(0,0,width,height).data;
  let left=width,top=height,right=-1,bottom=-1;
  for(let y=0;y<height;y++){
@@ -4192,8 +4886,12 @@ function cropLayerPixels(surface){
    if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y;
   }
  }
- if(right<left)return null;
- const canvas=document.createElement('canvas');canvas.width=right-left+1;canvas.height=bottom-top+1;
+ return right<left?null:{left,top,right:right+1,bottom:bottom+1};
+}
+function cropLayerPixels(surface){
+ const bounds=layerAlphaBounds(surface);if(!bounds)return null;
+ const {left,top,right,bottom}=bounds;
+ const canvas=document.createElement('canvas');canvas.width=right-left;canvas.height=bottom-top;
  canvas.getContext('2d').drawImage(surface,left,top,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
  return {canvas,x:left,y:top};
 }
@@ -4254,6 +4952,7 @@ function convertSmartBundle(id){
   const row={id:key,label:labels.get(key),hidden:hidden.has(key),kind:tree.has(key)?'Group':layerKind(key)};
   if(propertyState.has(key))row.properties=propertyState.get(key);
   if(masks.has(key))row.mask=masks.get(key);
+  if(maskPlacements.has(key))row.maskPlacement=maskPlacements.get(key);
   if(layerOffsets.has(key))row.transform=layerOffsets.get(key);
   if(clips.has(key))row.clip=clips.get(key);
   if(tree.has(key))row.children=children(key).slice();
@@ -4302,7 +5001,8 @@ function convertSmartBundle(id){
  if(!Number.isFinite(w*h)||w*h>8388608||Math.max(w,h)>16384){$('feedback').textContent='The selected layers span too large an area. Move them closer together or reduce their size.';return false}
  const surface=document.createElement('canvas');surface.width=w;surface.height=h;
  const scope={stack:inside,clips:localClips,masks,invisible:hiddenInside,getLayerProps,rasterSize:surface,
-  applyLayerOffset(c,key){c.translate(-ox,-oy);applyLayerOffset(c,key)}};
+  applyLayerOffset(c,key){c.translate(-ox,-oy);applyLayerOffset(c,key)},
+  applyMaskPlacement(c,key){c.translate(-ox,-oy);applyMaskOffset(c,key)}};
  paintComposition(surface.getContext('2d'),{...scope,areaSelected:false,documentBackdrop:false});
  const motifs=[];
  for(const item of sceneObjectCandidates(scope)){
@@ -4365,6 +5065,7 @@ function duplicateSelectedLayers(commit=true){
   if(propertyState.has(id))propertyState.set(copy,structuredClone(propertyState.get(id)));
   if(layerOffsets.has(id))layerOffsets.set(copy,{...layerOffsets.get(id)});
   if(masks.has(id))masks.set(copy,structuredClone(masks.get(id)));
+  if(maskPlacements.has(id))maskPlacements.set(copy,structuredClone(maskPlacements.get(id)));
   if(hidden.has(id))hidden.add(copy);
   if(closed.has(id))closed.add(copy);
   if(group)tree.set(copy,children(id).map(child=>cloneNode(child,false)));
@@ -4567,7 +5268,7 @@ function runLayerCopyCommand(command,editableCut=null){
   (converted?' '+labels.get(id)+' is now a pixel layer.':'');
  return true;
 }
-function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,useEditedPixels=true,rasterSize=artworkCanvas}){
+function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement=defaultMaskPlacement(applyLayerOffset),useEditedPixels=true,rasterSize=artworkCanvas}){
  const surfaces=new Map();
  function raster(name){
   if(surfaces.has(name))return surfaces.get(name);
@@ -4575,11 +5276,14 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,u
   const c=surface.getContext('2d');
   if(!invisible(name)){
    c.save();
-   applyLayerOffset(c,name);
    const mask=masks.get(name);
-   if(mask==='diagonal'){diagonal(c);c.clip()}
+   if(mask==='diagonal'){
+    applyMaskPlacement(c,name);diagonal(c);c.clip();c.resetTransform();
+   }
+   applyLayerOffset(c,name);
    if(useEditedPixels)drawLayerContent(name,c);else draw(name,c);
    if(mask&&typeof mask==='object'){
+    c.resetTransform();applyMaskPlacement(c,name);
     c.globalCompositeOperation='destination-in';c.drawImage(rasterMask(mask),0,0);
    }
    c.restore();
@@ -4595,12 +5299,13 @@ function makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,u
 function rawLayerForFx(id){return makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset})(id)}
 // The working canvas and the target use the same painter and separate layer states.
 function paint(){
+ if(!canvasMove)$('smartGuideOverlay').setAttribute('hidden','');
  if(activeOutlineTransform())queueSelectionPreview();
  const workingMasks=maskStroke ? new Map(masks).set(maskStroke.id,maskStroke.preview) : masks;
  paintComposition(ctx,workingComposition(workingMasks));
 }
-function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,areaSelected,useEditedPixels=true,documentBackdrop=true}){
- ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);if(documentBackdrop&&(round===3)){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,useEditedPixels,rasterSize:ctx.canvas});
+function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement=defaultMaskPlacement(applyLayerOffset),areaSelected,useEditedPixels=true,documentBackdrop=true}){
+ ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);if(documentBackdrop&&(round===3)){ctx.fillStyle='#f4e4c5';ctx.fillRect(0,0,640,440);ctx.fillStyle='#315746';ctx.font='bold 24px Georgia';ctx.fillText('CURIO DELI',28,46)}const raster=makeLayerRaster({clips,masks,invisible,getLayerProps,applyLayerOffset,applyMaskPlacement,useEditedPixels,rasterSize:ctx.canvas});
  function composite(dest,source,opacity,mode){
   dest.save();dest.globalAlpha=opacity/100;dest.globalCompositeOperation=mode;
   dest.drawImage(source,0,0);dest.restore();
@@ -4625,7 +5330,7 @@ function paintComposition(ctx,{stack,clips,masks,invisible,getLayerProps,applyLa
   const layerMask=masks.get(id);
   if(layerMask&&layerMask!=='white'){
    const mask=layerSurface(dest.canvas).getContext('2d');
-   applyLayerOffset(mask,id);
+   applyMaskPlacement(mask,id);
    if(layerMask==='diagonal'){diagonal(mask);mask.fill()}else mask.drawImage(rasterMask(layerMask),0,0);
    coverage=mask.getImageData(0,0,width,height).data;
   }
@@ -4754,7 +5459,10 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  syncKindFilter();
  const panelRows=filterRows();$('kindEmpty').hidden=!filterActive()||panelRows.length>0;
  panelRows.forEach(([name,depth])=>{const row=document.createElement('div');row.className='row'+(selected.has(name)?' selected':'');row.tabIndex=0;row.dataset.id=name;row.style.setProperty('--layer-indent',((depth+Number(clips.has(name)))*20)+'px');
- function choose(e){select(name,e);refreshSelection();row.focus()}
+ function choose(e){
+  const toggle=layerMultiSelect.getAttribute('aria-pressed')==='true'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey;
+  select(name,toggle?{ctrlKey:true}:e);refreshSelection();row.focus();
+ }
  row.onclick=choose;row.onkeydown=e=>{if(e.target===row&&isContextMenuKey(e)){
   e.preventDefault();const box=row.getBoundingClientRect();
   row.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:box.left+12,clientY:box.top+box.height/2}));return
@@ -4765,7 +5473,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
  row.ondragover=e=>{if(!drag||selected.has(name)||parent(name)!==parent(anchor))return;e.preventDefault();clearMark();row.classList.add(below(e)?'over-bottom':'over-top')};
  row.ondragleave=clearMark;row.ondrop=e=>{e.preventDefault();clearMark();if(drag)dropAt(name,below(e));drag=false};row.ondragend=()=>{drag=false;clearMark()};
  const label=document.createElement('span');label.className='layername';label.textContent=labels.get(name);row.append(label);
- label.ondblclick=e=>{e.stopPropagation();editName(name)};
+ label.ondblclick=e=>{e.stopPropagation();if(layerMultiSelect.getAttribute('aria-pressed')!=='true')editName(name)};
  row.oncontextmenu=e=>{if(e.target.tagName==='INPUT')return;e.preventDefault();menuId=name;$('editAdjustment').hidden=!isBrightnessLayer(name);$('editAdjustment').disabled=isFullyLocked(name);const locked=isFullyLocked(name);
  $('rename').disabled=locked;$('ungroup').disabled=containsLockedLayer(name);
  $('removeMask').disabled=locked;$('clipAction').disabled=locked;
@@ -4815,7 +5523,7 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   badge.append($('linkLayers').querySelector('svg').cloneNode(true));
   row.append(badge);
  }
- if(masks.has(name)){const tile=document.createElement('button');tile.className='maskthumb';tile.type='button';const maskPreview=document.createElement('canvas');maskPreview.width=72;maskPreview.height=50;maskPreview.setAttribute('aria-hidden','true');tile.append(maskPreview);paintMaskThumbnail(tile,masks.get(name),name);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};tile.title+=' · Ctrl/⌘-click to load mask selection';row.insertBefore(tile,label)}
+ if(masks.has(name)){row.insertBefore(maskLinkButton(name),label);const tile=document.createElement('button');tile.className='maskthumb';tile.type='button';activateButtonOnTap(tile);const maskPreview=document.createElement('canvas');maskPreview.width=72;maskPreview.height=50;maskPreview.setAttribute('aria-hidden','true');tile.append(maskPreview);paintMaskThumbnail(tile,masks.get(name),name);tile.onclick=e=>{e.stopPropagation();select(name);activeMask=name;refreshSelection();tile.focus()};tile.title+=' · Ctrl/⌘-click to load mask selection';row.insertBefore(tile,label)}
  if(isFullyLocked(name)||isPositionLocked(name)){
   const mark=document.createElement('span');mark.className='lock-mark';mark.textContent=isFullyLocked(name)?'🔒':'✥';
   mark.title=isFullyLocked(name)?'Locked':'Position locked';mark.setAttribute('aria-label',mark.title);row.append(mark);
@@ -4832,9 +5540,9 @@ function render(){if(soloLayerId&&!labels.has(soloLayerId))soloLayerId=null;
   row.append(edge);
  }
  $('rows').append(row)});refreshSelection()}
-function start(keepHistory=false){soloLayerId=null;panelBeforeInspection=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
+function start(keepHistory=false){layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=(focusedPractice?'FOCUSED PRACTICE ':assignedPractice?'ASSIGNED ':'ROUND ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;$('title').textContent=r.title;$('brief').textContent=r.brief;edited()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  if(r.layers.some(id=>!stack.includes(id)&&!(r.audit==='deleteLayer'&&id==='Edition')))message='A required layer was deleted. Undo the deletion or reset the round to restore it.';
@@ -5046,6 +5754,18 @@ document.addEventListener('keydown',e=>{
 const transformFields={cx:$('transformX'),cy:$('transformY'),scaleX:$('transformW'),scaleY:$('transformH'),angle:$('transformAngle')};
 const transformCorners=['nw','ne','se','sw'];
 const transformOverlay=$('transformOverlay');
+const cornerTurnZones=Array.from(transformOverlay.querySelectorAll('[data-rotate-corner]'));
+const cornerTurnCursors=new Map();
+function cornerTurnCursor(angle){
+ // Rotate a curved two-headed arrow to follow the corner around the pivot.
+ const step=((Math.round(angle/15)*15)%360+360)%360;
+ if(!cornerTurnCursors.has(step)){
+  const arrow='M5 24Q7 8 24 6M3 19l2 5 5-4M19 3l5 3-4 5';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g transform="rotate('+step+' 16 16)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+arrow+'" stroke="black" stroke-width="4.5"/><path d="'+arrow+'" stroke="white" stroke-width="2"/></g></svg>';
+  cornerTurnCursors.set(step,'url("data:image/svg+xml,'+encodeURIComponent(svg)+'") 16 16, crosshair');
+ }
+ return cornerTurnCursors.get(step);
+}
 const referenceButtons=Array.from($('transformReference').querySelectorAll('[data-ref]'));
 function chooseTransformReference(button){
  if(!layerTransformSession||!button)return;
@@ -5053,7 +5773,7 @@ function chooseTransformReference(button){
  syncTransformBounds();
 }
 $('transformReference').addEventListener('click',event=>chooseTransformReference(event.target.closest('[data-ref]')));
-const transformHelp='Drag a corner to resize, drag the round handle to rotate, or drag inside to move.';
+const transformHelp='Drag a corner to scale or drag just outside it to rotate. Drag inside to move.';
 let transformDrag=null,transformInert=[];
 
 function transformAvailability(){
@@ -5062,6 +5782,7 @@ function transformAvailability(){
  $('transformOptions').hidden=!active;
  transformOverlay.toggleAttribute('hidden',!active);
  if(active||$('moveOptions').hidden)return;
+ syncLayoutButtons();
  const reason=layerTransformUnavailable();
  $('freeTransform').disabled=!!reason;
  $('freeTransform').title=reason||'Free Transform (Ctrl or Command + T)';
@@ -5077,7 +5798,13 @@ function syncTransformBounds(skipInput){
  function handle(name,x,y){
   transformOverlay.querySelector('[data-transform-handle="'+name+'"]').setAttribute('transform','translate('+x+' '+y+') scale('+sx+' '+sy+')');
  }
- points.forEach(([x,y],i)=>handle(transformCorners[i],x,y));
+ points.forEach(([x,y],i)=>{
+  handle(transformCorners[i],x,y);
+  const zone=cornerTurnZones[i],angle=t.angle+i*90,cursor=cornerTurnCursor(angle);
+  zone.setAttribute('transform','translate('+x+' '+y+') scale('+sx+' '+sy+') rotate('+angle+')');
+  zone.style.cursor=cursor;
+  if(transformDrag?.turnZone===zone)transformOverlay.style.setProperty('--turn-cursor',cursor);
+ });
  const top=[(points[0][0]+points[1][0])/2,(points[0][1]+points[1][1])/2];
  const bottom=[(points[2][0]+points[3][0])/2,(points[2][1]+points[3][1])/2];
  // Keep the turn handle reachable when the upper edge touches the document border.
@@ -5129,7 +5856,7 @@ function startTransformUI(mode='content'){
  $('feedback').textContent=target+transformHelp;
 }
 function leaveTransformUI(){
- const pointer=transformDrag?.id;transformDrag=null;
+ const pointer=transformDrag?.id;transformDrag=null;transformOverlay.removeAttribute('data-turning');
  if(pointer!=null&&transformOverlay.hasPointerCapture(pointer))transformOverlay.releasePointerCapture(pointer);
  for(const el of transformInert)el.inert=false;
  transformInert=[];
@@ -5171,7 +5898,8 @@ $('transformLink').onclick=()=>{const b=$('transformLink');b.setAttribute('aria-
 $('transformApply').onclick=()=>acceptTransformUI(true);
 $('transformCancel').onclick=()=>acceptTransformUI(false);
 // Some touch browsers give a toolbar button hover focus on its first tap.
-for(const button of [...referenceButtons,$('freeTransform'),$('transformLink'),$('transformCancel'),$('transformApply')]){
+for(const button of [...referenceButtons,$('freeTransform'),$('transformLink'),$('transformCancel'),$('transformApply')])activateButtonOnTap(button);
+function activateButtonOnTap(button){
  let contact=null;
  button.addEventListener('touchstart',event=>{
   const t=event.touches[0];contact=event.touches.length===1?{x:t.clientX,y:t.clientY,clicked:false}:null;
@@ -5194,11 +5922,25 @@ function transformPoint(event){
 transformOverlay.addEventListener('pointerdown',event=>{
  const t=layerTransformSession;
  if(!t||transformDrag||!event.isPrimary||event.button!==0)return;
- const handle=event.target.closest('[data-transform-handle]')?.dataset.transformHandle;
+ const turnZone=event.target.closest('[data-rotate-corner]');
+ let handle=event.target.closest('[data-transform-handle]')?.dataset.transformHandle;
+ if(turnZone){
+  handle='rotate';
+  // Keep the enlarged corner scale target when a finger lands near its edge.
+  if(event.pointerType==='touch'){
+   const corner=turnZone.dataset.rotateCorner,mark=transformOverlay.querySelector('[data-transform-handle="'+corner+'"]').getBoundingClientRect();
+   if(Math.hypot(event.clientX-mark.left-mark.width/2,event.clientY-mark.top-mark.height/2)<=12)handle=corner;
+  }
+ }
+
  if(!handle)return;
  const [x,y]=transformPoint(event),i=transformCorners.indexOf(handle);
  const start={cx:t.cx,cy:t.cy,angle:t.angle,scaleX:t.scaleX,scaleY:t.scaleY};
- transformDrag={handle,start,x,y,id:event.pointerId,corner:i,reference:t.reference||'c'};
+ transformDrag={handle,start,x,y,id:event.pointerId,corner:i,reference:t.reference||'c',turnZone:handle==='rotate'?turnZone:null};
+ if(transformDrag.turnZone){
+  transformOverlay.style.setProperty('--turn-cursor',turnZone.style.cursor);
+  transformOverlay.setAttribute('data-turning','');
+ }
  event.preventDefault();transformOverlay.focus({preventScroll:true});transformOverlay.setPointerCapture(event.pointerId);
 });
 function dragTransform(event){
@@ -5240,12 +5982,12 @@ function dragTransform(event){
 transformOverlay.addEventListener('pointermove',dragTransform);
 transformOverlay.addEventListener('pointerup',event=>{
  if(transformDrag?.id!==event.pointerId)return;
- dragTransform(event);transformDrag=null;
+ dragTransform(event);transformDrag=null;transformOverlay.removeAttribute('data-turning');
  if(transformOverlay.hasPointerCapture(event.pointerId))transformOverlay.releasePointerCapture(event.pointerId);
 });
 for(const type of ['pointercancel','lostpointercapture'])transformOverlay.addEventListener(type,event=>{
  if(transformDrag?.id!==event.pointerId)return;
- const start=transformDrag.start;transformDrag=null;
+ const start=transformDrag.start;transformDrag=null;transformOverlay.removeAttribute('data-turning');
  if(layerTransformSession)setTransformPreview(start);
 });
 document.addEventListener('keydown',event=>{
