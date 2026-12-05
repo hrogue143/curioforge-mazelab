@@ -11,197 +11,307 @@ InDesign: https://certifiedprofessional.adobe.com/indesign
 Premiere Pro: https://certifiedprofessional.adobe.com/premiere
 -->
 <style>
-:root{color-scheme:dark;--ink:#eefaff;--muted:#a9bacc;--cyan:#69f4e0;--gold:#ffd971;--edge:#2d465f;background:#090f1c;color:var(--ink);font:16px system-ui}
-*{box-sizing:border-box}body{margin:0;padding:clamp(14px,4vw,36px);background:radial-gradient(ellipse at top,#19334a,#090f1c 65%);min-height:100vh}main{max-width:680px;margin:auto}
-header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}h1,h2,.hud{font-family:ui-monospace,monospace}h1{margin:0;color:var(--cyan);font-size:clamp(1.75rem,6vw,3rem);letter-spacing:-.07em;text-shadow:3px 4px #1d656d}h2{margin-top:0}p{line-height:1.5}button{font:inherit;color:inherit;background:#182b40;border:1px solid #49647e;padding:10px 14px;cursor:pointer}button:hover:not(:disabled){border-color:var(--cyan);background:#204059}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.65;cursor:default}.primary{background:var(--cyan);color:#09222a;font-weight:800;border-color:var(--cyan)}.primary:hover:not(:disabled){background:#a6fff0}.hud{display:flex;gap:8px 22px;flex-wrap:wrap;border:1px solid var(--edge);background:#111d2e;padding:12px;margin-bottom:12px}.hud strong{color:var(--gold)}canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid #416580;background:#0d1626}.legend{color:var(--muted);font-size:.9rem}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}.pad{display:flex;gap:4px}.pad button{min-width:42px;touch-action:manipulation}dialog{width:min(520px,calc(100% - 28px));max-height:calc(100% - 28px);background:#101d30;border:2px solid #418090;color:var(--ink);padding:clamp(18px,4vw,30px);box-shadow:6px 6px #050a12}dialog::backdrop{background:#040a14cf}.options{display:grid;gap:8px;margin:16px 0}.options button{text-align:left}.options small{margin-left:10px;color:var(--muted)}#feedback{color:var(--gold)}#status{min-height:1.5em;color:var(--cyan)}[hidden]{display:none!important}
-
-nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
-label{display:block;margin-bottom:6px}
-input{width:100%;padding:10px;font:inherit;color:inherit;background:#0d1626;border:1px solid #49647e}
-input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.instructions li{margin-bottom:.6em;line-height:1.5}
-table{border-collapse:collapse;width:100%;margin:12px 0}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge)}
-td:nth-child(2){overflow-wrap:anywhere}
-th:last-child,td:last-child{text-align:right}
-body[data-program="illustrator"]{--cyan:#ffb05e;--gold:#ffe09a;--edge:#62432f;--muted:#e0ba9b;background:radial-gradient(ellipse at top,#552c19,#1e130f 65%)}
-body[data-program="illustrator"] h1{ text-shadow:3px 4px #743a16 }
-body[data-program="illustrator"] .hud,body[data-program="illustrator"] dialog{background:#291a13;border-color:#835433}
-body[data-program="illustrator"] button:not(.primary),body[data-program="illustrator"] input{background:#3d2619;border-color:#8d5733}
-body[data-program="illustrator"] button.primary{color:#301508}
-body[data-program="illustrator"] button.primary:hover{background:#ffd29e}
-body[data-program="illustrator"] canvas{border-color:#996137}
-body[data-program="indesign"]{
-  --cyan:#ffacd3;--gold:#ffdd85;--edge:#75405a;--muted:#dec0cf;
-  --surface:#2d1522;--button:#422235;--glow:#54223b;--base:#180d14;--border:#955772
+:root {
+  color-scheme: dark;
+  font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+  --page: #17181b; --surface: #222428; --surface-2: #292c31; --line: #3a3d43;
+  --ink: #f0f1f3; --muted: #b4b8c0; --gold: #ffdc85; --accent: #83e8de;
+  background: var(--page); color: var(--ink);
 }
-body[data-program="premiere"]{
-  --cyan:#c4b2ff;--gold:#ffdd85;--edge:#574773;--muted:#c9beda;
-  --surface:#221a30;--button:#342744;--glow:#403052;--base:#100d19;--border:#7d659a
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--page); }
+body[data-program="illustrator"] { --accent: #ffb36d; }
+body[data-program="indesign"] { --accent: #ffaccc; }
+body[data-program="premiere"] { --accent: #c3b5ff; }
+button, input, select { font: inherit; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+button:enabled:hover, select:hover { background: #383b41; border-color: #60656e; }
+button:disabled { cursor: default; opacity: .5; }
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+p,h1,h2,dl,dd { margin: 0; }
+.icon, i[data-icon] { width: 17px; height: 17px; flex: none; }
+.workspace-header { background: #222224; border-bottom: 1px solid #414246; }
+.header-inner { min-height: 49px; max-width: 1760px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 3px clamp(12px, 2.3vw, 35px); }
+.identity, .header-inner nav { display: flex; align-items: center; gap: 9px; }
+.identity { white-space: nowrap; }
+.brand-mark { width: 26px; height: 27px; }
+.identity strong { font-size: 18px; line-height: 1; font-weight: 700; letter-spacing: -.045em; }
+.slash { color: #767980; font-size: 20px; }
+.identity h1 { font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: -.035em; }
+.header-inner nav { gap: 3px; }
+.header-inner nav button, .text-button { background: transparent; border-color: transparent; color: #d9dade; font-size: 13px; font-weight: 550; }
+.header-inner nav button:enabled:hover, .text-button:enabled:hover { background: #37383d; border-color: transparent; color: #fff; }
+.lobby { min-height: min(780px, calc(100vh - 51px)); display: grid; align-items: center; justify-items: center; padding: clamp(22px, 6vw, 80px) 14px; }
+.lobby-panel { width: min(100%, 645px); padding: clamp(22px, 4vw, 42px); background: #24262a; border: 1px solid #414349; border-radius: 12px; box-shadow: 0 20px 50px #0003; }
+.eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .10em; text-transform: uppercase; }
+.lobby h2 { margin: 8px 0 4px; font-size: clamp(29px, 4vw, 40px); letter-spacing: -.045em; line-height: 1.15; }
+.lobby-note, .field-note { color: var(--muted); }
+.program-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 25px 0 18px; }
+.program-options button { min-height: 65px; justify-content: flex-start; text-align: left; padding: 9px 12px; border-color: #484b52; font-weight: 600; }
+.program-options button .icon { margin-left: auto; width: 15px; color: var(--muted); }
+.app-badge { width: 36px; height: 36px; display: inline-grid; place-items: center; flex: none; font-size: 19px; font-weight: 700; line-height: 1; letter-spacing: -.07em; border-radius: 6px; color: var(--badge-ink); background: var(--badge-bg); border: 1px solid color-mix(in srgb,var(--badge-ink) 43%,var(--badge-bg)); }
+[data-edition="photoshop"] { --badge-ink:#6cc8ff; --badge-bg:#09253b; }
+[data-edition="illustrator"] { --badge-ink:#ffab4c; --badge-bg:#351d0b; }
+[data-edition="indesign"] { --badge-ink:#ff8fb5; --badge-bg:#361323; }
+[data-edition="premiere"] { --badge-ink:#b6abff; --badge-bg:#201b3c; }
+.lobby-foot, .playing-as { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; }
+.lobby-foot { border-top: 1px solid var(--line); padding-top: 15px; justify-content: space-between; }
+[data-player-name] { overflow-wrap: anywhere; color: #e8e9ec; font-weight: 600; }
+.workspace {
+  --side-width: clamp(225px, 20vw, 292px); --gap: clamp(10px, 1.55vw, 24px); --edge-pad: clamp(10px, 1.5vw, 24px);
+  --board-height: max(225px, calc(100vh - 169px));
+  --board-height: max(225px, calc(100dvh - 169px));
+  display: grid; grid-template-columns: minmax(0,1fr) var(--side-width); align-items: start; gap: var(--gap);
+  width: min(100%, 1570px, calc(var(--board-height) * var(--board-ratio, 1.46) + var(--side-width) + var(--gap) + 2 * var(--edge-pad) + 10px));
+  margin: auto; padding: clamp(10px, 2vh, 24px) var(--edge-pad) 8px;
 }
-body:is([data-program="indesign"],[data-program="premiere"]){
-  background:radial-gradient(ellipse at top,var(--glow),var(--base) 65%)
+.play-column, .side { min-width: 0; }
+.board-heading, .stage-id, .meters, .play-actions, .leader-heading, .playing-as { display: flex; align-items: center; }
+.board-heading { justify-content: space-between; gap: 8px; min-height: 47px; margin-bottom: 9px; }
+.stage-id { gap: 9px; }
+#stage-program { font-size: 12px; color: var(--muted); line-height: 1.2; }
+#stage { font-size: clamp(18px, 2vw, 23px); line-height: 1.2; font-weight: 650; letter-spacing: -.035em; }
+.meters { align-self: stretch; gap: clamp(8px, 1.5vw, 24px); }
+.meters div { border-left: 1px solid var(--line); padding-left: clamp(6px, 1.1vw, 16px); }
+.meters dt { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.meters dd { color: var(--ink); font: 650 clamp(14px,1.5vw,21px)/1.2 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.meters div:first-child dd { color: var(--accent); }
+.board-frame { padding: 4px; border: 1px solid #515861; border-radius: 6px; background: #15191e; }
+#maze { display: block; width: 100%; height: auto; image-rendering: pixelated; touch-action: pinch-zoom; user-select: none; background: #0d1626; }
+.game-status { min-height: 22px; padding: 6px 1px 0; color: #c8cbd0; font-size: 13px; }
+.side { display: grid; gap: 10px; }
+.play-actions { gap: 7px; min-height: 47px; align-items: center; }
+.play-actions button { flex: 1 1 0; min-width: 0; }
+.play-actions [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.leader-card { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.leader-heading { gap: 10px; padding: 14px 14px 12px; }
+.leader-heading > .icon { color: var(--gold); width: 21px; height: 21px; }
+.leader-heading h2 { font-size: 17px; letter-spacing: -.025em; }
+.leader-heading p, .movement small { color: var(--muted); font-size: 12px; }
+.rank-scroll { max-height: clamp(110px, calc(100dvh - 375px), 475px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #60656d #23252a; border-block: 1px solid var(--line); }
+table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; }
+thead th { position: sticky; top: 0; background: #2c2e33; color: #c3c6cc; font-size: 11px; font-weight: 600; z-index: 1; }
+tr th:first-child, tr td:first-child { width: 40px; padding-left: 13px; color: #bfc3ca; }
+tr th:last-child, tr td:last-child { text-align: right; }
+tbody tr + tr td { border-top: 1px solid #34373b; }
+tbody td:nth-child(2) { overflow-wrap: anywhere; }
+tr[data-current="true"] td { color: var(--accent); background: #2a3136; font-weight: 650; }
+#empty-scores { padding: 15px; color: var(--muted); font-size: 13px; }
+.playing-as { padding: 10px 13px; flex-wrap: wrap; }
+.playing-as .icon { width: 14px; height: 14px; color: var(--muted); }
+.movement { display: grid; justify-items: center; gap: 5px; padding: 8px; color: #c5c9d0; }
+.movement p { font-size: 13px; font-weight: 600; }
+.pad { display: grid; grid-template-columns: repeat(3, 42px); grid-template-areas: ". up ." "left down right"; gap: 3px; }
+.pad button { min-height: 37px; padding: 0; font-size: 19px; line-height: 1; user-select: none; }
+.pad button:active { background: #40474d; }
+[data-dir="up"] { grid-area: up; } [data-dir="left"] { grid-area: left; } [data-dir="down"] { grid-area: down; } [data-dir="right"] { grid-area: right; }
+dialog { width: min(490px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid #53575f; border-radius: 10px; color: var(--ink); background: #27292e; box-shadow: 0 22px 75px #0008; }
+dialog::backdrop { background: #101317ba; }
+body:has(dialog[open]) { overflow: hidden; }
+.dialog-head, .dialog-actions { display: flex; align-items: center; gap: 9px; padding: 13px 17px; background: #292b30; }
+.dialog-head { justify-content: space-between; border-bottom: 1px solid var(--line); }
+.dialog-head h2 { font-size: 20px; letter-spacing: -.03em; }
+.dialog-body { padding: 16px 18px; }
+.dialog-actions { justify-content: flex-end; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.icon-only { width: 34px; min-height: 34px; padding: 5px; background: transparent; }
+.primary { color: #152424; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+button.primary:enabled:hover { background: color-mix(in srgb, var(--accent) 82%, white); color: #102121; border-color: transparent; }
+.secondary { background: #303238; }
+.field, .pref-row label { display: block; font-size: 14px; font-weight: 600; }
+.field { margin-bottom: 5px; }
+.field span { font-weight: 450; color: var(--muted); }
+input[type="text"], input:not([type]), select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #55585f; border-radius: 5px; background: #1c1e22; color: var(--ink); }
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+input[type="checkbox"] { width: 19px; height: 19px; }
+.pref-row, .volume-row, .field-links { display: flex; align-items: center; gap: 10px; }
+.field-links { margin: 4px 0 14px; }
+.text-button { padding-inline: 3px; color: var(--accent); }
+.pref-row { border-top: 1px solid var(--line); padding-top: 14px; justify-content: space-between; }
+.volume-row { margin: 9px 0 12px; color: var(--muted); font-size: 13px; }
+.volume-row input { flex: 1; min-width: 25px; }
+.volume-row output { min-width: 33px; text-align: right; font-variant-numeric: tabular-nums; }
+.field-note { font-size: 13px; margin-bottom: 12px; }
+#new-name-row { margin-top: 12px; }
+.error { color: #ffbdc3; font-size: 13px; margin-top: 6px; }
+#levels { width: min(550px, calc(100vw - 24px)); }
+#levels .dialog-head { position: sticky; top: 0; z-index: 1; }
+.level-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.level-options button { flex-direction: column; gap: 0; }
+.level-options small { color: var(--muted); font-size: 11px; }
+.level-options [aria-current="step"] { border-color: var(--accent); color: var(--accent); }
+.instructions ol, #review { margin: 0; padding-left: 21px; }
+.instructions li + li, #review li { margin-top: 7px; }
+#quiz { width: min(595px, calc(100vw - 24px)); }
+.crystal-label { display: flex; align-items: center; gap: 5px; color: var(--gold); }
+.quiz-body h2 { font-size: clamp(17px,2.3vw,21px); line-height: 1.35; margin: 8px 0 14px; font-weight: 620; }
+.answers { display: grid; gap: 6px; }
+.answers button { justify-content: flex-start; text-align: left; background: #303238; }
+.answers button:disabled { opacity: .83; }
+.answers button[data-outcome="correct"] { border-color: #79d8b4; color: #adf3ce; }
+.answers button[data-outcome="wrong"] { border-color: #dc969e; color: #ffd4d9; }
+#feedback:not(:empty) { margin-top: 14px; } #objective { margin: 5px 0 0; }
+@media (max-width: 800px) {
+  .workspace { --side-width: 207px; --gap: 10px; --edge-pad: 8px; }
+  .side { gap: 6px; } .meters { gap: 6px; }
+  .leader-heading { padding: 10px; } .board-heading .app-badge { width: 28px; height: 28px; font-size: 16px; }
 }
-body:is([data-program="indesign"],[data-program="premiere"]) h1{text-shadow:3px 4px var(--glow)}
-body:is([data-program="indesign"],[data-program="premiere"]) :is(dialog,.hud){background:var(--surface);border-color:var(--edge)}
-body:is([data-program="indesign"],[data-program="premiere"]) :is(input,button:not(.primary)){background:var(--button);border-color:var(--border)}
-body:is([data-program="indesign"],[data-program="premiere"]) canvas{border-color:var(--border)}
-body:is([data-program="indesign"],[data-program="premiere"]) .primary:hover{background:var(--cyan);filter:brightness(1.12)}
-
-/* Keep the same board coordinates at every display size. */
-body {
-  --gutter: clamp(10px, 2vw, 28px);
-  padding: var(--gutter);
-  padding: max(var(--gutter), env(safe-area-inset-top))
-           max(var(--gutter), env(safe-area-inset-right))
-           max(var(--gutter), env(safe-area-inset-bottom))
-           max(var(--gutter), env(safe-area-inset-left));
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  .workspace { display: block; width: 100%; padding: 8px; }
+  .side { margin-top: 7px; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; }
+  .play-actions { align-self: center; }
+  .movement { grid-column: 2; grid-row: 1; padding: 0; } .movement p,.movement small { display: none; }
+  .leader-card { grid-column: 1/-1; grid-row: 2; } .rank-scroll { max-height: 200px; }
+  .pad { grid-template-columns: repeat(3, 35px); } .pad button { min-height: 32px; }
+  .header-inner { min-height: 44px; padding-inline: 9px; gap: 4px; } .identity { gap: 5px; }
+  .identity strong,.identity h1 { font-size: 16px; } .brand-mark { width: 22px; height: 23px; }
+  .header-inner nav button { min-height: 36px; padding: 5px 7px; }
+  #program span { display: none; } .board-heading { min-height: 39px; }
 }
-main {max-width: 700px}
-button {min-height: 44px; touch-action: manipulation}
-#maze {touch-action: pinch-zoom; user-select: none; -webkit-user-select: none}
-.controls {align-items: center}
-.pad {
-  --key: clamp(46px, 6vw, 56px);
-  display: grid;
-  grid-template-columns: repeat(3, var(--key));
-  grid-template-areas: ". up ." "left down right";
-  gap: 5px;
+@media (max-width: 395px) {
+  .program-options { grid-template-columns: 1fr; } .program-options button { min-height: 50px; }
+  .meters dt { font-size: 10px; } .stage-id { gap: 5px; } #stage { font-size: 16px; }
+  .level-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-.pad button {height: var(--key); padding: 0; font: bold 1.4rem/1 system-ui; user-select: none}
-.pad button:active {outline: 2px solid var(--cyan); outline-offset: -2px}
-[data-dir="up"] {grid-area: up}
-[data-dir="left"] {grid-area: left}
-[data-dir="down"] {grid-area: down}
-[data-dir="right"] {grid-area: right}
-dialog {max-height: calc(100dvh - max(28px, env(safe-area-inset-top) + env(safe-area-inset-bottom))); overflow-y: auto; overscroll-behavior: contain}
-.options button {overflow-wrap: anywhere}
-body:has(dialog[open]) {overflow: hidden}
-@media (max-width: 640px) {
-  header {gap: 8px; margin-bottom: 8px}
-  h1 {font-size: clamp(1.35rem, 5vw, 1.9rem)}
-  nav {gap: 5px}
-  nav button, .controls > div:last-child button {padding: 7px 10px; font-size: .9rem}
-  .hud {display: grid; grid-template-columns: repeat(4, auto); gap: 5px 8px; padding: 8px; font-size: .87rem}
-  #stage {grid-column: 1 / -1; font-weight: bold}
-  #status {margin: 7px 0; font-size: .92rem}
-  #picker .options {grid-template-columns: repeat(2,minmax(0,1fr))}
-  dialog h2 {font-size: 1.25rem}
+@media (max-width: 360px) {
+  .identity strong, .identity .slash { display: none; }
+  .identity { gap: 7px; }
 }
-@media (orientation: landscape) and (max-height: 850px) and (max-width: 1380px) {
-  main {
-    display: grid;
-    max-width: 1090px;
-    grid-template-columns: minmax(0, 1fr) minmax(160px, 30%);
-    grid-template-areas: "header header" "maze hud" "maze status" "maze controls" "legend legend";
-    align-content: start;
-    grid-template-rows: auto auto auto 1fr auto;
-    gap: 7px 14px;
-  }
-  header {grid-area: header; margin: 0; gap: 5px}
-  h1 {font-size: clamp(1.25rem, 3vw, 2rem)}
-  nav {gap: 4px}
-  nav button {padding: 6px 10px}
-  .hud {grid-area: hud; display: grid; grid-template-columns: repeat(2,1fr); gap: 5px; padding: 8px; margin: 0; font-size: .88rem}
-  #stage {grid-column: 1 / -1}
-  #maze {
-    grid-area: maze;
-    align-self: start; justify-self: center;
-    max-width: calc((100vh - 100px) * 1.46);
-    max-width: calc((100dvh - 100px) * 1.46);
-  }
-  #status {grid-area: status; margin: 0; font-size: .9rem}
-  .controls {grid-area: controls; align-self: start; align-items: start; gap: 6px}
-  .legend {grid-area: legend; margin: 0}
-  .pad {--key: 46px}
-}
-
-@media (max-width: 640px) and (orientation: portrait) {
-  main {display: flex; flex-direction: column}
-  header {display: contents}
-  h1 {margin-bottom: 8px}
-  header nav {order: 1; margin-top: 8px}
-  .legend {order: 2}
-}
-@media (orientation: landscape) and (max-height: 600px) {
-  body {
-    --gutter: 4px;
-    --play-height: calc(100vh - max(4px, env(safe-area-inset-top)) - max(4px, env(safe-area-inset-bottom)));
-  }
-  @supports (height: 100dvh) {
-    body {--play-height: calc(100dvh - max(4px, env(safe-area-inset-top)) - max(4px, env(safe-area-inset-bottom)))}
-  }
-  main {
-    grid-template-columns: minmax(0, 1fr) clamp(154px, 26vw, 250px);
-    grid-template-areas: "maze title" "maze hud" "maze controls" "maze status" "menu menu" "legend legend";
-    grid-template-rows: auto auto auto 1fr auto auto;
-    gap: 4px 8px;
-  }
-  header {display: contents}
-  h1 {grid-area: title; font-size: clamp(1rem, 2.1vw, 1.4rem)}
-  header nav {grid-area: menu}
-  .hud {gap: 2px 5px; padding: 5px; font-size: .82rem}
-  #maze {
-    width: 100%;
-    /* Size the whole board to the usable height while preserving square tiles. */
-    max-width: calc(var(--play-height) * var(--board-ratio));
-    justify-self: end;
-  }
-  #status {font-size: .85rem}
-  .controls {flex-direction: column; align-items: center}
+@media (min-width: 541px) and (orientation: landscape) and (max-height: 540px) {
+  .header-inner { min-height: 35px; } .header-inner nav button { min-height: 28px; padding-block: 2px; }
+  .workspace { --side-width: clamp(200px,25vw,255px); --board-height: max(160px,calc(100dvh - 105px)); padding-block: 4px; }
+  .board-heading,.play-actions { min-height: 31px; margin-bottom: 4px; }
+  .play-actions button { min-height: 29px; padding-block: 3px; }
+  .stage-id .app-badge { width: 26px; height: 26px; font-size: 15px; } #stage { font-size: 16px; } #stage-program { font-size: 10px; }
+  .meters dt { font-size: 10px; } .meters dd { font-size: 14px; }
+  .rank-scroll { max-height: clamp(55px,calc(100dvh - 272px),160px); }
+  .leader-heading { padding: 5px 10px; } .leader-heading h2 { font-size: 14px; } .playing-as { padding-block: 4px; }
+  .movement { padding: 0; gap: 1px; } .movement p,.movement small { display: none; }
+  .pad { grid-template-columns: repeat(3,34px); } .pad button { min-height: 27px; }
+  .game-status { min-height: 16px; padding-top: 2px; font-size: 11px; }
+  .lobby { min-height: 0; padding: 10px; } .lobby-panel { padding: 13px 20px; } .program-options { margin: 12px 0; }
 }
 </style>
 </head>
 <body>
+<header class="workspace-header">
+  <div class="header-inner">
+    <div class="identity">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><path d="m2.5 8.8 11.5-6 11.5 6-11.5 6z" fill="#a2e0d2"/><path d="m3 14 11 5.8L25 14M3 19.4 14 25l11-5.6" fill="none" stroke="#91d4c5" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <strong>CurioForge</strong><span class="slash" aria-hidden="true">/</span><h1>MazeLab</h1>
+    </div>
+    <nav aria-label="Game menu">
+      <button id="program" hidden><i data-icon="programs"></i><span>Change program</span></button>
+      <button id="open-settings" aria-haspopup="dialog" aria-controls="settings"><i data-icon="settings"></i><span>Settings</span></button>
+    </nav>
+  </div>
+</header>
+
 <main>
-<header><h1>CURIOFORGE MAZELAB</h1><nav aria-label="Game menu"><button id="program">Change program</button><button data-open="instructions">How to Play</button><button data-open="leaderboard">Leaderboard</button></nav></header>
-<div class="hud"><span id="stage"></span><span>Score <strong id="score">0</strong></span><span>Lives <strong id="lives">3</strong></span><span>Dots <strong id="dots"></strong></span><span>Questions <strong id="questions">0/2</strong></span></div>
-<canvas id="maze" aria-label="Pixel maze with walls, dots, question crystals, patrol drones, and an exit"></canvas>
-<p id="status" role="status"></p>
-<div class="controls">
-<div class="pad" aria-label="Movement controls"><button data-dir="up" aria-label="Up">↑</button><button data-dir="left" aria-label="Left">←</button><button data-dir="down" aria-label="Down">↓</button><button data-dir="right" aria-label="Right">→</button></div>
-<div><button id="level-menu">Levels</button> <button id="pause">Pause</button></div>
-</div>
-<p class="legend">Swipe on the maze, tap an arrow, or use the arrow keys or WASD. Collect white dots for points. Answer all gold crystal questions to unlock the exit. Avoid the pink drones.</p>
+  <section id="picker" class="lobby" aria-labelledby="picker-title">
+    <div class="lobby-panel">
+      <p class="eyebrow">2025 Adobe Certified Professional review</p>
+      <h2 id="picker-title" tabindex="-1">Choose a program</h2>
+      <p class="lobby-note">Explore 20 mazes and collect crystals to answer 50 shuffled questions in each program.</p>
+      <div id="program-options" class="program-options">
+        <button id="photoshop" data-edition="photoshop"><span class="app-badge" aria-hidden="true">Ps</span><span>Photoshop</span><i data-icon="next"></i></button>
+        <button id="illustrator" data-edition="illustrator"><span class="app-badge" aria-hidden="true">Ai</span><span>Illustrator</span><i data-icon="next"></i></button>
+        <button id="indesign" data-edition="indesign"><span class="app-badge" aria-hidden="true">Id</span><span>InDesign</span><i data-icon="next"></i></button>
+        <button id="premiere" data-edition="premiere"><span class="app-badge" aria-hidden="true">Pr</span><span>Premiere Pro</span><i data-icon="next"></i></button>
+      </div>
+      <div class="lobby-foot"><span>Playing as <strong data-player-name>Guest</strong></span><button id="back-program" class="secondary" hidden>Back to game</button></div>
+      <p id="startup-error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section id="workspace" class="workspace" aria-label="MazeLab game" hidden>
+    <div class="play-column">
+      <div class="board-heading">
+        <div class="stage-id"><span id="edition" class="app-badge" aria-hidden="true">Ps</span>
+          <div><p id="stage-program">Photoshop</p><h2 id="stage" tabindex="-1">Level 1 of 20</h2></div>
+        </div>
+        <dl class="meters" aria-label="Current level statistics">
+          <div><dt>Score</dt><dd id="score">0</dd></div>
+          <div><dt>Lives</dt><dd id="lives">3</dd></div>
+          <div><dt>Dots left</dt><dd id="dots">0</dd></div>
+          <div><dt>Crystals</dt><dd id="questions">0/2</dd></div>
+        </dl>
+      </div>
+      <div class="board-frame"><canvas id="maze" tabindex="0" aria-label="Maze. Move with the arrow keys, WASD, swipes, or the direction buttons."></canvas></div>
+      <p id="status" class="game-status" role="status">Choose a direction to move.</p>
+    </div>
+    <aside class="side" aria-label="Game controls and leaderboard">
+      <div class="play-actions">
+        <button id="level-menu" aria-haspopup="dialog" aria-controls="levels"><i data-icon="levels"></i>Levels</button>
+        <button id="pause" aria-pressed="false"><i data-icon="pause"></i><span id="pause-label">Pause</span></button>
+      </div>
+      <section class="leader-card" aria-labelledby="leaderboard-title">
+        <div class="leader-heading"><i data-icon="trophy"></i><div><h2 id="leaderboard-title">Leaderboard</h2><p id="leader-context">Best scores on this browser</p></div></div>
+        <div class="rank-scroll" id="rank-scroll" tabindex="0" role="region" aria-label="Scrollable player rankings">
+          <table id="score-table" hidden><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th></tr></thead><tbody id="score-rows"></tbody></table>
+          <p id="empty-scores">Add a nickname in Settings to join the leaderboard.</p>
+        </div>
+        <p class="playing-as"><i data-icon="player"></i>Playing as <strong data-player-name>Guest</strong></p>
+      </section>
+      <div class="movement"><p>Move</p><div class="pad" role="group" aria-label="Movement controls"><button data-dir="up" aria-label="Move up">↑</button><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div><small>Arrow keys, WASD or swipe</small></div>
+    </aside>
+  </section>
 </main>
-<dialog id="picker" aria-labelledby="picker-title">
-<h2 id="picker-title">Which program would you like to review?</h2>
-<p>Adobe Certified Professional · 2025 exam objectives</p>
-<label for="nickname">Arcade nickname (optional)</label>
-<input id="nickname" maxlength="20" autocomplete="off" placeholder="Choose a nickname">
-<div class="options"><button class="primary" id="photoshop" autofocus>Photoshop</button><button class="primary" id="illustrator">Illustrator</button><button class="primary" id="indesign">InDesign</button><button class="primary" id="premiere">Premiere Pro</button></div>
-<div class="actions"><button data-open="instructions">How to Play</button><button data-open="leaderboard">Leaderboard</button></div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div>
+    <div class="dialog-head"><h2 id="settings-title">Settings</h2><button type="button" class="icon-only" data-close="settings" aria-label="Close settings"><i data-icon="close"></i></button></div>
+    <div class="dialog-body">
+      <label class="field" for="nickname">Player nickname</label>
+      <input id="nickname" type="text" maxlength="20" autocomplete="off" placeholder="Guest">
+      <div class="field-links"><button type="button" id="manage-player" class="text-button"><i data-icon="player"></i>New or returning player</button></div>
+      <div class="pref-row"><label for="sound">Sound effects</label><input type="checkbox" id="sound" role="switch"></div>
+      <div class="volume-row"><label for="volume">Volume</label><input type="range" min="0" max="100" step="5" id="volume"><output id="volume-value" for="volume">50%</output><button type="button" id="sample" class="secondary">Preview</button></div>
+      <button type="button" id="help" class="text-button" aria-haspopup="dialog"><i data-icon="help"></i>How to play</button>
+      <p id="settings-error" class="error" role="alert" hidden></p>
+    </div>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close="settings">Cancel</button><button type="button" id="save-settings" class="primary">Save settings</button></div>
+  </div>
+</dialog>
+
+<dialog id="players" aria-labelledby="players-title">
+  <div>
+    <div class="dialog-head"><h2 id="players-title">Change player</h2><button type="button" class="icon-only" data-close="players" aria-label="Close player options"><i data-icon="close"></i></button></div>
+    <div class="dialog-body">
+      <p class="field-note">Start a fresh run. Each named player keeps their best scores and unlocked levels <span data-save-scope>on this browser</span>.</p>
+      <label class="field" for="player-select">Player</label><select id="player-select"><option value="">New player</option></select>
+      <div id="new-name-row"><label class="field" for="new-name">New nickname <span>(optional)</span></label><input id="new-name" maxlength="20" placeholder="Leave blank to play as Guest" autocomplete="off"></div>
+      <p id="player-error" class="error" role="alert" hidden></p>
+    </div>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close="players">Cancel</button><button id="start-player" type="button" class="primary">Start new player</button></div>
+  </div>
+</dialog>
+
+<dialog id="levels" aria-labelledby="levels-title">
+  <div class="dialog-head"><div><p id="levels-program" class="eyebrow"></p><h2 id="levels-title">Levels</h2></div><button id="close-levels" class="secondary"><i data-icon="back"></i><span>Back to game</span></button></div>
+  <div class="dialog-body"><p class="field-note" id="levels-note"></p><div id="level-options" class="level-options"></div></div>
 </dialog>
 <dialog id="instructions" aria-labelledby="instructions-title">
-<h2 id="instructions-title">How to Play</h2>
-<ol class="instructions">
-<li>Choose the program you want to review. Enter a nickname to save your score in this browser, or leave it blank to play as a guest.</li>
-<li>Swipe on the maze or tap a direction to keep moving. On a keyboard, use the arrow keys or WASD. Queue your next turn as you approach a corner. Dodge pink drones. Each hit costs a life unless your shield is active.</li>
-<li>Find the gold crystals. Levels 1–10 have two, and levels 11–20 have three. Each crystal draws from a shuffled set of 50 questions for your program. All 50 appear before the set shuffles again.</li>
-<li>Read all four choices. Their order shuffles each time. After you answer, you’ll see an explanation and the 2025 exam objective. Correct answers earn 100 points and a brief shield.</li>
-<li>When all crystal questions are answered, the exit turns green. Go straight to the exit to advance or keep collecting white dots for 10 points each.</li>
-<li>Select Next level to carry your score forward. Retrying a level restores the score you had when you entered it. Start at Level 1 to post a leaderboard score.</li>
-</ol>
-<button data-close="instructions" class="primary">Back</button>
-</dialog>
-<dialog id="leaderboard" aria-labelledby="leaderboard-title">
-<h2 id="leaderboard-title">Leaderboard</h2>
-<p class="legend">Top 10 scores saved in this browser.</p>
-<p id="empty-scores">No scores yet. Enter a nickname and start at Level 1 to add yours.</p>
-<table id="score-table" hidden><thead><tr><th scope="col">Rank</th><th scope="col">Nickname</th><th scope="col">Score</th></tr></thead><tbody id="score-rows"></tbody></table>
-<button data-close="leaderboard" class="primary">Back</button>
-</dialog>
-<dialog id="levels" aria-labelledby="levels-title">
-<h2 id="levels-title">Levels</h2>
-<div id="level-options" class="options"></div>
-<button id="close-levels">Back to maze</button>
+  <div class="dialog-head"><h2 id="instructions-title">How to play</h2><button class="icon-only" data-close="instructions" aria-label="Close instructions"><i data-icon="close"></i></button></div>
+  <div class="dialog-body instructions"><ol>
+    <li>Use the arrow keys, WASD, on-screen arrows, or swipe the maze. Your player keeps moving until you turn or reach a wall. Each white dot earns 10 points.</li>
+    <li>Find every gold crystal. Each draws from all 50 questions for your program, with shuffled answer choices. Read the explanation and exam objective after you answer.</li>
+    <li>A correct answer earns 100 points and a brief shield. A drone hit costs one life. After all crystals are answered, the green exit opens.</li>
+    <li>Choose Next level to carry your score forward. In Levels, choose Back to game or the current level to continue exactly where you left off. Choosing a different level starts a fresh run there.</li>
+    <li>Start at Level 1 with a nickname to earn a personal best. Each program ranks players <span data-save-scope>on this browser</span>, highest score first. Tied scores are listed alphabetically.</li>
+    <li>Use Settings to edit your nickname, switch players, or turn on sound. You can play as Guest.</li>
+  </ol></div>
+  <div class="dialog-actions"><button class="primary" data-close="instructions">Done</button></div>
 </dialog>
 <dialog id="quiz" aria-labelledby="prompt">
-<h2 id="prompt"></h2><div id="answers" class="options"></div>
-<p id="feedback" role="status"></p><p id="objective" class="legend" hidden></p><button id="continue" class="primary" hidden>Continue</button>
+  <div class="dialog-body quiz-body"><p class="eyebrow crystal-label"><i data-icon="crystal"></i>Crystal question</p><h2 id="prompt"></h2><div id="answers" class="answers"></div><p id="feedback" role="status"></p><p id="objective" class="field-note" hidden></p></div>
+  <div id="quiz-actions" class="dialog-actions" hidden><button id="continue" class="primary">Continue</button></div>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
-<h2 id="result-title"></h2><p id="summary"></p><ul id="review" hidden></ul><button id="next" class="primary" hidden>Next level</button> <button id="retry">Retry level</button> <button id="result-levels">Levels</button> <button data-open="leaderboard">Leaderboard</button>
+  <div class="dialog-head"><h2 id="result-title"></h2></div>
+  <div class="dialog-body"><p id="summary"></p><ul id="review"></ul></div>
+  <div class="dialog-actions"><button id="result-levels" class="secondary">Levels</button><button id="retry" class="secondary">Retry level</button><button id="next" class="primary">Next level</button></div>
 </dialog>
 <script>
 "use strict";
@@ -4167,12 +4277,213 @@ const palettes = {
 let levelIndex = 0;
 let entryScore = 0;
 let rankedRun = false;
-let nickname = "";
-let rankings = [];
-let rankingKey;
-let progressKey;
 let unlocked = 0;
+let hasRun = false;
 const reviewDecks = new Map();
+
+const paths = {
+  programs:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/>',
+  settings:'<path d="M3 6h8m4 0h4M3 15h3m4 0h9"/><circle cx="13" cy="6" r="2.3"/><circle cx="8" cy="15" r="2.3"/>',
+  levels:'<path d="m2.5 7 8-4 8 4-8 4zM2.5 11.5l8 4 8-4M2.5 16l8 4 8-4"/>',
+  pause:'<path d="M7 4v14M14 4v14" stroke-width="3"/>', play:'<path d="m6 3.5 11 7.5-11 7.5z"/>',
+  trophy:'<path d="M6 3h10v5.5a5 5 0 0 1-10 0zM6 5H2.5v2a4 4 0 0 0 4 4M16 5h3.5v2a4 4 0 0 1-4 4M11 14v4m-4 1h8"/>',
+  player:'<circle cx="11" cy="7" r="3.5"/><path d="M4 19c0-3.7 2.6-6 7-6s7 2.3 7 6"/>',
+  help:'<circle cx="11" cy="11" r="8.5"/><path d="M8.4 8a2.7 2.7 0 1 1 4.4 2c-1.4 1-1.8 1.4-1.8 2.8m0 3v.1"/>',
+  back:'<path d="M18 11H4m6-6-6 6 6 6"/>', next:'<path d="m8 5 6 6-6 6"/>',
+  close:'<path d="m5 5 12 12M17 5 5 17"/>', crystal:'<path d="m11 1.5 7 9.5-7 9.5L4 11zM4 11h14"/>'
+};
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  for (const [attr,value] of Object.entries({viewBox:"0 0 22 22",class:"icon",fill:"none",stroke:"currentColor","stroke-width":"1.65","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true",focusable:"false"})) svg.setAttribute(attr,value);
+  svg.innerHTML = paths[name];
+  return svg;
+}
+for (const placeholder of document.querySelectorAll("[data-icon]")) placeholder.replaceWith(icon(placeholder.dataset.icon));
+
+const legacyPrefix = "curioforge-mazelab-";
+const storePrefix = legacyPrefix + "v2:";
+const profilePrefix = storePrefix + "name:";
+const memory = new Map();
+const memoryOnly = new Set();
+
+function readValue(key) {
+  if (memoryOnly.has(key)) return memory.get(key);
+  try {
+    const value = localStorage.getItem(key);
+    if (value !== null) return value;
+  } catch { /* A sandboxed embed can use memory for this session. */ }
+  return memory.get(key) ?? null;
+}
+function writeValue(key, value) {
+  const text = String(value);
+  memory.set(key, text);
+  try { localStorage.setItem(key, text); memoryOnly.delete(key); }
+  catch { memoryOnly.add(key); }
+}
+function readObject(key, fallback) {
+  try { return JSON.parse(readValue(key)) ?? fallback; } catch { return fallback; }
+}
+function cleanName(value) {
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0,20) : "";
+}
+function freshId() {
+  return globalThis.crypto?.randomUUID?.() || "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+}
+function progressKey(id, program, field) { return storePrefix + field + ":" + program + ":" + id; }
+function progress(id, program, field) {
+  const number = Number(readValue(progressKey(id, program, field)));
+  return Number.isSafeInteger(number) && number >= 0 ? number : 0;
+}
+function setMax(id, program, field, value) {
+  if (value > progress(id, program, field)) writeValue(progressKey(id, program, field), value);
+}
+function namedPlayers() {
+  const keys = new Set(memory.keys());
+  try { for (const key of Object.keys(localStorage)) if (key.startsWith(profilePrefix)) keys.add(key); } catch {}
+  const players = [];
+  for (const key of keys) {
+    if (!key.startsWith(profilePrefix)) continue;
+    const name = cleanName(readValue(key));
+    if (name) players.push({id:key.slice(profilePrefix.length), name});
+  }
+  return players.sort((a,b) => a.name.localeCompare(b.name, undefined, {sensitivity:"base"}) || a.id.localeCompare(b.id));
+}
+function importLegacy() {
+  if (readValue(storePrefix + "imported")) return;
+  function legacyPlayer(name) {
+    const id = "legacy-" + name.toLowerCase();
+    if (!readValue(profilePrefix + id)) writeValue(profilePrefix + id, name);
+    return id;
+  }
+  const priorName = cleanName(readValue(legacyPrefix + "nickname"));
+  const active = priorName ? legacyPlayer(priorName) : freshId();
+  for (const program of Object.keys(programNames)) {
+    const oldKey = legacyPrefix + "rankings-v1" + (program === "photoshop" ? "" : "-" + program);
+    const entries = readObject(oldKey, []);
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        const name = cleanName(entry?.nickname);
+        if (name && Number.isSafeInteger(entry.score) && entry.score > 0) setMax(legacyPlayer(name), program, "best", entry.score);
+      }
+    }
+    const priorLevel = Number(readValue(legacyPrefix + program));
+    if (Number.isInteger(priorLevel) && priorLevel > 0 && priorLevel < programs[program].levels.length) {
+      setMax(active, program, "unlocked", priorLevel);
+    }
+  }
+  writeValue(storePrefix + "active", active);
+  writeValue(storePrefix + "imported", "1");
+}
+importLegacy();
+function hasBrowserStorage() {
+  try { return localStorage.getItem(storePrefix + "imported") === "1" && memoryOnly.size === 0; }
+  catch { return false; }
+}
+let playerId = readValue(storePrefix + "active") || freshId();
+let nickname = cleanName(readValue(profilePrefix + playerId));
+let personalBest = 0;
+let rankings = [];
+const formatScore = value => value.toLocaleString();
+
+function updateIdentity() {
+  for (const label of document.querySelectorAll("[data-player-name]")) label.textContent = nickname || "Guest";
+}
+function renderRankings() {
+  rankings.sort((a,b) => b.score - a.score || a.name.localeCompare(b.name, undefined, {sensitivity:"base"}) || a.id.localeCompare(b.id));
+  const body = $("score-rows"), offset = $("rank-scroll").scrollTop;
+  const rows = rankings.map((entry,i) => {
+    const row = document.createElement("tr");
+    row.dataset.current = String(entry.id === playerId);
+    for (const value of [i+1,entry.name,formatScore(entry.score)]) {
+      const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+    }
+    return row;
+  });
+  body.replaceChildren(...rows);
+  $("score-table").hidden = !rows.length;
+  $("empty-scores").hidden = Boolean(rows.length);
+  $("rank-scroll").scrollTop = offset;
+}
+function loadRankings() {
+  rankings = namedPlayers().map(p => ({...p,score:progress(p.id, activeProgram, "best")}));
+  personalBest = progress(playerId, activeProgram, "best");
+  const scope = hasBrowserStorage() ? "on this browser" : "for this session";
+  $("leader-context").textContent = programNames[activeProgram] + " · Best " + scope;
+  for (const label of document.querySelectorAll("[data-save-scope]")) label.textContent = scope;
+  renderRankings();
+}
+function recordScore() {
+  if (!rankedRun || !nickname || !score || score <= personalBest) return;
+  setMax(playerId, activeProgram, "best", score);
+  personalBest = Math.max(score, progress(playerId, activeProgram, "best"));
+  const index = rankings.findIndex(row => row.id === playerId);
+  if (index < 0) { loadRankings(); return; }
+  rankings[index].score = personalBest;
+  if (index > 0 && personalBest >= rankings[index-1].score) renderRankings();
+  else $("score-rows").rows[index].lastElementChild.textContent = formatScore(personalBest);
+}
+function selectProgram(program) {
+  activeProgram = program;
+  campaign = programs[program].levels;
+  document.body.dataset.program = program;
+  unlocked = Math.min(campaign.length - 1, progress(playerId, program, "unlocked"));
+  loadRankings();
+}
+window.addEventListener("storage", event => {
+  if (!event.key?.startsWith(storePrefix)) return;
+  if (event.key.startsWith(profilePrefix) || event.key.startsWith(storePrefix + "best:" + activeProgram + ":")) {
+    nickname = cleanName(readValue(profilePrefix + playerId));
+    updateIdentity(); loadRankings();
+  }
+  if (event.key === progressKey(playerId, activeProgram, "unlocked")) {
+    unlocked = Math.min(campaign.length-1, progress(playerId, activeProgram, "unlocked"));
+  }
+});
+
+let soundEnabled = readValue(storePrefix + "sound") === "true";
+const savedVolume = readValue(storePrefix + "volume");
+let volume = savedVolume !== null && Number.isFinite(Number(savedVolume)) ? Math.min(100,Math.max(0, Number(savedVolume))) : 50;
+let audio = null;
+const effects = {
+  dot: { notes:[440], length:.04, gain:.025 },
+  crystal: { notes:[520,780], length:.095, gain:.070 },
+  correct: { notes:[520,710], length:.105, gain:.075 },
+  wrong: { notes:[225,175], length:.10, gain:.065 },
+  hit: { notes:[300,170], length:.14, gain:.075 },
+  complete: { notes:[560,710,840], length:.12, gain:.075 },
+  over: { notes:[350,260,165], length:.15, gain:.065 }
+};
+function unlockAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    if (!audio) audio = new Audio();
+    if (audio.state === "suspended" || audio.state === "interrupted") return audio.resume().catch(() => {});
+  } catch { /* Feedback is also shown on screen. */ }
+}
+function playCue(type, previewVolume) {
+  const preview = previewVolume !== undefined;
+  const amount = preview ? previewVolume : volume;
+  if ((!preview && !soundEnabled) || !amount || !audio || audio.state !== "running") return;
+  try {
+    const cue = effects[type];
+    for (const [i,hz] of cue.notes.entries()) {
+      const tone = audio.createOscillator(), envelope = audio.createGain();
+      const start = audio.currentTime + i * cue.length * .8;
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(hz,start);
+      envelope.gain.setValueAtTime(.0001,start);
+      envelope.gain.exponentialRampToValueAtTime(Math.max(.0002,cue.gain*amount/100),start+.008);
+      envelope.gain.exponentialRampToValueAtTime(.0001,start+cue.length);
+      tone.connect(envelope); envelope.connect(audio.destination);
+      tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
+      tone.start(start); tone.stop(start+cue.length+.01);
+    }
+  } catch { /* A missing audio device must never interrupt a run. */ }
+}
+for (const gesture of ["pointerdown","keydown","click"]) {
+  document.addEventListener(gesture, () => { if (soundEnabled && (!audio || audio.state !== "running")) unlockAudio(); }, {capture:true});
+}
 
 function shuffled(items) {
   const order = Array.from(items);
@@ -4185,7 +4496,7 @@ function shuffled(items) {
 
 function drawQuestion() {
   const bank = programs[activeProgram].questions;
-  const key = JSON.stringify([activeProgram, nickname.toLowerCase()]);
+  const key = JSON.stringify([activeProgram, playerId]);
   let deck = reviewDecks.get(key);
   if (!deck) {
     deck = { remaining: [], previous: null };
@@ -4205,26 +4516,6 @@ function drawQuestion() {
   return bank[deck.previous];
 }
 
-function selectProgram(program) {
-  activeProgram = program;
-  campaign = programs[program].levels;
-  document.body.dataset.program = program;
-  progressKey = "curioforge-mazelab-" + program;
-  rankingKey = "curioforge-mazelab-rankings-v1" + (program === "photoshop" ? "" : "-" + program);
-  unlocked = 0;
-  rankings = [];
-  try {
-    const saved = Number(localStorage.getItem(progressKey));
-    if (Number.isInteger(saved) && saved >= 0 && saved < campaign.length) unlocked = saved;
-    const entries = JSON.parse(localStorage.getItem(rankingKey) || "[]");
-    if (Array.isArray(entries)) {
-      rankings = entries.filter(row => row && typeof row.nickname === "string" &&
-        row.nickname.length <= 20 && Number.isSafeInteger(row.score) && row.score > 0);
-    }
-  } catch {}
-}
-try { nickname = localStorage.getItem("curioforge-mazelab-nickname") || ""; } catch {}
-$("nickname").value = nickname;
 
 let level = campaign[levelIndex];
 const directions = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
@@ -4237,8 +4528,11 @@ function reset(nextState) {
   level = campaign[levelIndex];
   canvas.width = level.map[0].length * size;
   canvas.height = level.map.length * size;
-  canvas.style.setProperty("--board-ratio", canvas.width / canvas.height);
-  $("stage").textContent = programNames[activeProgram] + " · Level " + (levelIndex + 1) + "/" + campaign.length;
+  $("workspace").style.setProperty("--board-ratio", canvas.width / canvas.height);
+  $("edition").dataset.edition = activeProgram;
+  $("edition").textContent = {photoshop:"Ps", illustrator:"Ai", indesign:"Id", premiere:"Pr"}[activeProgram];
+  $("stage-program").textContent = programNames[activeProgram];
+  $("stage").textContent = "Level " + (levelIndex + 1) + " of " + campaign.length;
   board = level.map.map(row => [...row]);
   drones = [];
   dots = 0;
@@ -4255,13 +4549,14 @@ function reset(nextState) {
   missed = [];
   direction = queued = null;
   state = nextState;
-  $("pause").textContent = "Pause";
+  updatePause();
   $("status").textContent = "Choose a direction to move.";
   update();
 }
 
 function update() {
-  $("score").textContent = score;
+  recordScore();
+  $("score").textContent = formatScore(score);
   $("lives").textContent = lives;
   $("dots").textContent = dots;
   $("questions").textContent = answered + "/" + level.crystalCount;
@@ -4329,6 +4624,7 @@ function collision() {
   lives--;
   if (!lives) finish(false);
   else {
+    playCue("hit");
     player = {...start};
     direction = queued = null;
     shield = 14;
@@ -4353,10 +4649,12 @@ function step() {
   if (cell === ".") {
     dots--;
     score += 10;
+    playCue("dot");
     board[player.y][player.x] = " ";
   }
   if (cell === "Q") {
     board[player.y][player.x] = " ";
+    playCue("crystal");
     ask(drawQuestion());
     update();
     return;
@@ -4382,12 +4680,15 @@ function ask(question) {
   $("feedback").textContent = "";
   $("objective").hidden = true;
   const reference = programNames[activeProgram] + " 2025 · Objective " + question.objective;
-  $("continue").hidden = true;
+  $("quiz-actions").hidden = true;
   for (const index of shuffled(question.choices.keys())) {
     const button = document.createElement("button");
     button.textContent = question.choices[index];
     button.onclick = () => {
+      if (button.disabled || !$("quiz").open) return;
       const correct = index === question.correct;
+      playCue(correct ? "correct" : "wrong");
+      button.dataset.outcome = correct ? "correct" : "wrong";
       if (correct) { score += 100; shield = Math.max(shield,12); }
       else missed.push(reference + " — " + question.explanation);
       answered++;
@@ -4396,7 +4697,7 @@ function ask(question) {
       $("objective").textContent = reference;
       $("objective").hidden = false;
       for (const answer of $("answers").children) answer.disabled = true;
-      $("continue").hidden = false;
+      $("quiz-actions").hidden = false;
       $("continue").focus();
       update();
     };
@@ -4405,44 +4706,17 @@ function ask(question) {
   $("quiz").showModal();
 }
 
-function navigationOpen() {
-  return $("levels").open || $("instructions").open || $("leaderboard").open;
-}
 
-function renderRankings() {
-  $("leaderboard-title").textContent = programNames[activeProgram] + " leaderboard";
-  const rows = rankings.map((entry,index) => {
-    const row = document.createElement("tr");
-    for (const value of [index + 1, entry.nickname, entry.score]) {
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.append(cell);
-    }
-    return row;
-  });
-  $("score-rows").replaceChildren(...rows);
-  $("empty-scores").hidden = rows.length > 0;
-  $("score-table").hidden = !rows.length;
-}
-
-function saveHighScore() {
-  if (!rankedRun || !nickname || !score) return;
-  const previous = rankings.find(row => row.nickname.toLowerCase() === nickname.toLowerCase());
-  if (previous && previous.score >= score) return;
-  rankings = rankings.filter(row => row !== previous);
-  rankings.push({nickname, score});
-  rankings.sort((a,b) => b.score - a.score);
-  rankings = rankings.slice(0,10);
-  try { localStorage.setItem(rankingKey, JSON.stringify(rankings)); } catch {}
-}
+function navigationOpen() { return !$("picker").hidden || Boolean(document.querySelector("dialog[open]")); }
 
 function finish(won) {
-  saveHighScore();
+  recordScore();
+  playCue(won ? "complete" : "over");
   state = "finished";
   const hasNext = won && levelIndex + 1 < campaign.length;
   if (hasNext && levelIndex + 1 > unlocked) {
     unlocked = levelIndex + 1;
-    try { localStorage.setItem(progressKey, String(unlocked)); } catch {}
+    setMax(playerId, activeProgram, "unlocked", unlocked);
   }
   $("next").hidden = !hasNext;
   $("result-title").textContent = won ? (hasNext ? "Level complete!" : programNames[activeProgram] + " campaign complete!") : "Game over";
@@ -4455,6 +4729,7 @@ function finish(won) {
   $("review").hidden = !missed.length;
   $("result").showModal();
 }
+
 
 function move(heading) {
   if (state !== "playing") return;
@@ -4489,6 +4764,7 @@ canvas.addEventListener("pointercancel", endSwipe);
 canvas.addEventListener("lostpointercapture", endSwipe);
 
 document.addEventListener("keydown", event => {
+  if (event.target?.closest?.("input, select, textarea, [contenteditable=true], #rank-scroll")) return;
   const heading = keys[event.key.toLowerCase()];
   if (heading && !navigationOpen() && state === "playing" && !event.altKey && !event.ctrlKey && !event.metaKey) {
     event.preventDefault();
@@ -4498,82 +4774,177 @@ document.addEventListener("keydown", event => {
 document.querySelectorAll("[data-dir]").forEach(button => {
   button.onclick = () => move(button.dataset.dir);
 });
-for (const dialog of document.querySelectorAll("dialog")) {
-  dialog.addEventListener("cancel",event => event.preventDefault());
+
+function openPicker() {
+  $("workspace").hidden = true;
+  $("picker").hidden = false;
+  $("program").hidden = true;
+  $("back-program").hidden = !hasRun;
+  $("picker-title").focus({preventScroll:true});
 }
-$("program").onclick = () => { state = "picker"; $("picker").showModal(); };
-function chooseLevel(canReturn) {
-  $("levels-title").textContent = programNames[activeProgram] + " levels";
-  $("level-options").replaceChildren();
-  $("close-levels").hidden = !canReturn;
-  campaign.forEach((stage,index) => {
-    const button = document.createElement("button");
-    button.textContent = "Level " + (index + 1) + " · " + stage.crystalCount + " crystals" + (index > unlocked ? " · Locked" : "");
-    button.disabled = index > unlocked;
-    button.onclick = () => {
-      $("levels").close();
-      startRun(index);
-    };
-    $("level-options").append(button);
-  });
-  $("levels").showModal();
+function showGame() {
+  $("picker").hidden = true;
+  $("workspace").hidden = false;
+  $("program").hidden = false;
+  $("maze").focus({preventScroll:true});
 }
 function startRun(index) {
   levelIndex = index;
   entryScore = 0;
   rankedRun = index === 0;
+  hasRun = true;
   reset("playing");
-}
-
-for (const button of document.querySelectorAll("[data-open]")) {
-  button.onclick = () => {
-    const target = button.dataset.open;
-    if (target === "leaderboard") renderRankings();
-    $(target).showModal();
-  };
-}
-for (const button of document.querySelectorAll("[data-close]")) {
-  button.onclick = () => $(button.dataset.close).close();
 }
 function startProgram(program) {
+  if (hasRun && program === activeProgram) { showGame(); return; }
   selectProgram(program);
-  nickname = $("nickname").value.trim().replace(/\s+/g, " ");
-  try { localStorage.setItem("curioforge-mazelab-nickname", nickname); } catch {}
-  $("picker").close();
-  if (unlocked) chooseLevel(false);
-  else startRun(0);
+  startRun(0);
+  showGame();
+  if (unlocked) chooseLevel();
 }
-for (const program of Object.keys(programNames)) {
-  $(program).onclick = () => startProgram(program);
+for (const program of Object.keys(programNames)) $(program).onclick = () => startProgram(program);
+$("program").setAttribute("aria-label","Change program");
+$("program").title = "Change program";
+$("program").onclick = openPicker;
+$("back-program").onclick = showGame;
+
+function chooseLevel() {
+  const finished = $("result").open;
+  $("levels-program").textContent = programNames[activeProgram];
+  $("close-levels").lastElementChild.textContent = finished ? "Back to results" : "Back to game";
+  $("levels-note").textContent = finished ? "Choose another unlocked level to start a new run there." : "Your game is on hold. Choosing a different level starts a fresh run there.";
+  $("level-options").replaceChildren();
+  campaign.forEach((stage,index) => {
+    const button = document.createElement("button");
+    const title = document.createElement("span"), detail = document.createElement("small");
+    title.textContent = "Level " + (index + 1);
+    detail.textContent = index > unlocked ? "Locked" : stage.crystalCount + " crystals";
+    if (index === levelIndex) {
+      button.setAttribute("aria-current","step");
+      detail.textContent = finished ? "View result" : "Current game";
+    }
+    button.append(title,detail);
+    button.disabled = index > unlocked;
+    button.onclick = () => {
+      $("levels").close();
+      if (index === levelIndex) return;
+      if (finished) $("result").close();
+      startRun(index); $("maze").focus({preventScroll:true});
+    };
+    $("level-options").append(button);
+  });
+  $("levels").showModal();
+  $("close-levels").focus({preventScroll:true});
 }
-$("level-menu").onclick = () => chooseLevel(true);
-$("result-levels").onclick = () => { $("result").close(); chooseLevel(false); };
+$("level-menu").onclick = chooseLevel;
+$("result-levels").onclick = chooseLevel;
 $("close-levels").onclick = () => $("levels").close();
 $("next").onclick = () => {
-  $("result").close();
-  entryScore = score;
-  levelIndex++;
-  reset("playing");
+  $("result").close(); entryScore = score; levelIndex++; reset("playing");
+  $("maze").focus({preventScroll:true});
 };
+$("retry").onclick = () => { $("result").close(); reset("playing"); $("maze").focus({preventScroll:true}); };
 $("continue").onclick = () => {
   $("quiz").close();
-  state = "playing";
-  direction = queued = null;
+  state = "playing"; direction = queued = null;
   $("status").textContent = answered === level.crystalCount
     ? "Exit unlocked! Head to the green door or keep collecting dots."
     : "Choose a direction to move again.";
+  $("maze").focus({preventScroll:true});
 };
-$("retry").onclick = () => { $("result").close(); reset("playing"); };
+function updatePause() {
+  const paused = state === "paused";
+  $("pause-label").textContent = paused ? "Resume" : "Pause";
+  $("pause").setAttribute("aria-pressed",String(paused));
+  $("pause").firstElementChild.replaceWith(icon(paused ? "play" : "pause"));
+}
 $("pause").onclick = () => {
+  if (state !== "playing" && state !== "paused") return;
   state = state === "paused" ? "playing" : "paused";
-  $("pause").textContent = state === "paused" ? "Resume" : "Pause";
+  updatePause();
   $("status").textContent = state === "paused" ? "Paused." : "Choose a direction to move.";
   direction = queued = null;
 };
+
+function notifyField(id,message) {
+  $(id).textContent = message;
+  $(id).hidden = !message;
+}
+function updateSoundForm() {
+  const muted = !$("sound").checked;
+  $("volume").disabled = muted;
+  $("sample").disabled = muted || Number($("volume").value) === 0;
+  $("volume-value").textContent = $("volume").value + "%";
+}
+$("open-settings").onclick = () => {
+  $("nickname").value = nickname; $("sound").checked = soundEnabled; $("volume").value = String(volume);
+  notifyField("settings-error",""); updateSoundForm(); $("settings").showModal();
+};
+$("volume").oninput = updateSoundForm;
+$("sound").onchange = updateSoundForm;
+$("sample").onclick = async () => {
+  await unlockAudio();
+  if ($("settings").open && $("sound").checked) playCue("correct", Number($("volume").value));
+};
+function nameInUse(name, exceptId) {
+  return Boolean(name) && namedPlayers().some(p => p.id !== exceptId && p.name.toLowerCase() === name.toLowerCase());
+}
+$("save-settings").onclick = () => {
+  const name = cleanName($("nickname").value);
+  if ((!name && nickname) || nameInUse(name, playerId)) {
+    notifyField("settings-error", !name ? "Choose New or returning player to start as Guest." : "That nickname belongs to another player. Choose a different name or switch players.");
+    $("nickname").focus(); return;
+  }
+  if (name !== nickname) {
+    nickname = name; writeValue(profilePrefix + playerId,name);
+    updateIdentity(); loadRankings(); if (hasRun) recordScore();
+  }
+  soundEnabled = $("sound").checked; volume = Number($("volume").value);
+  writeValue(storePrefix + "sound", soundEnabled); writeValue(storePrefix + "volume", volume);
+  if (soundEnabled) unlockAudio();
+  $("settings").close();
+};
+$("help").onclick = () => $("instructions").showModal();
+$("manage-player").onclick = () => {
+  const select = $("player-select");
+  select.replaceChildren(new Option("New player",""));
+  for (const p of namedPlayers()) if (p.id !== playerId) select.add(new Option(p.name,p.id));
+  $("new-name").value = ""; $("new-name-row").hidden = false;
+  $("start-player").textContent = "Start new player";
+  notifyField("player-error",""); $("players").showModal();
+};
+$("player-select").onchange = () => {
+  const returning = Boolean($("player-select").value);
+  $("new-name-row").hidden = returning;
+  $("start-player").textContent = returning ? "Switch player" : "Start new player";
+  notifyField("player-error","");
+};
+$("start-player").onclick = () => {
+  const existing = $("player-select").value;
+  const name = existing ? cleanName(readValue(profilePrefix + existing)) : cleanName($("new-name").value);
+  if (!existing && nameInUse(name,null)) {
+    notifyField("player-error","That nickname already exists. Select the returning player or enter a different nickname.");
+    $("new-name").focus(); return;
+  }
+  playerId = existing || freshId(); nickname = name;
+  if (!existing && name) writeValue(profilePrefix + playerId,name);
+  writeValue(storePrefix + "active",playerId);
+  hasRun = false; rankedRun = false; levelIndex = 0; entryScore = 0;
+  selectProgram(activeProgram); reset("ready"); updateIdentity();
+  $("players").close(); $("settings").close(); openPicker();
+};
+for (const [field, action] of [["nickname","save-settings"],["new-name","start-player"]]) {
+  $(field).addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); $(action).click(); }
+  });
+}
+for (const button of document.querySelectorAll("[data-close]")) button.onclick = () => $(button.dataset.close).close();
+for (const id of ["quiz","result"]) $(id).addEventListener("cancel", e => e.preventDefault());
 selectProgram(activeProgram);
-reset("picker");
-$("picker").showModal();
+reset("ready");
+updateIdentity();
 setInterval(step,125);
+
 </script>
 </body>
 </html>
