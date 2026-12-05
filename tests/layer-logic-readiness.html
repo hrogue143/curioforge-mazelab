@@ -118,6 +118,7 @@ async function checkPrintProjects(index){
    click('#showTarget');assert(find('#targetDialog').open,'Target proof failed to open.');click('#closeTarget');
    await pressActions[key]();
    click('#check');assert(read('passed'),find('#feedback').textContent);
+   assert(!find('#brief').querySelector('[data-grade="fix"]'),'A completed project left an unmet requirement in the brief.');
    click('#showTarget');
    const error=read("platePixelError(platePixels($('compareWork')),platePixels($('compareTarget')))");
    assert(error<.003,'Target does not match completed work. Pixel error '+error);
@@ -507,6 +508,7 @@ async function checkFinal(id) {
   click('#historyRedo');
   click('#check');
   assert(read('passed'), 'The completed final was rejected. ' + find('#feedback').textContent);
+  assert(!find('#brief').querySelector('[data-grade="fix"]'),'A completed final left an unmet requirement in the brief.');
   click('#openRecap');
   assert(find('#recapDialog').open && !find('#recapPathResults').hidden, 'Path recap was unavailable.');
   assert(find('#recapSummary').textContent.includes('1 of ' + path.keys.length), 'Recap completion denominator belongs to another mode.');
@@ -567,7 +569,7 @@ function aiSwatch(color){
 }
 async function checkIllustratorPoster(){
  await loadStudio('#project=poster',illustratorSource);
- assert(find('#project').options.length===5,'The project picker is missing a brief.');
+ assert(find('#project').options.length===8,'The project picker is missing a brief.');
  aiClick('posterWaterHelmet','.target');change('#targetOpacity',30);click('#check');
  assert(!read('results.poster.current')&&!read('grade()[0]'),'Fading only the helmet passed group targeting.');
  click('#undo');aiClick('posterHeadline','.square');aiClick('watermark','.target');
@@ -597,7 +599,7 @@ async function checkIllustratorKeyTag(){
  aiClick('proofPaper');aiSwatch('#0038a8');aiSwatch('#ffdf00');
  assert(!read('grade()[1]'),'A white circle on the proof passed as a transparent hole.');
  aiClick('tagPunch');aiClick('tagBody','.row-name',{ctrlKey:true});
- click('#objectMenu');aiMenuChoice('Compound Path ›');aiMenuChoice('Make');
+ applicationAction('Object','Compound Path','Make');
  assert(read('grade()[0]')&&!read('grade()[1]'),'The compound shape or proof sequence was graded incorrectly.');
  click('#propRelease');assert(!read('grade()[0]'),'Released paths still counted as a compound.');
  aiKey('8',{code:'Digit8',ctrlKey:true});assert(read('grade()[0]'),'The compound path shortcut failed.');
@@ -766,6 +768,432 @@ async function checkWorkspaceLayout(){
 }
 
 let instrumentedSource,illustratorSource;
+// These checks operate the student-facing controls in the same iframe as the curriculum checks.
+function visibleInWorkspace(element) {
+  if (!element || element.closest('[hidden]')) return false;
+  for (let ancestor = element.closest('details:not([open])'); ancestor; ancestor = ancestor.parentElement.closest('details:not([open])')) {
+    if (!ancestor.querySelector(':scope > summary')?.contains(element)) return false;
+  }
+  const box = element.getBoundingClientRect();
+  return box.width > 0 && box.height > 0 && app().getComputedStyle(element).visibility !== 'hidden';
+}
+function unavailable(element) {
+  return !element || element.disabled || element.getAttribute('aria-disabled') === 'true';
+}
+function applicationMenuLabel(button) {
+  const copy = button.cloneNode(true);
+  copy.querySelectorAll('kbd,[aria-hidden="true"]').forEach(child => child.remove());
+  return (button.getAttribute('aria-label') || copy.textContent).trim().replace(/[▸›►▶]$/, '').trim();
+}
+function applicationHeading(label) {
+  return [...find('[data-app-menubar]').querySelectorAll('[data-menu-heading]')]
+    .find(button => applicationMenuLabel(button) === label);
+}
+function currentApplicationMenus() {
+  return [...documentInStudio().querySelectorAll('[data-app-menu-popup],[role="menu"]')]
+    .filter(visibleInWorkspace);
+}
+function applicationCommand(label) {
+  const commands = currentApplicationMenus()
+    .flatMap(menu => [...menu.querySelectorAll('[role="menuitem"]')])
+    .filter(visibleInWorkspace);
+  return commands.find(button => applicationMenuLabel(button) === label);
+}
+function openApplicationMenu(label) {
+  const button = applicationHeading(label);
+  assert(!unavailable(button), 'Application menu unavailable: ' + label);
+  button.click();
+  assert(currentApplicationMenus().length && button.getAttribute('aria-expanded') === 'true', 'Menu did not open: ' + label);
+  return button;
+}
+function closeApplicationMenu() {
+  const menu = currentApplicationMenus().at(-1);
+  if (!menu) return;
+  const focused = documentInStudio().activeElement;
+  aiKey('Escape', {}, menu.contains(focused) ? focused : menu.querySelector('button:not(:disabled)') || menu);
+}
+function applicationAction(menu, ...labels) {
+  openApplicationMenu(menu);
+  for (const label of labels) {
+    const button = applicationCommand(label);
+    assert(!unavailable(button), 'Application command unavailable: ' + [menu, ...labels].join(' > '));
+    button.click();
+  }
+}
+function checkApplicationHeadings(edition) {
+  const ai = edition === 'Illustrator';
+  const expected = ai ? ['File','Edit','Object','Type','Select','Effect','View','Window','Help']
+                      : ['File','Edit','Image','Layer','Type','Select','Filter','View','Plugins','Window','Help'];
+  const bar = find('[data-app-menubar][role="menubar"]');
+  const buttons = [...bar.querySelectorAll('[data-menu-heading]')];
+  equalSequence(buttons.map(applicationMenuLabel), expected, edition + ' 2025 menus are incomplete or out of order.');
+  assert(buttons.every(visibleInWorkspace), edition + ' concealed an application menu heading.');
+  assert(find(ai ? 'header.appbar' : 'header.workspace-header').getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 1
+    && bar.getBoundingClientRect().bottom <= find(ai ? '.controls' : '.workspace-options').getBoundingClientRect().top + 1,
+    edition + ' menu bar must sit between the header and the options.');
+  const disabled = applicationHeading(ai ? 'Effect' : 'Plugins');
+  assert(unavailable(disabled), edition + ' made an unrelated menu available.');
+  disabled.click();
+  assert(!currentApplicationMenus().length, edition + ' opened an unavailable menu.');
+}
+async function checkIllustratorApplicationMenus() {
+  await loadStudio('#project=sandwich', illustratorSource);
+  checkApplicationHeadings('Illustrator');
+  const keys = [...find('#project').options].map(option => option.value);
+  assert(keys.length === 8 && ['sandwich','sticker','poster','pennant','keytag'].every(key => keys.includes(key)),
+    'The eight-project Illustrator picker lost an existing brief.');
+
+  aiClick('lettuce');
+  const heading = openApplicationMenu('Object');
+  assert(unavailable(applicationCommand('Group')), 'Group accepted a single selected object.');
+  closeApplicationMenu();
+  assert(!currentApplicationMenus().length && documentInStudio().activeElement === heading, 'Escape did not close Object and restore focus.');
+  aiClick('cheese', '.row-name', {ctrlKey:true});
+  aiKey('ArrowDown', {}, heading);
+  assert(currentApplicationMenus().length && documentInStudio().activeElement.closest('[role="menu"]'),
+    'Down Arrow did not move focus from Object into its menu.');
+  const group = applicationCommand('Group');
+  assert(!unavailable(group), 'Two editable sandwich fillings did not enable Group.');
+  group.click();
+  assert(!currentApplicationMenus().length && read("lookup('lettuce').parent.type==='group'&&lookup('lettuce').parent.id===lookup('cheese').parent.id"),
+    'Object > Group did not group the selected fillings.');
+  applicationAction('Edit', 'Undo');
+  assert(read("lookup('lettuce').parent.type==='layer'"), 'Edit > Undo did not reverse Object > Group.');
+
+  change('#project', 'poster', ['change']);
+  await Promise.resolve();
+  checkApplicationHeadings('Illustrator');
+  if (!unavailable(applicationHeading('Object'))) {
+    openApplicationMenu('Object');
+    assert(unavailable(applicationCommand('Group')), 'Watermark opacity work enabled an unrelated grouping command.');
+    closeApplicationMenu();
+  }
+}
+async function checkPhotoshopApplicationMenus() {
+  await loadStudio('#path=mixed');
+  chooseProject('transform-ticket-outline');
+  await Promise.resolve();
+  checkApplicationHeadings('Photoshop');
+  applicationAction('Select', 'Transform Selection');
+  assert(visibleInWorkspace(find('#transformApply')), 'Select > Transform Selection did not open the transform options.');
+  click('#transformCancel');
+  applicationAction('Select', 'Deselect');
+  openApplicationMenu('Select');
+  assert(unavailable(applicationCommand('Transform Selection')), 'Transform Selection stayed available after deselecting.');
+  const reselect = applicationCommand('Reselect');
+  assert(!unavailable(reselect), 'A recently cleared outline did not enable Reselect.');
+  reselect.click();
+  assert(read('!!areaSelected'), 'Select > Reselect did not restore the ticket outline.');
+  chooseProject('archive-the-field-mark');
+  await Promise.resolve();
+  checkApplicationHeadings('Photoshop');
+  if (!unavailable(applicationHeading('Select'))) {
+    openApplicationMenu('Select');
+    assert(unavailable(applicationCommand('Transform Selection')), 'The rename-only brief enabled Transform Selection.');
+    closeApplicationMenu();
+  }
+}
+function panelExpanded(toggle) {
+  const declared = toggle.getAttribute('aria-expanded');
+  return declared === null && toggle.tagName === 'SUMMARY' ? toggle.parentElement.open : declared === 'true';
+}
+async function checkDockPanels(ai) {
+  const original = studio.style.cssText;
+  const name = ai ? 'Illustrator' : 'Photoshop';
+  try {
+    studio.style.width = '1366px';
+    studio.style.height = '900px';
+    if (ai) await loadStudio('#project=sandwich', illustratorSource);
+    else { await loadStudio('#path=mixed'); chooseProject('archive-the-field-mark'); }
+    const panel = key => find('[data-panel-toggle="' + key + '"]');
+    const rows = find('#rows');
+    const check = find('#check');
+    const briefText = find(ai ? '#requirements' : '#brief');
+    const separator = find('[data-panel-separator][role="separator"]');
+    const firstRow = () => rows.firstElementChild;
+    const top = () => panel('layers').getBoundingClientRect().top;
+    const number = () => Number(separator.getAttribute('aria-valuenow'));
+    const assertToggles = () => assert(['properties','layers','brief'].every(key => visibleInWorkspace(panel(key))),
+      name + ' hid a panel heading when another panel collapsed.');
+    // A missing aria-valuenow on a focusable, variable separator loses its position to assistive technology.
+    assert(separator.hasAttribute('aria-valuenow') && Number.isFinite(number()) && separator.tabIndex >= 0
+      && visibleInWorkspace(separator), name + ' separator is not focusable or measurable.');
+    assertToggles();
+    const start = top(), before = number();
+    aiKey('ArrowDown', {}, separator);
+    await until(() => top() > start + 1 && number() > before, name + ' separator did not give Properties more space.');
+    aiKey('ArrowUp', {}, separator);
+    await until(() => Math.abs(top() - start) < 2, name + ' separator could not reverse a keyboard resize.');
+
+    const bounds = separator.getBoundingClientRect();
+    const capture = separator.setPointerCapture, release = separator.releasePointerCapture;
+    const pointer = (type, offset) => separator.dispatchEvent(new (app().PointerEvent)(type, {
+      bubbles:true, cancelable:true, pointerId:24, pointerType:'touch', isPrimary:true,
+      button:0, buttons:type === 'pointerup' ? 0 : 1, clientX:bounds.left + bounds.width / 2,
+      clientY:bounds.top + bounds.height / 2 + offset
+    }));
+    // Native capture requires a hardware pointer. All samples here reach the same separator.
+    separator.setPointerCapture = () => {};
+    separator.releasePointerCapture = () => {};
+    try { pointer('pointerdown', 0); pointer('pointermove', 32); pointer('pointerup', 32); }
+    finally { separator.setPointerCapture = capture; separator.releasePointerCapture = release; }
+    await until(() => top() > start + 10, name + ' could not drag a divider on a touch screen.');
+    const resized = top();
+
+    panel('properties').click();
+    await until(() => !panelExpanded(panel('properties')) && panelExpanded(panel('layers')) && visibleInWorkspace(firstRow()),
+      name + ' Properties collapse hid or collapsed Layers.');
+    assertToggles();
+    panel('layers').click();
+    await until(() => !panelExpanded(panel('layers')) && !visibleInWorkspace(firstRow()) && visibleInWorkspace(check),
+      name + ' Layers collapse hid the project brief or left rows open.');
+    panel('properties').click();
+    await until(() => panelExpanded(panel('properties')) && !panelExpanded(panel('layers')),
+      name + ' Properties cannot open while Layers is collapsed.');
+    panel('layers').click();
+    await until(() => visibleInWorkspace(firstRow()) && Math.abs(top() - resized) < 3,
+      name + ' did not restore the chosen split when both panels reopened.');
+    panel('brief').click();
+    await until(() => !panelExpanded(panel('brief')) && !visibleInWorkspace(briefText) && visibleInWorkspace(firstRow()),
+      name + ' brief collapse left its contents visible or blocked the layer list.');
+    assertToggles();
+    panel('brief').click();
+    await until(() => visibleInWorkspace(briefText) && visibleInWorkspace(check), name + ' brief could not reopen.');
+
+    if (!ai) {
+      click('#historyTab');
+      await until(() => documentInStudio().querySelector('[data-panel-toggle="history"]'), 'Missing History disclosure.');
+      panel('history').click();
+      await until(() => !panelExpanded(panel('history')), 'History could not collapse.');
+      click('#layersTab');
+      await until(() => documentInStudio().querySelector('[data-panel-toggle="layers"]') && visibleInWorkspace(firstRow()),
+        'Closing History collapsed the Layers tab as well.');
+      click('#historyTab');
+      await until(() => documentInStudio().querySelector('[data-panel-toggle="history"]') && !panelExpanded(panel('history')),
+        'The History tab forgot that it was collapsed.');
+      click('#layersTab');
+      await until(() => documentInStudio().querySelector('[data-panel-toggle="layers"]'), 'Layers did not reopen.');
+    }
+    panel('layers').click();
+    if (ai) change('#project', 'poster', ['change']);
+    else chooseProject('name-the-adjustment');
+    await until(() => !panelExpanded(panel('layers')) && !visibleInWorkspace(firstRow()), name + ' project switch reset the panel choice.');
+    panel('layers').click();
+    await until(() => Math.abs(top() - resized) < 3 && visibleInWorkspace(firstRow()),
+      name + ' project switch discarded the panel size.');
+    studio.style.width = '390px';
+    studio.style.height = '844px';
+    await until(() => app().innerWidth === 390, name + ' viewport failed to resize.');
+    assert(documentInStudio().documentElement.scrollWidth <= 391, name + ' panel dock overflows a narrow screen.');
+    assertToggles();
+  } finally { studio.style.cssText = original; }
+}
+async function checkIllustratorSessionRecap() {
+  await loadStudio('#project=poster', illustratorSource);
+  const dialog = find('#recapDialog');
+  const close = () => click('#recapDialog [data-close]');
+  const keys = () => [...find('#project').options].map(option => option.value);
+  const fullDeck = keys();
+  const summary = () => find('#recapSummary').textContent;
+  const details = () => find('#recapDetails').textContent;
+  click('#recap');
+  assert(dialog.open && find('#results').children.length === fullDeck.length && /0\s*(?:of|\/)\s*8/i.test(summary()),
+    'A fresh Illustrator recap did not show the eight-project deck.');
+  close();
+
+  click('#check');
+  aiClick('watermark', '.target'); change('#targetOpacity', 30); click('#check');
+  change('#project', 'pennant', ['change']); click('#check');
+  click('#recap');
+  assert(/1\s*(?:of|\/)\s*8/i.test(summary()) && /2\s+(?:projects?|challenges?)\s+checked/i.test(details())
+    && /3\s+checks?\b/i.test(details()), 'The Illustrator recap lost attempts, graded projects, or completions.');
+  const checksByProject = [...find('#results').children].map(element => element.textContent);
+  assert(checksByProject.some(text => /watermark|poster/i.test(text) && /complet/i.test(text) && /2\s+check/i.test(text))
+    && checksByProject.some(text => /pennant/i.test(text) && /1\s+check/i.test(text)),
+    'The per-project recap did not distinguish the completed poster and unfinished pennant.');
+  const print = app().print;
+  let prints = 0;
+  try { app().print = () => { prints++; }; click('#printRecap'); }
+  finally { app().print = print; }
+  assert(prints === 1 && dialog.open, 'Print recap did not request the print view for the current recap.');
+
+  const skill = [...find('#retrySkill').options].find(option => /anchor|direct selection|isolation/i.test(option.textContent));
+  assert(skill, 'The unfinished pennant did not add its skill to focused practice.');
+  change('#retrySkill', skill.value, ['change']);
+  click('#retrySkills');
+  assert(!dialog.open && keys().length < fullDeck.length && keys().includes('pennant') && !keys().includes('poster'),
+    'Retry these skills did not narrow practice to the pending skill.');
+  click('#recap');
+  assert(visibleInWorkspace(find('#retryStatus')) && /1\s*(?:of|\/)\s*8/i.test(summary()),
+    'Focused practice replaced the full session totals.');
+  click('#mixedPractice');
+  equalSequence(keys().slice().sort(), fullDeck.slice().sort(), 'Returning to all projects did not restore the deck.');
+  click('#recap');
+  assert(/3\s+checks?\b/i.test(details()), 'A practice switch changed the recorded check count.');
+
+  const confirm = app().confirm;
+  try {
+    app().confirm = () => false;
+    click('#newSession');
+    assert(/1\s*(?:of|\/)\s*8/i.test(summary()) && dialog.open, 'Canceling a new session erased the recap.');
+    app().confirm = () => true;
+    click('#newSession');
+    if (!dialog.open) click('#recap');
+    assert(/0\s*(?:of|\/)\s*8/i.test(summary()), 'A new session retained old project results.');
+  } finally { app().confirm = confirm; }
+  close();
+}
+async function checkPhotoshopBriefCriteria() {
+  await loadStudio('#path=mixed');
+  chooseProject('building-a-sandwich');
+  const marks = () => [...find('#brief').querySelectorAll('[data-grade="pass"],[data-grade="fix"]')];
+  const result = pattern => {
+    const criterion = marks().find(item => pattern.test(item.textContent));
+    assert(criterion, 'Sandwich brief is missing a criterion matching ' + pattern);
+    return criterion.dataset.grade;
+  };
+  const visible = /visib|show (?:all|every|each)/i;
+  const stackOrder = /stack|order|front to back|top to bottom/i;
+  const fillings = /group|folder/i;
+  assert(!marks().length, 'The ungraded brief already contains check results.');
+  click('#check');
+  assert(result(visible)==='pass' && result(stackOrder)==='fix' && result(fillings)==='fix',
+    'The starter should pass visibility while its stack and Fillings group need work.');
+  click('.eye',row('Cheese'));
+  assert(!marks().length, 'Editing a checked project left stale results in the brief.');
+  click('#check');
+  assert(result(visible)==='fix', 'The hidden cheese still passed the visibility criterion.');
+  click('.eye',row('Cheese'));
+  selectRow('Lettuce'); mouse(row('Cheese'),'click',{shiftKey:true}); click('#group');
+  rename(find('#rows .selected'),'Fillings');
+  click('#check');
+  assert(result(visible)==='pass' && result(fillings)==='pass' && result(stackOrder)==='fix',
+    'Naming a valid Fillings group should pass the group while the sesame bun is still underneath.');
+  click('[data-step="-1"]',row('Sesame bun'));
+  click('#check');
+  assert(read('passed') && marks().length>=3 && marks().every(mark=>mark.dataset.grade==='pass'),
+    'The completed sandwich did not pass each displayed criterion.');
+  click('#reset');
+  assert(!marks().length, 'Reset kept the previous sandwich checkmarks.');
+  click('#check');
+  assert(result(stackOrder)==='fix' && result(fillings)==='fix', 'Reset did not restore the starter criteria.');
+}
+
+// Additional Illustrator curriculum checks for the three new briefs.
+function tapIllustratorArtwork(x, y, modifiers = {}) {
+  const board = find('#artboard');
+  const view = board.getScreenCTM();
+  const point = new (app().DOMPoint)(x, y).matrixTransform(view);
+  const hit = documentInStudio().elementFromPoint(point.x, point.y);
+  assert(hit?.closest('#artboard [data-art]'), 'No selectable artwork at ' + x + ', ' + y + '.');
+  const capture = board.setPointerCapture;
+  board.setPointerCapture = () => {};
+  try {
+    const event = type => new (app().PointerEvent)(type, {
+      bubbles:true, cancelable:true, isPrimary:true, pointerType:'mouse', pointerId:15,
+      button:0, buttons:type === 'pointerdown' ? 1 : 0, clientX:point.x, clientY:point.y, ...modifiers
+    });
+    hit.dispatchEvent(event('pointerdown'));
+    board.dispatchEvent(event('pointerup'));
+  } finally { board.setPointerCapture = capture; }
+}
+async function checkIllustratorSponsorStrip() {
+  await loadStudio('#project=sponsor', illustratorSource);
+  click('#check');
+  assert(!read('results.sponsor.current'), 'The unfinished sponsor strip passed.');
+  click('[data-tool="select"]');
+  tapIllustratorArtwork(110,245);
+  for (const [x,y] of [[245,255],[395,225],[526,269]]) tapIllustratorArtwork(x,y,{shiftKey:true});
+  tapIllustratorArtwork(110,245);
+  assert(read('artSelection.length') === 4 && find('#sponsorKeyChoice').value === 'sponsorSpartan'
+    && !!documentInStudio().querySelector('#artboard [data-sponsor-key="sponsorSpartan"]'),
+    'Clicking a selected mark did not keep four groups selected and set Spartan as the key.');
+
+  const action = label => click('button[aria-label="' + label + '"]');
+  const proof = () => read("['sponsorSpartan','sponsorCedar','sponsorSummit','sponsorField'].map(id=>bounds(get(id)))");
+  const before = proof();
+  change('#sponsorGap',16);
+  action('Vertical Align Center');
+  action('Horizontal Distribute Space');
+  click('#check');
+  assert(!read('results.sponsor.current') && /Spartan.*Cedar Cycles.*16\s*px/i.test(find('#feedback').textContent),
+    'The 16 px attempt did not identify the incorrect gap between Spartan and Cedar Cycles.');
+  change('#sponsorGap',12);
+  action('Horizontal Distribute Space');
+  click('#check');
+  assert(read('results.sponsor.current'), 'The aligned, 12 px sponsor strip failed to pass.');
+  const fixed = proof();
+  equalSequence(fixed[0], before[0], 'The key object moved during alignment or spacing.');
+  for (let i=1; i<fixed.length; i++) {
+    assert(Math.abs(fixed[i][0]-fixed[i-1][0]-fixed[i-1][2]-12)<0.01
+      && Math.abs(fixed[i][1]+fixed[i][3]/2-fixed[0][1]-fixed[0][3]/2)<0.01,
+      'A sponsor mark missed its required gap or centerline.');
+  }
+  click('#undo'); const undone = proof();
+  assert(Math.abs(undone[1][0]-undone[0][0]-undone[0][2]-16)<0.01, 'Undo lost the previous 16 px spacing.');
+  click('#redo'); assert(read('grade().every(Boolean)'), 'Redo lost the 12 px layout.');
+}
+async function checkIllustratorShield() {
+  await loadStudio('#project=shield', illustratorSource);
+  aiClick('shieldCrown');
+  assert(unavailable(find('[data-pathfinder="unite"]')), 'A single shape enabled Pathfinder Unite.');
+  aiClick('shieldPoint','.row-name',{ctrlKey:true});
+  click('[data-pathfinder="unite"]');
+  const united = read('active');
+  assert(read('grade()[0]&&!grade()[1]'), 'Unite did not create a single uncut shield outline.');
+  aiClick(united); aiClick('visorCut','.row-name',{ctrlKey:true});
+  click('[data-pathfinder="minus-front"]');
+  const cut = read('active');
+  const shape = find('#artboard [data-art="'+cut+'"] path[fill-rule="evenodd"]');
+  assert((shape.getAttribute('d').match(/z/gi)||[]).length===2, 'The cut shield must have two closed contours.');
+  assert(read('grade()[1]&&!grade()[2]'), 'An unnamed punched shield passed the final instruction.');
+  aiClick(cut); aiClick(cut);
+  const input = find('input',aiRow(cut));
+  input.value='Spartan Shield'; aiKey('Enter',{},input);
+  click('#check');
+  assert(read('results.shield.current'), 'The named, punched and visible shield did not pass.');
+  click('#undo'); click('#undo');
+  assert(!!documentInStudio().querySelector('#rows [data-id="visorCut"]') && read('grade()[0]&&!grade()[1]'),
+    'Undo did not restore the visor and the uncut united path.');
+  click('#redo'); click('#redo');
+  assert(read('grade().every(Boolean)'), 'Redo did not rebuild the named compound shield.');
+}
+async function checkIllustratorSpiritPack() {
+  await loadStudio('#project=spirit', illustratorSource);
+  click('#check');
+  equalSequence(read('grade()'),[false,false,true], 'The spirit pack must start with the gold areas intact.');
+  if (!documentInStudio().querySelector('#rows [data-id="spiritStickerFace"]')) aiClick('spiritSticker','.twist');
+  aiClick('spiritStickerFace');
+  click('#propFill'); click('#spiritFillSwatches button[data-swatch-id="team"]');
+  equalSequence(read('grade()'),[true,false,true], 'Selecting the named swatch failed to link the remaining piece.');
+  applicationAction('Window','Swatches');
+  const swatch = find('#spiritSwatchesList button[data-swatch-id="team"]');
+  mouse(swatch,'dblclick');
+  assert(visibleInWorkspace(find('#spiritHex')), 'Swatch Options did not open for Team Ink.');
+  change('#spiritHex','#A52C47');
+  click('#spiritOptionsForm button[type=submit]');
+  click('#spiritSwatchesClose');
+  click('#check');
+  assert(read('results.spirit.current'), 'The global away ink and preserved gold did not pass.');
+  const colors = read("['spiritTicketFace','spiritBannerFace','spiritStickerFace','spiritTicketGold','spiritBannerGold','spiritStickerGold'].map(id=>get(id).fill.toLowerCase())");
+  equalSequence(colors,['#a52c47','#a52c47','#a52c47','#ffdf00','#ffdf00','#ffdf00'], 'The global edit did not recolor exactly the three linked faces.');
+  click('#undo'); equalSequence(read('grade()'),[true,false,true], 'Undo did not restore the linked home kit.');
+  click('#redo'); assert(read('grade().every(Boolean)'), 'Redo did not restore the away kit.');
+}
+
+async function checkIllustratorTargetComparison(){
+  await loadStudio('#project=poster',illustratorSource);
+  click('#showTarget');
+  const current=find('#compareWork'),goal=find('#proofArt');
+  const previous=current.innerHTML,reference=goal.innerHTML;
+  assert(find('#targetDialog').open && previous.length>300 && reference.length>300,'Missing comparison proof.');
+  click('#closeTarget');
+  aiClick('watermark','.target');change('#targetOpacity',30);click('#showTarget');
+  assert(current.innerHTML!==previous && goal.innerHTML===reference,'The current and target previews did not stay independent.');
+  assert(!current.querySelector('.selection-overlay') && !goal.querySelector('.selection-overlay'),'Selection handles appeared in the proof.');
+  click('#closeTarget');assert(!find('#targetDialog').open,'Back to editing did not close the comparison.');
+}
+
 async function runChecks() {
   run.disabled = true;
   delete statusLine.dataset.result;
@@ -784,6 +1212,16 @@ async function runChecks() {
     assert(ai.ok,'Could not open the Illustrator workspace.');
     illustratorSource=(await ai.text()).replace('<head>','<head>'+shim);
     for (const [label, test] of [
+      ['Illustrator 2025 menus and selection context',checkIllustratorApplicationMenus],
+      ['Photoshop 2025 menus and selection context',checkPhotoshopApplicationMenus],
+      ['Illustrator dock, splitter and panel preferences',()=>checkDockPanels(true)],
+      ['Photoshop dock, splitter and panel preferences',()=>checkDockPanels(false)],
+      ['Illustrator session recap and skill retry',checkIllustratorSessionRecap],
+      ['Photoshop project brief checkmarks and corrections',checkPhotoshopBriefCriteria],
+      ['Illustrator Sponsor Strip and key-object spacing',checkIllustratorSponsorStrip],
+      ['Illustrator editable Pathfinder shield',checkIllustratorShield],
+      ['Illustrator linked global swatches',checkIllustratorSpiritPack],
+      ['Illustrator current and target artwork comparison',checkIllustratorTargetComparison],
       ['Illustrator sandwich, panel commands and saved selections',checkIllustratorSandwich],
       ['Illustrator clipping, Layer Options and export',checkIllustratorSticker],
       ['Illustrator poster, group targeting and independent headline',checkIllustratorPoster],

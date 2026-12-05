@@ -1344,21 +1344,96 @@
         padding: 2px 7px;
         font-size: 12px;
       }
-    </style>
+    
+/* Application menus sit between the practice header and the active tool's options. */
+[data-app-menubar]{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;flex:none;gap:0;padding:1px 8px;background:#29292b;border-bottom:1px solid #19191b;color:#eee;min-width:0;z-index:3}
+[data-app-menubar] [data-menu-heading]{min-height:26px;height:auto;margin:0;padding:3px 9px;border:0;border-radius:2px;background:transparent;color:#eee;font:12px/1.4 "Segoe UI",Arial,sans-serif;box-shadow:none}
+[data-app-menubar] [data-menu-heading]:disabled{color:#96969c;opacity:1;cursor:default}
+[data-menu-heading]:enabled:hover,[data-menu-heading][aria-expanded=true]{background:#48484c}
+[data-app-menu-popup]{position:fixed;z-index:15000;display:flex;flex-direction:column;min-width:min(186px,96vw);max-width:calc(100vw - 6px);max-height:calc(100dvh - 6px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:4px;border:1px solid #626267;border-radius:4px;background:#333336;color:#eee;box-shadow:0 6px 20px #0008;font:13px/1.35 "Segoe UI",Arial,sans-serif}
+[data-app-menu-popup] button{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;width:100%;text-align:left;white-space:nowrap;color:#eee;background:transparent;border:0;border-radius:2px;padding:5px 9px;min-height:27px;margin:0;font:inherit;box-shadow:none}
+[data-app-menu-popup] button:disabled{color:#aaa9af;opacity:1;cursor:default}
+[data-app-menu-popup] button:enabled:is(:hover,:focus-visible){background:#4b5d73;outline:0}
+[data-app-menu-popup] button[aria-haspopup=menu]::after{content:"";height:5px;width:5px;margin-left:auto;transform:rotate(-45deg);border-right:1.5px solid;border-bottom:1.5px solid}
+.menu-shortcut{margin-left:auto;font-size:11px;color:#bfbfc5}
+.ps-workspace{grid-template-rows:auto auto minmax(0,1fr)}
+.studio>.inspector-dock[data-panel-dock],.workspace>.dock[data-panel-dock]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--upper-track,43%) var(--handle-track,9px) var(--lower-track,minmax(0,1fr));grid-auto-flow:row;align-content:start;min-width:0;min-height:0;overflow:hidden}
+[data-panel-dock]>[data-panel-slot=properties]{grid-row:1}
+[data-panel-dock]>[data-panel-slot=layers]{grid-row:3}
+.inspector-dock #transformProperties,.dock #properties{min-height:0;max-height:none;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.inspector-dock #transformProperties>.properties-tab,.dock #properties>.dock-tab{position:sticky;top:0;z-index:1}
+[data-panel-separator]{grid-row:2;position:relative;background:#222225;touch-action:none;cursor:row-resize;user-select:none;outline-offset:-2px}
+[data-panel-separator]::after{content:"";position:absolute;top:50%;left:calc(50% - 13px);width:26px;height:2px;margin-top:-1px;border-radius:2px;background:#67676c}
+[data-panel-separator]:hover,[data-panel-separator]:focus-visible,[data-dragging=true]>[data-panel-separator]{background:#3c4655;outline:1px solid #a9c5e8}
+[data-panel-separator][hidden]{display:none}
+.inspector-dock>.panel,.dock>.layer-panel{min-height:0;max-height:none;display:flex;flex-direction:column;overflow:hidden}
+.inspector-dock .panel #rows,.dock .layer-panel #rows{flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+.dock .layer-panel>:not(#rows){flex-shrink:0}
+.inspector-dock>.panel[data-panel-collapsed=true]>:not([data-panel-header]),.dock>.layer-panel[data-panel-collapsed=true]>:not([data-panel-header]),#properties[data-panel-collapsed=true]>:not([data-panel-header]),.prop-block[data-section-collapsed=true]>:not(h3){display:none!important}
+[data-panel-slot=layers][data-panel-collapsed=true] :is(#optionsButton,#panelMenu,#multiSelectToggle,#layerMultiSelect){display:none}
+.panel-disclosure,.dock-tab h2>.panel-disclosure,.brief .panel-disclosure,.layer-panel-heading>.panel-disclosure,#properties h3>.prop-disclosure{display:inline-flex;align-items:center;gap:7px;padding:3px 5px;background:transparent;border:0;border-radius:2px;box-shadow:none;text-align:left;color:inherit;font:inherit;min-height:23px}
+.dock-tab h2{display:flex;align-items:center}
+.dock-tab h2:has(.panel-disclosure){padding:2px 6px}
+.panel-disclosure::before,.prop-disclosure::before{content:"";display:inline-block;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);flex:none}
+.panel-disclosure[aria-expanded=true]::before,.prop-disclosure[aria-expanded=true]::before{transform:rotate(45deg) translateY(-2px)}
+.panel-disclosure:hover,.prop-disclosure:hover{background:#48484b}
+.layer-panel-heading>.panel-disclosure{width:27px;justify-content:center}
+#properties .prop-disclosure{width:100%}
+.brief .brief-disclosure{min-width:0;width:100%;margin:0 0 7px;border-bottom:1px solid #464649;padding:5px 0 8px;color:#dcdce0;font-weight:600}
+.brief .brief-disclosure small{margin-left:auto;color:#a8a8ae;font-size:10px;font-weight:500}
+.brief[data-panel-collapsed=true]>:not(.field-label):not(#project):not(.brief-disclosure){display:none!important}
+.appbar{flex:none}
+.appbar .app-actions{display:flex;align-items:center;flex-wrap:wrap}
+.appbar .app-actions :is(button,a){white-space:nowrap}
+#recapDialog{width:min(590px,94vw);max-height:88dvh}
+#recapDialog .recap-body{padding:15px 18px;overflow:auto}
+#recapSummary{font-weight:650;font-size:18px;margin:0 0 4px}
+#recapDetails,#retryStatus{font-size:13px;margin:0 0 12px}
+#results .recap-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid #535359;padding:6px 0;font-size:13px}
+#results .recap-line small{white-space:normal;text-align:right}
+.recap-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+#retryGroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+#recapDialog [hidden]{display:none!important}
+#brief .criteria-results{margin:8px 0 3px;padding:0;list-style:none}
+#brief .criteria-results li{display:flex;align-items:baseline;gap:7px;padding:3px 0}
+#brief .criteria-results li::before{display:none}
+#brief .criteria-results .grade-mark{flex:none;font-weight:700}
+#brief [data-grade=pass] .grade-mark{color:#9bdbad}
+#brief [data-grade=fix] .grade-mark{color:#efc382}
+#brief .criteria-label{font-size:12px;font-weight:600;margin:12px 0 3px}
+@media(min-width:1061px){.workbench{height:100dvh;min-height:510px}.workbench .workspace{min-height:0}.workspace .brief{overflow:auto}.workspace .editor,.workspace .studio{min-height:0}.workbench .controls .practice-label{visibility:hidden}}
+@media(min-width:731px) and (max-width:1060px){.workbench .workspace{grid-template-rows:auto minmax(420px,1fr);min-height:calc(100dvh - 125px)}.brief .brief-disclosure{grid-column:1;grid-row:2;margin:0}.brief>.field-label{display:none}.brief #briefIntro{grid-row:3/5}.workspace>.dock[data-panel-dock]{height:clamp(425px,calc(100dvh - 220px),900px)}}
+@media(max-width:760px){.studio>.inspector-dock[data-panel-dock]{height:clamp(430px,72dvh,720px)}[data-app-menubar]{padding:1px 3px}[data-app-menubar] [data-menu-heading]{padding:4px 6px}}
+@media(max-width:730px){.workspace>.dock[data-panel-dock]{height:clamp(435px,72dvh,720px)}.workbench .appbar{height:auto;min-height:44px;flex-wrap:wrap;padding:5px 8px;gap:5px}.appbar .app-actions{margin-left:auto;justify-content:flex-end;gap:3px 8px}.appbar .app-actions :is(button,a){font-size:12px;min-height:27px;padding:2px 4px}.app-actions i,.app-actions svg{display:none}.brief .brief-disclosure{grid-column:1/-1;grid-row:2;margin:0}.brief #briefIntro{grid-column:1/-1;grid-row:3}.brief #requirements{grid-row:4}.brief #feedback{grid-row:5}.brief .brief-buttons{grid-column:2;grid-row:1}}
+@media print{[data-app-menubar],[data-app-menu-popup],[data-panel-separator]{display:none!important}body:has(#recapDialog[open]) .workbench{display:none!important}body:has(#recapDialog[open]) #recapDialog{display:block!important;position:static;max-width:none;max-height:none;width:auto;margin:0;padding:0;border:0;color:#111;background:white;box-shadow:none}#recapDialog::backdrop{background:transparent}#recapDialog[open] :is(button,#retryGroup,.recap-actions){display:none!important}#recapDialog[open] *{color:#111;background:white}#recapDialog .recap-body{overflow:visible}}
+.workbench~#targetDialog{width:min(1120px,95vw);max-width:95vw;max-height:90dvh;overflow:auto}
+#targetDialog .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 14px}
+#targetDialog .compare-grid h3{font-size:14px;margin:0 0 6px}
+#targetDialog .compare-grid .target-paper{margin:0;padding:0;width:100%}
+#targetDialog .compare-grid svg{display:block;width:100%;height:auto}
+#targetDialog #targetNote{margin:10px 14px 12px}
+#recapBreakdown{margin-top:12px;font-size:13px}#recapBreakdown summary{cursor:pointer}#recapBreakdown table{width:100%;border-collapse:collapse}#recapBreakdown th,#recapBreakdown td{padding:5px;text-align:left;border-bottom:1px solid #7775}
+@media(max-width:620px){#targetDialog .compare-grid{grid-template-columns:1fr}}
+
+</style>
   </head>
   <body>
     <div class="workbench">
       <header class="appbar">
         <span class="ai-badge" aria-hidden="true">Ai</span>
         <h1>Layer Logic <span>/ Illustrator</span></h1>
-        <button id="objectMenu" class="menu-word" aria-haspopup="menu">Object</button>
+        
         <div class="app-actions">
           <a id="editionLink" href="../layer-logic/">Photoshop edition</a
-          ><button id="how"><i data-icon="help"></i>How to play</button>
+          >
+            <button id="recap"><i data-icon="list"></i>Session recap</button
+            ><button id="reset"><i data-icon="reset"></i>Reset project</button>
+          <button id="how"><i data-icon="help"></i>How to play</button>
         </div>
       </header>
+      <nav data-app-menubar role="menubar" aria-label="Application menus"><button type="button" data-menu-heading="File" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>File</button><button type="button" data-menu-heading="Edit" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Edit</button><button id="objectMenu" type="button" data-menu-heading="Object" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Object</button><button type="button" data-menu-heading="Type" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Type</button><button type="button" data-menu-heading="Select" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Select</button><button type="button" data-menu-heading="Effect" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Effect</button><button type="button" data-menu-heading="View" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>View</button><button type="button" data-menu-heading="Window" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Window</button><button type="button" data-menu-heading="Help" role="menuitem" aria-haspopup="menu" aria-expanded="false" disabled>Help</button></nav>
       <div class="controls">
-        <div class="practice-label">Project brief</div>
+
         <div class="options">
           <span id="toolName">Selection</span><span class="option-div"></span
           ><label for="artOpacity">Opacity</label
@@ -1374,9 +1449,10 @@
         </div>
       </div>
       <main class="workspace">
-        <aside class="brief" aria-label="Project instructions">
+        <aside data-panel-slot="brief" class="brief" aria-label="Project instructions">
           <label class="field-label" for="project">Challenge</label
           ><select id="project"></select>
+          <button type="button" class="panel-disclosure brief-disclosure" data-panel-toggle="brief" aria-controls="briefTitle briefIntro requirements feedback check showTarget" aria-expanded="true">Project brief <small id="briefProgress"></small></button>
           <h2 id="briefTitle"></h2>
           <p id="briefIntro"></p>
           <ol id="requirements"></ol>
@@ -1385,10 +1461,7 @@
             ><button id="showTarget"><i data-icon="compare"></i>Show target</button>
           </div>
           <p class="feedback" id="feedback" role="status"></p>
-          <div class="brief-foot">
-            <button id="recap"><i data-icon="list"></i>Session recap</button
-            ><button id="reset"><i data-icon="reset"></i>Reset project</button>
-          </div>
+
         </aside>
         <section class="editor" aria-label="Illustrator workspace">
           <div class="document-title">
@@ -1436,16 +1509,16 @@
             <label for="zoomLevel">Zoom</label
             ><select id="zoomLevel">
               <option value="1">Fit artboard</option>
-              <option value=".75">75%</option>
+              <option value="0.75">75%</option>
               <option value="1.25">125%</option>
               <option value="1.5">150%</option>
               <option value="2">200%</option></select
             ><span id="artStatus">Artboard 1</span>
           </div>
         </section>
-        <aside class="dock" aria-label="Document panels">
-          <section id="properties" aria-label="Properties panel">
-            <div class="dock-tab"><h2>Properties</h2></div>
+        <aside data-panel-dock class="dock" aria-label="Document panels">
+          <section data-panel-slot="properties" id="properties" aria-label="Properties panel">
+            <div class="dock-tab" data-panel-header><h2><button class="panel-disclosure" type="button" data-panel-toggle="properties" aria-expanded="true" aria-controls="propType transformBlock appearanceBlock quickBlock">Properties</button></h2></div>
             <div class="property-context">
               <i data-icon="target"></i><span id="propType"></span><strong id="targetName"></strong>
             </div>
@@ -1488,9 +1561,10 @@
               </div>
             </section>
           </section>
-          <section class="layer-panel">
-            <div class="dock-tab">
-              <h2>Layers</h2>
+          <div data-panel-separator role="separator" aria-label="Resize Properties and Layers" aria-controls="properties illustratorLayers" aria-orientation="horizontal" tabindex="0" title="Drag to resize panels. Use the arrow keys for fine adjustment or double-click to restore the initial size."></div>
+          <section class="layer-panel" data-panel-slot="layers" id="illustratorLayers">
+            <div class="dock-tab" data-panel-header>
+              <h2><button class="panel-disclosure" type="button" data-panel-toggle="layers" aria-expanded="true" aria-controls="rows">Layers</button></h2>
               <button id="optionsButton" class="layer-options">Layer Options…</button
               ><button
                 class="icon"
@@ -1606,27 +1680,31 @@
     </dialog>
     <dialog id="assetsDialog">
       <div class="dialog-title">
-        <h2>Asset Export</h2>
+        <h2><button type="button" class="panel-disclosure" id="assetDisclosure" data-panel-toggle="assets" aria-expanded="true" aria-controls="exportItems">Asset Export</button></h2>
         <button data-close>Close</button>
       </div>
       <div class="dialog-body" id="exportItems"></div>
     </dialog>
-    <dialog id="targetDialog">
-      <div class="dialog-title">
-        <h2>Target artwork</h2>
-        <button data-close>Close</button>
-      </div>
-      <div class="target-paper">
-        <svg id="proofArt" viewBox="0 0 640 440" role="img" aria-label="Completed project reference"></svg>
-      </div>
+    <dialog id="targetDialog" aria-labelledby="compareTitle">
+      <div class="dialog-title"><h2 id="compareTitle">Compare artwork</h2><button id="closeTarget" data-close autofocus>Back to editing</button></div>
       <p id="targetNote"></p>
+      <div class="compare-grid">
+        <section><h3>Your artwork</h3><div class="target-paper"><svg id="compareWork" viewBox="0 0 640 440" role="img" aria-label="Your current artwork"></svg></div></section>
+        <section><h3>Target artwork</h3><div class="target-paper"><svg id="proofArt" viewBox="0 0 640 440" role="img" aria-label="Finished artwork for this project"></svg></div></section>
+      </div>
     </dialog>
-    <dialog id="recapDialog">
+    <dialog id="recapDialog" aria-labelledby="recapTitle">
       <div class="dialog-title">
-        <h2>Session recap</h2>
+        <h2 id="recapTitle">Session recap</h2>
         <button data-close>Close</button>
       </div>
-      <div class="dialog-body" id="results"></div>
+      <div class="recap-body">
+        <p id="recapSummary"></p><p id="recapDetails"></p><p id="retryStatus" hidden></p>
+        <div id="results"></div>
+        <details id="recapBreakdown"><summary>Results by skill</summary><table><thead><tr><th>Skill</th><th>First check</th><th>After practice</th><th>Needs practice</th></tr></thead><tbody id="recapSkills"></tbody></table></details>
+        <div id="retryGroup" hidden><label for="retrySkill">Practice again</label><select id="retrySkill"></select><button type="button" id="retrySkills">Retry these skills</button></div>
+        <div class="recap-actions"><button type="button" id="mixedPractice" hidden>Return to all projects</button><button type="button" id="printRecap">Print recap</button><button type="button" id="newSession">New session</button></div>
+      </div>
     </dialog>
     <dialog id="helpDialog">
       <div class="dialog-title">
@@ -1635,6 +1713,10 @@
       </div>
       <div class="dialog-body">
         <dl class="help-list">
+          <dt>Workspace panels and menus</dt>
+          <dd>Drag the divider between Properties and Layers to give either panel more room. With the divider focused, press Up or Down for 10 px or hold Shift for 40 px. Double-click to restore the starting split. Use a panel heading to collapse or expand it. The menu bar shows which commands belong to your project. Window opens the panels used in its brief.</dd>
+          <dt>Check, compare, and practice again</dt>
+          <dd>Show target compares your current artwork with the finished proof. Check work marks each requirement in the brief. Open Session recap for your results by skill, a printable summary, and another attempt at skills you missed.</dd>
           <dt>Select and arrange</dt>
           <dd>
             Click a disclosure triangle to see a layer’s contents. Click row names to work with panel items.
@@ -2215,6 +2297,7 @@
         }
       }
       function starter(project) {
+        if (newLessons[project]) return newLessons[project].starter()
         if (project !== 'sandwich' && project !== 'sticker') return studioStarter(project)
         const layer = (id, name, children, color) => container(id, name, children, 'layer', color)
         const root =
@@ -2689,6 +2772,7 @@
           }
       }
       function grade() {
+        if (newLessons[project]) return newLessons[project].grade()
         if (project !== 'sandwich' && project !== 'sticker') return gradeStudio(project)
         const m = indexed(),
           node = (id) => m.get(id)?.node,
@@ -2745,6 +2829,7 @@
         ]
       }
       function correctExample(key) {
+        if (newLessons[key]) return newLessons[key].reference()
         if (key !== 'sandwich' && key !== 'sticker') return studioExample(key)
         const state = starter(key),
           m = indexed(state.root)
@@ -2905,7 +2990,7 @@
         const parts = items.flatMap((n) =>
           n.type === 'compound' ? n.parts.map((p) => ({ ...p, x: n.x + p.x, y: n.y + p.y })) : [n],
         )
-        return { ...object(id, 'Compound Path', 'compound'), parts, fill: back.fill, opacity: back.opacity }
+        return { ...object(id, 'Compound Path', 'compound'), parts, swatchId: back.swatchId, fill: back.fill, opacity: back.opacity }
       }
       function makeCompound() {
         const selection = compoundSelection()
@@ -2943,6 +3028,7 @@
             x: p.x + n.x,
             y: p.y + n.y,
             opacity: n.opacity,
+            swatchId: n.swatchId,
             fill: n.fill,
             cleared: false,
           }))
@@ -3519,7 +3605,7 @@
       }
       function draw() {
         const board = $('artboard')
-        board.innerHTML = scene(doc, project, 'work') + selectionGraphic(artSelection)
+        board.innerHTML = scene(doc, project, 'work') + selectionGraphic(artSelection) + sponsorKeyOutline()
         board.setAttribute('aria-label', projects[project].name + ' artwork')
       }
       function thumbnail(n) {
@@ -3709,6 +3795,11 @@
                           : false
         }
         syncProperties()
+        syncSponsorProperties()
+        syncShieldProperties()
+        syncSpiritProperties()
+        refreshAppMenu()
+        $('briefProgress').textContent = (practiceProjects().indexOf(project) + 1) + ' OF ' + practiceProjects().length
         $('multi').setAttribute('aria-pressed', String(multi))
         $('fileName').textContent = projects[project].file + '  ·  RGB/Preview'
         $('project').value = project
@@ -3728,7 +3819,7 @@
           }),
         )
         $('check').textContent = results[project].current
-          ? project === Object.keys(projects).at(-1)
+          ? project === practiceProjects().at(-1)
             ? 'View session recap'
             : 'Next project'
           : 'Check work'
@@ -3740,7 +3831,7 @@
       function remember() {
         work[project] = snapshot()
         try {
-          sessionStorage.setItem(sessionKey, JSON.stringify({ project, work, results }))
+          sessionStorage.setItem(sessionKey, JSON.stringify({ project, work, results, retryProjects, retryFinished: [...retryFinished] }))
         } catch {}
       }
       function switchProject(key, { fresh = false } = {}) {
@@ -3755,6 +3846,7 @@
           }
         }
         project = key
+        visitChecks = 0
         lastCanvasTap = null
         isolation = []
         isolationViews = []
@@ -3769,6 +3861,7 @@
         tool = 'select'
         closeMenu()
         if (!results[key]) results[key] = { checks: 0, completed: false, current: false, checked: false }
+        if (fresh) { results[key].checked = false; results[key].current = false }
         if (!fresh && work[key]) restore(work[key])
         else {
           doc = starter(key)
@@ -3787,16 +3880,23 @@
       }
       function checkWork() {
         if (results[project].current && grade().every(Boolean)) {
-          const keys = Object.keys(projects),
+          const keys = practiceProjects(),
             next = keys[keys.indexOf(project) + 1]
-          if (next) switchProject(next)
+          if (next) switchProject(next,{fresh:!!retryProjects && !retryFinished.has(next)})
           else showRecap()
           return
         }
         const steps = grade(),
           result = results[project]
         result.checks++
+        visitChecks++
         result.current = steps.every(Boolean)
+        if (result.checks === 1) result.first = result.current
+        if (!result.current) result.retry = true
+        else {
+          if (visitChecks === 1) result.retry = false
+          if (retryProjects) retryFinished.add(project)
+        }
         result.completed ||= result.current
         result.checked = true
         message(
@@ -3805,30 +3905,13 @@
             : steps.filter(Boolean).length +
                 ' of ' +
                 steps.length +
-                ' steps complete. Review the open steps in the brief.',
+                ' steps complete. ' + (newLessons[project]?.feedback() || 'Review the open steps in the brief.'),
         )
         render()
         remember()
       }
       function showRecap() {
-        const root = $('results')
-        root.replaceChildren()
-        for (const [key, def] of Object.entries(projects)) {
-          const s = results[key],
-            row = element('div', 'recap-line')
-          row.append(
-            element('strong', '', def.name),
-            element(
-              'small',
-              '',
-              (s?.completed ? 'Completed' : s?.checks ? 'In progress' : 'Not checked') +
-                ' · ' +
-                (s?.checks || 0) +
-                ' checks',
-            ),
-          )
-          root.append(row)
-        }
+        drawIllustratorRecap()
         $('recapDialog').showModal()
       }
 
@@ -4025,12 +4108,12 @@
         if (!/^#[0-9a-f]{6}$/.test(v)) return
         $('fillDialog').close()
         const proof = nodes.some((n) => n.id === 'proofPaper')
-        if (nodes.every((n) => n.fill === v)) {
+        if (nodes.every((n) => n.fill === v && !n.swatchId)) {
           if (proof) edit('Checked proof color.', () => markProof())
           return
         }
         edit('Updated fill.', () => {
-          for (const n of nodes) n.fill = v
+          for (const n of nodes) { n.fill = v; delete n.swatchId }
           if (proof) markProof()
         })
       }
@@ -4066,31 +4149,6 @@
       $('propUngroup').onclick = ungroup
       $('propClip').onclick = () => clipAction()
       $('propRelease').onclick = releaseCompound
-      function objectCommands() {
-        const ids = targetId ? [targetId] : actionIds(),
-          id = ids.length === 1 ? ids[0] : null
-        return [
-          ['Group', groupItems, !$('groupTool').disabled],
-          ['Ungroup', ungroup, !$('ungroupTool').disabled],
-          [isolateLabel(id), () => enterIsolation(id), canIsolate(id)],
-          ['Compound Path ›', compoundMenu],
-        ]
-      }
-      function compoundMenu() {
-        menuAt(
-          [
-            ['Make', makeCompound, !!compoundSelection()],
-            ['Release', releaseCompound, !!selectedCompound()],
-          ],
-          $('objectMenu'),
-        )
-        $('menu').dataset.submenu = 'compound'
-        const buttons = $all('#menu button')
-        buttons[0].title = 'Make Compound Path (Ctrl/Cmd+8)'
-        buttons[1].title = 'Release Compound Path (Ctrl/Cmd+Alt/Option+Shift+8)'
-      }
-      $('objectMenu').onclick = (e) => menuAt(objectCommands(), e.currentTarget)
-
       let menuTrigger = null,
         optionLayer = null,
         onName = null,
@@ -4117,7 +4175,6 @@
           b.type = 'button'
           b.setAttribute('role', 'menuitem')
           b.disabled = !enabled
-          if (fn === compoundMenu) b.setAttribute('aria-haspopup', 'menu')
           b.onclick = () => {
             closeMenu()
             fn()
@@ -4146,10 +4203,6 @@
         } else if (e.key === 'ArrowRight' && document.activeElement?.hasAttribute('aria-haspopup')) {
           e.preventDefault()
           document.activeElement.click()
-        } else if (e.key === 'ArrowLeft' && menu.dataset.submenu === 'compound') {
-          e.preventDefault()
-          menuAt(objectCommands(), $('objectMenu'))
-          menu.querySelector('[aria-haspopup]')?.focus()
         } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
           e.preventDefault()
           entries[
@@ -4507,7 +4560,14 @@
           '</svg>'
         )
       }
+      $('assetDisclosure').onclick = () => {
+        const closed = !$('exportItems').hidden
+        $('exportItems').hidden = closed
+        $('assetDisclosure').setAttribute('aria-expanded',String(!closed))
+      }
       function openAssets() {
+        $('exportItems').hidden = false
+        $('assetDisclosure').setAttribute('aria-expanded','true')
         const area = $('exportItems')
         area.replaceChildren()
         for (const item of doc.exports) {
@@ -4714,6 +4774,8 @@
         })
       $('showTarget').onclick = () => {
         reference[project] ||= correctExample(project)
+        $('compareWork').innerHTML = scene(doc, project, 'compare-current')
+        $('compareTitle').textContent = 'Compare artwork · ' + projects[project].name
         $('proofArt').innerHTML = scene(reference[project], project, 'reference')
         $('targetNote').textContent = projects[project].note
         $('targetDialog').showModal()
@@ -4909,8 +4971,9 @@
         const id = pickFromCanvas(e),
           addr = eventAnchor(e, id, pt),
           toggle = e.shiftKey || e.ctrlKey || e.metaKey || multi
+        const keyCandidate = project === 'sponsor' && !toggle && !e.altKey && tool === 'select' && id && artSelection.includes(id) && artSelection.length > 1
         const now = performance.now(),
-          double =
+          double = !keyCandidate &&
             tool === 'select' &&
             !toggle &&
             lastCanvasTap &&
@@ -4942,6 +5005,7 @@
         canvasDrag = {
           id: e.pointerId,
           item: id,
+          keyCandidate,
           start: pt,
           before: snapshot(),
           address: addr,
@@ -4987,6 +5051,7 @@
             render()
           } else changed(d.before, d.address ? 'Moved anchor point.' : 'Moved selected artwork.')
         } else if (!cancel) {
+          if (d.keyCandidate && sponsorKeyClick(d.item,e)) { lastCanvasTap = null; remember(); return }
           lastCanvasTap = { item: d.item, x: e.clientX, y: e.clientY, time: performance.now() }
           remember()
         }
@@ -5137,6 +5202,1921 @@
         clearDrop()
         if (canvasDrag) finishCanvas({ pointerId: canvasDrag.id }, true)
       })
+      const sponsorLesson = {
+        name: 'Sponsor Strip',
+        file: 'Spartan Sponsor Strip.ai',
+        headline: 'Line up the game-day partners',
+        intro: 'Set the four sponsor marks on one centerline. The Spartan mark is already in its approved position.',
+        steps: [
+          'With the black Selection tool (V), Shift-click until all four logo groups are selected. Release Shift and click Spartan again to make it the key object. Its outline becomes heavier. Keep Spartan in place.',
+          'In Properties › Align, use Vertical Align Center to put all four marks on the Spartan centerline.',
+          'Keep Spartan as the key object. Enter 12 px under Distribute Spacing, then click Horizontal Distribute Space. Keep the marks in their original left-to-right order.',
+        ],
+        note: 'Spartan stays at the left. Cedar Cycles, Summit Press and Field Supply share its centerline, with 12 px of clear space between each pair of badge edges.',
+      }
+      projects.sponsor = sponsorLesson
+      projectStart.sponsor = ['sponsorLayer']
+
+      // The plate and ink are separate children so selection, Layers and isolation use real groups.
+      const sponsorMarks = [
+        {
+          id: 'sponsorSpartan', name: 'Spartan', x: 64, y: 211, w: 108, h: 70, color: '#12346c',
+          plate: [[0, 10], [10, 0], [108, 0], [108, 60], [98, 70], [0, 70]],
+          ink: `<path d="M10 42V25c0-8 6-14 15-14 7 0 13 4 16 10l-5-1 4 5-8-2-3-4-6 2-6 4-3 10z" fill="#ffdc42"/>
+            <path d="M11 40c1-11 7-18 17-18l7 2-1 7-6 2-1 16-7-6 1-10-5 1-2 10z" fill="#fffaf0"/>
+            <path d="m29 28 7-1-3 4-5 1z" fill="#12346c"/>
+            <path d="M9 54h28m-28 3h20" fill="none" stroke="#ffdc42" stroke-width="1.5"/>
+            <text x="42" y="33" font-family="Arial, sans-serif" font-size="12" font-weight="900" letter-spacing="-.65" fill="#fffdf5">SPARTAN</text>
+            <text x="43" y="44" font-family="Arial, sans-serif" font-size="6.9" font-weight="700" letter-spacing="1.4" fill="#ffdc42">ATHLETICS</text>`,
+        },
+        {
+          id: 'sponsorCedar', name: 'Cedar Cycles', x: 199, y: 228, w: 124, h: 54, color: '#d7e7dc',
+          plate: [[0, 0], [124, 0], [124, 54], [0, 54]],
+          ink: `<g fill="none" stroke="#18534d" stroke-width="2.2"><circle cx="22" cy="33" r="10"/><circle cx="22" cy="33" r="5.1"/></g>
+            <path d="m11 29 11-18 10 18h-6l-4-7-4 7z" fill="#18534d"/>
+            <path d="M38 9v36" fill="none" stroke="#78a396"/>
+            <text x="45" y="29" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#164b41">Cedar</text>
+            <text x="47" y="39" font-family="Arial, sans-serif" font-size="7.9" font-weight="bold" letter-spacing="2.1" fill="#1d5b4b">CYCLES</text>`,
+        },
+        {
+          id: 'sponsorSummit', name: 'Summit Press', x: 340, y: 197, w: 114, h: 64, color: '#923d39',
+          plate: [[0, 0], [114, 0], [114, 55], [105, 64], [0, 64]],
+          ink: `<path d="m15 27 10-15 10 15 7-10 12 17H11z" fill="none" stroke="#fff1d6" stroke-width="2" stroke-linejoin="round"/>
+            <path d="m21 21 4-5 5 8-5-2zM9 38h44" fill="#f1bd77" stroke="#f1bd77"/>
+            <text x="59" y="28" font-family="Arial, sans-serif" font-size="9.9" font-weight="bold" letter-spacing=".2" fill="#fff5dd">SUMMIT</text>
+            <text x="59" y="39" font-family="Arial, sans-serif" font-size="9.9" font-weight="bold" letter-spacing="1" fill="#fff5dd">PRESS</text>
+            <path d="M13 49h87" fill="none" stroke="#efca99" stroke-width=".8"/>`,
+        },
+        {
+          id: 'sponsorField', name: 'Field Supply', x: 466, y: 243, w: 130, h: 56, color: '#f2ca5b',
+          plate: [[0, 0], [120, 0], [130, 10], [130, 56], [0, 56]],
+          ink: `<path d="m10 12 10-4 10 4v16l-10 7-10-7z" fill="#50391b"/>
+            <g fill="none" stroke="#f8d674" stroke-width="1.3"><path d="M20 29V15m0 7-5-4m5 7 5-5m-5-2 4-4"/></g>
+            <text x="37" y="31" font-family="Georgia, serif" font-size="23" font-style="italic" font-weight="bold" fill="#402e1b">Field</text>
+            <text x="40" y="42" font-family="Arial, sans-serif" font-size="7.8" font-weight="bold" letter-spacing="2.4" fill="#402e1b">SUPPLY</text>
+            <path d="M10 43h20" fill="none" stroke="#50391b" stroke-width="1.2"/>`,
+        },
+      ]
+      for (const mark of sponsorMarks) {
+        ART[mark.id + 'Ink'] = mark.ink
+        // The ink sits inside its plate. The plate provides the actual mark perimeter.
+        ART_BOUNDS[mark.id + 'Ink'] = [7, 6, mark.w - 14, mark.h - 12]
+      }
+      BACKDROP.sponsor = `<rect width="640" height="440" fill="#f5f0e4"/>
+        <path d="M0 0h640v147H0z" fill="#122b53"/>
+        <path d="M540 0h100v147H467z" fill="#164293"/>
+        <path d="M600 0h12l-75 147h-12zm21 0h4l-75 147h-4z" fill="#ffda3d"/>
+        <path d="M570 0h3l-75 147h-3zM553 0h1l-75 147h-1z" fill="#5e7bac"/>
+        <path d="M26 21h585M26 130h426" fill="none" stroke="#657899" stroke-width=".8"/>
+        <path d="m32 31 5 2 5-2-1 8-4 3-4-3z" fill="#ffdb45"/>
+        <path d="m35 36 2 2 3-4" fill="none" stroke="#143266" stroke-width="1.2"/>
+        <text x="50" y="40" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2.15" fill="#f8eaba">EAST ASCENSION ATHLETICS</text>
+        <text x="32" y="99" font-family="Arial, sans-serif" font-size="51" font-weight="900" letter-spacing="-2.4" fill="#fffbec">GAME DAY</text>
+        <text x="35" y="119" font-family="Arial, sans-serif" font-size="10" font-weight="bold" letter-spacing="2" fill="#ffda3d">FIELDHOUSE PARTNER SERIES</text>
+        <path d="M0 147h640v5H0z" fill="#ffda3d"/>
+        <text x="39" y="181" font-family="Georgia, serif" font-style="italic" font-size="17" fill="#193653">Official partners</text>
+        <path d="M164 176h437" fill="none" stroke="#b3ac95"/>
+        <path d="M37 194h566v113H37z" fill="#fffcf5"/>
+        <path d="M37 204v-10h10m546 0h10v10m0 93v10h-10m-546 0H37v-10" fill="none" stroke="#9f9a87"/>
+        <path d="M39 326h562" fill="none" stroke="#aaa58f"/>
+        <text x="39" y="349" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.7" fill="#4d605b">COMMUNITY PARTNERS</text>
+        <text x="601" y="349" text-anchor="end" font-family="Arial, sans-serif" font-size="9" letter-spacing="1.2" fill="#4d605b">VARSITY ATHLETICS</text>
+        <path d="M0 374h640v66H0z" fill="#15335b"/>
+        <path d="m39 390-8 19h5l8-19zm8 0-8 19h5l8-19zm8 0-8 19h5l8-19z" fill="#ffda3d"/>
+        <text x="70" y="410" font-family="Georgia, serif" font-size="20" font-style="italic" fill="#fff9e9">One team. One community.</text>
+        <path d="M488 401h71m6 0h34" fill="none" stroke="#8090a8" stroke-width="1"/>
+        <circle cx="562" cy="401" r="2" fill="#ffda3d"/>`
+
+      function sponsorGroup(mark) {
+        const inkNode = object(mark.id + 'Ink', 'Wordmark')
+        const plate = pathNode(mark.id + 'Plate', 'Badge', polygon(mark.plate), mark.color)
+        const group = container(mark.id, mark.name, [inkNode, plate])
+        offsetNodes([group], mark.x, mark.y)
+        return group
+      }
+      function sponsorStarter() {
+        return {
+          root: [container('sponsorLayer', 'Game-day partners', sponsorMarks.map(sponsorGroup), 'layer', '#4198f2')],
+          sets: [], exports: [], serial: 0, practice: {},
+        }
+      }
+      function sponsorReference() {
+        const state = sponsorStarter()
+        const fixed = sponsorMarks[0]
+        let x = fixed.x
+        for (let i = 0; i < sponsorMarks.length; i++) {
+          const mark = sponsorMarks[i]
+          const group = state.root[0].children[i]
+          offsetNodes([group], x - mark.x, fixed.y + (fixed.h - mark.h) / 2 - mark.y)
+          x += mark.w + 12
+        }
+        state.practice.sponsorKeyChosen = true
+        state.practice.sponsorAligned = true
+        state.practice.sponsorDistributed = true
+        return state
+      }
+      const sponsorClose = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < .01
+      const sponsorValue = (n) => Number(n.toFixed(2)) + ' px'
+      function sponsorReport(state = doc) {
+        const map = indexed(state.root)
+        const fixed = sponsorMarks[0]
+        const boxes = []
+        let damaged = ''
+        for (const mark of sponsorMarks) {
+          const entry = map.get(mark.id)
+          const group = entry?.node
+          const inkNode = map.get(mark.id + 'Ink')?.node
+          const plate = map.get(mark.id + 'Plate')?.node
+          const b = group && bounds(group)
+          boxes.push(b)
+          if (!damaged && (!b || group.type !== 'group' || entry.parent?.id !== 'sponsorLayer' ||
+              group.children.length !== 2 || ![inkNode, plate].every((n) => n && group.children.includes(n) && n.visible && !n.cleared && n.opacity === 100) ||
+              !entry.parents.every((n) => n.visible && n.opacity === 100) || !group.visible || group.opacity !== 100 || group.clip ||
+              !sponsorClose(inkNode.x, plate.x) || !sponsorClose(inkNode.y, plate.y) ||
+              !sponsorClose(b[2], mark.w) || !sponsorClose(b[3], mark.h))) damaged = mark.name
+        }
+        const stable = boxes[0] && sponsorClose(boxes[0][0], fixed.x) && sponsorClose(boxes[0][1], fixed.y)
+        const cy = fixed.y + fixed.h / 2
+        const offCenter = sponsorMarks.findIndex((m, i) => boxes[i] && !sponsorClose(boxes[i][1] + boxes[i][3] / 2, cy))
+        const gaps = boxes.slice(1).map((b, i) => b && boxes[i] ? b[0] - boxes[i][0] - boxes[i][2] : null)
+        const wrongGap = gaps.findIndex((gap) => !sponsorClose(gap, 12))
+        return {
+          damaged, stable, offCenter, gaps, wrongGap,
+          steps: [
+            !damaged && !!stable && !!state.practice.sponsorKeyChosen,
+            !damaged && !!stable && offCenter === -1 && !!state.practice.sponsorAligned,
+            !damaged && !!stable && wrongGap === -1 && !!state.practice.sponsorDistributed,
+          ],
+        }
+      }
+      function sponsorGrade() { return sponsorReport().steps }
+      function sponsorFeedback() {
+        const r = sponsorReport()
+        if (r.damaged) return 'Restore the ' + r.damaged + ' group with its visible Wordmark and Badge together.'
+        if (!r.stable) return 'Spartan moved. Restore its upper-left corner to X 64 px and Y 211 px, then use it as the key object.'
+        if (!r.steps[0]) return 'Select the four logo groups, then click Spartan again without holding Shift. Its selection outline becomes heavier.'
+        if (r.offCenter >= 0) return sponsorMarks[r.offCenter].name + ' is off the Spartan centerline. With the four groups selected and Spartan as key, click Vertical Align Center.'
+        if (!r.steps[1]) return 'With the four groups selected and Spartan as key, click Vertical Align Center in Properties.'
+        if (r.wrongGap >= 0) {
+          const i = r.wrongGap, gap = r.gaps[i]
+          const pair = sponsorMarks[i].name + ' and ' + sponsorMarks[i + 1].name
+          return (gap < 0 ? pair + ' overlap by ' + sponsorValue(-gap) : 'The gap between ' + pair + ' is ' + sponsorValue(gap)) +
+            '. Select all four with Spartan as key, set 12 px, and click Horizontal Distribute Space.'
+        }
+        if (!r.steps[2]) return 'With Spartan as key, enter 12 px and click Horizontal Distribute Space to apply the spacing.'
+        return 'All three gaps measure 12 px and the marks share the Spartan centerline.'
+      }
+
+      function sponsorItems() {
+        if (project !== 'sponsor') return []
+        const chosen = rootsOf(actionIds())
+        const editable = availableItems().filter((n) => n.type !== 'layer' && bounds(n))
+        return chosen.length === editable.length ? editable : []
+      }
+      function sponsorSelectionId(nodes) { return nodes.map((n) => n.id).sort().join('|') }
+      function sponsorAlignState(items = sponsorItems()) {
+        const s = doc.practice.sponsorAlign ||= { scope: 'selection', key: null, members: '', gap: 0 }
+        if (s.scope === 'key' && (items.length < 2 || s.members !== sponsorSelectionId(items) || !items.some((n) => n.id === s.key))) {
+          s.scope = 'selection'
+          s.key = null
+          s.members = ''
+        }
+        return s
+      }
+      function sponsorAllFour(items) {
+        return items.length === sponsorMarks.length && sponsorMarks.every((mark) => items.some((n) => n.id === mark.id))
+      }
+      function sponsorSetKey(id, items, toggle = false) {
+        const node = items.find((n) => n.id === id)
+        if (!node || items.length < 2) return false
+        const s = sponsorAlignState(items)
+        const remove = toggle && s.scope === 'key' && s.key === id
+        return edit(remove ? 'Align to Selection.' : node.name + ' is the key object.', () => {
+          s.scope = remove ? 'selection' : 'key'
+          s.key = remove ? null : id
+          s.members = remove ? '' : sponsorSelectionId(items)
+          if (!remove && id === sponsorMarks[0].id && sponsorAllFour(items)) doc.practice.sponsorKeyChosen = true
+          if (selectionSource !== 'art') setArt(items.map((n) => n.id), id)
+        })
+      }
+      function sponsorKeyClick(id, event) {
+        if (project !== 'sponsor' || tool !== 'select' || !id || multi || event.shiftKey || event.ctrlKey ||
+            event.metaKey || event.altKey || (event.button != null && event.button !== 0)) return false
+        return sponsorSetKey(id, sponsorItems(), true)
+      }
+      function sponsorKeyOutline() {
+        if (project !== 'sponsor' || !doc || tool !== 'select') return ''
+        const items = sponsorItems()
+        const s = sponsorAlignState(items)
+        if (!s.key || selectionSource !== 'art') return ''
+        const entry = lookup(s.key)
+        const [x, y, w, h] = bounds(entry.node)
+        return '<rect data-sponsor-key="' + esc(s.key) + '" pointer-events="none" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="' + esc(entry.layer.color) + '" stroke-width="3" vector-effect="non-scaling-stroke"/>'
+      }
+      const sponsorCommands = {
+        left: ['Horizontal Align Left', 'M3 2v16M5 4h10v4H5zM5 11h6v4H5z'],
+        hcenter: ['Horizontal Align Center', 'M10 1v17M4 4h12v4H4zM6 11h8v4H6z'],
+        right: ['Horizontal Align Right', 'M17 2v16M5 4h10v4H5zM9 11h6v4H9z'],
+        top: ['Vertical Align Top', 'M2 3h16M4 5h4v11H4zM11 5h4v6h-4z'],
+        vcenter: ['Vertical Align Center', 'M1 10h17M4 4h4v12H4zM11 6h4v8h-4z'],
+        bottom: ['Vertical Align Bottom', 'M2 17h16M4 5h4v10H4zM11 9h4v6h-4z'],
+        hspace: ['Horizontal Distribute Space', 'M2 2h2v16H2zM16 2h2v16h-2zM5 10h10M8 7l-3 3 3 3M12 7l3 3-3 3'],
+        vspace: ['Vertical Distribute Space', 'M2 2h16v2H2zM2 16h16v2H2zM10 5v10M7 8l3-3 3 3M7 12l3 3 3-3'],
+      }
+      function sponsorCanRun(cmd, items, s) {
+        if (!sponsorCommands[cmd] || !items.length) return false
+        if (cmd === 'hspace' || cmd === 'vspace') return items.length >= (s.scope === 'selection' ? 3 : 2)
+        return s.scope === 'artboard' || items.length > 1
+      }
+      function sponsorOffset(item, axis, delta) {
+        if (Math.abs(delta) < .00001) return false
+        offsetNodes([item], axis === 0 ? delta : 0, axis === 1 ? delta : 0)
+        return true
+      }
+      function sponsorAlign(items, s, axis, fraction) {
+        const keyNode = items.find((n) => n.id === s.key)
+        const ref = s.scope === 'artboard' ? [0, 0, 640, 440] : keyNode ? bounds(keyNode) : unionBounds(items.map(bounds))
+        const target = ref[axis] + ref[axis + 2] * fraction
+        let moved = false
+        for (const n of items) {
+          if (n === keyNode) continue
+          const b = bounds(n)
+          if (sponsorOffset(n, axis, target - b[axis] - b[axis + 2] * fraction)) moved = true
+        }
+        return moved
+      }
+      function sponsorDistribute(items, s, axis) {
+        const ordered = items.map((node) => ({ node, b: bounds(node) })).sort((a, b) => a.b[axis] - b.b[axis])
+        const size = axis + 2
+        const positions = []
+        if (s.scope === 'key') {
+          const k = ordered.findIndex(({node}) => node.id === s.key)
+          positions[k] = ordered[k].b[axis]
+          for (let i = k + 1; i < ordered.length; i++) positions[i] = positions[i - 1] + ordered[i - 1].b[size] + s.gap
+          for (let i = k - 1; i >= 0; i--) positions[i] = positions[i + 1] - s.gap - ordered[i].b[size]
+        } else {
+          const first = ordered[0].b, last = ordered.at(-1).b
+          const start = s.scope === 'artboard' ? 0 : first[axis]
+          const end = s.scope === 'artboard' ? (axis === 0 ? 640 : 440) : last[axis] + last[size]
+          const gap = (end - start - ordered.reduce((sum, e) => sum + e.b[size], 0)) / (ordered.length - 1)
+          let position = start
+          for (const entry of ordered) {
+            positions.push(position)
+            position += entry.b[size] + gap
+          }
+          if (s.scope === 'selection') positions[positions.length - 1] = last[axis]
+        }
+        let moved = false
+        for (let i = 0; i < ordered.length; i++) {
+          if (sponsorOffset(ordered[i].node, axis, positions[i] - ordered[i].b[axis])) moved = true
+        }
+        return moved
+      }
+      function sponsorRun(cmd) {
+        if (project !== 'sponsor') return false
+        const items = sponsorItems(), s = sponsorAlignState(items)
+        if (!sponsorCanRun(cmd, items, s)) return false
+        const axis = ['left', 'hcenter', 'right', 'hspace'].includes(cmd) ? 0 : 1
+        const isSpacing = cmd === 'hspace' || cmd === 'vspace'
+        const fraction = cmd === 'hcenter' || cmd === 'vcenter' ? .5 : cmd === 'right' || cmd === 'bottom' ? 1 : 0
+        return edit(sponsorCommands[cmd][0] + '.', () => {
+          const moved = isSpacing ? sponsorDistribute(items, s, axis) : sponsorAlign(items, s, axis, fraction)
+          const eligible = s.scope === 'key' && s.key === sponsorMarks[0].id && sponsorAllFour(items)
+          const evidence = eligible && (cmd === 'vcenter' ? 'sponsorAligned' : cmd === 'hspace' && sponsorClose(s.gap, 12) ? 'sponsorDistributed' : null)
+          const learned = evidence && !doc.practice[evidence]
+          if (evidence) doc.practice[evidence] = true
+          return moved || !!learned
+        })
+      }
+      function sponsorChooseScope(scope) {
+        if (project !== 'sponsor') return
+        const items = sponsorItems(), s = sponsorAlignState(items)
+        if (scope === 'key') {
+          if (items.length > 1) sponsorSetKey(s.key || items.find((n) => n.id === active)?.id || items.at(-1).id, items)
+          return
+        }
+        s.scope = scope === 'artboard' ? 'artboard' : 'selection'
+        s.key = null
+        s.members = ''
+        render()
+        remember()
+      }
+      function buildSponsorProperties() {
+        const block = document.createElement('section')
+        block.id = 'sponsorAlign'
+        block.className = 'prop-block'
+        block.setAttribute('aria-labelledby', 'sponsorAlignHeading')
+        function iconButton(cmd) {
+          const [name, path] = sponsorCommands[cmd]
+          return '<button type="button" data-sponsor-cmd="' + cmd + '" aria-label="' + name + '" title="' + name + '"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="round"><path d="' + path + '"/></svg></button>'
+        }
+        block.innerHTML = `<h3 id="sponsorAlignHeading">Align</h3>
+          <div class="sponsor-scope"><label for="sponsorScope">Align To</label>
+          <select id="sponsorScope"><option value="selection">Selection</option><option value="key">Key Object</option><option value="artboard">Artboard</option></select></div>
+          <div class="sponsor-scope" id="sponsorKeyRow"><label for="sponsorKeyChoice">Key object</label><select id="sponsorKeyChoice"></select></div>
+          <div class="sponsor-buttons" role="group" aria-label="Align Objects">${['left','hcenter','right','top','vcenter','bottom'].map(iconButton).join('')}</div>
+          <div class="sponsor-spacing"><label for="sponsorGap">Distribute Spacing</label>
+          <span class="unit-field"><input id="sponsorGap" type="number" step="any" aria-label="Distribute Spacing"/><span>px</span></span>
+          ${iconButton('vspace')}${iconButton('hspace')}</div>`
+        $('quickBlock').before(block)
+        const style = document.createElement('style')
+        style.textContent = `
+          #sponsorAlign[hidden],#sponsorKeyRow[hidden]{display:none}
+          #sponsorAlign .sponsor-scope{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:5px;font-size:11px}
+          #sponsorAlign .sponsor-scope select{width:100%;min-width:0;font:inherit}
+          #sponsorAlign .sponsor-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:5px 0 7px}
+          #sponsorAlign button[data-sponsor-cmd]{display:inline-grid;min-width:0;height:25px;place-items:center;padding:1px 2px}
+          #sponsorAlign .sponsor-spacing{display:grid;grid-template-columns:minmax(64px,1fr) minmax(40px,60px) 25px 25px;align-items:center;gap:3px;font-size:11px}
+          #sponsorAlign .sponsor-spacing .unit-field{min-width:0}
+          #sponsorAlign .sponsor-spacing input{min-width:0;width:100%}`
+        document.head.append(style)
+        $('sponsorScope').onchange = (e) => sponsorChooseScope(e.target.value)
+        $('sponsorKeyChoice').onchange = (e) => sponsorSetKey(e.target.value, sponsorItems())
+        const gap = $('sponsorGap')
+        gap.oninput = () => {
+          if (project === 'sponsor' && Number.isFinite(gap.valueAsNumber)) sponsorAlignState().gap = gap.valueAsNumber
+        }
+        gap.onchange = () => {
+          if (project !== 'sponsor') return
+          const s = sponsorAlignState()
+          if (Number.isFinite(gap.valueAsNumber)) s.gap = gap.valueAsNumber
+          else gap.value = s.gap
+          remember()
+        }
+        gap.onkeydown = (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); gap.blur() }
+        }
+        block.addEventListener('click', (e) => {
+          const button = e.target.closest('[data-sponsor-cmd]')
+          if (button && !button.disabled) sponsorRun(button.dataset.sponsorCmd)
+        })
+        return block
+      }
+      function syncSponsorProperties() {
+        let block = $('sponsorAlign')
+        if (project !== 'sponsor') { if (block) block.hidden = true; return }
+        block ||= buildSponsorProperties()
+        block.hidden = false
+        const items = sponsorItems(), s = sponsorAlignState(items)
+        const scope = $('sponsorScope'), keyChoice = $('sponsorKeyChoice'), gap = $('sponsorGap')
+        scope.value = s.scope
+        scope.querySelector('[value="key"]').disabled = items.length < 2
+        $('sponsorKeyRow').hidden = s.scope !== 'key'
+        const membership = JSON.stringify(items.map((n) => [n.id, n.name]))
+        if (keyChoice.dataset.members !== membership) {
+          keyChoice.replaceChildren(...items.map((n) => new Option(n.name, n.id)))
+          keyChoice.dataset.members = membership
+        }
+        if (s.key) keyChoice.value = s.key
+        gap.disabled = s.scope !== 'key'
+        if (document.activeElement !== gap) gap.value = s.gap
+        for (const button of block.querySelectorAll('[data-sponsor-cmd]')) button.disabled = !sponsorCanRun(button.dataset.sponsorCmd, items, s)
+      }
+      function focusSponsorAlign() {
+        if (project !== 'sponsor') return false
+        syncSponsorProperties()
+        const toggle = $('properties').querySelector('[data-panel-toggle][aria-expanded="false"],.dock-tab [aria-expanded="false"]')
+        if (toggle) toggle.click()
+        const section = $('sponsorAlign').querySelector('.prop-disclosure[aria-expanded="false"]')
+        if (section) section.click()
+        $('sponsorScope').focus({ preventScroll: true })
+        $('sponsorAlign').scrollIntoView({block: 'nearest'})
+        return true
+      }
+
+      /* polygon-clipping 0.15.7, https://github.com/mfogel/polygon-clipping
+The MIT License (MIT)
+
+Copyright (c) 2018 Mike Fogel <mike@fogel.ca> - covers everything not specially attributed to others below.
+
+Copyright (c) 2016 Alexander Milevski <info@w8r.name> - covers all portions originally part of github:w8r/martinez, from which this project was forked on Febuary 2, 2018.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+robust-predicates
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <http://unlicense.org>
+
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+      */
+      const layerLogicPolygons = (() => {
+        const module = { exports: {} }, exports = module.exports;
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):(t="undefined"!=typeof globalThis?globalThis:t||self).polygonClipping=e()}(this,(function(){"use strict";
+/**
+     * splaytree v3.1.2
+     * Fast Splay tree for Node and browser
+     *
+     * @author Alexander Milevski <info@w8r.name>
+     * @license MIT
+     * @preserve
+     */
+/*! *****************************************************************************
+    Copyright (c) Microsoft Corporation. All rights reserved.
+    Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+    this file except in compliance with the License. You may obtain a copy of the
+    License at http://www.apache.org/licenses/LICENSE-2.0
+
+    THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+    KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
+    WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
+    MERCHANTABLITY OR NON-INFRINGEMENT.
+
+    See the Apache Version 2.0 License for specific language governing permissions
+    and limitations under the License.
+    ***************************************************************************** */function t(t,e){var n,r,i,o,s={label:0,sent:function(){if(1&i[0])throw i[1];return i[1]},trys:[],ops:[]};return o={next:l(0),throw:l(1),return:l(2)},"function"==typeof Symbol&&(o[Symbol.iterator]=function(){return this}),o;function l(o){return function(l){return function(o){if(n)throw new TypeError("Generator is already executing.");for(;s;)try{if(n=1,r&&(i=2&o[0]?r.return:o[0]?r.throw||((i=r.return)&&i.call(r),0):r.next)&&!(i=i.call(r,o[1])).done)return i;switch(r=0,i&&(o=[2&o[0],i.value]),o[0]){case 0:case 1:i=o;break;case 4:return s.label++,{value:o[1],done:!1};case 5:s.label++,r=o[1],o=[0];continue;case 7:o=s.ops.pop(),s.trys.pop();continue;default:if(!(i=s.trys,(i=i.length>0&&i[i.length-1])||6!==o[0]&&2!==o[0])){s=0;continue}if(3===o[0]&&(!i||o[1]>i[0]&&o[1]<i[3])){s.label=o[1];break}if(6===o[0]&&s.label<i[1]){s.label=i[1],i=o;break}if(i&&s.label<i[2]){s.label=i[2],s.ops.push(o);break}i[2]&&s.ops.pop(),s.trys.pop();continue}o=e.call(t,s)}catch(t){o=[6,t],r=0}finally{n=i=0}if(5&o[0])throw o[1];return{value:o[0]?o[1]:void 0,done:!0}}([o,l])}}}var e=function(t,e){this.next=null,this.key=t,this.data=e,this.left=null,this.right=null};function n(t,e){return t>e?1:t<e?-1:0}function r(t,n,r){for(var i=new e(null,null),o=i,s=i;;){var l=r(t,n.key);if(l<0){if(null===n.left)break;if(r(t,n.left.key)<0){var h=n.left;if(n.left=h.right,h.right=n,null===(n=h).left)break}s.left=n,s=n,n=n.left}else{if(!(l>0))break;if(null===n.right)break;if(r(t,n.right.key)>0){h=n.right;if(n.right=h.left,h.left=n,null===(n=h).right)break}o.right=n,o=n,n=n.right}}return o.right=n.left,s.left=n.right,n.left=i.right,n.right=i.left,n}function i(t,n,i,o){var s=new e(t,n);if(null===i)return s.left=s.right=null,s;var l=o(t,(i=r(t,i,o)).key);return l<0?(s.left=i.left,s.right=i,i.left=null):l>=0&&(s.right=i.right,s.left=i,i.right=null),s}function o(t,e,n){var i=null,o=null;if(e){var s=n((e=r(t,e,n)).key,t);0===s?(i=e.left,o=e.right):s<0?(o=e.right,e.right=null,i=e):(i=e.left,e.left=null,o=e)}return{left:i,right:o}}function s(t,e,n,r,i){if(t){r(e+(n?"└── ":"├── ")+i(t)+"\n");var o=e+(n?"    ":"│   ");t.left&&s(t.left,o,!1,r,i),t.right&&s(t.right,o,!0,r,i)}}var l=function(){function l(t){void 0===t&&(t=n),this._root=null,this._size=0,this._comparator=t}return l.prototype.insert=function(t,e){return this._size++,this._root=i(t,e,this._root,this._comparator)},l.prototype.add=function(t,n){var i=new e(t,n);null===this._root&&(i.left=i.right=null,this._size++,this._root=i);var o=this._comparator,s=r(t,this._root,o),l=o(t,s.key);return 0===l?this._root=s:(l<0?(i.left=s.left,i.right=s,s.left=null):l>0&&(i.right=s.right,i.left=s,s.right=null),this._size++,this._root=i),this._root},l.prototype.remove=function(t){this._root=this._remove(t,this._root,this._comparator)},l.prototype._remove=function(t,e,n){var i;return null===e?null:0===n(t,(e=r(t,e,n)).key)?(null===e.left?i=e.right:(i=r(t,e.left,n)).right=e.right,this._size--,i):e},l.prototype.pop=function(){var t=this._root;if(t){for(;t.left;)t=t.left;return this._root=r(t.key,this._root,this._comparator),this._root=this._remove(t.key,this._root,this._comparator),{key:t.key,data:t.data}}return null},l.prototype.findStatic=function(t){for(var e=this._root,n=this._comparator;e;){var r=n(t,e.key);if(0===r)return e;e=r<0?e.left:e.right}return null},l.prototype.find=function(t){return this._root&&(this._root=r(t,this._root,this._comparator),0!==this._comparator(t,this._root.key))?null:this._root},l.prototype.contains=function(t){for(var e=this._root,n=this._comparator;e;){var r=n(t,e.key);if(0===r)return!0;e=r<0?e.left:e.right}return!1},l.prototype.forEach=function(t,e){for(var n=this._root,r=[],i=!1;!i;)null!==n?(r.push(n),n=n.left):0!==r.length?(n=r.pop(),t.call(e,n),n=n.right):i=!0;return this},l.prototype.range=function(t,e,n,r){for(var i=[],o=this._comparator,s=this._root;0!==i.length||s;)if(s)i.push(s),s=s.left;else{if(o((s=i.pop()).key,e)>0)break;if(o(s.key,t)>=0&&n.call(r,s))return this;s=s.right}return this},l.prototype.keys=function(){var t=[];return this.forEach((function(e){var n=e.key;return t.push(n)})),t},l.prototype.values=function(){var t=[];return this.forEach((function(e){var n=e.data;return t.push(n)})),t},l.prototype.min=function(){return this._root?this.minNode(this._root).key:null},l.prototype.max=function(){return this._root?this.maxNode(this._root).key:null},l.prototype.minNode=function(t){if(void 0===t&&(t=this._root),t)for(;t.left;)t=t.left;return t},l.prototype.maxNode=function(t){if(void 0===t&&(t=this._root),t)for(;t.right;)t=t.right;return t},l.prototype.at=function(t){for(var e=this._root,n=!1,r=0,i=[];!n;)if(e)i.push(e),e=e.left;else if(i.length>0){if(e=i.pop(),r===t)return e;r++,e=e.right}else n=!0;return null},l.prototype.next=function(t){var e=this._root,n=null;if(t.right){for(n=t.right;n.left;)n=n.left;return n}for(var r=this._comparator;e;){var i=r(t.key,e.key);if(0===i)break;i<0?(n=e,e=e.left):e=e.right}return n},l.prototype.prev=function(t){var e=this._root,n=null;if(null!==t.left){for(n=t.left;n.right;)n=n.right;return n}for(var r=this._comparator;e;){var i=r(t.key,e.key);if(0===i)break;i<0?e=e.left:(n=e,e=e.right)}return n},l.prototype.clear=function(){return this._root=null,this._size=0,this},l.prototype.toList=function(){return function(t){var n=t,r=[],i=!1,o=new e(null,null),s=o;for(;!i;)n?(r.push(n),n=n.left):r.length>0?n=(n=s=s.next=r.pop()).right:i=!0;return s.next=null,o.next}(this._root)},l.prototype.load=function(t,n,r){void 0===n&&(n=[]),void 0===r&&(r=!1);var i=t.length,o=this._comparator;if(r&&f(t,n,0,i-1,o),null===this._root)this._root=h(t,n,0,i),this._size=i;else{var s=function(t,n,r){var i=new e(null,null),o=i,s=t,l=n;for(;null!==s&&null!==l;)r(s.key,l.key)<0?(o.next=s,s=s.next):(o.next=l,l=l.next),o=o.next;null!==s?o.next=s:null!==l&&(o.next=l);return i.next}(this.toList(),function(t,n){for(var r=new e(null,null),i=r,o=0;o<t.length;o++)i=i.next=new e(t[o],n[o]);return i.next=null,r.next}(t,n),o);i=this._size+i,this._root=u({head:s},0,i)}return this},l.prototype.isEmpty=function(){return null===this._root},Object.defineProperty(l.prototype,"size",{get:function(){return this._size},enumerable:!0,configurable:!0}),Object.defineProperty(l.prototype,"root",{get:function(){return this._root},enumerable:!0,configurable:!0}),l.prototype.toString=function(t){void 0===t&&(t=function(t){return String(t.key)});var e=[];return s(this._root,"",!0,(function(t){return e.push(t)}),t),e.join("")},l.prototype.update=function(t,e,n){var s=this._comparator,l=o(t,this._root,s),h=l.left,u=l.right;s(t,e)<0?u=i(e,n,u,s):h=i(e,n,h,s),this._root=function(t,e,n){return null===e?t:(null===t||((e=r(t.key,e,n)).left=t),e)}(h,u,s)},l.prototype.split=function(t){return o(t,this._root,this._comparator)},l.prototype[Symbol.iterator]=function(){var e,n,r;return t(this,(function(t){switch(t.label){case 0:e=this._root,n=[],r=!1,t.label=1;case 1:return r?[3,6]:null===e?[3,2]:(n.push(e),e=e.left,[3,5]);case 2:return 0===n.length?[3,4]:[4,e=n.pop()];case 3:return t.sent(),e=e.right,[3,5];case 4:r=!0,t.label=5;case 5:return[3,1];case 6:return[2]}}))},l}();function h(t,n,r,i){var o=i-r;if(o>0){var s=r+Math.floor(o/2),l=t[s],u=n[s],f=new e(l,u);return f.left=h(t,n,r,s),f.right=h(t,n,s+1,i),f}return null}function u(t,e,n){var r=n-e;if(r>0){var i=e+Math.floor(r/2),o=u(t,e,i),s=t.head;return s.left=o,t.head=t.head.next,s.right=u(t,i+1,n),s}return null}function f(t,e,n,r,i){if(!(n>=r)){for(var o=t[n+r>>1],s=n-1,l=r+1;;){do{s++}while(i(t[s],o)<0);do{l--}while(i(t[l],o)>0);if(s>=l)break;var h=t[s];t[s]=t[l],t[l]=h,h=e[s],e[s]=e[l],e[l]=h}f(t,e,n,l,i),f(t,e,l+1,r,i)}}const c=(t,e)=>t.ll.x<=e.x&&e.x<=t.ur.x&&t.ll.y<=e.y&&e.y<=t.ur.y,p=(t,e)=>{if(e.ur.x<t.ll.x||t.ur.x<e.ll.x||e.ur.y<t.ll.y||t.ur.y<e.ll.y)return null;const n=t.ll.x<e.ll.x?e.ll.x:t.ll.x,r=t.ur.x<e.ur.x?t.ur.x:e.ur.x;return{ll:{x:n,y:t.ll.y<e.ll.y?e.ll.y:t.ll.y},ur:{x:r,y:t.ur.y<e.ur.y?t.ur.y:e.ur.y}}};let g=Number.EPSILON;void 0===g&&(g=Math.pow(2,-52));const a=g*g,y=(t,e)=>{if(-g<t&&t<g&&-g<e&&e<g)return 0;const n=t-e;return n*n<a*t*e?0:t<e?-1:1};class x{constructor(){this.tree=new l,this.round(0)}round(t){const e=this.tree.add(t),n=this.tree.prev(e);if(null!==n&&0===y(e.key,n.key))return this.tree.remove(t),n.key;const r=this.tree.next(e);return null!==r&&0===y(e.key,r.key)?(this.tree.remove(t),r.key):t}}const b=new class{constructor(){this.reset()}reset(){this.xRounder=new x,this.yRounder=new x}round(t,e){return{x:this.xRounder.round(t),y:this.yRounder.round(e)}}},v=11102230246251565e-32,d=134217729,m=(3+8*v)*v;function E(t,e,n,r,i){let o,s,l,h,u=e[0],f=r[0],c=0,p=0;f>u==f>-u?(o=u,u=e[++c]):(o=f,f=r[++p]);let g=0;if(c<t&&p<n)for(f>u==f>-u?(s=u+o,l=o-(s-u),u=e[++c]):(s=f+o,l=o-(s-f),f=r[++p]),o=s,0!==l&&(i[g++]=l);c<t&&p<n;)f>u==f>-u?(s=o+u,h=s-o,l=o-(s-h)+(u-h),u=e[++c]):(s=o+f,h=s-o,l=o-(s-h)+(f-h),f=r[++p]),o=s,0!==l&&(i[g++]=l);for(;c<t;)s=o+u,h=s-o,l=o-(s-h)+(u-h),u=e[++c],o=s,0!==l&&(i[g++]=l);for(;p<n;)s=o+f,h=s-o,l=o-(s-h)+(f-h),f=r[++p],o=s,0!==l&&(i[g++]=l);return 0===o&&0!==g||(i[g++]=o),g}function S(t){return new Float64Array(t)}const _=22204460492503146e-32,w=11093356479670487e-47,k=S(4),R=S(8),I=S(12),P=S(16),N=S(4);function A(t,e,n,r,i,o){const s=(e-o)*(n-i),l=(t-i)*(r-o),h=s-l,u=Math.abs(s+l);return Math.abs(h)>=33306690738754716e-32*u?h:-function(t,e,n,r,i,o,s){let l,h,u,f,c,p,g,a,y,x,b,v,S,A,O,L,$,M;const z=t-i,B=n-i,G=e-o,T=r-o;A=z*T,p=d*z,g=p-(p-z),a=z-g,p=d*T,y=p-(p-T),x=T-y,O=a*x-(A-g*y-a*y-g*x),L=G*B,p=d*G,g=p-(p-G),a=G-g,p=d*B,y=p-(p-B),x=B-y,$=a*x-(L-g*y-a*y-g*x),b=O-$,c=O-b,k[0]=O-(b+c)+(c-$),v=A+b,c=v-A,S=A-(v-c)+(b-c),b=S-L,c=S-b,k[1]=S-(b+c)+(c-L),M=v+b,c=M-v,k[2]=v-(M-c)+(b-c),k[3]=M;let q=function(t,e){let n=e[0];for(let r=1;r<t;r++)n+=e[r];return n}(4,k),C=_*s;if(q>=C||-q>=C)return q;if(c=t-z,l=t-(z+c)+(c-i),c=n-B,u=n-(B+c)+(c-i),c=e-G,h=e-(G+c)+(c-o),c=r-T,f=r-(T+c)+(c-o),0===l&&0===h&&0===u&&0===f)return q;if(C=w*s+m*Math.abs(q),q+=z*f+T*l-(G*u+B*h),q>=C||-q>=C)return q;A=l*T,p=d*l,g=p-(p-l),a=l-g,p=d*T,y=p-(p-T),x=T-y,O=a*x-(A-g*y-a*y-g*x),L=h*B,p=d*h,g=p-(p-h),a=h-g,p=d*B,y=p-(p-B),x=B-y,$=a*x-(L-g*y-a*y-g*x),b=O-$,c=O-b,N[0]=O-(b+c)+(c-$),v=A+b,c=v-A,S=A-(v-c)+(b-c),b=S-L,c=S-b,N[1]=S-(b+c)+(c-L),M=v+b,c=M-v,N[2]=v-(M-c)+(b-c),N[3]=M;const F=E(4,k,4,N,R);A=z*f,p=d*z,g=p-(p-z),a=z-g,p=d*f,y=p-(p-f),x=f-y,O=a*x-(A-g*y-a*y-g*x),L=G*u,p=d*G,g=p-(p-G),a=G-g,p=d*u,y=p-(p-u),x=u-y,$=a*x-(L-g*y-a*y-g*x),b=O-$,c=O-b,N[0]=O-(b+c)+(c-$),v=A+b,c=v-A,S=A-(v-c)+(b-c),b=S-L,c=S-b,N[1]=S-(b+c)+(c-L),M=v+b,c=M-v,N[2]=v-(M-c)+(b-c),N[3]=M;const j=E(F,R,4,N,I);A=l*f,p=d*l,g=p-(p-l),a=l-g,p=d*f,y=p-(p-f),x=f-y,O=a*x-(A-g*y-a*y-g*x),L=h*u,p=d*h,g=p-(p-h),a=h-g,p=d*u,y=p-(p-u),x=u-y,$=a*x-(L-g*y-a*y-g*x),b=O-$,c=O-b,N[0]=O-(b+c)+(c-$),v=A+b,c=v-A,S=A-(v-c)+(b-c),b=S-L,c=S-b,N[1]=S-(b+c)+(c-L),M=v+b,c=M-v,N[2]=v-(M-c)+(b-c),N[3]=M;const U=E(j,I,4,N,P);return P[U-1]}(t,e,n,r,i,o,u)}const O=(t,e)=>t.x*e.y-t.y*e.x,L=(t,e)=>t.x*e.x+t.y*e.y,$=(t,e,n)=>{const r=A(t.x,t.y,e.x,e.y,n.x,n.y);return r>0?-1:r<0?1:0},M=t=>Math.sqrt(L(t,t)),z=(t,e,n)=>{const r={x:e.x-t.x,y:e.y-t.y},i={x:n.x-t.x,y:n.y-t.y};return O(i,r)/M(i)/M(r)},B=(t,e,n)=>{const r={x:e.x-t.x,y:e.y-t.y},i={x:n.x-t.x,y:n.y-t.y};return L(i,r)/M(i)/M(r)},G=(t,e,n)=>0===e.y?null:{x:t.x+e.x/e.y*(n-t.y),y:n},T=(t,e,n)=>0===e.x?null:{x:n,y:t.y+e.y/e.x*(n-t.x)};class q{static compare(t,e){const n=q.comparePoints(t.point,e.point);return 0!==n?n:(t.point!==e.point&&t.link(e),t.isLeft!==e.isLeft?t.isLeft?1:-1:F.compare(t.segment,e.segment))}static comparePoints(t,e){return t.x<e.x?-1:t.x>e.x?1:t.y<e.y?-1:t.y>e.y?1:0}constructor(t,e){void 0===t.events?t.events=[this]:t.events.push(this),this.point=t,this.isLeft=e}link(t){if(t.point===this.point)throw new Error("Tried to link already linked events");const e=t.point.events;for(let t=0,n=e.length;t<n;t++){const n=e[t];this.point.events.push(n),n.point=this.point}this.checkForConsuming()}checkForConsuming(){const t=this.point.events.length;for(let e=0;e<t;e++){const n=this.point.events[e];if(void 0===n.segment.consumedBy)for(let r=e+1;r<t;r++){const t=this.point.events[r];void 0===t.consumedBy&&(n.otherSE.point.events===t.otherSE.point.events&&n.segment.consume(t.segment))}}}getAvailableLinkedEvents(){const t=[];for(let e=0,n=this.point.events.length;e<n;e++){const n=this.point.events[e];n!==this&&!n.segment.ringOut&&n.segment.isInResult()&&t.push(n)}return t}getLeftmostComparator(t){const e=new Map,n=n=>{const r=n.otherSE;e.set(n,{sine:z(this.point,t.point,r.point),cosine:B(this.point,t.point,r.point)})};return(t,r)=>{e.has(t)||n(t),e.has(r)||n(r);const{sine:i,cosine:o}=e.get(t),{sine:s,cosine:l}=e.get(r);return i>=0&&s>=0?o<l?1:o>l?-1:0:i<0&&s<0?o<l?-1:o>l?1:0:s<i?-1:s>i?1:0}}}let C=0;class F{static compare(t,e){const n=t.leftSE.point.x,r=e.leftSE.point.x,i=t.rightSE.point.x,o=e.rightSE.point.x;if(o<n)return 1;if(i<r)return-1;const s=t.leftSE.point.y,l=e.leftSE.point.y,h=t.rightSE.point.y,u=e.rightSE.point.y;if(n<r){if(l<s&&l<h)return 1;if(l>s&&l>h)return-1;const n=t.comparePoint(e.leftSE.point);if(n<0)return 1;if(n>0)return-1;const r=e.comparePoint(t.rightSE.point);return 0!==r?r:-1}if(n>r){if(s<l&&s<u)return-1;if(s>l&&s>u)return 1;const n=e.comparePoint(t.leftSE.point);if(0!==n)return n;const r=t.comparePoint(e.rightSE.point);return r<0?1:r>0?-1:1}if(s<l)return-1;if(s>l)return 1;if(i<o){const n=e.comparePoint(t.rightSE.point);if(0!==n)return n}if(i>o){const n=t.comparePoint(e.rightSE.point);if(n<0)return 1;if(n>0)return-1}if(i!==o){const t=h-s,e=i-n,f=u-l,c=o-r;if(t>e&&f<c)return 1;if(t<e&&f>c)return-1}return i>o?1:i<o||h<u?-1:h>u?1:t.id<e.id?-1:t.id>e.id?1:0}constructor(t,e,n,r){this.id=++C,this.leftSE=t,t.segment=this,t.otherSE=e,this.rightSE=e,e.segment=this,e.otherSE=t,this.rings=n,this.windings=r}static fromRing(t,e,n){let r,i,o;const s=q.comparePoints(t,e);if(s<0)r=t,i=e,o=1;else{if(!(s>0))throw new Error(`Tried to create degenerate segment at [${t.x}, ${t.y}]`);r=e,i=t,o=-1}const l=new q(r,!0),h=new q(i,!1);return new F(l,h,[n],[o])}replaceRightSE(t){this.rightSE=t,this.rightSE.segment=this,this.rightSE.otherSE=this.leftSE,this.leftSE.otherSE=this.rightSE}bbox(){const t=this.leftSE.point.y,e=this.rightSE.point.y;return{ll:{x:this.leftSE.point.x,y:t<e?t:e},ur:{x:this.rightSE.point.x,y:t>e?t:e}}}vector(){return{x:this.rightSE.point.x-this.leftSE.point.x,y:this.rightSE.point.y-this.leftSE.point.y}}isAnEndpoint(t){return t.x===this.leftSE.point.x&&t.y===this.leftSE.point.y||t.x===this.rightSE.point.x&&t.y===this.rightSE.point.y}comparePoint(t){if(this.isAnEndpoint(t))return 0;const e=this.leftSE.point,n=this.rightSE.point,r=this.vector();if(e.x===n.x)return t.x===e.x?0:t.x<e.x?1:-1;const i=(t.y-e.y)/r.y,o=e.x+i*r.x;if(t.x===o)return 0;const s=(t.x-e.x)/r.x,l=e.y+s*r.y;return t.y===l?0:t.y<l?-1:1}getIntersection(t){const e=this.bbox(),n=t.bbox(),r=p(e,n);if(null===r)return null;const i=this.leftSE.point,o=this.rightSE.point,s=t.leftSE.point,l=t.rightSE.point,h=c(e,s)&&0===this.comparePoint(s),u=c(n,i)&&0===t.comparePoint(i),f=c(e,l)&&0===this.comparePoint(l),g=c(n,o)&&0===t.comparePoint(o);if(u&&h)return g&&!f?o:!g&&f?l:null;if(u)return f&&i.x===l.x&&i.y===l.y?null:i;if(h)return g&&o.x===s.x&&o.y===s.y?null:s;if(g&&f)return null;if(g)return o;if(f)return l;const a=((t,e,n,r)=>{if(0===e.x)return T(n,r,t.x);if(0===r.x)return T(t,e,n.x);if(0===e.y)return G(n,r,t.y);if(0===r.y)return G(t,e,n.y);const i=O(e,r);if(0==i)return null;const o={x:n.x-t.x,y:n.y-t.y},s=O(o,e)/i,l=O(o,r)/i;return{x:(t.x+l*e.x+(n.x+s*r.x))/2,y:(t.y+l*e.y+(n.y+s*r.y))/2}})(i,this.vector(),s,t.vector());return null===a?null:c(r,a)?b.round(a.x,a.y):null}split(t){const e=[],n=void 0!==t.events,r=new q(t,!0),i=new q(t,!1),o=this.rightSE;this.replaceRightSE(i),e.push(i),e.push(r);const s=new F(r,o,this.rings.slice(),this.windings.slice());return q.comparePoints(s.leftSE.point,s.rightSE.point)>0&&s.swapEvents(),q.comparePoints(this.leftSE.point,this.rightSE.point)>0&&this.swapEvents(),n&&(r.checkForConsuming(),i.checkForConsuming()),e}swapEvents(){const t=this.rightSE;this.rightSE=this.leftSE,this.leftSE=t,this.leftSE.isLeft=!0,this.rightSE.isLeft=!1;for(let t=0,e=this.windings.length;t<e;t++)this.windings[t]*=-1}consume(t){let e=this,n=t;for(;e.consumedBy;)e=e.consumedBy;for(;n.consumedBy;)n=n.consumedBy;const r=F.compare(e,n);if(0!==r){if(r>0){const t=e;e=n,n=t}if(e.prev===n){const t=e;e=n,n=t}for(let t=0,r=n.rings.length;t<r;t++){const r=n.rings[t],i=n.windings[t],o=e.rings.indexOf(r);-1===o?(e.rings.push(r),e.windings.push(i)):e.windings[o]+=i}n.rings=null,n.windings=null,n.consumedBy=e,n.leftSE.consumedBy=e.leftSE,n.rightSE.consumedBy=e.rightSE}}prevInResult(){return void 0!==this._prevInResult||(this.prev?this.prev.isInResult()?this._prevInResult=this.prev:this._prevInResult=this.prev.prevInResult():this._prevInResult=null),this._prevInResult}beforeState(){if(void 0!==this._beforeState)return this._beforeState;if(this.prev){const t=this.prev.consumedBy||this.prev;this._beforeState=t.afterState()}else this._beforeState={rings:[],windings:[],multiPolys:[]};return this._beforeState}afterState(){if(void 0!==this._afterState)return this._afterState;const t=this.beforeState();this._afterState={rings:t.rings.slice(0),windings:t.windings.slice(0),multiPolys:[]};const e=this._afterState.rings,n=this._afterState.windings,r=this._afterState.multiPolys;for(let t=0,r=this.rings.length;t<r;t++){const r=this.rings[t],i=this.windings[t],o=e.indexOf(r);-1===o?(e.push(r),n.push(i)):n[o]+=i}const i=[],o=[];for(let t=0,r=e.length;t<r;t++){if(0===n[t])continue;const r=e[t],s=r.poly;if(-1===o.indexOf(s))if(r.isExterior)i.push(s);else{-1===o.indexOf(s)&&o.push(s);const t=i.indexOf(r.poly);-1!==t&&i.splice(t,1)}}for(let t=0,e=i.length;t<e;t++){const e=i[t].multiPoly;-1===r.indexOf(e)&&r.push(e)}return this._afterState}isInResult(){if(this.consumedBy)return!1;if(void 0!==this._isInResult)return this._isInResult;const t=this.beforeState().multiPolys,e=this.afterState().multiPolys;switch(H.type){case"union":{const n=0===t.length,r=0===e.length;this._isInResult=n!==r;break}case"intersection":{let n,r;t.length<e.length?(n=t.length,r=e.length):(n=e.length,r=t.length),this._isInResult=r===H.numMultiPolys&&n<r;break}case"xor":{const n=Math.abs(t.length-e.length);this._isInResult=n%2==1;break}case"difference":{const n=t=>1===t.length&&t[0].isSubject;this._isInResult=n(t)!==n(e);break}default:throw new Error(`Unrecognized operation type found ${H.type}`)}return this._isInResult}}class j{constructor(t,e,n){if(!Array.isArray(t)||0===t.length)throw new Error("Input geometry is not a valid Polygon or MultiPolygon");if(this.poly=e,this.isExterior=n,this.segments=[],"number"!=typeof t[0][0]||"number"!=typeof t[0][1])throw new Error("Input geometry is not a valid Polygon or MultiPolygon");const r=b.round(t[0][0],t[0][1]);this.bbox={ll:{x:r.x,y:r.y},ur:{x:r.x,y:r.y}};let i=r;for(let e=1,n=t.length;e<n;e++){if("number"!=typeof t[e][0]||"number"!=typeof t[e][1])throw new Error("Input geometry is not a valid Polygon or MultiPolygon");let n=b.round(t[e][0],t[e][1]);n.x===i.x&&n.y===i.y||(this.segments.push(F.fromRing(i,n,this)),n.x<this.bbox.ll.x&&(this.bbox.ll.x=n.x),n.y<this.bbox.ll.y&&(this.bbox.ll.y=n.y),n.x>this.bbox.ur.x&&(this.bbox.ur.x=n.x),n.y>this.bbox.ur.y&&(this.bbox.ur.y=n.y),i=n)}r.x===i.x&&r.y===i.y||this.segments.push(F.fromRing(i,r,this))}getSweepEvents(){const t=[];for(let e=0,n=this.segments.length;e<n;e++){const n=this.segments[e];t.push(n.leftSE),t.push(n.rightSE)}return t}}class U{constructor(t,e){if(!Array.isArray(t))throw new Error("Input geometry is not a valid Polygon or MultiPolygon");this.exteriorRing=new j(t[0],this,!0),this.bbox={ll:{x:this.exteriorRing.bbox.ll.x,y:this.exteriorRing.bbox.ll.y},ur:{x:this.exteriorRing.bbox.ur.x,y:this.exteriorRing.bbox.ur.y}},this.interiorRings=[];for(let e=1,n=t.length;e<n;e++){const n=new j(t[e],this,!1);n.bbox.ll.x<this.bbox.ll.x&&(this.bbox.ll.x=n.bbox.ll.x),n.bbox.ll.y<this.bbox.ll.y&&(this.bbox.ll.y=n.bbox.ll.y),n.bbox.ur.x>this.bbox.ur.x&&(this.bbox.ur.x=n.bbox.ur.x),n.bbox.ur.y>this.bbox.ur.y&&(this.bbox.ur.y=n.bbox.ur.y),this.interiorRings.push(n)}this.multiPoly=e}getSweepEvents(){const t=this.exteriorRing.getSweepEvents();for(let e=0,n=this.interiorRings.length;e<n;e++){const n=this.interiorRings[e].getSweepEvents();for(let e=0,r=n.length;e<r;e++)t.push(n[e])}return t}}class Y{constructor(t,e){if(!Array.isArray(t))throw new Error("Input geometry is not a valid Polygon or MultiPolygon");try{"number"==typeof t[0][0][0]&&(t=[t])}catch(t){}this.polys=[],this.bbox={ll:{x:Number.POSITIVE_INFINITY,y:Number.POSITIVE_INFINITY},ur:{x:Number.NEGATIVE_INFINITY,y:Number.NEGATIVE_INFINITY}};for(let e=0,n=t.length;e<n;e++){const n=new U(t[e],this);n.bbox.ll.x<this.bbox.ll.x&&(this.bbox.ll.x=n.bbox.ll.x),n.bbox.ll.y<this.bbox.ll.y&&(this.bbox.ll.y=n.bbox.ll.y),n.bbox.ur.x>this.bbox.ur.x&&(this.bbox.ur.x=n.bbox.ur.x),n.bbox.ur.y>this.bbox.ur.y&&(this.bbox.ur.y=n.bbox.ur.y),this.polys.push(n)}this.isSubject=e}getSweepEvents(){const t=[];for(let e=0,n=this.polys.length;e<n;e++){const n=this.polys[e].getSweepEvents();for(let e=0,r=n.length;e<r;e++)t.push(n[e])}return t}}class V{static factory(t){const e=[];for(let n=0,r=t.length;n<r;n++){const r=t[n];if(!r.isInResult()||r.ringOut)continue;let i=null,o=r.leftSE,s=r.rightSE;const l=[o],h=o.point,u=[];for(;i=o,o=s,l.push(o),o.point!==h;)for(;;){const t=o.getAvailableLinkedEvents();if(0===t.length){const t=l[0].point,e=l[l.length-1].point;throw new Error(`Unable to complete output ring starting at [${t.x}, ${t.y}]. Last matching segment found ends at [${e.x}, ${e.y}].`)}if(1===t.length){s=t[0].otherSE;break}let n=null;for(let t=0,e=u.length;t<e;t++)if(u[t].point===o.point){n=t;break}if(null!==n){const t=u.splice(n)[0],r=l.splice(t.index);r.unshift(r[0].otherSE),e.push(new V(r.reverse()));continue}u.push({index:l.length,point:o.point});const r=o.getLeftmostComparator(i);s=t.sort(r)[0].otherSE;break}e.push(new V(l))}return e}constructor(t){this.events=t;for(let e=0,n=t.length;e<n;e++)t[e].segment.ringOut=this;this.poly=null}getGeom(){let t=this.events[0].point;const e=[t];for(let n=1,r=this.events.length-1;n<r;n++){const r=this.events[n].point,i=this.events[n+1].point;0!==$(r,t,i)&&(e.push(r),t=r)}if(1===e.length)return null;const n=e[0],r=e[1];0===$(n,t,r)&&e.shift(),e.push(e[0]);const i=this.isExteriorRing()?1:-1,o=this.isExteriorRing()?0:e.length-1,s=this.isExteriorRing()?e.length:-1,l=[];for(let t=o;t!=s;t+=i)l.push([e[t].x,e[t].y]);return l}isExteriorRing(){if(void 0===this._isExteriorRing){const t=this.enclosingRing();this._isExteriorRing=!t||!t.isExteriorRing()}return this._isExteriorRing}enclosingRing(){return void 0===this._enclosingRing&&(this._enclosingRing=this._calcEnclosingRing()),this._enclosingRing}_calcEnclosingRing(){let t=this.events[0];for(let e=1,n=this.events.length;e<n;e++){const n=this.events[e];q.compare(t,n)>0&&(t=n)}let e=t.segment.prevInResult(),n=e?e.prevInResult():null;for(;;){if(!e)return null;if(!n)return e.ringOut;if(n.ringOut!==e.ringOut)return n.ringOut.enclosingRing()!==e.ringOut?e.ringOut:e.ringOut.enclosingRing();e=n.prevInResult(),n=e?e.prevInResult():null}}}class X{constructor(t){this.exteriorRing=t,t.poly=this,this.interiorRings=[]}addInterior(t){this.interiorRings.push(t),t.poly=this}getGeom(){const t=[this.exteriorRing.getGeom()];if(null===t[0])return null;for(let e=0,n=this.interiorRings.length;e<n;e++){const n=this.interiorRings[e].getGeom();null!==n&&t.push(n)}return t}}class Q{constructor(t){this.rings=t,this.polys=this._composePolys(t)}getGeom(){const t=[];for(let e=0,n=this.polys.length;e<n;e++){const n=this.polys[e].getGeom();null!==n&&t.push(n)}return t}_composePolys(t){const e=[];for(let n=0,r=t.length;n<r;n++){const r=t[n];if(!r.poly)if(r.isExteriorRing())e.push(new X(r));else{const t=r.enclosingRing();t.poly||e.push(new X(t)),t.poly.addInterior(r)}}return e}}class W{constructor(t){let e=arguments.length>1&&void 0!==arguments[1]?arguments[1]:F.compare;this.queue=t,this.tree=new l(e),this.segments=[]}process(t){const e=t.segment,n=[];if(t.consumedBy)return t.isLeft?this.queue.remove(t.otherSE):this.tree.remove(e),n;const r=t.isLeft?this.tree.add(e):this.tree.find(e);if(!r)throw new Error(`Unable to find segment #${e.id} [${e.leftSE.point.x}, ${e.leftSE.point.y}] -> [${e.rightSE.point.x}, ${e.rightSE.point.y}] in SweepLine tree.`);let i,o,s=r,l=r;for(;void 0===i;)s=this.tree.prev(s),null===s?i=null:void 0===s.key.consumedBy&&(i=s.key);for(;void 0===o;)l=this.tree.next(l),null===l?o=null:void 0===l.key.consumedBy&&(o=l.key);if(t.isLeft){let r=null;if(i){const t=i.getIntersection(e);if(null!==t&&(e.isAnEndpoint(t)||(r=t),!i.isAnEndpoint(t))){const e=this._splitSafely(i,t);for(let t=0,r=e.length;t<r;t++)n.push(e[t])}}let s=null;if(o){const t=o.getIntersection(e);if(null!==t&&(e.isAnEndpoint(t)||(s=t),!o.isAnEndpoint(t))){const e=this._splitSafely(o,t);for(let t=0,r=e.length;t<r;t++)n.push(e[t])}}if(null!==r||null!==s){let t=null;if(null===r)t=s;else if(null===s)t=r;else{t=q.comparePoints(r,s)<=0?r:s}this.queue.remove(e.rightSE),n.push(e.rightSE);const i=e.split(t);for(let t=0,e=i.length;t<e;t++)n.push(i[t])}n.length>0?(this.tree.remove(e),n.push(t)):(this.segments.push(e),e.prev=i)}else{if(i&&o){const t=i.getIntersection(o);if(null!==t){if(!i.isAnEndpoint(t)){const e=this._splitSafely(i,t);for(let t=0,r=e.length;t<r;t++)n.push(e[t])}if(!o.isAnEndpoint(t)){const e=this._splitSafely(o,t);for(let t=0,r=e.length;t<r;t++)n.push(e[t])}}}this.tree.remove(e)}return n}_splitSafely(t,e){this.tree.remove(t);const n=t.rightSE;this.queue.remove(n);const r=t.split(e);return r.push(n),void 0===t.consumedBy&&this.tree.add(t),r}}const Z="undefined"!=typeof process&&process.env.POLYGON_CLIPPING_MAX_QUEUE_SIZE||1e6,D="undefined"!=typeof process&&process.env.POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS||1e6;const H=new class{run(t,e,n){H.type=t,b.reset();const r=[new Y(e,!0)];for(let t=0,e=n.length;t<e;t++)r.push(new Y(n[t],!1));if(H.numMultiPolys=r.length,"difference"===H.type){const t=r[0];let e=1;for(;e<r.length;)null!==p(r[e].bbox,t.bbox)?e++:r.splice(e,1)}if("intersection"===H.type)for(let t=0,e=r.length;t<e;t++){const e=r[t];for(let n=t+1,i=r.length;n<i;n++)if(null===p(e.bbox,r[n].bbox))return[]}const i=new l(q.compare);for(let t=0,e=r.length;t<e;t++){const e=r[t].getSweepEvents();for(let t=0,n=e.length;t<n;t++)if(i.insert(e[t]),i.size>Z)throw new Error("Infinite loop when putting segment endpoints in a priority queue (queue size too big).")}const o=new W(i);let s=i.size,h=i.pop();for(;h;){const t=h.key;if(i.size===s){const e=t.segment;throw new Error(`Unable to pop() ${t.isLeft?"left":"right"} SweepEvent [${t.point.x}, ${t.point.y}] from segment #${e.id} [${e.leftSE.point.x}, ${e.leftSE.point.y}] -> [${e.rightSE.point.x}, ${e.rightSE.point.y}] from queue.`)}if(i.size>Z)throw new Error("Infinite loop when passing sweep line over endpoints (queue size too big).");if(o.segments.length>D)throw new Error("Infinite loop when passing sweep line over endpoints (too many sweep line segments).");const e=o.process(t);for(let t=0,n=e.length;t<n;t++){const n=e[t];void 0===n.consumedBy&&i.insert(n)}s=i.size,h=i.pop()}b.reset();const u=V.factory(o.segments);return new Q(u).getGeom()}};var J={union:function(t){for(var e=arguments.length,n=new Array(e>1?e-1:0),r=1;r<e;r++)n[r-1]=arguments[r];return H.run("union",t,n)},intersection:function(t){for(var e=arguments.length,n=new Array(e>1?e-1:0),r=1;r<e;r++)n[r-1]=arguments[r];return H.run("intersection",t,n)},xor:function(t){for(var e=arguments.length,n=new Array(e>1?e-1:0),r=1;r<e;r++)n[r-1]=arguments[r];return H.run("xor",t,n)},difference:function(t){for(var e=arguments.length,n=new Array(e>1?e-1:0),r=1;r<e;r++)n[r-1]=arguments[r];return H.run("difference",t,n)}};return J}));
+        return module.exports
+      })()
+
+      const shieldLesson = {
+        name: 'Build a Spartan Shield',
+        file: 'Spartan Shield.ai',
+        headline: 'Cut the Spartan visor',
+        intro: 'Make a one-color crest for the athletics print shop. The striped proof stock should show through the visor.',
+        steps: [
+          'Ctrl/Cmd-click Crown plate and Point plate in Layers. In Properties › Pathfinder, click Unite to make one shield silhouette.',
+          'Keep Visor cutout in front of the new Path. Select both and click Minus Front. Check that the proof stripes show through the visor.',
+          'Double-click the finished Compound Path name in Layers and rename it Spartan Shield. Keep it in Crest artwork at its original position with the Spartan Gold fill.',
+        ],
+        note: 'The shield prints with one gold ink. Its visor is an opening that reveals the proof stock.',
+      }
+
+      // The print stock is separate from the selectable artwork and the exported SVG.
+      // Repeated inline proof views share no IDs, clip paths, or external font dependencies.
+      BACKDROP.shield = (() => {
+        const lines = []
+        const stock = [[[0, 0], [510, 0], [510, 286], [0, 286], [0, 0]]]
+        function stripe(x, width, fill) {
+          const strip = [[[x, 286], [x + width, 286], [x + width + 202, 0], [x + 202, 0], [x, 286]]]
+          const ring = layerLogicPolygons.intersection(stock, strip)[0]?.[0]
+          if (ring) lines.push('<path fill="' + fill + '" d="M' + ring.map((p) => p.join(' ')).join('L') + 'Z"/>')
+        }
+        for (let x = -235; x < 510; x += 34) {
+          stripe(x, 16, '#39629b')
+          stripe(x + 22, 1.5, '#d6e0d8')
+        }
+        return `<g aria-hidden="true" font-family="Arial,Helvetica,sans-serif">
+          <path fill="#f4eedf" d="M0 0h640v440H0z"/>
+          <g fill="#182c4b">
+            <path d="M29 21h18l-3 6H34l-2 4h10l-3 6H24l3-6h-4z"/>
+            <text x="54" y="34" font-size="12" font-weight="700" letter-spacing="2.2">SPARTAN ATHLETICS</text>
+            <text x="611" y="34" text-anchor="end" font-size="10" font-weight="700" letter-spacing="1.6">CREST WORKSHOP</text>
+          </g>
+          <path d="M24 47h592M24 376h592" fill="none" stroke="#a39e8f"/>
+          <g transform="translate(65 68)">
+            <path fill="#183e73" d="M0 0h510v286H0z"/>${lines.join('')}
+          </g>
+          <g fill="none" stroke="#182c4b" stroke-width="1">
+            <path d="M52 68h9m4-13v9m514 4h9m-13-13v9M52 354h9m4 4v9m514-13h9m-13 4v9"/>
+            <path d="M28 201v20m-10-10h20m565-10v20m-10-10h20"/>
+            <circle cx="28" cy="211" r="5"/><circle cx="603" cy="211" r="5"/>
+          </g>
+          <text x="24" y="407" font-size="22" font-weight="700" fill="#182c4b">Shield die proof</text>
+          <g transform="translate(499 393)">
+            <path fill="#ffdf00" d="M0 0h21v13H0z"/><path fill="#183e73" d="M24 0h21v13H24z"/>
+            <path fill="#39629b" d="M48 0h21v13H48z"/><path fill="#d6e0d8" d="M72 0h21v13H72z"/>
+            <path fill="#182c4b" d="M96 0h21v13H96z"/>
+          </g>
+        </g>`
+      })()
+
+      function shieldStarter() {
+        const crest = container('shieldAssembly', 'Crest artwork', [
+          pathNode('visorCut', 'Visor cutout', polygon([
+            [236,152], [289,161], [320,178], [351,161], [404,152],
+            [393,176], [351,185], [327,209], [320,229], [313,209], [289,185], [247,176],
+          ]), '#182c4b'),
+          pathNode('shieldCrown', 'Crown plate', polygon([
+            [199,111], [252,115], [291,105], [320,86], [349,105], [388,115],
+            [441,111], [437,166], [425,213], [405,230], [235,230], [215,213], [203,166],
+          ]), ink.gold),
+          pathNode('shieldPoint', 'Point plate', polygon([
+            [209,186], [431,186], [425,214], [406,253], [371,293],
+            [320,333], [269,293], [234,253], [215,214],
+          ]), '#dc922c'),
+        ])
+        return {
+          root: [container('shieldLayer', 'Shield workshop', [crest], 'layer', colors['Light Blue'])],
+          serial: 0, sets: [], exports: [], practice: {},
+        }
+      }
+
+      // Convert the editor's cubic contours to closed rings for the polygon engine.
+      // Straight sides keep their original anchors. Curves use a sub-pixel tolerance.
+      function booleanRing(contour) {
+        const { points, x, y } = contour
+        if (points.length < 2) return []
+        const ring = [[points[0].x + x, points[0].y + y]]
+        const midpoint = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+        function appendCubic(a, b, c, d, depth) {
+          // Compare against straight-line control positions. This also catches a
+          // collinear curve that doubles back beyond either endpoint.
+          const deviation = Math.max(
+            Math.hypot(3 * b[0] - 2 * a[0] - d[0], 3 * b[1] - 2 * a[1] - d[1]),
+            Math.hypot(3 * c[0] - a[0] - 2 * d[0], 3 * c[1] - a[1] - 2 * d[1]),
+          )
+          if (deviation <= 0.2 || depth >= 12) {
+            ring.push(d)
+            return
+          }
+          const ab = midpoint(a, b), bc = midpoint(b, c), cd = midpoint(c, d)
+          const abc = midpoint(ab, bc), bcd = midpoint(bc, cd), middle = midpoint(abc, bcd)
+          appendCubic(a, ab, abc, middle, depth + 1)
+          appendCubic(middle, bcd, cd, d, depth + 1)
+        }
+        for (let i = 0; i < points.length; i++) {
+          const a = points[i], b = points[(i + 1) % points.length]
+          if (a.outgoing || b.incoming) appendCubic(...segmentControls(a, b, x, y), 0)
+          else ring.push([b.x + x, b.y + y])
+        }
+        return ring
+      }
+
+      function booleanGeometry(node) {
+        const rings = pathContours(node).map(booleanRing).filter((ring) => ring.length >= 4)
+        if (!rings.length) return []
+        // XOR gives the same even-odd holes as vectorShape(), for any contour order.
+        return layerLogicPolygons.xor(...rings.map((ring) => [ring]))
+      }
+
+      function booleanResult(items, operation) {
+        const geometries = items.map(booleanGeometry)
+        return operation === 'unite'
+          ? layerLogicPolygons.union(...geometries)
+          : layerLogicPolygons.difference(geometries.at(-1), ...geometries.slice(0, -1))
+      }
+
+      function booleanNode(id, geometry, items, operation) {
+        const rings = geometry.flat().map((ring) => polygon(ring.slice(0, -1)))
+        if (!rings.length) return null
+        const source = operation === 'unite' ? items[0] : items.at(-1)
+        const made = rings.length === 1
+          ? pathNode(id, 'Path', rings[0], source.fill)
+          : {
+              ...object(id, 'Compound Path', 'compound'),
+              parts: rings.map((points, i) => pathNode(id + '-part-' + (i + 1), 'Path', points, source.fill)),
+              fill: source.fill,
+            }
+        made.opacity = source.opacity
+        if (source.swatchId) made.swatchId = source.swatchId
+        // Only the compact operand history is retained. The outline is live vector
+        // geometry, so Direct Selection, Release and SVG export can all use it.
+        made.booleanHistory = {
+          operation,
+          inputs: items.map((n) => n.booleanHistory || n.id),
+        }
+        return made
+      }
+
+      function pathfinderCanApply(operation) {
+        if (project !== 'shield' || activePoint || !['unite', 'minus-front'].includes(operation)) return false
+        const plan = compoundSelection()
+        return !!plan && !plan.items.some((n) => n.id === plan.parent.clip)
+      }
+
+      function pathfinderAction(operation) {
+        if (!pathfinderCanApply(operation)) {
+          message('Select at least two editable closed paths in the same layer or group.')
+          return false
+        }
+        const { items, parent } = compoundSelection()
+        let geometry
+        try {
+          geometry = booleanResult(items, operation)
+        } catch {
+          message('These contours could not be combined. Check their anchors and try again.')
+          return false
+        }
+        return edit(operation === 'unite' ? 'United the selected paths.' : 'Subtracted the front paths.', () => {
+          const anchor = operation === 'unite' ? items[0] : items.at(-1)
+          const after = parent.children.slice(parent.children.indexOf(anchor) + 1).find((n) => !items.includes(n))
+          const made = geometry.length ? booleanNode(idFor('pathfinder'), geometry, items, operation) : null
+          for (const n of items) detach(n)
+          if (made) {
+            parent.children.splice(after ? parent.children.indexOf(after) : parent.children.length, 0, made)
+            openNodes.add(parent.id)
+            setArt([made.id])
+            reveal(made.id)
+          } else {
+            setPanel([parent.id])
+          }
+        })
+      }
+
+      function shieldReference() {
+        const state = shieldStarter(), group = state.root[0].children[0]
+        const [visor, crown, point] = group.children
+        const body = booleanNode('shieldBodyRef', booleanResult([crown, point], 'unite'), [crown, point], 'unite')
+        const cutItems = [visor, body]
+        const finished = booleanNode('shieldResultRef', booleanResult(cutItems, 'minus-front'), cutItems, 'minus-front')
+        finished.name = 'Spartan Shield'
+        group.children = [finished]
+        return state
+      }
+
+      function hasShieldUnion(history) {
+        return history?.operation === 'unite' && history.inputs.length === 2 &&
+          history.inputs.includes('shieldCrown') && history.inputs.includes('shieldPoint')
+      }
+
+      function shieldGeometryMatches(node, expected) {
+        if (!node) return false
+        try {
+          // A symmetric difference has positive area anywhere the editable outline
+          // disagrees with the reference, including a filled or misplaced visor.
+          const difference = layerLogicPolygons.xor(booleanGeometry(node), expected)
+          let area = 0
+          for (const shape of difference) {
+            for (let i = 0; i < shape.length; i++) {
+              const ring = shape[i]
+              let signed = 0
+              for (let p = 1; p < ring.length; p++)
+                signed += ring[p - 1][0] * ring[p][1] - ring[p][0] * ring[p - 1][1]
+              area += (i ? -1 : 1) * Math.abs(signed) / 2
+            }
+          }
+          return area < 0.15
+        } catch {
+          return false
+        }
+      }
+
+      let shieldExpected
+      function shieldGrade() {
+        const assembly = get('shieldAssembly'), group = assembly?.children || []
+        if (!shieldExpected) {
+          const [visor, crown, point] = shieldStarter().root[0].children[0].children
+          const solid = booleanResult([crown, point], 'unite')
+          shieldExpected = { solid, pierced: layerLogicPolygons.difference(solid, booleanGeometry(visor)) }
+        }
+        const solid = group.find((n) => hasShieldUnion(n.booleanHistory))
+        const cut = group.find((n) => {
+          const h = n.booleanHistory
+          return h?.operation === 'minus-front' && h.inputs.length === 2 &&
+            h.inputs[0] === 'visorCut' && hasShieldUnion(h.inputs[1])
+        })
+        const punched = !!cut && cut.type === 'compound' && cut.parts.length === 2 &&
+          shieldGeometryMatches(cut, shieldExpected.pierced)
+        const united = punched || (!!solid && shieldGeometryMatches(solid, shieldExpected.solid))
+        const finished = punched && group.length === 1 && !assembly.clip &&
+          lookup(assembly.id)?.parent?.id === 'shieldLayer' && fullAppearance(cut.id) &&
+          cut.name.trim().toLowerCase() === 'spartan shield' && cut.fill?.toLowerCase() === ink.gold
+        return [united, punched, finished]
+      }
+
+      function shieldFeedback(steps = shieldGrade()) {
+        if (!steps[0]) return 'Select Crown plate and Point plate together, leaving Visor cutout unselected. Click Unite in Properties › Pathfinder.'
+        if (!steps[1]) return 'In Layers, put Visor cutout above the united Path. Select just those two shapes and click Minus Front.'
+        if (!steps[2]) return 'Rename the gold Compound Path Spartan Shield. Keep it visible in Crest artwork, in its original position.'
+        return 'The shield is ready for printing.'
+      }
+
+      function syncShieldProperties() {
+        let section = $('pathfinderSection')
+        if (!section && project !== 'shield') return
+        if (!section) {
+          section = element('section', 'prop-block')
+          section.id = 'pathfinderSection'
+          section.setAttribute('aria-label', 'Pathfinder')
+          section.tabIndex = -1
+          section.append(element('h3', '', 'Pathfinder'))
+          const controls = element('div', 'quick-grid')
+          const icons = {
+            unite: '<path d="M2 2h11v5h5v11H7v-5H2z"/>',
+            'minus-front': '<path d="M2 2h11v4H6v7H2z"/><path d="M8 8h10v10H8z" fill="none" stroke="currentColor" stroke-dasharray="2 2"/>',
+          }
+          for (const [id, label] of [['unite', 'Unite'], ['minus-front', 'Minus Front']]) {
+            const control = element('button')
+            control.type = 'button'
+            control.dataset.pathfinder = id
+            control.title = id === 'unite'
+              ? 'Unite selected shapes into one outline'
+              : 'Subtract front shapes from the backmost shape'
+            control.innerHTML = '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" style="vertical-align:middle;margin-right:5px">' +
+              icons[id] + '</svg>'
+            control.append(document.createTextNode(label))
+            control.onclick = () => pathfinderAction(id)
+            controls.append(control)
+          }
+          section.append(controls)
+          $('quickBlock').before(section)
+        }
+        section.hidden = project !== 'shield'
+        if (!section.hidden) {
+          for (const control of section.querySelectorAll('[data-pathfinder]'))
+            control.disabled = !pathfinderCanApply(control.dataset.pathfinder)
+        }
+      }
+
+      const spiritColors = { home: '#0038a8', away: '#a52c47', gold: '#ffdf00' }
+      const spiritItems = [
+        { group: 'spiritTicket', face: 'spiritTicketFace', gold: 'spiritTicketGold', label: 'Ticket face' },
+        { group: 'spiritBanner', face: 'spiritBannerFace', gold: 'spiritBannerGold', label: 'Banner field' },
+        { group: 'spiritSticker', face: 'spiritStickerFace', gold: 'spiritStickerGold', label: 'Sticker face' },
+      ]
+      const spiritLesson = {
+        name: 'Home and Away Spirit Pack',
+        file: 'Home and Away.ai',
+        headline: 'Make the away colorway',
+        intro: 'The ticket and banner already use Team Ink. Link the helmet sticker before sending the away set to print.',
+        steps: [
+          'In Layers, select Sticker face inside Helmet sticker. In Properties › Appearance › Fill, choose Team Ink under Document swatches.',
+          'Open Window › Swatches. Double-click Team Ink, keep Global checked, and set its hex color to #A52C47. Click OK to recolor the ticket, banner, and sticker together.',
+          'Keep the ticket stripe, banner stripe, and helmet crest linked to Spartan Gold (#FFDF00). Compare the three printed pieces with the reference.',
+        ],
+        note: 'All three backgrounds use the same away crimson. The three gold accents stay bright yellow.',
+      }
+
+      // Artwork is built in artboard coordinates. Each colored face and accent is a separate editable path.
+      BACKDROP.spirit = `
+        <rect width="640" height="440" fill="#eae6d9"/>
+        <g fill="none" stroke="#c7c1b2" stroke-width=".8">
+          <path d="M25 28h590M25 77h590M25 253h590M25 388h590"/>
+          <path d="M377 90v148" stroke-dasharray="2.5 4"/>
+        </g>
+        <g fill="#363733" font-family="Arial, Helvetica, sans-serif">
+          <text x="30" y="20" font-size="8" font-weight="700" letter-spacing="1.8">CURIO ATHLETIC DEPARTMENT</text>
+          <text x="610" y="20" text-anchor="end" font-size="8" letter-spacing="1.5">PRINT ROOM / COLOR PROOF</text>
+          <text x="29" y="62" font-family="Georgia,serif" font-size="32" font-weight="700" letter-spacing="-1.7">Sideline editions</text>
+          <text x="610" y="59" text-anchor="end" font-size="10" font-weight="700" letter-spacing="1.9">SPARTANS ATHLETICS</text>
+          <g font-size="8.5" font-weight="700" letter-spacing="1.6">
+            <text x="30" y="97">01 / GATE TICKET</text>
+            <text x="397" y="97">02 / HELMET STICKER</text>
+            <text x="30" y="277">03 / SIDELINE BANNER</text>
+          </g>
+          <text x="30" y="412" font-size="9" font-weight="700" letter-spacing="1.5">SPARTANS / ATHLETIC GOODS</text>
+          <text x="608" y="412" text-anchor="end" font-size="8.5" letter-spacing="1.2">TWO-INK SERIES     •     01 / 01</text>
+        </g>
+        <g stroke="#9b978a" stroke-width=".8" fill="none">
+          <path d="M16 15h8m-4-4v8m596-4h8m-4-4v8M16 426h8m-4-4v8m596-4h8m-4-4v8"/>
+        </g>`
+
+      const spiritPaper = '#fbf6e5'
+      Object.assign(ART, {
+        spiritTicketPrint: `
+          <g fill="none" stroke="${spiritPaper}">
+            <path d="M47 124h211m-211 94h211" stroke-width="1.1" opacity=".85"/>
+            <path d="M267 114v115" stroke-width="1" stroke-dasharray="3 4"/>
+          </g>
+          <g fill="${spiritPaper}" font-family="Arial,Helvetica,sans-serif">
+            <text x="57" y="146" font-weight="700" font-size="8.8" letter-spacing="2.2">SPARTANS ATHLETICS</text>
+            <text x="54" y="190" font-family="Georgia,serif" font-weight="700" font-size="38" letter-spacing="-2.2">Game day</text>
+            <text x="57" y="209" font-weight="700" font-size="8.5" letter-spacing="1.9">GATE A   /   ADMIT ONE</text>
+            <text x="306" y="209" text-anchor="middle" font-weight="700" font-size="8" letter-spacing="1.5">NO. 104</text>
+          </g>
+          <path d="M282 135v59m4-59v59m5-59v59m4-59v59m5-59v59m5-59v59m6-59v59m4-59v59m4-59v59m5-59v59"
+            fill="none" stroke="${spiritPaper}" stroke-width="2"/>
+          <path d="M288 135v59m14-59v59m10-59v59m9-59v59" fill="none" stroke="${spiritPaper}" stroke-width="1"/>
+        `,
+        spiritBannerPrint: `
+          <g fill="none" stroke="${spiritPaper}">
+            <path d="M50 304h505l-19 23 19 23H50" stroke-width="1" opacity=".85"/>
+            <path d="M65 304v46" stroke-width="1" stroke-dasharray="2 3"/>
+          </g>
+          <g fill="${spiritPaper}" font-family="Arial,Helvetica,sans-serif">
+            <text x="80" y="338" font-family="Georgia,serif" font-size="34" font-weight="700" letter-spacing=".3">SPARTANS</text>
+            <text x="380" y="325" font-size="8" font-weight="700" letter-spacing="1.8">SIDELINE CLUB</text>
+            <text x="380" y="339" font-size="8" letter-spacing="1.1">ATHLETIC DEPARTMENT</text>
+          </g>
+          <g fill="#eae6d9" stroke="#8f8c7d" stroke-width="1.1"><circle cx="49" cy="309" r="2.6"/><circle cx="49" cy="345" r="2.6"/></g>
+        `,
+        spiritStickerEdge: `
+          <path d="M500 106 514 110 529 109 539 116 553 119 559 130 570 139 571 152 576 164 572 177 572 190
+            563 200 557 212 544 217 533 225 518 225 504 230 490 227 475 227 464 220 450 215 443 204 433 195
+            431 181 426 169 430 156 430 143 439 133 445 121 459 117 470 110 485 110Z"
+            fill="${spiritPaper}" stroke="#ada899" stroke-width="1"/>
+        `,
+        spiritStickerPrint: `
+          <path d="M459 174c-2-16 7-32 25-37l24-2 1 8 16 6-3 9-9 3-1 13-10 16-8-5 4-17-8-4-9 8-1 13-9-7-3-15-5 15z"
+            fill="${spiritPaper}"/>
+          <path d="m511 150 10 3-7 3-8-2z" fill="#282a28"/>
+          <path d="M465 192q36 26 74-8" fill="none" stroke="${spiritPaper}" stroke-width="1" opacity=".85"/>
+          <text x="502" y="211" fill="${spiritPaper}" text-anchor="middle" font-size="6.5" font-weight="700"
+            letter-spacing="1.2" font-family="Arial,Helvetica,sans-serif">S • A • C</text>
+        `,
+      })
+      Object.assign(ART_BOUNDS, {
+        spiritTicketPrint: [47, 114, 279, 115],
+        spiritBannerPrint: [46, 303, 510, 48],
+        spiritStickerPrint: [451, 134, 89, 78],
+        spiritStickerEdge: [425, 105, 152, 126],
+      })
+      function spiritStarter() {
+        function shape(id, name, points, fill, swatchId) {
+          const n = pathNode(id, name, points, fill)
+          if (swatchId) n.swatchId = swatchId
+          return n
+        }
+        const t = spiritColors
+        const ticketFace = [
+          vertex(35, 114), vertex(347, 114), vertex(347, 158, null, [-7.7, 0]),
+          vertex(333, 172, [0, -7.7], [0, 7.7]), vertex(347, 186, [-7.7, 0]), vertex(347, 229),
+          vertex(35, 229), vertex(35, 186, null, [7.7, 0]), vertex(49, 172, [0, 7.7], [0, -7.7]),
+          vertex(35, 158, [7.7, 0]),
+        ]
+        const ticket = container('spiritTicket', 'Game ticket', [
+          object('spiritTicketPrint', 'Ticket lettering and barcode'),
+          shape('spiritTicketGold', 'Ticket stripe', polygon([[37,115],[46,115],[46,154],[37,151]]), t.gold, 'gold'),
+          shape('spiritTicketFace', 'Ticket face', ticketFace, t.home, 'team'),
+        ])
+        const banner = container('spiritBanner', 'Sideline banner', [
+          object('spiritBannerPrint', 'Banner lettering and stitching'),
+          shape('spiritBannerGold', 'Banner stripe', polygon([[349,296],[364,296],[337,358],[322,358]]), t.gold, 'gold'),
+          shape('spiritBannerFace', 'Banner field', polygon([[35,296],[596,296],[570,327],[596,358],[35,358]]), t.home, 'team'),
+        ])
+        const sticker = container('spiritSticker', 'Helmet sticker', [
+          object('spiritStickerPrint', 'Helmet and lettering'),
+          shape('spiritStickerGold', 'Helmet crest', polygon([[457,160],[458,146],[468,132],[486,122],[506,120],[523,124],[538,134],[540,144],[532,141],[528,145],[517,139],[515,134],[502,131],[484,134],[468,146]]), t.gold, 'gold'),
+          shape('spiritStickerFace', 'Sticker face', [
+            vertex(497,114,[-36,0],[38,0]), vertex(566,165,[0,-28],[0,31]),
+            vertex(505,221,[35,0],[-36,0]), vertex(437,172,[0,30],[0,-30]),
+          ], t.home),
+          object('spiritStickerEdge', 'Die-cut edge'),
+        ])
+        return {
+          root: [container('spiritLayer', 'Spirit pack', [sticker, ticket, banner], 'layer')],
+          serial: 0, sets: [], exports: [], practice: {},
+          swatches: [
+            { id: 'team', name: 'Team Ink', kind: 'process', global: true, color: t.home },
+            { id: 'gold', name: 'Spartan Gold', kind: 'process', global: true, color: t.gold },
+          ],
+        }
+      }
+
+      function spiritAssign(node, swatch) {
+        node.fill = swatch.color
+        if (swatch.global) node.swatchId = swatch.id
+        else delete node.swatchId
+      }
+      function spiritChangeSwatch(state, id, settings) {
+        const swatch = state.swatches?.find((s) => s.id === id)
+        const name = settings.name.trim(), color = settings.color.toLowerCase()
+        if (!swatch || !name || !/^#[0-9a-f]{6}$/.test(color)) return false
+        if (name === swatch.name && color === swatch.color && settings.global === swatch.global) return false
+        Object.assign(swatch, { name, color, global: settings.global })
+        for (const { node } of indexed(state.root).values()) {
+          if (node.swatchId === id) spiritAssign(node, swatch)
+        }
+        return true
+      }
+      function spiritReference() {
+        const state = spiritStarter()
+        spiritAssign(indexed(state.root).get('spiritStickerFace').node, state.swatches[0])
+        spiritChangeSwatch(state, 'team', { name: 'Team Ink', color: spiritColors.away, global: true })
+        return state
+      }
+      function spiritGrade(state = doc) {
+        const map = indexed(state.root)
+        const swatch = (id) => state.swatches?.find((s) => s.id === id)
+        const team = swatch('team'), gold = swatch('gold')
+        const linked = (id, sw) => !!sw && sw.global && sw.kind === 'process' && map.get(id)?.node.swatchId === sw.id
+        const printed = (id, parent, color) => {
+          const e = map.get(id)
+          return !!e && e.parent?.id === parent && e.node.fill === color && !e.node.cleared &&
+            [e.node, ...e.parents].every((n) => n.visible && n.opacity === 100 && n.preview !== false)
+        }
+        return [
+          !!team && team.name === 'Team Ink' && spiritItems.every((item) => linked(item.face, team)),
+          team?.color === spiritColors.away && spiritItems.every((item) =>
+            linked(item.face, team) && printed(item.face, item.group, spiritColors.away)),
+          gold?.name === 'Spartan Gold' && gold.color === spiritColors.gold && spiritItems.every((item) =>
+            linked(item.gold, gold) && printed(item.gold, item.group, spiritColors.gold)),
+        ]
+      }
+      function spiritFeedback(state = doc) {
+        const steps = spiritGrade(state), map = indexed(state.root)
+        if (!steps[0]) {
+          if (!state.swatches?.find((s) => s.id === 'team')?.global)
+            return 'In Swatch Options, enable Global for Team Ink. Then apply that swatch to the three printed faces.'
+          const missing = spiritItems.find((item) => map.get(item.face)?.node.swatchId !== 'team')
+          if (missing && !map.has(missing.face)) return 'Undo the removal of ' + missing.label + ' so it can share Team Ink.'
+          if (missing) return 'Select ' + missing.label + ' in Layers and choose the named Team Ink swatch in Properties › Appearance › Fill.'
+          return 'Open Team Ink in Swatches. Keep its name and enable Global.'
+        }
+        if (!steps[1]) return 'Set Team Ink to #A52C47 in Swatch Options. Check that all three faces are visible at 100% opacity.'
+        if (!steps[2]) return 'Choose Spartan Gold for each visible stripe and the helmet crest. Keep Spartan Gold global and set to #FFDF00.'
+        return 'All three printed pieces share the away ink, and the gold accents keep their own swatch.'
+      }
+
+      let spiritPickedSwatch = 'team'
+      let spiritEditingSwatch = null
+      let spiritPaletteOpener = null
+      function spiritActive() {
+        return project === 'spirit' && Array.isArray(doc?.swatches)
+      }
+      function spiritApplySwatch(id, fromFill) {
+        const swatch = doc.swatches.find((s) => s.id === id)
+        if (!swatch) return
+        spiritPickedSwatch = id
+        const nodes = fillNodes()
+        if (fromFill) $('fillDialog').close()
+        if (nodes.length && nodes.some((n) => n.fill !== swatch.color || n.swatchId !== (swatch.global ? id : undefined))) {
+          edit('Applied ' + swatch.name + ' to the selected fill.', () => {
+            nodes.forEach((n) => spiritAssign(n, swatch))
+          })
+        } else syncSpiritProperties()
+      }
+      function spiritRows(parent, fromFill) {
+        const nodes = fillNodes()
+        for (const swatch of doc.swatches) {
+          let row = Array.from(parent.children).find((b) => b.dataset.swatchId === swatch.id)
+          if (!row) {
+            row = element('button', 'spirit-swatch')
+            row.type = 'button'
+            row.dataset.swatchId = swatch.id
+            const sample = element('i'), name = element('span'), type = element('small')
+            sample.setAttribute('aria-hidden', 'true')
+            type.setAttribute('aria-hidden', 'true')
+            row.append(sample, name, type)
+            parent.append(row)
+            row.onclick = () => spiritApplySwatch(row.dataset.swatchId, fromFill)
+            if (!fromFill) row.ondblclick = () => spiritOpenOptions(row.dataset.swatchId)
+          }
+          const [sample, name, type] = row.children
+          sample.style.backgroundColor = swatch.color
+          sample.classList.toggle('spirit-global', swatch.global)
+          name.textContent = swatch.name
+          type.textContent = swatch.global ? 'Global' : 'Process'
+          row.setAttribute('aria-label', swatch.name)
+          row.title = swatch.name + ' · ' + swatch.color.toUpperCase() + (swatch.global ? ' · Global process color' : ' · Process color')
+          row.setAttribute('aria-pressed', String(fromFill
+            ? nodes.length > 0 && nodes.every((n) => n.swatchId === swatch.id && swatch.global)
+            : swatch.id === spiritPickedSwatch))
+        }
+        for (const row of Array.from(parent.children)) {
+          if (!doc.swatches.some((s) => s.id === row.dataset.swatchId)) row.remove()
+        }
+      }
+      function closeSpiritSwatches(restoreFocus = true) {
+        const panel = $('spiritSwatchesPanel')
+        if (panel.hidden) return
+        panel.hidden = true
+        if (restoreFocus) {
+          const opener = spiritPaletteOpener?.isConnected && spiritPaletteOpener.getClientRects().length
+            ? spiritPaletteOpener : $('spiritOpenSwatches')
+          opener?.focus({ preventScroll: true })
+        }
+      }
+      function openSpiritSwatches() {
+        if (!spiritActive()) return false
+        const panel = $('spiritSwatchesPanel')
+        if (panel.hidden) spiritPaletteOpener = document.activeElement
+        panel.hidden = false
+        $('spiritSwatchesBody').hidden = false
+        $('spiritSwatchesToggle').setAttribute('aria-expanded', 'true')
+        syncSpiritProperties()
+        const picked = Array.from($('spiritSwatchesList').children).find((b) => b.dataset.swatchId === spiritPickedSwatch)
+        picked?.focus({ preventScroll: true })
+        return true
+      }
+      function spiritPreviewHex() {
+        const value = $('spiritHex').value.trim().replace(/^#/, '')
+        if (!/^[0-9a-f]{6}$/i.test(value)) return
+        const channels = ['R', 'G', 'B']
+        channels.forEach((channel, i) => {
+          $('spirit' + channel).value = parseInt(value.slice(i * 2, i * 2 + 2), 16)
+        })
+        $('spiritColorPreview').style.backgroundColor = '#' + value
+      }
+      function spiritOpenOptions(id) {
+        const swatch = doc.swatches.find((s) => s.id === id)
+        if (!swatch) return
+        spiritPickedSwatch = id
+        spiritEditingSwatch = id
+        $('spiritSwatchName').value = swatch.name
+        $('spiritSwatchName').setCustomValidity('')
+        $('spiritGlobal').checked = swatch.global
+        $('spiritHex').value = swatch.color.toUpperCase()
+        spiritPreviewHex()
+        $('spiritSwatchOptions').showModal()
+        $('spiritHex').focus()
+        $('spiritHex').select()
+      }
+      function syncSpiritProperties() {
+        const on = spiritActive()
+        $('spiritSwatchProperties').hidden = !on
+        $('spiritFillSection').hidden = !on
+        $('spiritLocalLabel').hidden = !on
+        if (!on) {
+          closeSpiritSwatches(false)
+          if ($('spiritSwatchOptions').open) $('spiritSwatchOptions').close()
+          return
+        }
+        if (!doc.swatches.some((s) => s.id === spiritPickedSwatch)) spiritPickedSwatch = doc.swatches[0]?.id
+        const nodes = fillNodes()
+        const linked = nodes.length && nodes[0].swatchId && nodes.every((n) => n.swatchId === nodes[0].swatchId)
+          ? doc.swatches.find((s) => s.id === nodes[0].swatchId) : null
+        if (linked) spiritPickedSwatch = linked.id
+        spiritRows($('spiritFillSwatches'), true)
+        spiritRows($('spiritSwatchesList'), false)
+        const local = nodes.length && nodes.every((n) => !n.swatchId && n.fill === nodes[0].fill)
+        $('spiritApplied').textContent = linked ? linked.name : local ? 'Local fill' : nodes.length ? 'Mixed fills' : ''
+        if (linked) $('propFill').title = linked.name + ' · ' + linked.color.toUpperCase() + ' · Global process color'
+      }
+      function installSpiritSwatches() {
+        const css = document.createElement('style')
+        css.textContent = `
+          #spiritSwatchProperties[hidden],#spiritSwatchesPanel[hidden],#spiritSwatchesBody[hidden],#spiritFillSection[hidden]{display:none}
+          #spiritApplied{font-size:11px;align-self:center;color:#d1ced2;overflow-wrap:anywhere}
+          #spiritFillSection{margin:0 0 13px;padding:0 0 12px;border-bottom:1px solid #555558}
+          #spiritFillSection h3,#spiritLocalLabel{margin:0 0 5px;font-size:12px;font-weight:600}
+          .spirit-swatch-list{display:grid;gap:3px}
+          .spirit-swatch{width:100%;display:flex;gap:8px;align-items:center;min-height:29px;text-align:left;background:#353538;font-size:12px}
+          .spirit-swatch[aria-pressed="true"]{background:#49464a;border-color:#d49b6b}
+          .spirit-swatch i,#spiritColorPreview{position:relative;display:inline-block;flex-shrink:0;width:17px;height:17px;border:1px solid #1b1b1d;box-shadow:inset 0 0 0 1px #ffffff50}
+          .spirit-swatch .spirit-global::after{content:"";position:absolute;right:0;bottom:0;width:0;height:0;border-style:solid;border-width:0 0 6px 6px;border-color:transparent transparent white transparent;filter:drop-shadow(0 0 .5px #28282b)}
+          .spirit-swatch small{margin-left:auto;font-size:10px;color:#cbc7c9}
+          #spiritSwatchesPanel{position:fixed;z-index:35;top:clamp(86px,17vh,165px);right:clamp(8px,calc((100vw - 660px)*.6),350px);width:min(232px,calc(100vw - 16px));color:#eee;background:#333336;border:1px solid #6a686c;border-radius:5px;box-shadow:0 8px 22px #12121470}
+          #spiritSwatchesPanel header{display:flex;align-items:center;justify-content:space-between;padding:3px 5px;background:#2b2b2e;border-radius:4px}
+          #spiritSwatchesPanel header button{min-height:26px;padding:2px 5px;border:0;background:transparent}
+          #spiritSwatchesToggle{display:flex;align-items:center;gap:6px;font-weight:600}
+          #spiritSwatchesToggle::before{content:"▾";font-size:11px}
+          #spiritSwatchesToggle[aria-expanded="false"]::before{content:"▸"}
+          #spiritSwatchesBody{display:flex;flex-direction:column;height:134px;min-height:108px;max-height:min(480px,63vh);overflow:auto;resize:vertical;padding:8px 9px 11px;border-top:1px solid #505054}
+          #spiritOpenOptions{align-self:flex-start;margin-top:8px;min-height:24px;font-size:12px}
+          #spiritSwatchesResize{min-height:5px;margin-top:auto;cursor:ns-resize;touch-action:none}
+          #spiritSwatchesResize:focus-visible{min-height:8px}
+          #spiritSwatchOptions{width:min(365px,95vw)}
+          #spiritSwatchOptions .opt-grid{grid-template-columns:max-content minmax(0,1fr)}
+          #spiritSwatchOptions .spirit-color-line{display:flex;gap:7px;align-items:center}
+          #spiritSwatchOptions input[type=text]{width:100%}
+          #spiritColorPreview{width:27px;height:26px}
+          .spirit-rgb{display:flex;gap:5px}
+          .spirit-rgb label{font-size:11px;color:#d2d1d2;min-width:0}
+          .spirit-rgb input{display:block;width:100%;padding:3px 2px 3px 5px}
+        `
+        document.head.append(css)
+        const properties = element('section', 'prop-block')
+        properties.id = 'spiritSwatchProperties'
+        properties.hidden = true
+        properties.innerHTML = '<h3>Swatches</h3><div class="quick-grid"><button type="button" id="spiritOpenSwatches" aria-controls="spiritSwatchesPanel">Open Swatches…</button><span id="spiritApplied"></span></div>'
+        $('quickBlock').before(properties)
+        const fill = element('section')
+        fill.id = 'spiritFillSection'
+        fill.hidden = true
+        fill.innerHTML = '<h3>Document swatches</h3><div id="spiritFillSwatches" class="spirit-swatch-list"></div>'
+        const localLabel = element('h3', '', 'Local colors')
+        localLabel.id = 'spiritLocalLabel'
+        localLabel.hidden = true
+        $('swatches').before(fill, localLabel)
+        $('propFill').addEventListener('click', () => {
+          if (!spiritActive()) return
+          const nodes = fillNodes()
+          for (const b of $all('#swatches button'))
+            b.setAttribute('aria-pressed', String(nodes.length > 0 && nodes.every((n) => !n.swatchId && n.fill === b.dataset.color)))
+        })
+        const panel = element('section')
+        panel.id = 'spiritSwatchesPanel'
+        panel.hidden = true
+        panel.setAttribute('role', 'region')
+        panel.setAttribute('aria-label', 'Swatches panel')
+        panel.innerHTML = `
+          <header><button id="spiritSwatchesToggle" type="button" aria-expanded="true" aria-controls="spiritSwatchesBody">Swatches</button>
+          <button id="spiritSwatchesClose" type="button" aria-label="Close Swatches panel" title="Close Swatches panel">×</button></header>
+          <div id="spiritSwatchesBody"><div id="spiritSwatchesList" class="spirit-swatch-list"></div>
+          <button type="button" id="spiritOpenOptions" aria-haspopup="dialog">Swatch Options…</button>
+          <div id="spiritSwatchesResize" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="Resize Swatches panel" title="Drag or use the Up and Down arrows to resize"></div></div>`
+        document.body.append(panel)
+        const options = element('dialog')
+        options.id = 'spiritSwatchOptions'
+        options.setAttribute('aria-labelledby', 'spiritOptionsTitle')
+        options.innerHTML = `
+          <form id="spiritOptionsForm"><div class="dialog-title"><h2 id="spiritOptionsTitle">Swatch Options</h2></div>
+          <div class="dialog-body opt-grid">
+            <label for="spiritSwatchName">Swatch Name</label><input id="spiritSwatchName" type="text" required maxlength="80"/>
+            <span>Color Type</span><span>Process Color</span>
+            <span></span><label><input id="spiritGlobal" type="checkbox"/> Global</label>
+            <span>Color Mode</span><span>RGB</span>
+            <span>Channels</span><div class="spirit-rgb">
+              <label>R<input id="spiritR" aria-label="Red" min="0" max="255" step="1" type="number" required/></label>
+              <label>G<input id="spiritG" aria-label="Green" min="0" max="255" step="1" type="number" required/></label>
+              <label>B<input id="spiritB" aria-label="Blue" min="0" max="255" step="1" type="number" required/></label></div>
+            <label for="spiritHex">Hex color</label><div class="spirit-color-line"><i id="spiritColorPreview" aria-hidden="true"></i>
+              <input id="spiritHex" type="text" required maxlength="7" pattern="#?[0-9A-Fa-f]{6}" spellcheck="false"/></div>
+          </div><div class="dialog-foot"><button id="spiritOptionsCancel" type="button">Cancel</button>
+          <button class="primary" type="submit">OK</button></div></form>`
+        document.body.append(options)
+        $('spiritOpenSwatches').onclick = openSpiritSwatches
+        $('spiritOpenOptions').onclick = () => spiritOpenOptions(spiritPickedSwatch)
+        $('spiritSwatchesClose').onclick = () => closeSpiritSwatches()
+        $('spiritSwatchesToggle').onclick = (e) => {
+          const body = $('spiritSwatchesBody')
+          body.hidden = !body.hidden
+          e.currentTarget.setAttribute('aria-expanded', String(!body.hidden))
+        }
+        panel.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            e.stopPropagation()
+            closeSpiritSwatches()
+          }
+        })
+        const body = $('spiritSwatchesBody'), grip = $('spiritSwatchesResize')
+        function resize(height) {
+          const max = Math.max(108, Math.min(480, Math.floor(window.innerHeight * .63)))
+          const size = Math.round(Math.max(108, Math.min(max, height)))
+          body.style.height = size + 'px'
+          grip.setAttribute('aria-valuemin', '108')
+          grip.setAttribute('aria-valuemax', String(max))
+          grip.setAttribute('aria-valuenow', String(size))
+        }
+        grip.onkeydown = (e) => {
+          if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
+          e.preventDefault()
+          e.stopPropagation()
+          const step = e.shiftKey ? 32 : 8
+          resize(e.key === 'Home' ? 108 : e.key === 'End' ? 480 :
+            body.getBoundingClientRect().height + (e.key === 'ArrowDown' ? step : -step))
+        }
+        let drag = null
+        grip.onpointerdown = (e) => {
+          if (e.button !== 0) return
+          drag = { y: e.clientY, height: body.getBoundingClientRect().height }
+          grip.setPointerCapture(e.pointerId)
+          e.preventDefault()
+        }
+        grip.onpointermove = (e) => { if (drag) resize(drag.height + e.clientY - drag.y) }
+        grip.onlostpointercapture = () => { drag = null }
+        resize(134)
+        $('spiritOptionsCancel').onclick = () => options.close()
+        options.onclose = () => { if (!options.open) spiritEditingSwatch = null }
+        $('spiritSwatchName').oninput = (e) => {
+          e.target.setCustomValidity(e.target.value.trim() ? '' : 'Enter a swatch name.')
+        }
+        $('spiritHex').oninput = spiritPreviewHex
+        const channels = ['R', 'G', 'B'].map((ch) => $('spirit' + ch))
+        for (const input of channels) input.oninput = () => {
+          if (!channels.every((ch) => ch.validity.valid)) return
+          const hex = '#' + channels.map((ch) => ch.valueAsNumber.toString(16).padStart(2, '0')).join('')
+          $('spiritHex').value = hex.toUpperCase()
+          $('spiritColorPreview').style.backgroundColor = hex
+        }
+        $('spiritOptionsForm').onsubmit = (e) => {
+          e.preventDefault()
+          const id = spiritEditingSwatch
+          const name = $('spiritSwatchName').value.trim()
+          if (!name) { $('spiritSwatchName').focus(); return }
+          const settings = { name, color: '#' + $('spiritHex').value.trim().replace(/^#/, ''), global: $('spiritGlobal').checked }
+          options.close()
+          edit('Updated ' + name + ' swatch.', () => spiritChangeSwatch(doc, id, settings))
+        }
+      }
+      installSpiritSwatches()
+
+
+      projects.shield = shieldLesson
+      projectStart.shield = ['shieldLayer','shieldAssembly']
+      projects.spirit = spiritLesson
+      projectStart.spirit = ['spiritLayer','spiritSticker']
+      const newLessons = {
+        sponsor: {starter:sponsorStarter,reference:sponsorReference,grade:sponsorGrade,feedback:sponsorFeedback},
+        shield: {starter:shieldStarter,reference:shieldReference,grade:shieldGrade,feedback:shieldFeedback},
+        spirit: {starter:spiritStarter,reference:spiritReference,grade:spiritGrade,feedback:spiritFeedback}
+      }
+      const projectSkills = {
+        sandwich:'Layer order and grouping', sticker:'Clipping masks and layer options',
+        poster:'Targeting and appearance', pennant:'Isolation and anchor editing',
+        keytag:'Compound paths and export', sponsor:'Key-object alignment and spacing',
+        shield:'Pathfinder shape modes', spirit:'Global swatches'
+      }
+      let retryProjects = null, retryFinished = new Set(), visitChecks = 0
+      function practiceProjects() { return retryProjects || Object.keys(projects) }
+      function fillProjectPicker() {
+        $('project').replaceChildren(...practiceProjects().map(key => new Option(projects[key].name,key)))
+        $('project').value = project
+      }
+      function drawIllustratorRecap() {
+        const keys = Object.keys(projects)
+        const checked = keys.filter(k => results[k]?.checks)
+        const completed = keys.filter(k => results[k]?.completed).length
+        const count = checked.reduce((n,k) => n + results[k].checks,0)
+        const first = checked.filter(k => results[k].first === true).length
+        $('recapSummary').textContent = completed + ' of ' + keys.length + ' projects completed'
+        $('recapDetails').textContent = checked.length ? checked.length + (checked.length === 1 ? ' project checked' : ' projects checked') +
+          ' · ' + count + (count === 1 ? ' check' : ' checks') + ' · ' + first + ' completed on the first check' :
+          'Choose Check work in a project to start your recap.'
+        const unfinished = checked.filter(k => results[k].retry)
+        const table = $('recapSkills')
+        table.replaceChildren()
+        for (const skill of [...new Set(checked.map(k=>projectSkills[k]))].sort()) {
+          const family = checked.map(k=>[k,results[k]]).filter(([k])=>projectSkills[k]===skill).map(([,r])=>r)
+          const row = document.createElement('tr')
+          const name = document.createElement('th'); name.scope='row'; name.textContent=skill; row.append(name)
+          for (const value of [family.filter(r=>r.first).length, family.filter(r=>r.completed&&!r.first).length, family.filter(r=>!r.completed).length]) {
+            const cell = document.createElement('td'); cell.textContent=value; row.append(cell)
+          }
+          table.append(row)
+        }
+        $('recapBreakdown').hidden = !checked.length
+        const selectedSkill = $('retrySkill').value
+        const skills = [...new Set(unfinished.map(k=>projectSkills[k]))].sort()
+        $('retrySkill').replaceChildren(new Option('All skills (' + unfinished.length + ')',''),
+          ...skills.map(s => new Option(s + ' (' + unfinished.filter(k=>projectSkills[k]===s).length + ')',s)))
+        if (skills.includes(selectedSkill)) $('retrySkill').value = selectedSkill
+        $('retryGroup').hidden = !unfinished.length
+        $('mixedPractice').hidden = !retryProjects
+        $('retryStatus').hidden = !retryProjects
+        $('retryStatus').textContent = retryProjects ? 'Focused practice · ' +
+          retryFinished.size + ' of ' + retryProjects.length + ' completed' : ''
+        $('printRecap').disabled = !checked.length
+        $('results').replaceChildren(...keys.map(k => {
+          const record = results[k], n = record?.checks || 0, row = element('div','recap-line')
+          const status = record?.completed ? (record.first ? 'Completed on first check' : 'Completed after practice') :
+            n ? 'Needs practice' : 'Not checked'
+          row.append(element('strong','',projects[k].name),element('small','',status + ' · ' + n + (n===1?' check':' checks')))
+          return row
+        }))
+      }
+      $('printRecap').onclick = () => window.print()
+      $('retrySkills').onclick = () => {
+        const skill = $('retrySkill').value
+        const next = Object.keys(projects).filter(k => results[k]?.retry && (!skill || skill === projectSkills[k]))
+        if (!next.length) return
+        retryProjects = next
+        retryFinished = new Set()
+        fillProjectPicker()
+        $('recapDialog').close()
+        switchProject(next[0],{fresh:true})
+      }
+      $('mixedPractice').onclick = () => {
+        retryProjects = null
+        retryFinished = new Set()
+        fillProjectPicker()
+        $('recapDialog').close()
+        render()
+        remember()
+      }
+      $('newSession').onclick = () => {
+        if (!window.confirm('Start a new Illustrator session? This clears your project edits and recap for this session.')) return
+        $('recapDialog').close()
+        retryProjects = null
+        retryFinished = new Set()
+        work = {}; results = {}; doc = null
+        fillProjectPicker()
+        switchProject(Object.keys(projects)[0],{fresh:true})
+        if (location.protocol !== 'blob:') try { history.replaceState(history.state,'','#project=' + project) } catch {}
+      }
+
+function aiMenuCatalog() {
+  const inLessons = (...keys) => () => keys.includes(project)
+  const arrangeLesson = inLessons('sandwich', 'sticker')
+  const groupLesson = inLessons('sandwich')
+  const clipLesson = inLessons('sticker')
+  const compoundLesson = inLessons('keytag')
+  const detailLesson = inLessons('pennant', 'keytag', 'shield')
+
+  function selectableArt() {
+    const map = indexed()
+    return scopeRows().flatMap((node) => artForNode(node.id, map))
+  }
+
+  function selectArtwork(ids) {
+    setArt(ids)
+    render()
+    remember()
+  }
+
+  function canGroup() {
+    const items = availableItems()
+    return items.length >= 2 && items.length === rootsOf(actionIds()).length &&
+      items.every((node) => node.type !== 'layer')
+  }
+
+  function canUngroup() {
+    const items = availableItems()
+    return items.length > 0 && items.length === rootsOf(actionIds()).length &&
+      items.every((node) => node.type === 'group' && !node.clip)
+  }
+
+  function canArrange(front) {
+    const items = availableItems()
+    if (!items.length || items.length !== rootsOf(actionIds()).length) return false
+    const { parent, siblings } = lookup(items[0].id)
+    if (!parent || items.some((node) => node.type === 'layer' || lookup(node.id).parent !== parent)) return false
+    const stack = siblings.filter((node) => node.id !== parent.clip)
+    const selected = items.filter((node) => node.id !== parent.clip)
+    if (!selected.length) return false
+    const edge = front ? stack.slice(0, selected.length) : stack.slice(-selected.length)
+    return edge.some((node) => !selected.includes(node))
+  }
+
+  function zoomStep(direction) {
+    const levels = [...$('zoomLevel').options].map((option) => Number(option.value)).sort((a, b) => a - b)
+    return direction > 0 ? levels.find((value) => value > zoom) : levels.reverse().find((value) => value < zoom)
+  }
+
+  function panel(label, key, task) {
+    return { label, task, run: () => openWorkspacePanel(key) }
+  }
+
+  return {
+    File: [],
+    Edit: [
+      { label: 'Undo', task: () => undoStack.length > 0 || redoStack.length > 0, shortcut: 'Ctrl+Z', enabled: () => undoStack.length > 0, run: () => travel(false) },
+      { label: 'Redo', task: () => undoStack.length > 0 || redoStack.length > 0, shortcut: 'Ctrl+Shift+Z', enabled: () => redoStack.length > 0, run: () => travel(true) },
+    ],
+    Object: [
+      {
+        label: 'Arrange', task: arrangeLesson, children: [
+          { label: 'Bring to Front', enabled: () => canArrange(true), run: () => arrange(true) },
+          { label: 'Send to Back', enabled: () => canArrange(false), run: () => arrange(false) },
+        ],
+      },
+      { label: 'Group', shortcut: 'Ctrl+G', task: groupLesson, enabled: canGroup, run: groupItems },
+      { label: 'Ungroup', shortcut: 'Ctrl+Shift+G', task: groupLesson, enabled: canUngroup, run: ungroup },
+      {
+        label: 'Clipping Mask', task: clipLesson, children: [
+          {
+            label: 'Make', shortcut: 'Ctrl+7',
+            enabled: () => {
+              const plan = clipPlan()
+              return !!plan && !plan.release
+            },
+            run: () => clipAction('make'),
+          },
+          { label: 'Release', shortcut: 'Ctrl+Alt+7', enabled: () => !!clipPlan()?.release, run: () => clipAction('release') },
+        ],
+      },
+      {
+        label: 'Compound Path', task: compoundLesson, children: [
+          { label: 'Make', shortcut: 'Ctrl+8', enabled: () => !!compoundSelection(), run: makeCompound },
+          { label: 'Release', shortcut: 'Ctrl+Alt+Shift+8', enabled: () => !!selectedCompound(), run: releaseCompound },
+        ],
+      },
+    ],
+    Type: [],
+    Select: [
+      { label: 'All', shortcut: 'Ctrl+A', task: inLessons('sponsor'), enabled: () => selectableArt().length > 0, run: () => selectArtwork(selectableArt()) },
+      {
+        label: 'Deselect',
+        task: () => artSelection.length > 0 || actionIds().some((id) => get(id)?.type !== 'layer'),
+        run: () => selectArtwork([]),
+      },
+    ],
+    Effect: [],
+    View: [
+      { label: 'Zoom In', task: detailLesson, enabled: () => zoomStep(1) !== undefined, run: () => setZoom(zoomStep(1)) },
+      { label: 'Zoom Out', task: detailLesson, enabled: () => zoomStep(-1) !== undefined, run: () => setZoom(zoomStep(-1)) },
+      {
+        label: 'Fit Artboard in Window', task: detailLesson, run: () => {
+          setZoom(1)
+          $('pasteboard').scrollTo(0, 0)
+        },
+      },
+    ],
+    Window: [
+      panel('Align', 'align', inLessons('sponsor')),
+      { label: 'Asset Export', task: inLessons('keytag'), run: openAssets },
+      panel('Layers', 'layers'),
+      panel('Pathfinder', 'pathfinder', inLessons('shield')),
+      panel('Properties', 'properties'),
+      panel('Swatches', 'swatches', inLessons('spirit')),
+    ],
+    Help: [],
+  }
+}
+
+function installPanelDock(edition) {
+  const dock = document.querySelector('[data-panel-dock]')
+  const separator = dock.querySelector('[data-panel-separator]')
+  const upper = dock.querySelector('[data-panel-slot=properties]')
+  const lower = dock.querySelector('[data-panel-slot=layers]')
+  const brief = document.querySelector('[data-panel-slot=brief]')
+  const props = upper.querySelector('[data-panel-toggle]')
+  const briefToggle = brief.querySelector('[data-panel-toggle]')
+  const layerToggle = lower.querySelector('[data-panel-toggle]')
+  const storageKey = 'curioforge.layerlogic.dock.v1.' + edition
+  let settings = {}
+  try { settings = JSON.parse(localStorage.getItem(storageKey)) || {} } catch {}
+  let ratio = Number.isFinite(settings.ratio) ? settings.ratio : .43
+  const collapsed = settings.collapsed || {}
+  const sections = settings.sections || {}
+  let pointer = null
+  const save = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify({ratio, collapsed, sections})) } catch {}
+  }
+  const activeTab = () => document.getElementById('historyTab')?.getAttribute('aria-selected') === 'true' ? 'history' : 'layers'
+  const native = toggle => toggle.tagName === 'SUMMARY' ? toggle.parentElement : null
+  function setFold(slot, toggle, key, expanded) {
+    collapsed[key] = !expanded
+    toggle.setAttribute('aria-expanded', String(expanded))
+    slot.dataset.panelCollapsed = String(!expanded)
+    const detail = native(toggle)
+    if (detail && detail.open !== expanded) detail.open = expanded
+    if (slot === lower) {
+      const title = key === 'history' ? 'History' : 'Layers'
+      layerToggle.dataset.panelToggle = key
+      layerToggle.title = (expanded ? 'Collapse ' : 'Expand ') + title
+      layerToggle.setAttribute('aria-label', layerToggle.title)
+      if (edition === 'photoshop') layerToggle.setAttribute('aria-controls', key + 'Pane')
+    }
+  }
+  function limits() {
+    const available = Math.max(100, dock.clientHeight - 9)
+    const min = Math.min(104, Math.round(available * .23))
+    const max = Math.max(min + 1, available - Math.min(132, Math.round(available * .29)))
+    return {available,min,max}
+  }
+  function layout() {
+    const tab = activeTab()
+    setFold(upper, props, 'properties', !collapsed.properties)
+    setFold(lower, layerToggle, tab, !collapsed[tab])
+    setFold(brief, briefToggle, 'brief', !collapsed.brief)
+    const split = !collapsed.properties && !collapsed[tab]
+    const {available,min,max} = limits()
+    const px = Math.max(min, Math.min(max, Math.round(ratio * available)))
+    const headHeight = (node) => Math.ceil(node.getBoundingClientRect().height)
+    const lowerHead = lower.querySelector('[data-panel-header]')
+    dock.style.setProperty('--upper-track', collapsed.properties ? headHeight(upper.querySelector('[data-panel-header]')) + 'px' :
+      collapsed[tab] ? 'minmax(0,1fr)' : px + 'px')
+    dock.style.setProperty('--lower-track', collapsed[tab] ? headHeight(lowerHead) + 'px' : 'minmax(0,1fr)')
+    dock.style.setProperty('--handle-track', split ? '9px' : '0px')
+    separator.hidden = !split
+    separator.setAttribute('aria-valuemin',min)
+    separator.setAttribute('aria-valuemax',max)
+    separator.setAttribute('aria-valuenow',px)
+    separator.setAttribute('aria-valuetext', px + ' pixels for Properties')
+  }
+  function setSize(value) {
+    const {available,min,max} = limits()
+    ratio = Math.max(min, Math.min(max, value)) / available
+    layout()
+    save()
+  }
+  for (const [slot,toggle,key] of [[upper,props,'properties'], [brief,briefToggle,'brief'], [lower,layerToggle,null]]) {
+    const details = native(toggle)
+    if (details) {
+      details.addEventListener('toggle', event => {
+        if (event.target !== details || details.open === !collapsed[key]) return
+        collapsed[key] = !details.open
+        layout(); save()
+      })
+    } else toggle.addEventListener('click', () => {
+      const which = key || activeTab()
+      collapsed[which] = !collapsed[which]
+      layout(); save()
+    })
+  }
+  for (const id of ['layersTab','historyTab']) {
+    const tab = document.getElementById(id)
+    if(tab) new MutationObserver(layout).observe(tab, {attributes:true,attributeFilter:['aria-selected']})
+  }
+  separator.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || pointer || separator.hidden) return
+    pointer = {id:e.pointerId, y:e.clientY, size:Number(separator.getAttribute('aria-valuenow'))}
+    separator.focus({preventScroll:true})
+    separator.setPointerCapture(e.pointerId)
+    dock.dataset.dragging = 'true'
+    e.preventDefault()
+  })
+  separator.addEventListener('pointermove', e => {
+    if (pointer?.id === e.pointerId) setSize(pointer.size + e.clientY - pointer.y)
+  })
+  const endDrag = e => {
+    if (pointer?.id !== e.pointerId) return
+    pointer = null
+    delete dock.dataset.dragging
+    if(separator.hasPointerCapture(e.pointerId)) separator.releasePointerCapture(e.pointerId)
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture']) separator.addEventListener(type,endDrag)
+  separator.addEventListener('keydown', e => {
+    const {min,max} = limits(), now = Number(separator.getAttribute('aria-valuenow')), step = e.shiftKey ? 40 : 10
+    const value = {ArrowUp:now-step,ArrowDown:now+step,Home:min,End:max}[e.key]
+    if (value === undefined) return
+    e.preventDefault(); e.stopPropagation(); setSize(value)
+  })
+  separator.ondblclick = () => { ratio = .43; layout(); save() }
+  function wireSections() {
+    if (edition !== 'illustrator') return
+    for (const section of upper.querySelectorAll('.prop-block[id]')) {
+      const h = section.querySelector(':scope > h3')
+      if (!h || h.querySelector('button')) continue
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = h.textContent
+      b.className = 'prop-disclosure'
+      h.replaceChildren(b)
+      const apply = () => {
+        section.dataset.sectionCollapsed = String(!!sections[section.id])
+        b.setAttribute('aria-expanded',String(!sections[section.id]))
+      }
+      b.onclick = () => { sections[section.id] = !sections[section.id]; apply(); save() }
+      apply()
+    }
+  }
+  wireSections()
+  if(edition === 'illustrator') new MutationObserver(wireSections).observe(upper,{childList:true,subtree:true})
+  new ResizeObserver(layout).observe(dock)
+  layout()
+  return function openPanel(key) {
+    if (key === 'swatches') { openSpiritSwatches(); return }
+    const sub = {align:'sponsorAlign',pathfinder:'pathfinderSection'}[key]
+    const slot = sub ? 'properties' : key
+    collapsed[slot] = false
+    if (edition === 'photoshop' && (slot === 'history' || slot === 'layers')) showDockPanel(slot === 'history')
+    layout()
+    if (sub) {
+      const section = document.getElementById(sub) || upper.querySelector('[id*=Align i].prop-block')
+      if (section) {
+        if (section.dataset.sectionCollapsed === 'true') section.querySelector('.prop-disclosure')?.click()
+        section.scrollIntoView({block:'nearest'})
+        section.querySelector('button:not([disabled]),select:not([disabled])')?.focus({preventScroll:true})
+      }
+    } else (slot === 'properties' ? props : slot === 'brief' ? briefToggle : layerToggle).focus({preventScroll:true})
+    save()
+  }
+}
+
+// One application menu controller for both standalone editions.
+function installApplicationMenus(catalog) {
+  const bar = document.querySelector('[data-app-menubar]')
+  const headings = [...bar.querySelectorAll('[data-menu-heading]')]
+  let activeHeading = null
+  const levels = []
+  function allowed(value) { return typeof value === 'function' ? value() : value !== false }
+  function belongs(item) {
+    return allowed(item.task) && (!item.children || item.children.some(belongs))
+  }
+  function usable(item) {
+    return belongs(item) && allowed(item.enabled) && (item.children ? item.children.some(usable) : typeof item.run === 'function')
+  }
+  function clearFrom(depth) {
+    while (levels.length > depth) {
+      const { menu, trigger } = levels.pop()
+      menu.remove()
+      trigger.setAttribute('aria-expanded', 'false')
+    }
+  }
+  function close(restore = false) {
+    if (!activeHeading) return
+    const heading = activeHeading
+    clearFrom(0)
+    activeHeading = null
+    if (restore && !heading.disabled) heading.focus({ preventScroll: true })
+  }
+  function refresh() {
+    const map = catalog()
+    for (const h of headings) {
+      const available = (map[h.dataset.menuHeading] || []).some(belongs)
+      h.disabled = !available
+      h.setAttribute('aria-disabled', String(!available))
+    }
+    if (activeHeading?.disabled) close()
+    const available = headings.filter(h => !h.disabled)
+    const current = available.find(h => h.tabIndex === 0) || available[0]
+    for (const h of headings) h.tabIndex = h === current ? 0 : -1
+  }
+  function focusAt(menu, step) {
+    const items = [...menu.children].filter(el => !el.disabled)
+    const index = items.indexOf(document.activeElement)
+    const target = step === 'last' ? items.at(-1) : step === 'first' ? items[0] :
+      items[(index + step + items.length) % items.length]
+    ;(target || menu).focus({ preventScroll: true })
+    target?.scrollIntoView({block:'nearest'})
+  }
+  function moveHeading(current, step, reopen) {
+    const choices = headings.filter(h => !h.disabled)
+    const next = choices[(choices.indexOf(current) + step + choices.length) % choices.length]
+    if (!next) return
+    choices.forEach(h => h.tabIndex = h === next ? 0 : -1)
+    next.focus({ preventScroll: true })
+    if (reopen) open(next, 'first')
+  }
+  function populate(trigger, items, depth, focus) {
+    clearFrom(depth)
+    const menu = document.createElement('div')
+    menu.dataset.appMenuPopup = ''
+    menu.setAttribute('role', 'menu')
+    menu.setAttribute('aria-label', trigger.getAttribute('aria-label') || trigger.textContent.trim())
+    menu.tabIndex = -1
+    for (const item of items) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.tabIndex = -1
+      b.textContent = item.label
+      b.setAttribute('aria-label', item.label)
+      b.setAttribute('role', 'menuitem')
+      b.disabled = !usable(item)
+      if (item.children) {
+        b.setAttribute('aria-haspopup', 'menu')
+        b.setAttribute('aria-expanded', 'false')
+      }
+      if (item.shortcut) {
+        const key = document.createElement('span')
+        key.className = 'menu-shortcut'
+        key.setAttribute('aria-hidden', 'true')
+        key.textContent = item.shortcut
+        b.append(key)
+      }
+      const enter = focus => populate(b, item.children, depth + 1, focus)
+      b.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch' || b.disabled) return
+        if (item.children) enter(false)
+        else clearFrom(depth + 1)
+      })
+      b.onclick = () => {
+        if (!usable(item)) return
+        if (item.children) { enter('first'); return }
+        close(true)
+        item.run()
+        queueMicrotask(refresh)
+      }
+      menu.append(b)
+    }
+    document.body.append(menu)
+    levels.push({menu,trigger})
+    trigger.setAttribute('aria-expanded', 'true')
+    const anchor = trigger.getBoundingClientRect()
+    let left = depth ? anchor.right - 2 : anchor.left
+    if (depth && left + menu.offsetWidth > innerWidth - 4) left = anchor.left - menu.offsetWidth + 2
+    menu.style.left = Math.max(3, Math.min(left, innerWidth - menu.offsetWidth - 3)) + 'px'
+    menu.style.top = Math.max(3, Math.min(depth ? anchor.top : anchor.bottom, innerHeight - menu.offsetHeight - 3)) + 'px'
+    if (focus) focusAt(menu, focus)
+    else if (!depth) menu.focus({ preventScroll:true })
+    return menu
+  }
+  function open(h, focus) {
+    const items = catalog()[h.dataset.menuHeading] || []
+    if (h.disabled || !items.some(belongs)) return
+    close()
+    activeHeading = h
+    for (const other of headings) other.tabIndex = other === h ? 0 : -1
+    populate(h, items, 0, focus)
+  }
+  for (const h of headings) {
+    h.onclick = () => activeHeading === h ? close(true) : open(h, false)
+    h.onpointerenter = e => {
+      if (activeHeading && activeHeading !== h && !h.disabled && e.pointerType !== 'touch') open(h, false)
+    }
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('[data-app-menubar],[data-app-menu-popup]')) close()
+  }, true)
+  document.addEventListener('keydown', e => {
+    const heading = e.target.closest?.('[data-menu-heading]')
+    if (!activeHeading && !heading) return
+    const level = levels.findIndex(l => l.menu.contains(e.target))
+    const {key} = e
+    if (key === 'Tab') { if(activeHeading) close(true); return }
+    if (key === 'Escape' && activeHeading) {
+      if(level > 0) { const t = levels[level].trigger; clearFrom(level); t.focus() }
+      else close(true)
+    } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+      if (level === -1) open(heading || activeHeading, key === 'ArrowDown' ? 'first' : 'last')
+      else focusAt(levels[level].menu,key === 'ArrowDown' ? 1 : -1)
+    } else if (level >= 0 && (key === 'Home' || key === 'End')) {
+      focusAt(levels[level].menu,key === 'Home'?'first':'last')
+    } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      if (level >= 0 && key === 'ArrowRight' && e.target.getAttribute('aria-haspopup') === 'menu') e.target.click()
+      else if (level > 0 && key === 'ArrowLeft') { const t=levels[level].trigger; clearFrom(level); t.focus() }
+      else moveHeading(heading || activeHeading,key === 'ArrowRight'?1:-1,!!activeHeading)
+    } else if (key === 'Enter' || key === ' ') {
+      if (heading) open(heading,'first')
+      else if (level >= 0 && e.target.matches('button:not(:disabled)')) e.target.click()
+    } else { if (activeHeading) e.stopImmediatePropagation(); return }
+    e.preventDefault()
+    e.stopImmediatePropagation()
+  }, true)
+  window.addEventListener('resize', () => close())
+  window.addEventListener('blur', () => close())
+  // Native controls and shortcuts may change the context without opening a menu.
+  for (const event of ['change','click','keyup','pointerup']) document.addEventListener(event, () => queueMicrotask(refresh))
+  return refresh
+}
+
+
+const openWorkspacePanel = installPanelDock('illustrator')
+const refreshAppMenu = installApplicationMenus(aiMenuCatalog)
+
       const resize = new ResizeObserver(() => setZoom(zoom))
       resize.observe($('pasteboard'))
       if (location.protocol === 'file:') $('editionLink').href = 'CurioForge_Layer_Logic.html'
@@ -5145,17 +7125,31 @@
         if (saved && projects[saved.project]) {
           work = saved.work || {}
           results = saved.results || {}
+          for (const record of Object.values(results)) {
+            record.first ??= !!record.completed && record.checks === 1
+            record.retry ??= !!record.checks && !record.first
+          }
+          if (Array.isArray(saved.retryProjects)) {
+            retryProjects = [...new Set(saved.retryProjects)].filter(k=>projects[k])
+            if (!retryProjects.length) retryProjects = null
+          }
+          retryFinished = new Set((saved.retryFinished || []).filter(k=>retryProjects?.includes(k)))
           project = saved.project
         }
       } catch {}
-      for (const [key, def] of Object.entries(projects)) $('project').add(new Option(def.name, key))
+
       const requested = new URLSearchParams(location.hash.slice(1)).get('project')
       try {
+        if (requested && projects[requested] && retryProjects && !retryProjects.includes(requested)) { retryProjects = null; retryFinished.clear() }
+        fillProjectPicker()
         switchProject(projects[requested] ? requested : project)
       } catch {
         work = {}
         results = {}
         doc = null
+        retryProjects = null
+        retryFinished.clear()
+        fillProjectPicker()
         switchProject('sandwich', { fresh: true })
       }
     </script>
