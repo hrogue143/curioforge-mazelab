@@ -316,7 +316,7 @@ async function until(predicate, message) {
 function useTemporaryStorage(scratchDB) {
   // Each run exercises a separate real IndexedDB across iframe reloads.
   const db=window.indexedDB;
-  Object.defineProperty(window,'indexedDB',{value:{open:(_name,version)=>db.open(scratchDB,version)}});
+  Object.defineProperty(window,'indexedDB',{value:{open:(name,version)=>db.open(name==='curioforge.layerlogic.illustrator.saves'?scratchDB+'.illustrator':scratchDB,version)}});
 
   for (const name of ['localStorage', 'sessionStorage']) {
     const values = new Map();
@@ -569,7 +569,7 @@ function aiSwatch(color){
 }
 async function checkIllustratorPoster(){
  await loadStudio('#project=poster',illustratorSource);
- assert(find('#project').options.length===8,'The project picker is missing a brief.');
+ assert(find('#project').options.length===12,'The project picker is missing a brief.');
  aiClick('posterWaterHelmet','.target');change('#targetOpacity',30);click('#check');
  assert(!read('results.poster.current')&&!read('grade()[0]'),'Fading only the helmet passed group targeting.');
  click('#undo');aiClick('posterHeadline','.square');aiClick('watermark','.target');
@@ -840,8 +840,8 @@ async function checkIllustratorApplicationMenus() {
   await loadStudio('#project=sandwich', illustratorSource);
   checkApplicationHeadings('Illustrator');
   const keys = [...find('#project').options].map(option => option.value);
-  assert(keys.length === 8 && ['sandwich','sticker','poster','pennant','keytag'].every(key => keys.includes(key)),
-    'The eight-project Illustrator picker lost an existing brief.');
+  assert(keys.length === 12 && ['sandwich','sticker','poster','pennant','keytag'].every(key => keys.includes(key)),
+    'The twelve-project Illustrator picker lost an existing brief.');
 
   aiClick('lettuce');
   const heading = openApplicationMenu('Object');
@@ -997,15 +997,15 @@ async function checkIllustratorSessionRecap() {
   const summary = () => find('#recapSummary').textContent;
   const details = () => find('#recapDetails').textContent;
   click('#recap');
-  assert(dialog.open && find('#results').children.length === fullDeck.length && /0\s*(?:of|\/)\s*8/i.test(summary()),
-    'A fresh Illustrator recap did not show the eight-project deck.');
+  assert(dialog.open && find('#results').children.length === fullDeck.length && /0\s*(?:of|\/)\s*12/i.test(summary()),
+    'A fresh Illustrator recap did not show the twelve-project deck.');
   close();
 
   click('#check');
   aiClick('watermark', '.target'); change('#targetOpacity', 30); click('#check');
   change('#project', 'pennant', ['change']); click('#check');
   click('#recap');
-  assert(/1\s*(?:of|\/)\s*8/i.test(summary()) && /2\s+(?:projects?|challenges?)\s+checked/i.test(details())
+  assert(/1\s*(?:of|\/)\s*12/i.test(summary()) && /2\s+(?:projects?|challenges?)\s+checked/i.test(details())
     && /3\s+checks?\b/i.test(details()), 'The Illustrator recap lost attempts, graded projects, or completions.');
   const checksByProject = [...find('#results').children].map(element => element.textContent);
   assert(checksByProject.some(text => /watermark|poster/i.test(text) && /complet/i.test(text) && /2\s+check/i.test(text))
@@ -1024,7 +1024,7 @@ async function checkIllustratorSessionRecap() {
   assert(!dialog.open && keys().length < fullDeck.length && keys().includes('pennant') && !keys().includes('poster'),
     'Retry these skills did not narrow practice to the pending skill.');
   click('#recap');
-  assert(visibleInWorkspace(find('#retryStatus')) && /1\s*(?:of|\/)\s*8/i.test(summary()),
+  assert(visibleInWorkspace(find('#retryStatus')) && /1\s*(?:of|\/)\s*12/i.test(summary()),
     'Focused practice replaced the full session totals.');
   click('#mixedPractice');
   equalSequence(keys().slice().sort(), fullDeck.slice().sort(), 'Returning to all projects did not restore the deck.');
@@ -1035,11 +1035,11 @@ async function checkIllustratorSessionRecap() {
   try {
     app().confirm = () => false;
     click('#newSession');
-    assert(/1\s*(?:of|\/)\s*8/i.test(summary()) && dialog.open, 'Canceling a new session erased the recap.');
+    assert(/1\s*(?:of|\/)\s*12/i.test(summary()) && dialog.open, 'Canceling a new session erased the recap.');
     app().confirm = () => true;
     click('#newSession');
     if (!dialog.open) click('#recap');
-    assert(/0\s*(?:of|\/)\s*8/i.test(summary()), 'A new session retained old project results.');
+    assert(/0\s*(?:of|\/)\s*12/i.test(summary()), 'A new session retained old project results.');
   } finally { app().confirm = confirm; }
   close();
 }
@@ -1194,6 +1194,299 @@ async function checkIllustratorTargetComparison(){
   click('#closeTarget');assert(!find('#targetDialog').open,'Back to editing did not close the comparison.');
 }
 
+async function checkCutLinesLesson() {
+  await loadStudio('#project=cutlines',illustratorSource);
+  const cutIds=['cutCrestEdge','cutMedalEdge','cutFlagEdge'];
+  const selectSame=()=>applicationAction('Select','Same','Stroke Color');
+  const selection=()=>read('artSelection.slice().sort()');
+  const step=()=>read('grade()');
+  const weight=(id)=>read('get('+JSON.stringify(id)+').strokes[0].weight');
+  assert(find('#project').value==='cutlines' && !step()[0] && !step()[1] && step()[2],
+    'The cut-line sheet did not start with three unfinished cuts and original decorative strokes.');
+  aiMenu('cutSpartan','Isolate Selected Group');
+  aiClick('cutCrestEdge');
+  selectSame();
+  equalSequence(selection(),['cutCrestEdge'],'Matching strokes crossed the isolated crest group.');
+  assert(!step()[0],'An isolated selection counted as finding all three die lines.');
+  click('#leaveLayerIsolation');
+
+  aiClick('cutRelay','.lock');
+  aiClick('cutCrestEdge');selectSame();
+  equalSequence(selection(),['cutCrestEdge','cutFlagEdge'],'Matching strokes included a locked sticker.');
+  aiClick('cutRelay','.lock');
+  aiClick('cutCrestEdge');selectSame();
+  equalSequence(selection(),cutIds.slice().sort(),'Select Same missed a nested magenta cut or picked printed ink.');
+  assert(step()[0] && find('#cutStrokeWeight').placeholder==='Mixed','The correct selection lost its mixed starting weights.');
+  change('#cutStrokeWeight',.75);
+  click('#check');
+  assert(!read('results.cutlines.current') && /0\.75 pt/i.test(find('#feedback').textContent),'An incorrect cut weight passed or was not identified.');
+  change('#cutStrokeWeight',.5);click('#check');
+  assert(read('results.cutlines.current') && cutIds.every(id=>weight(id)===.5), 'Setting all three cut contours to 0.5 pt did not pass the sheet.');
+  assert(cutIds.every(id=>!!find('#artboard [data-art="'+id+'"]').querySelector('[stroke-width="0.5"]')),
+    'The artwork did not render one of the three edited cut weights.');
+  click('#undo');
+  assert(cutIds.every(id=>weight(id)===.75), 'Undo failed to restore the three previous stroke weights together.');
+  click('#redo');
+  assert(step().every(Boolean), 'Redo failed to restore the cut lines.');
+
+  // A correct cut does not excuse a changed printed keyline.
+  if(aiRow('cutCrestPrint').getAttribute('aria-expanded')!=='true')aiClick('cutCrestPrint','.twist');
+  aiClick('cutCrestRim');
+  change('#cutStrokeWeight',.5);click('#check');
+  assert(step()[0] && step()[1] && !step()[2] && /Gold crest keyline/i.test(find('#feedback').textContent),
+    'An altered decorative stroke was accepted or the check failed to identify it.');
+  click('#undo');
+  assert(step().every(Boolean), 'Undo did not restore the decorative stroke.');
+}
+
+async function checkTrackBadgeLesson() {
+  await loadStudio('#project=trackbadge', illustratorSource);
+  const border = "get('trackBorder')";
+  const pointsAt = () => read(border + '.points.map(p => [p.x, p.y])');
+  const selected = () => find('#artboard').querySelectorAll('[data-anchor-id="trackBorder"][aria-pressed="true"]').length;
+  const handle = index => find('#artboard [data-anchor-id="trackBorder"][data-anchor-index="' + index + '"]');
+  function tapAnchor(index, shift = false) {
+    const board = find('#artboard'), target = handle(index), circle = target.querySelector('circle');
+    const point = new (app().DOMPoint)(Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy'))).matrixTransform(board.getScreenCTM());
+    const capture = board.setPointerCapture;
+    board.setPointerCapture = () => {};
+    try {
+      const event = type => new (app().PointerEvent)(type, {
+        bubbles:true,cancelable:true,isPrimary:true,pointerType:'mouse',pointerId:23,
+        button:0,buttons:type==='pointerdown'?1:0,clientX:point.x,clientY:point.y,shiftKey:shift
+      });
+      target.dispatchEvent(event('pointerdown'));
+      board.dispatchEvent(event('pointerup'));
+    } finally { board.setPointerCapture = capture; }
+  }
+  const renderedPath = () => find('#artboard [data-art="trackBorder"] path').getAttribute('d');
+  const starter = pointsAt(), last = starter.length - 1;
+  click('#check');
+  assert(!read('results.trackbadge.current') && !renderedPath().endsWith('Z'), 'The open badge started as a closed contour.');
+  click('[data-tool="direct"]'); aiClick('trackBorder','.square'); tapAnchor(0);
+  aiKey('j',{ctrlKey:true});
+  assert(!read(border+'.closed') && selected()===1,'Join changed an open path with only one endpoint selected.');
+  tapAnchor(1,true); aiKey('j',{ctrlKey:true});
+  assert(!read(border+'.closed'),'Join accepted an interior anchor as a terminal.');
+  tapAnchor(1,true); tapAnchor(last,true);
+  assert(selected()===2 && find('#propType').textContent==='2 Anchor Points','Shift-click did not select both terminal anchors.');
+  aiKey('ArrowDown');
+  const shifted=pointsAt();
+  assert(shifted[0][1]===starter[0][1]+1 && shifted[last][1]===starter[last][1]+1 && shifted[1][1]===starter[1][1],'Nudge did not move the selected pair independently of the other anchors.');
+  click('#undo'); click('#check');
+  assert(read('grade()[0] && !grade()[1] && grade()[2]'),'The checker did not distinguish endpoint selection, closure, and protected artwork.');
+  applicationAction('Object','Path','Join');
+  click('#check');
+  assert(read('results.trackbadge.current') && renderedPath().endsWith('Z'),'Object > Path > Join did not produce a closed, graded vector.');
+  click('#undo');
+  assert(!read(border+'.closed') && selected()===2,'Undo lost the open path or its selected endpoints.');
+  click('#redo');
+  assert(read(border+'.closed'),'Redo did not rejoin the path.');
+  click('#undo');
+  tapAnchor(0);
+  change('#propX',starter[last][0],['change']);
+  click('#check');
+  assert(!read('results.trackbadge.current') && /overlap/i.test(find('#feedback').textContent),'Coincident endpoints were accepted as a joined seam.');
+  tapAnchor(last); tapAnchor(last,true);
+  assert(selected()===2,'Two endpoints at the same location could not both be selected.');
+  aiKey('j',{ctrlKey:true}); click('#check');
+  assert(read('results.trackbadge.current') && pointsAt().length===last,'Coincident endpoints were not merged into one editable anchor.');
+  aiKey('a'); aiClick('trackBorder','.square'); aiKey('Enter',{},handle(1)); aiKey('ArrowDown');
+  click('#check');
+  assert(!read('grade()[1]'),'The completed contour stopped being editable or accepted a misshapen outline.');
+}
+
+async function checkSpiritShirtLesson() {
+  await loadStudio('#project=spiritshirt',illustratorSource);
+  assert(!read('grade().some(Boolean)'),'The unfinished shirt counted as separated or outlined type.');
+  aiClick('shirtWord','.target'); change('#shirtText','SPARTAN'); 
+  assert(find('#artboard [data-shirt-live]').textContent==='SPARTAN','Properties did not change the editable lettering.');
+  click('#undo'); assert(find('#shirtText').value==='SPARTANS','Undo did not restore the live master.');
+  aiKey('t');
+  assert(find('#toolName').textContent==='Type','T did not select the Type tool.');
+  mouse(find('#artboard [data-shirt-live]'),'pointerdown',{button:0});
+  const field=find('#shirtInlineText');
+  field.value='CHEER';aiKey('Escape',{},field);
+  assert(!documentInStudio().querySelector('#shirtInlineText') && read("get('shirtWord').text")==='SPARTANS','Escape did not preserve the live wording.');
+  mouse(find('#artboard [data-shirt-live]'),'pointerdown',{button:0});
+  find('#shirtInlineText').value='SPIRIT';find('#shirtInlineText').blur();
+  assert(find('#artboard [data-shirt-live]').textContent==='SPIRIT','Leaving the Type tool field discarded the edit.');
+  click('#undo');aiKey('v');
+  aiMenu('shirtWord','Duplicate “SPARTANS”');
+  const dupe=read('active');
+  assert(dupe!=='shirtWord' && read('shirtIsType(get(active))'),'Duplicate did not produce a separate live type object.');
+  aiMenu(dupe,'Move to Layer…');change('#destination','shirtProduction',['change']);click('#moveForm [type=submit]');
+  aiClick('shirtMaster','.eye');aiClick(dupe,'.target');click('#check');
+  equalSequence(read('grade()'),[true,true,false],'Two identical-looking live type versions passed as outlines.');
+  applicationAction('Type','Create Outlines');click('#check');
+  assert(read('results.spiritshirt.current'),'Correct outlined production copy and hidden master did not pass.');
+  const outline=find('#artboard [data-art="'+dupe+'"]');
+  assert(!outline.querySelector('text') && outline.querySelectorAll('[data-art]').length===8 &&
+    read('get('+JSON.stringify(dupe)+').children.filter(n=>n.parts?.length>1).length')>=3,
+    'The printed letters did not become eight editable shapes with real counters.');
+  click('#undo');assert(find('#artboard [data-shirt-live]').textContent==='SPARTANS','Undo lost editable production type.');
+  aiKey('O',{ctrlKey:true,shiftKey:true});
+  assert(read('grade().every(Boolean)'),'The Create Outlines shortcut did not restore the production copy.');
+}
+
+async function checkTwoStrokeDecalLesson() {
+  await loadStudio('#project=decal',illustratorSource);
+  equalSequence(read('grade()'),[false,false,false,true],'The decal did not start as an intact single-stroke design.');
+  aiClick('decalShield','.target');applicationAction('Window','Appearance');
+  assert(!find('#decalAppearancePanel').hidden,'Window › Appearance failed to open the panel.');
+  change('#decalStrokeWeight','6');click('#decalAddStroke');
+  change('#decalStrokeColor','#ffffff',['change']);change('#decalStrokeWeight',2);
+  click('#decalLowerStroke');click('#check');
+  equalSequence(read('grade()'),[true,true,false,true],'An incorrectly stacked decal passed.');
+  assert(/above|covers/i.test(find('#feedback').textContent),'The check did not explain which stroke was obscured.');
+  click('#decalRaiseStroke');click('#check');
+  assert(read('results.decal.current'),'A white 2 pt stroke above a blue 6 pt stroke on one path did not pass.');
+  const layers=[...find('#artboard [data-art=decalShield]').querySelectorAll('[data-appearance-stroke]')];
+  equalSequence(layers.map(el=>[el.getAttribute('stroke'),el.getAttribute('stroke-width')].join('/')),
+    ['#0038a8/6','#ffffff/2'],'SVG paint order differs from the Appearance panel.');
+  assert(layers[0].getAttribute('d')===layers[1].getAttribute('d'),'The strokes stopped sharing the shield geometry.');
+  click('#decalRemoveStroke');assert(!read('grade()[0]'),'A missing stroke passed.');
+  click('#undo');assert(read('grade().every(Boolean)'),'Undo failed to restore the stroke.');
+  click('#redo');assert(!read('grade()[0]'),'Redo failed to remove the stroke.');
+}
+
+async function checkLayerStructureView() {
+  const snapshot = () => read('JSON.stringify({doc,active,anchor,artSelection,panelSelection,targetId,selectionSource,activePoint,tool,isolation,undoStack,redoStack,results,grade:grade()})')
+  const locate = index => click('#requirements [data-locate-step="' + index + '"]')
+  const rowInTree = (tree, id) => find('[data-structure-id="' + id + '"]', tree)
+  function disclosure(tree, id) {
+    const row = rowInTree(tree, id)
+    return row.matches('details') ? row : row.querySelector(':scope > details') || row.closest('details')
+  }
+  function labelsFor(tree, id) {
+    const row = rowInTree(tree, id)
+    const header = disclosure(tree, id)?.querySelector(':scope > summary') || row
+    return [header.textContent, ...[header, ...header.querySelectorAll('[aria-label],[title]')].flatMap(el => [
+      el.getAttribute('aria-label') || '', el.title || ''
+    ])].join(' ')
+  }
+  await loadStudio('#project=sandwich', illustratorSource)
+  aiClick('bottomBun', '.target')
+  click('[data-tool="direct"]')
+  aiClick('sandwichLayer', '.twist')
+  change('#search', 'Olive')
+  click('#check')
+  click('[data-panel-toggle="layers"]')
+  const before = snapshot()
+  locate(0)
+  await until(() => documentInStudio().querySelector('#rows .row.locate-highlight')?.dataset.id === 'topBun',
+    'Locate did not reveal Top bun through the collapsed, filtered Layers panel.')
+  assert(visibleInWorkspace(aiRow('topBun')) && !find('#search').value,
+    'The flagged row stayed hidden behind a panel or filter.')
+  assert(before === snapshot(), 'Locating a required row altered the selected artwork, document, history, tool or grade.')
+
+  aiClick('lettuce')
+  aiClick('cheese', '.row-name', {shiftKey:true})
+  click('#propGroup')
+  const studentGroup = read("lookup('lettuce').parent.id")
+  aiClick('bottomBun', '.target')
+  click('#check')
+  const grouped = snapshot()
+  locate(1)
+  await until(() => documentInStudio().querySelector('#rows .row.locate-highlight')?.dataset.id === studentGroup,
+    'The missed Fillings requirement could not locate the student-created group.')
+  assert(snapshot() === grouped, 'Locating the student-created group changed the artwork or its selection.')
+
+  await loadStudio('#project=pennant', illustratorSource)
+  aiMenu('pennantGroup','Isolate Selected Group')
+  click('[data-tool=direct]')
+  aiClick('pennantFabric','.square')
+  aiKey('Enter', {}, find('#artboard [data-anchor-id="pennantFabric"][data-anchor-index="1"]'))
+  click('#check')
+  const anchor = snapshot()
+  assert(read('!!activePoint'), 'The tip anchor did not become active.')
+  locate(1)
+  assert(find('#rows .row.locate-highlight').dataset.id === 'pennantFabric' && snapshot() === anchor,
+    'Revealing the fabric inside isolation discarded the active tip anchor or changed its coordinates.')
+
+  await loadStudio('#project=sticker', illustratorSource)
+  const sticker = snapshot()
+  click('#showTarget')
+  aiKey('ArrowRight', {}, find('#artworkTab'))
+  assert(find('#structureTab').getAttribute('aria-selected') === 'true' && documentInStudio().activeElement === find('#structureTab'),
+    'An arrow key could not activate and focus the Layer Structure tab.')
+  aiKey('Home', {}, find('#structureTab'))
+  assert(find('#artworkTab').getAttribute('aria-selected') === 'true', 'Home did not return to the Artwork tab.')
+  click('#structureTab')
+  const current = find('#compareWorkTree'), goal = find('#compareGoalTree')
+  assert(visibleInWorkspace(current) && visibleInWorkspace(goal) && find('#structureTab').getAttribute('aria-selected') === 'true',
+    'Layer Structure did not open both document trees.')
+  const workGroup = disclosure(current, 'stripes'), goalGroup = disclosure(goal, 'stripes')
+  assert(workGroup && goalGroup, 'The stripe groups are missing their disclosure controls.')
+  const stripeIds = details => [...details.querySelectorAll('[data-structure-id]')]
+    .map(el => el.dataset.structureId).filter(id => ['shield','stripeGold','stripeBlue'].includes(id))
+  equalSequence(stripeIds(workGroup), ['stripeGold','shield','stripeBlue'], 'Current stripe artwork ignored the actual stacking order.')
+  equalSequence(stripeIds(goalGroup), ['shield','stripeGold','stripeBlue'], 'The target omitted its clipping path or used the current stack.')
+  const initial = workGroup.open, goalOpen = goalGroup.open
+  workGroup.querySelector(':scope > summary').click()
+  assert(workGroup.open !== initial && goalGroup.open === goalOpen, 'The two structure disclosures are not independent.')
+  workGroup.querySelector(':scope > summary').click()
+  const proofStatus = labelsFor(goal,'proofLayer')
+  assert(/\bhidden\b/i.test(proofStatus) && /\blocked\b/i.test(proofStatus), 'The target structure did not identify the hidden, locked Proof layer.')
+  assert(!/\bhidden\b/i.test(labelsFor(current,'proofLayer')), 'The current structure represented the visible Proof layer as hidden.')
+  click('#artworkTab')
+  assert(visibleInWorkspace(find('#compareWork')) && visibleInWorkspace(find('#proofArt')),
+    'Returning to Artwork did not restore both illustrated proofs.')
+  click('#closeTarget')
+  assert(snapshot() === sticker, 'Reviewing the layer structures changed the practice document or grading.')
+
+  aiMenu('stripes','Isolate Selected Group')
+  click('#check')
+  const inIsolation = snapshot()
+  locate(1)
+  await until(() => find('#targetDialog').open && visibleInWorkspace(find('#compareWorkTree')),
+    'An out-of-scope row did not open the full Layer Structure comparison.')
+  assert(rowInTree(find('#compareWorkTree'),'proofLayer') && !documentInStudio().querySelector('#rows [data-id="proofLayer"]'),
+    'The isolation-safe preview did not distinguish the full document from the isolated workspace.')
+  click('#closeTarget')
+  assert(snapshot() === inIsolation, 'Locating the outside Proof row changed isolation, selection, document edits or grading.')
+}
+
+async function checkIllustratorLearningPaths(){
+  await loadStudio('',illustratorSource);
+  assert(find('#learningPathDialog').open && find('#pathChoices').children.length===3,'The first visit did not offer the three learning paths.');
+  click('[data-learn-path="vector-editing"]');
+  const keys=()=>Array.from(find('#project').options,o=>o.value);
+  equalSequence(keys(),['pennant','trackbadge','shield','keytag'],'Vector Editing has the wrong sequence.');
+  click('#pathProgress summary');click('[data-path-project="trackbadge"]');
+  assert(find('#project').value==='trackbadge' && find('#pathSteps [aria-current=step]').dataset.pathProject==='trackbadge','A path step did not open its project.');
+  click('#recap');assert(find('#results').children.length===4,'The learning path recap included projects outside the chosen path.');click('#recapDialog [data-close]');
+  click('#openLearningPaths');click('#chooseMixed');
+  assert(keys().length===12 && find('#pathProgress').hidden,'Mixed review did not reopen all twelve projects.');
+  await loadStudio('#path=appearance-production&project=spiritshirt',illustratorSource);
+  assert(find('#project').value==='spiritshirt' && keys().length===4 && !find('#learningPathDialog').open,'A direct project link lost its learning path.');
+  await loadStudio('#project=cutlines',illustratorSource);
+  assert(find('#project').value==='cutlines' && keys().length===12 && !find('#learningPathDialog').open,'A project-only link did not open directly in mixed review.');
+}
+async function checkIllustratorSaveResume(){
+  await loadStudio('#path=layer-essentials',illustratorSource);
+  aiClick('topBun');aiMenu('topBun','Bring to Front');
+  change('#project','poster',['change']);aiClick('watermark','.target');change('#targetOpacity',30);
+  click('#check');change('#targetOpacity',48);click('#undo');change('#zoomLevel',.75,['change']);
+  const label='Game day · Block 2', saved=()=>documentInStudio().querySelector('#checkpointList [data-resume]');
+  click('#openSave');change('#checkpointName',label);click('#saveCheckpoint');
+  await until(()=>saved() && find('#checkpointStatus').textContent.includes('Saved'),'Named session did not reach local storage.');
+  click('#checkpointDialog [data-close]');
+  await loadStudio('#path=mixed',illustratorSource);click('#openSave');
+  await until(()=>!!saved(),'Named work did not survive a new browser session.');
+  click('#checkpointList [data-resume]');
+  await until(()=>!find('#checkpointDialog').open,'The saved session did not reopen.');
+  assert(find('#project').value==='poster' && find('#project').options.length===4 && find('#pathProgressCount').textContent==='1 of 4 complete','Resume lost the project, path, or completed project.');
+  assert(read("get('watermark').opacity===30 && targetId==='watermark' && zoom===.75") && !find('#redo').disabled,'Resume lost the selected group, zoom, or redo history.');
+  click('#redo');assert(read("get('watermark').opacity===48"),'Saved redo did not restore the edit.');
+  click('#undo');change('#project','sandwich',['change']);
+  assert(read('grade()[0]') && !find('#undo').disabled,'A second project lost its artwork or undo history.');
+  click('#undo');assert(!read('grade()[0]'),'Saved undo history did not travel with its project.');
+  click('#openSave');await until(()=>!!saved(),'The restored save was missing.');
+  app().confirm=()=>true;click('[data-delete-checkpoint]');
+  await until(()=>!saved() && !find('#noCheckpoints').hidden,'The named save was not removed.');
+}
+
 async function runChecks() {
   run.disabled = true;
   delete statusLine.dataset.result;
@@ -1212,6 +1505,13 @@ async function runChecks() {
     assert(ai.ok,'Could not open the Illustrator workspace.');
     illustratorSource=(await ai.text()).replace('<head>','<head>'+shim);
     for (const [label, test] of [
+      ['Illustrator shared stroke color and print weights',checkCutLinesLesson],
+      ['Illustrator open paths and endpoint joins',checkTrackBadgeLesson],
+      ['Illustrator editable type and outlined production copy',checkSpiritShirtLesson],
+      ['Illustrator editable appearance stack',checkTwoStrokeDecalLesson],
+      ['Illustrator read-only layer comparison and locating a requirement',checkLayerStructureView],
+      ['Illustrator learning paths and project links',checkIllustratorLearningPaths],
+      ['Illustrator saved artwork, history and session across reload',checkIllustratorSaveResume],
       ['Illustrator 2025 menus and selection context',checkIllustratorApplicationMenus],
       ['Photoshop 2025 menus and selection context',checkPhotoshopApplicationMenus],
       ['Illustrator dock, splitter and panel preferences',()=>checkDockPanels(true)],
@@ -1246,6 +1546,7 @@ async function runChecks() {
     }
   } catch (error) { failures++; report('Load workspace', false, error.message); }
   indexedDB.deleteDatabase(scratchDB);
+  indexedDB.deleteDatabase(scratchDB+'.illustrator');
   statusLine.dataset.result = failures ? 'fail' : 'pass';
   statusLine.textContent = failures ? failures + ' failed' : 'All checks passed';
   run.disabled = false;
