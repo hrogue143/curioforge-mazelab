@@ -569,7 +569,7 @@ function aiSwatch(color){
 }
 async function checkIllustratorPoster(){
  await loadStudio('#project=poster',illustratorSource);
- assert(find('#project').options.length===12,'The project picker is missing a brief.');
+ assert(find('#project').options.length===100,'The project picker is missing a brief.');
  aiClick('posterWaterHelmet','.target');change('#targetOpacity',30);click('#check');
  assert(!read('results.poster.current')&&!read('grade()[0]'),'Fading only the helmet passed group targeting.');
  click('#undo');aiClick('posterHeadline','.square');aiClick('watermark','.target');
@@ -577,8 +577,8 @@ async function checkIllustratorPoster(){
  change('#targetOpacity',30);click('#check');
  assert(read("results.poster.current&&artSelection.join()==='watermark'&&panelSelection.join()==='watermark'&&get('posterHeadline').opacity===100"),'Targeting the group failed to select it or faded the headline.');
  assert(find('#artboard [data-art="watermark"]').getAttribute('opacity')==='0.3'&&find('#artboard [data-art="posterWaterHelmet"]').getAttribute('opacity')==='1','Rendered watermark opacity was applied to the wrong element.');
- aiClick('posterLayer','.target');change('#targetOpacity',50);assert(!read('grade().every(Boolean)'),'A faded headline passed.');click('#undo');click('#check');click('#check');
- assert(find('#project').value==='pennant','Next project did not open the pennant.');
+ aiClick('posterLayer','.target');change('#targetOpacity',50);assert(!read('grade().every(Boolean)'),'A faded headline passed.');click('#undo');click('#check');const next=read('nextPracticeProject()');click('#check');
+ assert(find('#project').value===next && next!=='poster','Next project did not advance through the shuffled deck.');
 }
 async function checkIllustratorPennant(){
  await loadStudio('#project=pennant',illustratorSource);
@@ -840,8 +840,8 @@ async function checkIllustratorApplicationMenus() {
   await loadStudio('#project=sandwich', illustratorSource);
   checkApplicationHeadings('Illustrator');
   const keys = [...find('#project').options].map(option => option.value);
-  assert(keys.length === 12 && ['sandwich','sticker','poster','pennant','keytag'].every(key => keys.includes(key)),
-    'The twelve-project Illustrator picker lost an existing brief.');
+  assert(keys.length === 100 && ['sandwich','sticker','poster','pennant','keytag'].every(key => keys.includes(key)),
+    'The 100-project Illustrator picker lost an existing brief.');
 
   aiClick('lettuce');
   const heading = openApplicationMenu('Object');
@@ -997,15 +997,15 @@ async function checkIllustratorSessionRecap() {
   const summary = () => find('#recapSummary').textContent;
   const details = () => find('#recapDetails').textContent;
   click('#recap');
-  assert(dialog.open && find('#results').children.length === fullDeck.length && /0\s*(?:of|\/)\s*12/i.test(summary()),
-    'A fresh Illustrator recap did not show the twelve-project deck.');
+  assert(dialog.open && find('#results').children.length === fullDeck.length && /0\s*(?:of|\/)\s*100/i.test(summary()),
+    'A fresh Illustrator recap did not show the 100-project deck.');
   close();
 
   click('#check');
   aiClick('watermark', '.target'); change('#targetOpacity', 30); click('#check');
   change('#project', 'pennant', ['change']); click('#check');
   click('#recap');
-  assert(/1\s*(?:of|\/)\s*12/i.test(summary()) && /2\s+(?:projects?|challenges?)\s+checked/i.test(details())
+  assert(/1\s*(?:of|\/)\s*100/i.test(summary()) && /2\s+(?:projects?|challenges?)\s+checked/i.test(details())
     && /3\s+checks?\b/i.test(details()), 'The Illustrator recap lost attempts, graded projects, or completions.');
   const checksByProject = [...find('#results').children].map(element => element.textContent);
   assert(checksByProject.some(text => /watermark|poster/i.test(text) && /complet/i.test(text) && /2\s+check/i.test(text))
@@ -1024,7 +1024,7 @@ async function checkIllustratorSessionRecap() {
   assert(!dialog.open && keys().length < fullDeck.length && keys().includes('pennant') && !keys().includes('poster'),
     'Retry these skills did not narrow practice to the pending skill.');
   click('#recap');
-  assert(visibleInWorkspace(find('#retryStatus')) && /1\s*(?:of|\/)\s*12/i.test(summary()),
+  assert(visibleInWorkspace(find('#retryStatus')) && /1\s*(?:of|\/)\s*100/i.test(summary()),
     'Focused practice replaced the full session totals.');
   click('#mixedPractice');
   equalSequence(keys().slice().sort(), fullDeck.slice().sort(), 'Returning to all projects did not restore the deck.');
@@ -1035,11 +1035,11 @@ async function checkIllustratorSessionRecap() {
   try {
     app().confirm = () => false;
     click('#newSession');
-    assert(/1\s*(?:of|\/)\s*12/i.test(summary()) && dialog.open, 'Canceling a new session erased the recap.');
+    assert(/1\s*(?:of|\/)\s*100/i.test(summary()) && dialog.open, 'Canceling a new session erased the recap.');
     app().confirm = () => true;
     click('#newSession');
     if (!dialog.open) click('#recap');
-    assert(/0\s*(?:of|\/)\s*12/i.test(summary()), 'A new session retained old project results.');
+    assert(/0\s*(?:of|\/)\s*100/i.test(summary()), 'A new session retained old project results.');
   } finally { app().confirm = confirm; }
   close();
 }
@@ -1449,19 +1449,19 @@ async function checkLayerStructureView() {
 
 async function checkIllustratorLearningPaths(){
   await loadStudio('',illustratorSource);
-  assert(find('#learningPathDialog').open && find('#pathChoices').children.length===3,'The first visit did not offer the three learning paths.');
+  assert(find('#learningPathDialog').open && find('#pathChoices').children.length===4,'The first visit did not offer the four learning paths.');
   click('[data-learn-path="vector-editing"]');
   const keys=()=>Array.from(find('#project').options,o=>o.value);
-  equalSequence(keys(),['pennant','trackbadge','shield','keytag'],'Vector Editing has the wrong sequence.');
+  equalSequence(keys().slice(0,4),['pennant','trackbadge','shield','keytag'],'Vector Editing has the wrong sequence.');
   click('#pathProgress summary');click('[data-path-project="trackbadge"]');
   assert(find('#project').value==='trackbadge' && find('#pathSteps [aria-current=step]').dataset.pathProject==='trackbadge','A path step did not open its project.');
-  click('#recap');assert(find('#results').children.length===4,'The learning path recap included projects outside the chosen path.');click('#recapDialog [data-close]');
+  click('#recap');assert(find('#results').children.length===25,'The learning path recap included projects outside the chosen path.');click('#recapDialog [data-close]');
   click('#openLearningPaths');click('#chooseMixed');
-  assert(keys().length===12 && find('#pathProgress').hidden,'Mixed review did not reopen all twelve projects.');
+  assert(keys().length===100 && find('#pathProgress').hidden,'Mixed review did not reopen all 100 projects.');
   await loadStudio('#path=appearance-production&project=spiritshirt',illustratorSource);
-  assert(find('#project').value==='spiritshirt' && keys().length===4 && !find('#learningPathDialog').open,'A direct project link lost its learning path.');
+  assert(find('#project').value==='spiritshirt' && keys().length===25 && !find('#learningPathDialog').open,'A direct project link lost its learning path.');
   await loadStudio('#project=cutlines',illustratorSource);
-  assert(find('#project').value==='cutlines' && keys().length===12 && !find('#learningPathDialog').open,'A project-only link did not open directly in mixed review.');
+  assert(find('#project').value==='cutlines' && keys().length===100 && !find('#learningPathDialog').open,'A project-only link did not open directly in mixed review.');
 }
 async function checkIllustratorSaveResume(){
   await loadStudio('#path=layer-essentials',illustratorSource);
@@ -1476,7 +1476,7 @@ async function checkIllustratorSaveResume(){
   await until(()=>!!saved(),'Named work did not survive a new browser session.');
   click('#checkpointList [data-resume]');
   await until(()=>!find('#checkpointDialog').open,'The saved session did not reopen.');
-  assert(find('#project').value==='poster' && find('#project').options.length===4 && find('#pathProgressCount').textContent==='1 of 4 complete','Resume lost the project, path, or completed project.');
+  assert(find('#project').value==='poster' && find('#project').options.length===25 && find('#pathProgressCount').textContent==='1 of 25 complete','Resume lost the project, path, or completed project.');
   assert(read("get('watermark').opacity===30 && targetId==='watermark' && zoom===.75") && !find('#redo').disabled,'Resume lost the selected group, zoom, or redo history.');
   click('#redo');assert(read("get('watermark').opacity===48"),'Saved redo did not restore the edit.');
   click('#undo');change('#project','sandwich',['change']);
@@ -1485,6 +1485,210 @@ async function checkIllustratorSaveResume(){
   click('#openSave');await until(()=>!!saved(),'The restored save was missing.');
   app().confirm=()=>true;click('[data-delete-checkpoint]');
   await until(()=>!saved() && !find('#noCheckpoints').hidden,'The named save was not removed.');
+}
+
+function productionRow(id){
+ const parents=read('lookup('+JSON.stringify(id)+')?.parents.map(n=>n.id)||[]')
+ for(const key of parents){const row=aiRow(key);if(row.getAttribute('aria-expanded')==='false')aiClick(key,'.twist')}
+ return aiRow(id)
+}
+function productionSelect(id,part='.target',mods={}){productionRow(id);aiClick(id,part,mods)}
+function productionRename(id,name){
+ productionRow(id);const old=read('get('+JSON.stringify(id)+').name')
+ aiMenu(id,'Rename “'+old+'”…');change('#nameValue',name);click('#nameForm [type=submit]')
+}
+function productionTap(x,y,end=null,target=find('#artboard'),modifiers={}){
+ const svg=find('#artboard'),matrix=svg.getScreenCTM(),send=(type,pos,el)=>{
+  const loc=new (app().DOMPoint)(...pos).matrixTransform(matrix)
+  el.dispatchEvent(new (app().PointerEvent)(type,{bubbles:true,cancelable:true,isPrimary:true,pointerId:51,pointerType:'mouse',button:0,buttons:type==='pointerup'?0:1,clientX:loc.x,clientY:loc.y,...modifiers}))
+ }
+ const capture=svg.setPointerCapture;svg.setPointerCapture=()=>{}
+ try{send('pointerdown',[x,y],target);if(end)send('pointermove',end,svg);send('pointerup',end||[x,y],svg)}finally{svg.setPointerCapture=capture}
+}
+async function checkProductionCatalog(){
+ await loadStudio('#path=artboards-export',illustratorSource)
+ const summary=read('Object.values(learningPaths).map(x=>x.projects)')
+ assert(summary.length===4&&summary.every(s=>s.length===25)&&new Set(summary.flat()).size===100,'The four paths do not contain 100 unique projects.')
+ assert(find('#project').value==='game-tickets','Front & Back Game Tickets is not first in its path.')
+ const checks=read(`Object.entries(newLessons).filter(([,v])=>v.evaluate).map(([id,l])=>{
+   const starter=l.evaluate(l.starter()),goal=l.evaluate(l.reference())
+   return [id,starter.length===projects[id].steps.length&&!starter.every(Boolean)&&goal.every(Boolean)]
+ })`)
+ assert(checks.length===88&&checks.every(v=>v[1]),'A new project accepts its starter or rejects its target: '+checks.filter(v=>!v[1]).map(v=>v[0]).join(', '))
+ click('#openLearningPaths');click('#chooseMixed')
+ const ids=Array.from(find('#project').options,o=>o.value)
+ assert(ids.length===100&&new Set(ids).size===100&&ids.some((x,i)=>x!==summary.flat()[i]),'Mixed Review failed to shuffle a complete deck.')
+ click('#openLearningPaths');click('[data-learn-path="artboards-export"]');click('#openLearningPaths');click('#chooseMixed')
+ equalSequence(Array.from(find('#project').options,o=>o.value),ids,'Returning to Mixed Review lost its deck.')
+}
+async function solveLayerCatalog(){
+ await loadStudio('#path=layer-essentials',illustratorSource)
+ for(const [key,goals] of read('layerBriefs.map(row=>[row[0],row.at(-1)])')){
+  change('#project',key,['change'])
+  try{for(const [k,a,b,c] of goals){
+   if(k==='rename')productionRename(a,b)
+   if(k==='lock'||k==='hide')productionSelect(a,k==='lock'?'.lock':'.eye')
+   if(k==='front'){productionSelect(a,'.row-name');aiMenu(a,'Bring to Front')}
+   if(k==='opacity'){productionSelect(a);change('#targetOpacity',b)}
+   if(k==='group'){productionSelect(a,'.square');productionSelect(b,'.square',{ctrlKey:true});click('#propGroup');productionRename(read('artSelection[0]'),c)}
+   if(k==='move'){productionSelect(a,'.row-name');aiMenu(a,'Move to Layer…');change('#destination',b,['change']);click('#moveForm [type=submit]')}
+   if(k==='ungroup'){productionSelect('shippingWrap');click('#propUngroup')}
+   if(k==='clip'){productionSelect('window');click('#propClip')}
+   if(k==='saved'){productionSelect(a,'.square');if(a!==b)productionSelect(b,'.square',{ctrlKey:true});click('[data-foot=saveSelection]');find('#menu button').click();change('#nameValue',c);click('#nameForm [type=submit]')}
+   if(k==='sublayer'){productionSelect('art','.row-name');click('[data-foot=subLayer]');click('#optionsButton');change('#layerName',a);click('#optionsForm [type=submit]')}
+   if(k==='template'||k==='color'){productionSelect(a,'.row-name');click('#optionsButton');if(k==='template')click('#optTemplate');else change('#customColor',b,['input','change']);click('#optionsForm [type=submit]')}
+  }
+  click('#check');assert(read('grade().every(Boolean)'),find('#feedback').textContent)
+  }catch(e){throw new Error(key+' · '+e.message)}
+ }
+}
+async function solveVectorCatalog(){
+ await loadStudio('#path=vector-editing',illustratorSource)
+ for(const [key,pts,goals] of read('vectorBriefs.map(row=>[row[0],row[5],row[6]])')){
+  change('#project',key,['change'])
+  try{for(const [k,i,x,y] of goals){
+   if(k==='trace'){aiKey('p');for(const [u,v] of pts)productionTap(u,v);if(i)productionTap(...pts[0]);else aiKey('Enter');continue}
+   const shape=read("get('main')?{id:'main',ci:0}:Object.values([...indexed().values()]).map(e=>e.node).filter(n=>n.type==='compound').map(n=>({id:n.id,ci:n.parts.findIndex(q=>q.id==='main')}))[0]")
+   const paths=()=>read('pathContours(get('+JSON.stringify(shape.id)+'))['+shape.ci+'].points.map(p=>[p.x,p.y])')
+   const at=pts[i],next=pts[(i+1)%pts.length]
+   if(k==='compound'){productionSelect('main','.square');productionSelect('hole','.square',{ctrlKey:true});aiKey('8',{ctrlKey:true,code:'Digit8'});continue}
+   if(k==='split'){aiKey('c');productionTap(...at)}
+   if(k==='add'){aiKey('+');productionTap((at[0]+next[0])/2,(at[1]+next[1])/2)}
+   if(k==='remove'){aiKey('-');productionTap((at[0]+next[0])/2,(at[1]+next[1])/2-18)}
+   if(['corner','smooth','handles'].includes(k)){aiKey('C',{shiftKey:true});productionTap(at[0],at[1],k==='corner'?null:[at[0]+30,at[1]+6]);if(k==='handles'){change('#outgoingX',x);change('#outgoingY',y)}}
+   if(k==='move'){
+    productionSelect(shape.id);aiKey('a');const j=paths().findIndex(v=>Math.hypot(v[0]-at[0]-21,v[1]-at[1]-16)<2)
+    const h=find('#artboard [data-anchor-id="'+shape.id+'"][data-contour="'+shape.ci+'"][data-anchor-index="'+j+'"]')
+    aiKey('Enter',{},h);change('#propX',at[0]);change('#propY',at[1])
+   }
+   if(k==='close'){productionSelect(shape.id);aiKey('p');const poly=paths();productionTap(...poly.at(-1));productionTap(...poly[0])}
+  }
+  click('#check');assert(read('grade().every(Boolean)'),find('#feedback').textContent)
+  }catch(e){throw new Error(key+' · '+e.message)}
+ }
+}
+async function solveAppearanceCatalog(){
+ await loadStudio('#path=appearance-production',illustratorSource)
+ for(const [key,goals] of read('appearanceBriefs.map(row=>[row[0],row.at(-1)])')){
+  change('#project',key,['change'])
+  try{for(const [k,a,b,c] of goals){
+   productionSelect(k==='apply'?'spark':['size','type','leading','tracking'].includes(k)?'label':'main')
+   if(k==='stroke'){change('#studioStrokeColor',a);change('#studioWeight',b)}
+   if(k==='dash'){change('#studioDash',a);change('#studioGap',b)}
+   if(k==='fill')change('#studioFill',a)
+   if(k==='opacity')change('#targetOpacity',a)
+   if(k==='cap'||k==='join')change(k==='cap'?'#studioCap':'#studioJoin',a,['change'])
+   if(k==='gradient'){change('#gradientType','linear',['change']);change('#gradientFrom',a);change('#gradientTo',b);change('#gradientAngle',c)}
+   if(k==='type')change('#studioText',a.replaceAll('|','\n'))
+   if(k==='size'||k==='tracking'||k==='leading')change('#studio'+k.charAt(0).toUpperCase()+k.slice(1),a)
+   if(k==='style'){change('#graphicName',a);click('#graphicSave')}
+   if(k==='apply'){change('#graphicList',a,['change']);click('#graphicApply')}
+  }
+  click('#check');assert(read('grade().every(Boolean)'),find('#feedback').textContent)
+  }catch(e){throw new Error(key+' · '+e.message)}
+ }
+}
+async function solveBoardCatalog(){
+ await loadStudio('#path=artboards-export',illustratorSource)
+ const catalog=read('boardProjects')
+ for(const p of catalog){
+  change('#project',p.id,['change'])
+  const boardId=k=>read('boardFor(doc,'+JSON.stringify(k)+',boardById[project])?.id')
+  const choose=k=>change('#boardList',boardId(k),['change'])
+  const goalName=k=>k==='front'?(p.a||'Front'):(p.b||'Back')
+  try{for(const [k,id,fmt,scale] of p.goals){
+   if(k==='name'){choose(id);change('#boardName',goalName(id))}
+   if(k==='size'){choose(id);change('#boardW',fmt||p.w||600);change('#boardH',scale||p.h||260)}
+   if(k==='order'){choose('front');if(!find('#boardEarlier').disabled)click('#boardEarlier')}
+   if(k==='newboard'||k==='duplicate'){choose('front');click(k==='newboard'?'#boardAdd':'#boardDuplicate');change('#boardName',p.b);if(k==='newboard'){change('#boardW',p.w);change('#boardH',p.h)}}
+   if(k==='moveWith'||k==='moveOnly'){choose(id);if(find('#boardCarry').checked!==(k==='moveWith'))click('#boardCarry');change('#boardX',40);change('#boardY',(p.h||260)+94)}
+   if(k==='center'){choose('front');productionSelect('mark');click('#centerBoardArt')}
+   if(k==='hideProof')productionSelect('proof','.eye')
+   if(k==='recolor'){productionSelect('mark');change('#studioFill',id)}
+   if(k==='collect'){productionSelect(id,'.square');click('#collectMany')}
+   if(k==='bundle'){productionSelect('mark','.square');productionSelect('alt','.square',{ctrlKey:true});click('#collectOne');change('#boardAssets input',id)}
+   if(k==='assetName')change('#boardAssets input',id)
+   if(['export','only','asset'].includes(k)){
+    applicationAction('File','Export','Export for Screens');if(k==='asset')click('#assetsTab')
+    const source=k==='asset'?read('bundleFor(doc,boardById[project],'+JSON.stringify(id)+').id'):boardId(id)
+    for(const e of find('#deliverySources').querySelectorAll('input'))if(e.checked!==(e.value===source))e.click()
+    change('#exportFormat',fmt,['change']);if(fmt==='png')change('#exportScale',scale,['change'])
+    click('#makeDeliveries');await until(()=>!find('#makeDeliveries').disabled,'Export timed out')
+    assert(find('#deliveryStatus').textContent.startsWith('Exported'),find('#deliveryStatus').textContent)
+    if(k==='only'){
+     const stale=[...find('#deliveryFiles').children].find(li=>li.textContent.includes(goalName('back')+'.png'))
+     if(stale)stale.querySelector('button:last-child').click()
+    }
+    click('#deliveryDialog [data-close]')
+   }
+  }
+  click('#check');assert(read('grade().every(Boolean)'),find('#feedback').textContent)
+  if(p.id==='game-tickets'){
+   click('#showTarget');click('#exportProofTab');assert(find('#compareUserFile svg').getAttribute('width')==='600'&&find('#compareGoalFile svg').getAttribute('height')==='240','Ticket exports have incorrect dimensions.');click('#closeTarget')
+   choose('front');change('#boardName','Old ticket');assert(!read('grade().every(Boolean)'),'A stale ticket export passed.');click('#undo');assert(read('grade().every(Boolean)'),'Undo lost the verified ticket delivery.')
+  }
+  }catch(e){throw new Error(p.id+' · '+e.message)}
+ }
+}
+
+async function checkTicketDeliveriesAndResume(){
+ await loadStudio('#path=artboards-export&project=game-tickets',illustratorSource)
+ const choose=id=>change('#boardList',id,['change'])
+ choose('back');change('#boardName','Back Ticket');choose('front');change('#boardName','Front Ticket');change('#boardW',600);change('#boardH',240);click('#boardEarlier')
+ async function exportFront(){
+  applicationAction('File','Export','Export for Screens')
+  for(const entry of find('#deliverySources').querySelectorAll('input'))if(entry.checked!==(entry.value==='front'))entry.click()
+  change('#exportFormat','png',['change']);change('#exportScale',1,['change']);click('#makeDeliveries')
+  await until(()=>!find('#makeDeliveries').disabled,'PNG generation timed out.')
+  assert(find('#deliveryStatus').textContent.includes('Front Ticket.png'),find('#deliveryStatus').textContent);click('#deliveryDialog [data-close]')
+ }
+ await exportFront()
+ assert(read('grade()[4]&&!grade()[5]'),'Front and back delivery checks must be independent.')
+ const file=await read("rasterDelivery(doc.deliveries[0]).then(b=>b.arrayBuffer()).then(buffer=>{const v=new DataView(buffer);return [v.getUint32(0),v.getUint32(4),v.getUint32(16),v.getUint32(20)]})")
+ equalSequence(file,[0x89504e47,0x0d0a1a0a,600,240],'The downloadable PNG has the wrong signature or pixel dimensions.')
+ productionSelect('frontPlate','.eye');await exportFront()
+ assert(!read('grade()[4]')&&read("boardFeedback(boardById[project]).includes('artwork differs')"),'A fresh, correctly named and sized PNG with missing ticket artwork passed.')
+ click('#showTarget');find('#artworkTab').focus();aiKey('End',{},find('#artworkTab'))
+ assert(find('#exportProofTab').getAttribute('aria-selected')==='true'&&documentInStudio().activeElement===find('#exportProofTab'),'The exported image proof cannot be opened with the keyboard.')
+ assert(find('#compareUserFile').innerHTML!==find('#compareGoalFile').innerHTML,'The exported artwork was replaced by the target in the comparison.')
+ click('#closeTarget');click('#undo');click('#undo')
+ assert(read('grade()[4]'),'Undo did not restore the ticket artwork and verified export.')
+ const label='Ticket press proof',resume='[aria-label="Resume Ticket press proof"]'
+ choose('back');click('#openSave');change('#checkpointName',label);click('#saveCheckpoint')
+ await until(()=>documentInStudio().querySelector(resume)&&find('#checkpointStatus').textContent.includes('Saved'),'Could not save the ticket delivery.')
+ await loadStudio('#project=sandwich',illustratorSource);click('#openSave')
+ await until(()=>documentInStudio().querySelector(resume),'The ticket save disappeared in a fresh workspace.')
+ click(resume);await until(()=>!find('#checkpointDialog').open,'The ticket proof did not resume.')
+ assert(read("project==='game-tickets'&&activePath==='artboards-export'&&doc.activeBoard==='back'&&doc.boards[0].name==='Front Ticket'&&doc.deliveries[0].filename==='Front Ticket.png'&&grade()[4]&&!grade()[5]"),'Resume lost an artboard, exported file, or project criterion.')
+ click('#openSave');await until(()=>documentInStudio().querySelector(resume),'The named proof disappeared.');app().confirm=()=>true;click('[aria-label="Delete Ticket press proof"]');await until(()=>!documentInStudio().querySelector(resume),'Test save was not cleaned up.')
+}
+async function checkCurveAndArtboardGestures(){
+ await loadStudio('#project=round-the-wave',illustratorSource)
+ productionSelect('main')
+ const tool=key=>{click('.pen-more');assert(!find('#penFlyout').hidden,'The Pen tool group did not open.');click('[data-pen-choice="'+key+'"]')}
+ tool('convertPoint');productionTap(209,163,[241,170])
+ const controls=()=>read("get('main').points.map(p=>({x:p.x,y:p.y,incoming:p.incoming,outgoing:p.outgoing}))")
+ const cubic=(a,b,t)=>{
+  const p=[a.x,a.y],q=[b.x,b.y],l=a.outgoing||[0,0],r=b.incoming||[0,0],u=1-t
+  return p.map((v,i)=>u*u*u*v+3*u*u*t*(v+l[i])+3*u*t*t*(q[i]+r[i])+t*t*t*q[i])
+ }
+ const before=controls(),mid=cubic(before[1],before[2],.5)
+ tool('addPoint');productionTap(...mid);const after=controls()
+ assert(after.length===before.length+1,'Add Anchor Point did not divide the curve.')
+ for(let i=0;i<=10;i++){
+  const t=i/10,at=cubic(before[1],before[2],t),now=t<=.5?cubic(after[1],after[2],t*2):cubic(after[2],after[3],t*2-1)
+  assert(Math.hypot(at[0]-now[0],at[1]-now[1])<.4,'Inserting an anchor changed the curve profile.')
+ }
+ tool('removePoint');productionTap(...mid);assert(controls().length===before.length,'Delete Anchor Point removed an incorrect number of anchors.')
+ click('#undo');assert(controls().length===after.length,'Undo lost the split curve.')
+ await loadStudio('#path=artboards-export&project=away-game-copy',illustratorSource)
+ aiKey('O',{shiftKey:true});const baseline=read("[doc.boards[0].x,doc.boards[0].y,get('mark').x,get('mark').y]")
+ productionTap(75,65,[130,105],find('[data-board-hit="front"]'),{altKey:true})
+ assert(read("doc.boards.length===2&&Math.abs(currentBoard().x-doc.boards[0].x-55)<2&&Math.abs(currentBoard().y-doc.boards[0].y-40)<2"),'Alt-drag failed to duplicate and offset the artboard.')
+ equalSequence(read("[doc.boards[0].x,doc.boards[0].y,get('mark').x,get('mark').y]"),baseline,'Alt-drag moved the source design.')
+ change('#boardName','Away');assert(read('grade()[0]'),'The duplicated artboard lost its copy of the artwork.')
+ click('#undo');click('#undo');assert(read("doc.boards.length===1&&![...indexed().values()].some(e=>e.node.sourceId)"),'Undo left art or boards from Alt-drag.')
+ click('#redo');assert(read('doc.boards.length===2'),'Redo failed to restore the duplication.')
 }
 
 async function runChecks() {
@@ -1505,6 +1709,13 @@ async function runChecks() {
     assert(ai.ok,'Could not open the Illustrator workspace.');
     illustratorSource=(await ai.text()).replace('<head>','<head>'+shim);
     for (const [label, test] of [
+      ['Illustrator 100-project catalog, targets and shuffled review',checkProductionCatalog],
+      ['Illustrator 21 additional layer briefs through the Layers controls',solveLayerCatalog],
+      ['Illustrator 21 additional vector briefs with real tools and editable paths',solveVectorCatalog],
+      ['Illustrator 21 additional appearance briefs through Properties and graphic styles',solveAppearanceCatalog],
+      ['Illustrator 25 artboard briefs, PNG and SVG delivery, proofs and undo',solveBoardCatalog],
+      ['Illustrator ticket PNG bytes, visual mismatch and saved artboard delivery',checkTicketDeliveriesAndResume],
+      ['Illustrator editable Bézier geometry and artboard drag duplication',checkCurveAndArtboardGestures],
       ['Illustrator shared stroke color and print weights',checkCutLinesLesson],
       ['Illustrator open paths and endpoint joins',checkTrackBadgeLesson],
       ['Illustrator editable type and outlined production copy',checkSpiritShirtLesson],

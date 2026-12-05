@@ -1465,6 +1465,29 @@ details>.structure-line{cursor:pointer}
 @media(max-width:1060px){.brief #pathProgress{grid-column:1/-1;grid-row:7;margin-top:2px}.brief #pathSteps{display:flex;flex-wrap:wrap;gap:5px}}
 @media(max-width:620px){#targetDialog .structure-grid{grid-template-columns:minmax(0,1fr)}.structure-tree{max-height:36dvh}.appbar .app-actions{max-width:100%}}
 
+.production-section{background:#38383a;border-top:1px solid #27272a;font-size:12px}
+.production-section>summary{padding:7px 10px;font-weight:600;cursor:pointer}
+.board-fields,.production-section>div,.studio-grid{display:grid;gap:6px;padding:5px 9px 8px;min-width:0}
+.board-fields label,#boardControls label{display:grid;grid-template-columns:minmax(58px,.9fr) minmax(58px,1.2fr);align-items:center;gap:5px}
+.board-fields label:has([type=checkbox]){display:flex}
+.board-fields input,.board-fields textarea,.board-fields select,#boardControls input{min-width:0;width:100%;box-sizing:border-box}
+.board-fields input[type=checkbox]{width:auto}.studio-grid{grid-template-columns:1fr 1fr;padding:0;gap:4px}
+.studio-grid label,#boardControls .studio-grid label{display:flex;gap:3px;flex-wrap:wrap}
+.studio-grid label input{flex:1;min-width:36px}.studio-actions{display:flex;flex-wrap:wrap;gap:4px}.studio-actions button{flex:1}
+#boardControls label{margin:4px 0}#boardExportOpen{margin:5px 8px;align-self:start}
+#boardPanel{resize:vertical;overflow:auto;max-height:47vh;min-height:26px}#boardPanel:not([open]){resize:none}
+#boardPanel[hidden],#boardTool[hidden],#boardControls[hidden],#boardExportOpen[hidden],.production-section[hidden],#penFlyout[hidden],#exportProofTab[hidden],#compareBoardBar[hidden],#exportProofView[hidden]{display:none!important}
+.pen-tools{display:flex;align-items:center;position:relative;flex:none;justify-content:center;max-width:100%}
+#toolbar .pen-more{width:12px;min-width:0;padding:0;font-size:10px;margin-left:-5px;align-self:stretch}
+#toolbar .pen-flyout{position:fixed;z-index:90;margin-left:197px;display:grid;width:166px;border:1px solid #66636b;background:#38373a;box-shadow:0 4px 16px #13131680}
+#toolbar .pen-flyout button{width:100%;height:31px;display:flex;gap:6px;align-items:center;text-align:left;font:12px Arial;padding:3px 6px}#toolbar .pen-flyout kbd{margin-left:auto;font-size:10px}
+#deliveryDialog{width:min(620px,93vw);max-height:88dvh}.delivery-tabs{display:flex;gap:4px}.delivery-tabs [aria-pressed=true]{background:#566578}
+#deliverySources{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}#deliverySources label{display:flex;align-items:center;gap:5px}
+#deliveryFiles{padding:0;list-style:none}#deliveryFiles li{display:flex;align-items:center;gap:5px;padding:4px;border-bottom:1px solid #555}#deliveryFiles li span{flex:1}
+#compareBoardBar{display:flex;gap:8px;align-items:center;padding:4px 10px}#fileCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#fileCompare svg{width:100%;max-height:39vh}
+#pathSteps{max-height:38vh;overflow:auto}#pathChoices{display:grid;gap:6px}
+@media(max-width:650px){#fileCompare{grid-template-columns:1fr}#pathSteps{max-height:20vh}}
+
 </style>
   </head>
   <body>
@@ -1743,7 +1766,10 @@ details>.structure-line{cursor:pointer}
       <div class="compare-tabs" role="tablist" aria-label="Comparison view">
         <button id="artworkTab" role="tab" aria-selected="true" aria-controls="artworkView" type="button">Artwork</button>
         <button id="structureTab" role="tab" aria-selected="false" aria-controls="structureView" type="button" tabindex="-1">Layer Structure</button>
+        <button id="exportProofTab" role="tab" aria-selected="false" aria-controls="exportProofView" type="button" tabindex="-1" hidden>Exported Files</button>
       </div>
+      <label id="compareBoardBar" hidden>Preview artboard <select id="compareBoard"></select></label>
+      <section id="exportProofView" role="tabpanel" aria-labelledby="exportProofTab" hidden><label>Requested file <select id="compareFile"></select></label><div id="fileCompare"><section><h3>Your export</h3><div id="compareUserFile"></div><p id="compareUserFileMeta"></p></section><section><h3>Target export</h3><div id="compareGoalFile"></div><p id="compareGoalFileMeta"></p></section></div></section>
       <div class="compare-grid" id="artworkView" role="tabpanel" aria-labelledby="artworkTab">
         <section><h3>Your artwork</h3><div class="target-paper"><svg id="compareWork" viewBox="0 0 640 440" role="img" aria-label="Your current artwork"></svg></div></section>
         <section><h3>Target artwork</h3><div class="target-paper"><svg id="proofArt" viewBox="0 0 640 440" role="img" aria-label="Finished artwork for this project"></svg></div></section>
@@ -1754,11 +1780,16 @@ details>.structure-line{cursor:pointer}
         <section><h3>Target layer structure</h3><div class="structure-tree" id="compareGoalTree"></div></section></div>
       </div>
     </dialog>
+    <dialog id="deliveryDialog" aria-labelledby="deliveryTitle"><div class="dialog-title"><h2 id="deliveryTitle">Export for Screens</h2><button type="button" data-close>Done</button></div><div class="dialog-body">
+    <div class="delivery-tabs" role="group" aria-label="Export source"><button id="boardsTab">Artboards</button><button id="assetsTab">Assets</button></div>
+    <div id="deliverySources" role="group" aria-label="Items to export"></div><div class="studio-actions"><label>Format <select id="exportFormat"><option value="png">PNG</option><option value="svg">SVG</option></select></label><label>Scale <select id="exportScale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label><button class="primary" id="makeDeliveries">Export</button></div>
+    <p id="deliveryStatus" role="status"></p><h3>Exported files</h3><ul id="deliveryFiles"></ul></div></dialog>
+
     <dialog id="learningPathDialog" aria-labelledby="pathsTitle">
       <div class="dialog-title"><h2 id="pathsTitle">Choose a learning path</h2><button type="button" data-close>Close</button></div>
       <div class="dialog-body">
         <div id="pathChoices"></div>
-        <div class="path-dialog-actions"><button type="button" id="chooseMixed">Mixed review · All 12 projects</button><button type="button" id="resumeFromPaths">Resume saved work</button></div>
+        <div class="path-dialog-actions"><button type="button" id="chooseMixed">Mixed review · All 100 projects</button><button type="button" id="resumeFromPaths">Resume saved work</button></div>
       </div>
     </dialog>
     <dialog id="checkpointDialog" aria-labelledby="saveTitle">
@@ -1795,10 +1826,12 @@ details>.structure-line{cursor:pointer}
           <dd>Drag the divider between Properties and Layers to give either panel more room. With the divider focused, press Up or Down for 10 px or hold Shift for 40 px. Double-click to restore the starting split. Use a panel heading to collapse or expand it. The menu bar shows which commands belong to your project. Window opens the panels used in its brief.</dd>
           <dt>Layer structure and locating artwork</dt>
           <dd>Choose Show target, then Layer Structure. Expand either tree to compare stacking order, groups, live type, paths, appearance, and visibility. A missed requirement offers Locate in Layers. It reveals the relevant row and keeps your selection. In isolation, artwork outside the current group appears in the full-document comparison.</dd>
+          <dt>Pen and anchor editing</dt><dd>Choose the Pen tool (P). Click for corners or drag for smooth anchors. Click the first anchor to close the path, or press Enter to leave it open. Use the arrow beside the Pen tool for Add Anchor Point (+), Delete Anchor Point (−), or Anchor Point (Shift+C). Click an anchor to remove its handles, or drag from it to create two. Direct Selection (A) moves anchors and direction handles. Alt/Option-drag a direction handle to adjust one side independently.</dd>
+          <dt>Artboards and file delivery</dt><dd>Open Window › Artboards or press Shift+O. Select a board to change its name, size or position in Properties. Drag on the pasteboard to make a board, drag a corner to resize, or Alt/Option-drag a board to duplicate it. Change panel order with Move up and Move down. Use File › Export › Export for Screens to generate PNG or SVG files. Choose Download beside any generated file to keep it. Show target › Exported Files lets you compare the output.</dd>
           <dt>Type and production outlines</dt>
           <dd>In Letter the Spirit Shirt, use the Type tool (T) on the artboard or edit Point type in Properties. Press Enter or click outside the field to commit. Use Type › Create Outlines (Ctrl/Cmd+Shift+O) on the selected production copy.</dd>
           <dt>Learning paths and saved sessions</dt>
-          <dd>Choose Learning paths to work through four related projects, or choose Mixed review for all twelve. Save &amp; Resume stores a named session in this browser so you can reopen your artwork, undo and redo history, and project results later.</dd>
+          <dd>Choose Learning paths to work through 25 projects in each path. Project 25 is an independent final. Choose Mixed review for a shuffled deck of all 100 projects. Save &amp; Resume stores a named session in this browser so you can reopen your artwork, undo and redo history, and project results later.</dd>
           <dt>Check, compare, and practice again</dt>
           <dd>Show target compares your current artwork with the finished proof. Check work marks each requirement in the brief. Open Session recap for your results by skill, a printable summary, and another attempt at skills you missed.</dd>
           <dt>Select and arrange</dt>
@@ -2538,6 +2571,7 @@ details>.structure-line{cursor:pointer}
         }
       }
       function restore(s) {
+        penPath=null;penHover=null;vectorGesture=null
         doc = copy(s.doc)
         doc.practice ||= {}
         isolation = s.isolation || []
@@ -2568,7 +2602,7 @@ details>.structure-line{cursor:pointer}
         artSelection = artSelection.filter((id) => canEdit(id, map))
         if (!canEdit(targetId, map)) targetId = null
         else setTarget(targetId)
-        if (activePoint && (!artSelection.includes(activePoint.id) || !pointAtAddress() || tool !== 'direct'))
+        if (activePoint && (!artSelection.includes(activePoint.id) || !pointAtAddress() || (tool !== 'direct'&&!isPenTool(tool))))
           activePoint = null
         for (const e of map.values())
           if (e.node.clip && !e.node.children?.some((n) => n.id === e.node.clip)) {
@@ -3001,10 +3035,12 @@ details>.structure-line{cursor:pointer}
         return closed ? d + 'Z' : d
       }
       function vectorShape(n, clip = false) {
+        if(n?.plate || n?.label || n?.proofOverlay) return studioShape(n,clip)
         if(n?.type==='text' && n.face==='spiritVarsity') return shirtLiveShape(n,clip)
         const curves = pathContours(n)
         if (!curves.length) return ''
         const d = curves.map((c) => contourData(c, n)).join('')
+        if(!clip && (n.gradient||n.dash||n.cap||n.join))return studioPaint(n,d)
         if(!clip && Array.isArray(n.strokes)) return paintVectorStrokes(n,d)
         return (
           '<path d="' +
@@ -3486,6 +3522,7 @@ details>.structure-line{cursor:pointer}
       ART.proofImage = '<image x="0" y="0" width="640" height="440" href="' + proofPNG + '"/>'
       ART_BOUNDS.proofImage = [185, 46, 271, 315]
       function bounds(n) {
+        if(n?.plate||n?.label||n?.proofOverlay)return productionBounds(n)
         if(n?.type==='text' && n.face==='spiritVarsity') return shirtLiveBounds(n)
         if (n.children) {
           if (n.clip) {
@@ -3603,7 +3640,7 @@ details>.structure-line{cursor:pointer}
             if (!b) return ''
             const [x, y, w, h] = b,
               col = map.get(n.id).layer.color
-            if (tool === 'direct' && pathContours(n).length) return anchorGraphic(n, col)
+            if ((tool === 'direct'||isPenTool(tool)) && pathContours(n).length) return anchorGraphic(n, col)
             return (
               '<g class="selection-overlay" pointer-events="none" stroke="' +
               col +
@@ -3686,6 +3723,7 @@ details>.structure-line{cursor:pointer}
         )
       }
       function scene(state, key, prefix) {
+        if(state.boards)return outlineCSS+boardPaper(state,prefix)+state.root.slice().reverse().map(n=>nodeArt(n,prefix)).join('')
         const base =
           prefix === 'work' && isolation.length ? '<g opacity=".35">' + BACKDROP[key] + '</g>' : BACKDROP[key]
         return (
@@ -3700,7 +3738,8 @@ details>.structure-line{cursor:pointer}
       }
       function draw() {
         const board = $('artboard')
-        board.innerHTML = scene(doc, project, 'work') + selectionGraphic(artSelection) + sponsorKeyOutline()
+        if(!vectorGesture || !['board','newBoard'].includes(vectorGesture.kind))productionView(board,doc)
+        board.innerHTML = scene(doc, project, 'work') + drawGuide(doc) + (tool==='artboard'?'':selectionGraphic(artSelection)) + sponsorKeyOutline() + penGraphics() + boardOverlay()
         board.setAttribute('aria-label', projects[project].name + ' artwork')
       }
       function thumbnail(n) {
@@ -3826,7 +3865,8 @@ details>.structure-line{cursor:pointer}
         const board = $('pasteboard'),
           width = board.clientWidth || 620,
           height = board.clientHeight || 440
-        const fit = Math.min(width - 32, ((height - 34) * 640) / 440, 1100)
+        const frame=doc?.boards?boardExtent(doc):[0,0,640,440]
+        const fit = Math.min(width - 32, (height - 34) * frame[2]/frame[3], 1100)
         $('sheet').style.width = Math.max(70, fit * zoom) + 'px'
       }
       function render() {
@@ -3837,11 +3877,12 @@ details>.structure-line{cursor:pointer}
           select: 'Selection',
           direct: 'Direct Selection',
           type: 'Type',
+          ...penNames,artboard:'Artboard',scissors:'Scissors',
           hand: 'Hand',
           zoom: 'Zoom',
         }[tool]
         for (const b of $all('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool))
-        $('artboard').style.cursor = toolCursors[tool]
+        $('artboard').style.cursor = toolCursors[tool] || (tool==='artboard'||isPenTool(tool)?'crosshair':'default')
         const items = actionIds(),
           appearanceIds = targetId ? [targetId] : items,
           appearance = appearanceIds.map(get).filter(Boolean),
@@ -3898,6 +3939,7 @@ details>.structure-line{cursor:pointer}
         syncCutlinesProperties()
         syncShirtProperties()
         syncDecalProperties()
+        syncBoardUI();syncStudioUI();syncPenFace()
         refreshAppMenu()
         updatePathProgress()
         $('briefProgress').textContent = (practiceProjects().indexOf(project) + 1) + ' OF ' + practiceProjects().length
@@ -3918,8 +3960,11 @@ details>.structure-line{cursor:pointer}
             const contents = element('span','requirement-text',text)
             if (steps && !steps[i]) {
               const locate = element('button','','Locate in Layers')
+              const goal=boardById[project]?.goals[i]?.[0]
+              if(['export','asset','only'].includes(goal))locate.textContent='Review export'
+              if(['name','size','order','newboard','duplicate','moveWith','moveOnly'].includes(goal))locate.textContent='Locate in Artboards'
               locate.type='button';locate.dataset.locateStep=String(i)
-              locate.setAttribute('aria-label','Locate in Layers for requirement '+(i+1))
+              locate.setAttribute('aria-label',locate.textContent+' for requirement '+(i+1))
               locate.onclick=()=>locateRequirement(i)
               contents.append(locate)
             }
@@ -3934,7 +3979,7 @@ details>.structure-line{cursor:pointer}
           : 'Check work'
         $('artStatus').textContent = artSelection.length
           ? artSelection.length + (artSelection.length === 1 ? ' item selected' : ' items selected')
-          : 'Artboard 1'
+          : doc.boards ? currentBoard().name : 'Artboard 1'
       }
       const sessionKey = 'curioforge.illustrator.layerlogic.session.v1'
       function remember() {
@@ -3949,6 +3994,7 @@ details>.structure-line{cursor:pointer}
           rememberProjectHistory()
         }
         highlightedLocation=null; $('locateStatus').textContent=''
+        penPath=null;penHover=null;vectorGesture=null
         project = key
         visitChecks = 0
         lastCanvasTap = null
@@ -3970,6 +4016,7 @@ details>.structure-line{cursor:pointer}
         if (!fresh && work[key]) restore(work[key])
         else {
           doc = starter(key)
+          if(doc.boards)tool='artboard'
           active = projectStart[key][0]
           panelSelection = [active]
           artSelection = []
@@ -4901,8 +4948,9 @@ details>.structure-line{cursor:pointer}
         })
       $('zoomLevel').onchange = (e) => setZoom(Number(e.target.value))
       function selectTool(v) {
+        if(tool!==v){penPath=null;penHover=null}
         tool = v
-        if (v !== 'direct') activePoint = null
+        if (v !== 'direct'&&!isPenTool(v)) activePoint = null
         lastCanvasTap = null
         render()
         remember()
@@ -5207,6 +5255,8 @@ details>.structure-line{cursor:pointer}
           return
         const cmd = e.ctrlKey || e.metaKey,
           k = e.key.toLowerCase()
+        if(penShortcut(e,cmd,k)){e.preventDefault();return}
+        if(studioById[project]?.family==='appearance' && !cmd&&!e.altKey&&k==='t'){e.preventDefault();selectTool('type');return}
         if(project==='spiritshirt' && !cmd && !e.shiftKey && !e.altKey && k==='t'){e.preventDefault();selectTool('type');return}
         if(project==='spiritshirt' && cmd && e.shiftKey && !e.altKey && k==='o') {e.preventDefault();shirtCreateOutlines();return}
         if (cmd && k === 'z') {
@@ -8138,6 +8188,7 @@ function addStructureTree(host,state) {
   for(const node of state.root) host.append(renderNode(node,0,null,false,false))
 }
 function switchCompareView(structure,focus=false) {
+  $('exportProofView').hidden=true;$('exportProofTab').tabIndex=-1;$('exportProofTab').setAttribute('aria-selected','false');$('compareBoardBar').hidden=structure||!doc.boards
   $('artworkTab').setAttribute('aria-selected',String(!structure))
   $('structureTab').setAttribute('aria-selected',String(structure))
   $('artworkTab').tabIndex=structure?-1:0
@@ -8148,8 +8199,7 @@ function switchCompareView(structure,focus=false) {
 }
 function openIllustratorComparison(structure=false) {
   reference[project] ||= correctExample(project)
-  $('compareWork').innerHTML = scene(doc,project,'compare-current')
-  $('proofArt').innerHTML = scene(reference[project],project,'reference')
+  prepareProductionComparison()
   $('compareTitle').textContent = 'Compare · ' + projects[project].name
   $('targetNote').textContent = projects[project].note
   $('structureStatus').textContent=''
@@ -8161,13 +8211,9 @@ function openIllustratorComparison(structure=false) {
 $('showTarget').onclick = () => openIllustratorComparison()
 for(const [button,structure] of [[$('artworkTab'),false],[$('structureTab'),true]]) {
   button.onclick=()=>switchCompareView(structure)
-  button.onkeydown=e=>{
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
-    e.preventDefault()
-    switchCompareView(e.key==='End'||(e.key!=='Home'&&!structure),true)
-  }
 }
 function locateRequirement(index) {
+  if(locateBoardCommand(index))return
   const locator = newLessons[project]?.locate
   const outcome = locator ? locator(index,doc) : originalStepTargets(project,index,doc)
   const ids = (Array.isArray(outcome) ? outcome : [outcome]).filter(id=>id && get(id))
@@ -8200,7 +8246,16 @@ const learningPaths = {
   'appearance-production':{name:'Appearance & Production',description:'Align sponsor marks, manage global color, stack strokes, and prepare outlined lettering for print.',projects:['sponsor','spirit','decal','spiritshirt']}
 }
 let activePath = null, historyByProject = {}, currentCheckpoint = null
-const baseProjects = () => learningPaths[activePath]?.projects || Object.keys(projects)
+let mixedOrder=[]
+function shuffledProjects(prior=[]){
+ const all=Object.keys(projects), keep=[...new Set(prior)].filter(k=>all.includes(k)),fresh=all.filter(k=>!keep.includes(k))
+ for(let i=fresh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fresh[i],fresh[j]]=[fresh[j],fresh[i]]}
+ return keep.concat(fresh)
+}
+function baseProjects(){if(activePath)return learningPaths[activePath].projects
+ if(mixedOrder.length!==Object.keys(projects).length)mixedOrder=shuffledProjects(mixedOrder)
+ return mixedOrder
+}
 function syncPracticeAddress() {
   if(location.protocol === 'blob:')return
   const hash = new URLSearchParams(location.hash.slice(1))
@@ -8232,9 +8287,9 @@ function updatePathProgress() {
 }
 function choosePath(id) {
   const key=id && learningPaths[id] ? id : null
-  activePath=key;retryProjects=null;retryFinished.clear()
+  const previousPath=activePath; activePath=key;retryProjects=null;retryFinished.clear()
   const list=baseProjects()
-  const next=list.includes(project)&&!results[project]?.completed ? project : (list.find(k=>!results[k]?.completed)||list[0])
+  const next=previousPath===key&&list.includes(project)&&!results[project]?.completed ? project : (list.find(k=>!results[k]?.completed)||list[0])
   fillProjectPicker()
   $('learningPathDialog').close()
   if(next===project){render();remember();syncPracticeAddress()}
@@ -8252,10 +8307,10 @@ function showLearningPaths() {
 $('openLearningPaths').onclick=showLearningPaths
 $('chooseMixed').onclick=()=>choosePath(null)
 function currentSession() {
-  return {project,work,results,activePath,retryProjects,retryFinished:[...retryFinished]}
+  return {project,work,results,activePath,mixedOrder,retryProjects,retryFinished:[...retryFinished]}
 }
 function applySession(session) {
-  work=session.work || {};results=session.results || {}
+  work=session.work || {};results=session.results || {};mixedOrder=shuffledProjects(Array.isArray(session.mixedOrder)?session.mixedOrder:[])
   for(const value of Object.values(results)){
     value.first ??= !!value.completed && value.checks===1
     value.retry ??= !!value.checks && !value.first
@@ -8279,6 +8334,7 @@ function startIllustrator() {
     } else if(asked && Object.hasOwn(projects,asked) && (activePath && !baseProjects().includes(asked))) {
       activePath=null;retryProjects=null;retryFinished.clear()
     }
+    if(path && !resumed && !asked)project=practiceProjects()[0]
     if(asked && baseProjects().includes(asked)){
       if(retryProjects && !retryProjects.includes(asked)){retryProjects=null;retryFinished.clear()}
       project=asked
@@ -8451,6 +8507,1144 @@ $('checkpointForm').onsubmit=e=>{
   })
 }
 
+// Boards are document geometry. All artwork continues to live in the document-wide layer tree.
+const boardProjects = [
+ {id:'game-tickets',title:'Front & Back Game Tickets',front:'FRIDAY NIGHT',back:'ADMIT ONE',theme:'stadium',a:'Front Ticket',b:'Back Ticket',w:600,h:240,goals:[['name','front'],['name','back'],['size','front'],['order'],['export','front','png',1],['export','back','png',1]]},
+ {id:'square-spirit-post',title:'Square Spirit Post',front:'SPIRIT WEEK',theme:'rays',a:'Spirit Post',w:1080,h:1080,goals:[['size','front'],['name','front'],['export','front','png',1]]},
+ {id:'program-sequence',title:'Sequence the Concert Program',front:'SPRING CONCERT',back:'ENCORE',theme:'music',a:'Cover',b:'Program',goals:[['name','front'],['order'],['export','front','png',1]]},
+ {id:'create-a-pass',title:'Create a Volunteer Pass',front:'VOLUNTEER',theme:'leaf',a:'Volunteer',b:'Check-in',w:480,h:300,goals:[['newboard'],['name','front'],['export','back','png',1]]},
+ {id:'gallery-caption',title:'Trim the Gallery Caption',front:'GALLERY WALK',theme:'gallery',a:'Caption',w:480,h:180,goals:[['size','front'],['name','front'],['export','front','svg',1]]},
+ {id:'away-game-copy',title:'Duplicate the Away-Game Pass',front:'GAME DAY',theme:'stadium',a:'Home',b:'Away',goals:[['duplicate'],['order'],['export','back','png',1]]},
+ {id:'move-band-poster',title:'Move the Band Poster',front:'BRASS NIGHT',back:'SOLO SET',theme:'music',a:'Main Stage',b:'Solo Stage',goals:[['moveWith','back'],['export','back','png',1]]},
+ {id:'reframe-photo-walk',title:'Reframe the Photo Walk',front:'PHOTO WALK',back:'CONTACT SHEET',theme:'gallery',a:'Walk',b:'Crop',goals:[['moveOnly','back'],['export','back','png',1]]},
+ {id:'center-club-seal',title:'Center the Club Seal',front:'MAKERS CLUB',theme:'orbit',a:'Club Badge',mark:'Club seal',goals:[['center'],['export','front','png',1]]},
+ {id:'double-feature',title:'Build a Double Feature',front:'CINEMA CLUB',theme:'gallery',a:'Matinee',b:'Evening',goals:[['duplicate'],['size','back',480,270],['export','back','png',1]]},
+ {id:'helmet-svg',title:'Collect the Helmet Mark',front:'VARSITY',theme:'stadium',mark:'Helmet mark',goals:[['collect','mark'],['asset','mark','svg',1]]},
+ {id:'club-icon-pair',title:'Separate the Club Icons',front:'CLUB FAIR',theme:'orbit',mark:'Orbit emblem',alt:'Signal star',goals:[['collect','mark'],['collect','alt'],['asset','mark','svg',1],['asset','alt','svg',1]]},
+ {id:'single-lockup',title:'Collect the Carnival Lockup',front:'FALL CARNIVAL',theme:'rays',mark:'Sun badge',alt:'Accent star',goals:[['bundle','Carnival lockup'],['asset','bundle','svg',1]]},
+ {id:'rename-sponsor-asset',title:'Name the Sponsor Asset',front:'PARTNER NIGHT',theme:'gallery',mark:'Sponsor seal',goals:[['assetName','Partner mark'],['asset','mark','svg',1]]},
+ {id:'update-garden-stamp',title:'Update the Garden Stamp',front:'GARDEN CLUB',theme:'leaf',mark:'Garden stamp',goals:[['recolor','#237452'],['asset','mark','svg',1]]},
+ {id:'digital-signage',title:'Deliver the Lobby Screen',front:'WELCOME IN',theme:'gallery',a:'Lobby Screen',w:1920,h:1080,goals:[['size','front'],['export','front','png',1]]},
+ {id:'retina-mark',title:'Export the Retina Mark',front:'MEDIA LAB',theme:'orbit',mark:'Media mark',goals:[['collect','mark'],['asset','mark','png',1],['asset','mark','png',2]]},
+ {id:'only-approved',title:'Export the Approved Board',front:'APPROVED',back:'PROOF ONLY',theme:'rays',a:'Approved',b:'Draft',goals:[['name','front'],['only','front','png',1]]},
+ {id:'festival-variants',title:'Festival Format Pair',front:'FILM FEST',back:'LATE SHOW',theme:'gallery',a:'Feed',b:'Story',w:540,h:540,goals:[['size','back',540,960],['export','front','png',1],['export','back','png',1]]},
+ {id:'crest-and-banner',title:'Crest and Banner Delivery',front:'SPARTAN BLUE',theme:'stadium',a:'Banner',mark:'Crest',goals:[['collect','mark'],['export','front','png',1],['asset','mark','svg',1]]},
+ {id:'cropped-emblem',title:'Rescue the Cropped Emblem',front:'FIELD DAY',theme:'rays',a:'Field Day',mark:'Field emblem',goals:[['size','front'],['center'],['export','front','png',1]]},
+ {id:'remove-proof-overlay',title:'Find the Proof in the Export',front:'NEW RELEASE',theme:'music',a:'Release',goals:[['hideProof'],['export','front','png',1]]},
+ {id:'wrong-board-file',title:'Replace the Wrong Board',front:'FINAL ART',back:'COLOR TRIAL',theme:'leaf',a:'Final',b:'Trial',goals:[['order'],['only','front','png',1]]},
+ {id:'double-pixel-size',title:'Repair the Pixel Dimensions',front:'SCORE UPDATE',theme:'stadium',a:'Score Update',w:960,h:540,goals:[['size','front'],['export','front','png',2]]},
+ {id:'spartan-media-kit',title:'Spartan Game-Day Media Kit',front:'GAME DAY',back:'SPARTANS',theme:'stadium',a:'Social Post',b:'Scoreboard',w:1080,h:1080,mark:'Helmet logo',final:true,goals:[['name','front'],['size','front'],['size','back',1920,1080],['hideProof'],['collect','mark'],['export','front','png',1],['export','back','png',1],['asset','mark','svg',1]]}
+]
+const boardById = Object.fromEntries(boardProjects.map(p=>[p.id,p]))
+const boardPalette={
+ stadium:['#12375b','#eec54f','#f5eedb'],rays:['#a33d28','#efb946','#fff2d7'],
+ music:['#353155','#f39a71','#f4e9d9'],leaf:['#254e41','#c2d38b','#f6eeda'],
+ gallery:['#283e55','#e19a79','#f5efe3'],orbit:['#234867','#77cad4','#f4efdc']
+}
+const boardName=(p,id)=>id==='front'?(p.a||'Front'):(p.b||'Back')
+const boardMark=(p,id)=>id==='mark'?(p.mark||'Team emblem'):(p.alt||'Accent star')
+const boardDimensions=(p,g)=>[g[2]||p.w||600,g[3]||p.h||260]
+function boardWords(p,g){
+ const [kind,id,format,scale]=g, name=boardName(p,id), asset=id==='bundle'?p.goals.find(x=>x[0]==='bundle')[1]:p.goals.find(x=>x[0]==='assetName'&&id==='mark')?.[1]||boardMark(p,id)
+ switch(kind){
+ case 'name':return 'Rename the '+(id==='front'?'front':'back')+' artboard “'+name+'”.'
+ case 'size':return 'Set the '+name+' artboard to '+boardDimensions(p,g).join(' × ')+' px.'
+ case 'order':return 'Put '+boardName(p,'front')+' first and '+boardName(p,'back')+' second in the Artboards panel.'
+ case 'newboard':return 'Create a blank '+(p.w||600)+' × '+(p.h||260)+' px artboard named “'+p.b+'”.'
+ case 'duplicate':return 'Duplicate '+p.a+' with its artwork and name the copy “'+p.b+'”.'
+ case 'moveWith':case 'moveOnly':return 'Move '+name+' to X 40, Y '+((p.h||260)+94)+' px. '+(kind==='moveWith'?'Move its artwork with the artboard.':'Leave its artwork in its original position.')
+ case 'center':return 'Center '+boardMark(p,'mark')+' horizontally and vertically on '+boardName(p,'front')+' using Align to Active Artboard.'
+ case 'collect':return 'Collect '+boardMark(p,id)+' as its own asset in Asset Export.'
+ case 'bundle':return 'Collect '+boardMark(p,'mark')+' and '+boardMark(p,'alt')+' together as one asset named “'+id+'”.'
+ case 'assetName':return 'Rename the collected '+boardMark(p,'mark')+' asset to “'+id+'”.'
+ case 'recolor':return 'Set '+boardMark(p,'mark')+' to fill '+id.toUpperCase()+' and keep its asset linked.'
+ case 'hideProof':return 'Hide the Proof annotations layer while keeping the finished artwork visible.'
+ case 'only':return 'Export only '+name+' as a '+scale+'× '+format.toUpperCase()+'. Remove any draft board exports from the delivery list.'
+ case 'export':return 'Export the '+name+' artboard as '+format.toUpperCase()+' at '+scale+'×.'
+ case 'asset':return 'Export the collected '+asset+' as '+format.toUpperCase()+' at '+scale+'×.'
+ }
+}
+function boardPlate(n){
+ const c=n.plate,[dark,gold,paper]=boardPalette[c.theme],w=c.w,h=c.h
+ if(c.layout&&c.layout!=='ticket')return mediaPlate(c)
+ const back=c.side==='back',title=esc(c.title)
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 600 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="260" fill="'+paper+'"/><rect x="10" y="10" width="580" height="240" fill="'+(back?dark:paper)+'" stroke="'+dark+'" stroke-width="2"/><path d="M437 11H588V249H437z" fill="'+(back?paper:dark)+'"/><path d="M430 14v232" stroke="'+(back?gold:dark)+'" stroke-dasharray="4 5"/><g fill="'+(back?paper:dark)+'" font-family="Arial,sans-serif"><text x="29" y="44" font-size="12" letter-spacing="3" font-weight="bold">EAST ASCENSION  /  '+(back?'REVERSE':'STUDIO')+'</text><path d="M29 57h382" fill="none" stroke="'+(back?paper:dark)+'"/><text x="28" y="127" font-size="51" font-weight="900" textLength="'+Math.min(379,c.title.length*31)+'" lengthAdjust="spacingAndGlyphs">'+title+'</text><text x="31" y="160" font-size="13" letter-spacing="2">'+(back?'ENTRY &amp; EVENT INFORMATION':'OFFICIAL EVENT EDITION')+'</text></g><path d="M29 184h373M29 189h373" stroke="'+gold+'" stroke-width="2"/><text x="30" y="220" font-family="monospace" fill="'+(back?paper:dark)+'" font-size="13">'+(back?'GATE 02    •    KEEP FOR RE-ENTRY':'ADMISSION SERIES     /     GENERAL ENTRY')+'</text><g fill="'+(back?dark:gold)+'">'+Array.from({length:21},(_,i)=>'<rect x="'+(452+i*5.7)+'" y="187" width="'+(i%3+1.5)+'" height="31"/>').join('')+'</g><text x="512" y="235" text-anchor="middle" fill="'+(back?dark:paper)+'" font-family="monospace" font-size="10">EA · '+(back?'002':'001')+'</text></svg>'
+}
+function boardMotif(theme){
+ const marks={stadium:[[0,37],[3,15],[15,2],[39,0],[54,10],[61,23],[52,24],[45,18],[40,24],[41,35],[64,35],[64,42],[40,42],[31,34],[16,37]],rays:[[0,24],[16,17],[10,1],[28,13],[40,0],[41,17],[60,16],[48,29],[61,40],[40,37],[34,52],[25,37],[8,46],[14,31]],music:[[0,35],[0,15],[37,4],[37,37],[31,43],[21,41],[21,35],[30,30],[30,14],[8,21],[8,40],[1,45],[-7,41],[-7,36]],leaf:[[0,38],[8,15],[28,3],[57,0],[52,22],[33,40],[11,43],[28,24]],gallery:[[0,0],[50,0],[57,8],[57,42],[0,42],[0,33],[18,15],[30,26],[39,18],[50,31],[50,7],[0,7]],orbit:[[0,28],[16,10],[38,1],[55,4],[37,14],[28,28],[50,17],[35,37],[12,47],[0,43],[15,34]]}
+ return marks[theme]||marks.stadium
+}
+function boardStarter(p){
+ const w=p.w||600,h=p.h||260,has=g=>p.goals.some(a=>a[0]===g),empty=has('newboard')||has('duplicate')
+ const hasBack=!empty&&(p.b||p.goals.some(a=>a[1]==='back'))
+ const boards=[],nodes=[], proof=has('hideProof')
+ for(const [id,i] of (hasBack?[['front',0],['back',1]]:[['front',0]])){
+  const change=p.goals.find(g=>g[0]==='size'&&g[1]===id)
+  const [tw,th]=change?boardDimensions(p,change):[w,h], y=i?(h+62):0
+  boards.push({id,name:p.goals.some(g=>g[0]==='name'&&g[1]===id)?'Artboard '+(i+1):boardName(p,id),x:0,y,w:change?Math.round(tw*.9):tw,h:th})
+  nodes.push({...object(id+'Plate',i?'Reverse design':'Front design','image'),x:0,y,plate:{side:id,layout:mediaFormat(p,id),theme:p.theme,title:i?p.back||p.front:p.front,w:tw,h:th}})
+ }
+ if(has('order')&&boards.length===2)boards.reverse()
+ const stamp=pathNode('mark',boardMark(p,'mark'),polygon(boardMotif(p.theme).map(([x,y])=>[x*w/470,y*h/170])),boardPalette[p.theme][1])
+ stamp.x=Math.round(w*.79);stamp.y=Math.round(h*.29)
+ const accent=pathNode('alt',boardMark(p,'alt'),polygon([[0,0],[5,10],[17,12],[8,19],[10,30],[0,24],[-10,30],[-8,19],[-17,12],[-5,10]]),'#dc9763')
+ accent.x=Math.round(w*.7);accent.y=Math.round(h*.69)
+ if(p.goals.some(g=>g[0]==='center'))stamp.x=w-10
+ const root=[container('art','Artwork',[stamp,...(p.alt?[accent]:[]),...nodes],'layer')]
+ if(proof)root.unshift(container('proof','Proof annotations',[{...object('proofMark','Proof overlay','image'),plate:{kind:'proof',w,h,theme:p.theme}}],'layer',colors.Red))
+ const exports=has('assetName')||has('recolor')?[{id:'seedAsset',name:stamp.name,ids:['mark']}]:[]
+ const s={root,serial:0,sets:[],exports,boards,activeBoard:'front',moveBoardArt:true,deliveries:[],practice:{}}
+ if(['wrong-board-file','remove-proof-overlay','cropped-emblem','double-pixel-size'].includes(p.id))
+  s.deliveries.push(boardOutput(s,'board',p.id==='wrong-board-file'?'back':'front','png',1))
+ return s
+}
+
+function mediaFormat(p,side){
+ if(['game-tickets','create-a-pass','away-game-copy'].includes(p.id))return 'ticket'
+ if(p.id==='spartan-media-kit')return side==='back'?'score':'post'
+ if(['double-pixel-size','digital-signage'].includes(p.id))return 'score'
+ if(['program-sequence','move-band-poster','double-feature','festival-variants','remove-proof-overlay'].includes(p.id))return 'program'
+ if(['gallery-caption','reframe-photo-walk','cropped-emblem','wrong-board-file'].includes(p.id))return 'gallery'
+ if(['square-spirit-post','only-approved','crest-and-banner'].includes(p.id))return 'post'
+ return 'identity'
+}
+function mediaPlate(c){
+ const [dark,accent,paper]=boardPalette[c.theme],u=600,v=Math.max(170,Math.min(900,600*c.h/c.w)),back=c.side==='back'
+ const line=(x,y,w,col=dark)=>'<path d="M'+x+' '+y+'h'+w+'" fill="none" stroke="'+col+'" stroke-width="1"/>'
+ const type=(x,y,t,size,fill,extra='')=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" font-family="Arial,Helvetica,sans-serif" '+extra+'>'+esc(t)+'</text>'
+ const rect=(x,y,w,h,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>'
+ const ring=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+fill+'" stroke-width="2"/>'
+ const heading=(x,y,w,sz,col)=>type(x,y,c.title,sz,col,'font-weight="900" textLength="'+Math.min(w,c.title.length*sz*.58)+'" lengthAdjust="spacingAndGlyphs"')
+ let art=''
+ if(c.layout==='score'){
+  art=rect(0,0,u,v,dark)+rect(15,15,570,v-30,'#101f32')+rect(26,25,548,5,accent)+
+   type(34,52,'EA  /  ATHLETICS',14,paper,'letter-spacing="3" font-weight="bold"')+heading(31,v*.45,425,58,paper)+
+   type(37,v*.66,'HOME',13,accent,'letter-spacing="2"')+type(156,v*.66,'VISITOR',13,accent,'letter-spacing="2"')+
+   type(34,v*.90,'24',v*.22,paper,'font-weight="bold"')+type(153,v*.90,'17',v*.22,paper,'font-weight="bold"')+
+   line(293,v*.72,234,accent)+type(294,v*.84,'FOURTH QUARTER',12,paper,'letter-spacing="2"')
+ }else if(c.layout==='post'){
+  art=rect(0,0,u,v,dark)+'<path d="M390 0h210v'+v+'H'+Math.max(230,390-v*.28)+'z" fill="'+accent+'" opacity=".19"/>'+
+   [1,2,3,4].map(i=>ring(490,v*.4,76+i*19,accent)).join('')+type(34,47,'EAST ASCENSION  /  ATHLETICS',14,paper,'letter-spacing="2"')+
+   line(34,61,532,accent)+heading(28,v*.68,520,73,paper)+rect(36,v*.72,97,6,accent)+type(35,v*.88,'CAMPUS EDITION     •     SPARTAN BLUE',14,paper,'letter-spacing="2"')
+ }else if(c.layout==='program'){
+  art=rect(0,0,u,v,back?paper:dark)+rect(17,17,565,v-34,back?paper:dark)+
+   '<g fill="none" stroke="'+accent+'" stroke-width="3">'+Array.from({length:10},(_,i)=>'<path d="M'+(250+i*19)+' 0 Q'+(122+i*28)+' '+(v*.52)+' '+(410+i*19)+' '+v+'"/>').join('')+'</g>'+
+   type(30,43,'LIVE SERIES  /  EAST ASCENSION',13,back?dark:paper,'letter-spacing="2"')+
+   heading(28,v*.58,495,62,back?dark:paper)+line(30,v*.72,510,back?dark:paper)+
+   type(32,v*.84,back?'PROGRAM NOTES    ·    STAGE TWO':'PERFORMANCE SERIES    ·    MAIN STAGE',13,back?dark:paper,'letter-spacing="2"')
+ }else if(c.layout==='gallery'){
+  art=rect(0,0,u,v,paper)+rect(15,17,110,v-34,dark)+rect(34,36,74,Math.max(40,v*.42),accent)+
+   '<path d="M34 '+(v*.51)+'l25-'+(v*.23)+' 17 '+(v*.11)+' 31-'+(v*.2)+'v'+(v*.32)+'z" fill="'+dark+'"/>'+
+   type(145,42,'EXHIBITION SERVICES  /  EA',12,dark,'letter-spacing="2"')+line(145,54,418)+heading(143,v*.56,400,49,dark)+
+   line(146,v*.69,386)+type(147,v*.82,back?'REFERENCE STUDY    /    ARCHIVE COPY':'STUDIO COLLECTION    /    EDITION 01',12,dark,'letter-spacing="1.5"')
+ }else{
+  art=rect(0,0,u,v,paper)+rect(13,13,574,v-26,dark)+ring(485,v*.47,Math.max(42,v*.29),accent)+ring(485,v*.47,Math.max(46,v*.29+5),accent)+
+   type(33,44,'IDENTITY STUDY / CURIOFORGE',12,paper,'letter-spacing="2"')+line(32,58,534,accent)+
+   heading(30,v*.52,414,53,paper)+type(34,v*.68,'PRIMARY MARK  /  ASSET COLLECTION',12,accent,'letter-spacing="2"')+
+   line(32,v-45,326,paper)+type(34,v-25,'VECTOR ARTWORK     •     MASTER PROOF',10,paper,'letter-spacing="1.5"')
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+c.w+'" height="'+c.h+'" viewBox="0 0 600 '+v+'" preserveAspectRatio="none">'+art+'</svg>'
+}
+// Describe visible ink relative to the exported frame so an equivalent board can be anywhere on the pasteboard.
+function outputInk(state,kind,id,frame){
+ const round=v=>Math.round(v*100)/100,tree=indexed(state.root),asset=state.exports.find(a=>a.id===id)
+ const selected=new Set(asset?.ids||[]),tokens=[]
+ function paint(n,opacity,ancestorIncluded=false){
+  if(!n.visible||n.cleared)return
+  const included=ancestorIncluded||selected.has(n.id)
+  if(n.children){
+   if(n.clip)tokens.push(['clip',n.clip])
+   for(const child of n.children.slice().reverse())paint(child,opacity*n.opacity/100,included)
+   return
+  }
+  if(kind==='asset'&&!included)return
+  const b=paintedArtworkBounds(n)
+  if(!b||b[0]+b[2]<=frame[0]||b[1]+b[3]<=frame[1]||b[0]>=frame[0]+frame[2]||b[1]>=frame[1]+frame[3])return
+  const shapes=pathContours(n).map(c=>({closed:c.node.closed!==false,points:c.points.map(p=>[round(p.x+c.x-frame[0]),round(p.y+c.y-frame[1]),p.incoming,p.outgoing])}))
+  tokens.push([n.plate||n.label||n.type,round(b[0]-frame[0]),round(b[1]-frame[1]),round(b[2]),round(b[3]),round(opacity*n.opacity/100),n.fill,n.strokes,n.gradient,n.dash,shapes])
+ }
+ for(const n of state.root.slice().reverse())paint(n,1)
+ return JSON.stringify(tokens)
+}
+const expectedOutputFiles=new Map()
+function correctOutput(p,id,kind,fmt,scale){
+ if(!expectedOutputFiles.has(p.id))expectedOutputFiles.set(p.id,boardReference(p))
+ const ref=expectedOutputFiles.get(p.id),obj=kind==='asset'?bundleFor(ref,p,id):boardFor(ref,id,p)
+ return ref.deliveries.find(v=>v.kind===kind&&v.id===obj?.id&&v.format===fmt&&v.scale===scale)
+}
+
+function boardFor(state,key,p=boardById[project]){
+ return state.boards?.find(b=>b.id===key)||state.boards?.find(b=>b.name===boardName(p,key))
+}
+function currentBoard(){return doc.boards?.find(b=>b.id===doc.activeBoard)||doc.boards?.[0]}
+function boardInside(n,b){
+ const box=bounds(n);if(!box)return false
+ const x=box[0]+box[2]/2,y=box[1]+box[3]/2
+ return x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h
+}
+function boardOwners(state,b){
+ const found=[]
+ function walk(nodes){for(const n of nodes){
+  if(n.type==='layer'){walk(n.children);continue}
+  if(boardInside(n,b))found.push(n)
+  else if(n.children)walk(n.children)
+ }}
+ walk(state.root);return found
+}
+function shiftBoard(b,state,x,y,withArt){
+ const picked=withArt?boardOwners(state,b):[]
+ offsetNodes(picked,x-b.x,y-b.y);b.x=x;b.y=y
+}
+function addBoard(state,duplicate,carry){
+ const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0]
+ const newId=()=> 'boardItem'+(++state.serial)
+ const bottom=Math.max(...state.boards.map(v=>v.y+v.h))
+ const next={id:newId(),x:b.x,y:bottom+62,w:b.w,h:b.h,name:duplicate?b.name+' copy':'Artboard '+(state.boards.length+1)}
+ if(duplicate&&carry){
+  const lookup=indexed(state.root)
+  for(const n of boardOwners(state,b)){
+   const node=copy(n),keys=new Map()
+   function rekey(v){const old=v.id;v.id=newId();keys.set(old,v.id);v.sourceId=old;for(const c of v.children||v.parts||[])rekey(c);if(v.clip)v.clip=keys.get(v.clip)||v.clip}
+   rekey(node);offsetNodes([node],next.x-b.x,next.y-b.y)
+   const group=lookup.get(n.id).siblings;group.splice(group.indexOf(n),0,node)
+  }
+ }
+ state.boards.push(next);state.activeBoard=next.id;return next
+}
+function centerOnBoard(n,b,axis='both'){
+ const bb=bounds(n);if(!bb)return
+ offsetNodes([n],axis==='vertical'?0:b.x+(b.w-bb[2])/2-bb[0],axis==='horizontal'?0:b.y+(b.h-bb[3])/2-bb[1])
+}
+function boardExtent(state){
+ const bb=unionBounds(state.boards.map(b=>[b.x,b.y,b.w,b.h]))
+ const pad=Math.max(25,Math.max(bb[2],bb[3])*.055)
+ return [bb[0]-pad,bb[1]-pad,bb[2]+pad*2,bb[3]+pad*2]
+}
+function boardPaper(state,prefix){
+ const view=boardExtent(state),unit=Math.max(view[2],view[3])/790
+ return '<rect x="'+view[0]+'" y="'+view[1]+'" width="'+view[2]+'" height="'+view[3]+'" fill="#505053"/>'+state.boards.map((b,i)=>
+  '<g data-page="'+esc(b.id)+'"><rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" fill="white"/><text x="'+b.x+'" y="'+(b.y-6*unit)+'" font-size="'+12*unit+'" fill="#f4f2ee" font-family="Arial,sans-serif">'+(i+1)+' · '+esc(b.name)+'</text></g>').join('')
+}
+function boardOverlay(){
+ if(!doc.boards||tool!=='artboard')return ''
+ const b=currentBoard(),size=boardExtent(doc)[2]/95
+ return doc.boards.map(v=>'<rect data-board-hit="'+esc(v.id)+'" x="'+v.x+'" y="'+v.y+'" width="'+v.w+'" height="'+v.h+'" fill="transparent" stroke="'+(v===b?'#5fb2ff':'#aaa')+'" vector-effect="non-scaling-stroke"/>').join('')+
+ [[0,0],[1,0],[1,1],[0,1]].map(([i,j])=>'<rect data-board-resize="'+i+j+'" x="'+(b.x+i*b.w-size/2)+'" y="'+(b.y+j*b.h-size/2)+'" width="'+size+'" height="'+size+'" fill="white" stroke="#2879cb" vector-effect="non-scaling-stroke"/>').join('')
+}
+function artworkInFrame(state,frame,prefix){
+ function paint(n){
+  const bb=paintedArtworkBounds(n)
+  if(!n.visible||!bb||bb[0]+bb[2]<=frame[0]||bb[1]+bb[3]<=frame[1]||bb[0]>=frame[0]+frame[2]||bb[1]>=frame[1]+frame[3])return ''
+  if(n.children&&!n.clip)return '<g opacity="'+n.opacity/100+'">'+n.children.slice().reverse().map(paint).join('')+'</g>'
+  return nodeArt(n,prefix)
+ }
+ return state.root.slice().reverse().map(paint).join('')
+}
+function boardOutput(state,kind,id,format,scale){
+ let name,frame,body
+ if(kind==='board'){
+  const b=state.boards.find(x=>x.id===id);if(!b)return null
+  name=b.name;frame=[b.x,b.y,b.w,b.h];body=artworkInFrame(state,frame,'delivery')
+ }else{
+  const a=state.exports.find(x=>x.id===id);if(!a)return null
+  const tree=indexed(state.root),picked=new Set(a.ids)
+  const nodes=[...tree.values()].filter(e=>picked.has(e.node.id)&&e.node.visible&&e.parents.every(p=>p.visible&&!picked.has(p.id))).map(e=>e.node)
+  frame=unionBounds(nodes.map(paintedArtworkBounds));if(!frame)return null
+  name=a.name;body=nodes.reverse().map(n=>nodeArt(n,'delivery')).join('')
+ }
+ scale=format==='svg'?1:scale
+ const width=Math.max(1,Math.round(frame[2]*scale)),height=Math.max(1,Math.round(frame[3]*scale))
+ const filename=name.replace(/[\\/:*?"<>|]/g,'_')+(scale===1?'':'@'+scale+'x')+'.'+format
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+frame.join(' ')+'">'+body+'</svg>'
+ return {kind,id,name,format,scale,width,height,filename,svg,ink:outputInk(state,kind,id,frame)}
+}
+function bundleFor(state,p,key){
+ const ids=key==='bundle'?['alt','mark']:[key]
+ return state.exports.find(x=>x.ids.length===ids.length&&ids.every(i=>x.ids.includes(i)))
+}
+function boardReport(p,state){
+ const nodes=indexed(state.root),mark=nodes.get('mark')?.node,front=boardFor(state,'front',p)
+ return p.goals.map(g=>{
+  const [k,id,fmt,scale]=g,b=boardFor(state,id,p),asset=bundleFor(state,p,id),bb=mark&&bounds(mark)
+  if(k==='name')return b?.name===boardName(p,id)
+  if(k==='size')return !!b&&boardDimensions(p,g).every((v,i)=>Math.abs(v-[b.w,b.h][i])<.1)
+  if(k==='order')return state.boards[0]===front&&state.boards[1]===boardFor(state,'back',p)&&state.boards.length>=2
+  if(k==='newboard'||k==='duplicate'){
+   const next=boardFor(state,'back',p);if(!next||next===front||next.name!==p.b)return false
+   const content=boardOwners(state,next)
+   if(k==='newboard')return next.w===(p.w||600)&&next.h===(p.h||260)&&content.length===0
+   const copies=[...nodes.values()].map(e=>e.node)
+   return ['frontPlate','mark'].every(id=>copies.some(n=>n.sourceId===id&&n.visible&&
+     Math.abs(n.x-next.x-(nodes.get(id).node.x-front.x))<1&&Math.abs(n.y-next.y-(nodes.get(id).node.y-front.y))<1))
+  }
+  if(k==='moveWith'||k==='moveOnly'){
+   const plate=nodes.get('backPlate')?.node,y=(p.h||260)+94
+   return !!b&&!!plate&&b.x===40&&b.y===y&&plate.x===(k==='moveWith'?40:0)&&plate.y===(k==='moveWith'?y:(p.h||260)+62)
+  }
+  if(k==='center')return !!bb&&!!front&&Math.abs(bb[0]+bb[2]/2-front.x-front.w/2)<1&&Math.abs(bb[1]+bb[3]/2-front.y-front.h/2)<1
+  if(k==='hideProof')return nodes.get('proof')?.node.visible===false&&nodes.get('art')?.node.visible===true
+  if(k==='recolor')return mark?.fill.toLowerCase()===id&&!!bundleFor(state,p,'mark')
+  if(k==='collect')return !!asset
+  if(k==='bundle')return bundleFor(state,p,'bundle')?.name===id
+  if(k==='assetName')return bundleFor(state,p,'mark')?.name===id
+  const kind=k==='asset'?'asset':'board',source=kind==='board'?b:asset
+  if(!source)return false
+  const actual=state.deliveries?.find(x=>x.kind===kind&&x.id===source.id&&x.format===fmt&&x.scale===scale)
+  if(!actual)return false
+  const expected=boardOutput(state,kind,source.id,fmt,scale)
+  const target=correctOutput(p,id,kind,fmt,scale)
+  return !!expected&&!!target&&target.ink===actual.ink&&target.width===actual.width&&target.height===actual.height&&target.filename===actual.filename&&expected.svg===actual.svg&&expected.filename===actual.filename&&(k!=='only'||!state.deliveries.some(r=>r.kind==='board'&&r.id!==b.id))
+ })
+}
+function boardReference(p){
+ const s=boardStarter(p),nodes=indexed(s.root)
+ for(const g of p.goals){
+  const [k,id,fmt,scale]=g,b=boardFor(s,id,p)
+  if(k==='name')b.name=boardName(p,id)
+  if(k==='size')[b.w,b.h]=boardDimensions(p,g)
+  if(k==='order')s.boards.sort((a,b)=>Number(b.id==='front')-Number(a.id==='front'))
+  if(k==='newboard'||k==='duplicate'){const n=addBoard(s,k==='duplicate',true);n.name=p.b;n.w=p.w||600;n.h=p.h||260}
+  if(k==='moveWith'||k==='moveOnly')shiftBoard(b,s,40,(p.h||260)+94,k==='moveWith')
+  if(k==='center')centerOnBoard(nodes.get('mark').node,boardFor(s,'front',p))
+  if(k==='hideProof')nodes.get('proof').node.visible=false
+  if(k==='recolor')nodes.get('mark').node.fill=id
+  if(k==='collect')s.exports.push({id:'asset-'+id,ids:[id],name:boardMark(p,id)})
+  if(k==='bundle')s.exports.push({id:'bundle',ids:['mark','alt'],name:id})
+  if(k==='assetName')bundleFor(s,p,'mark').name=id
+ }
+ for(const [k,id,fmt,scale] of p.goals)if(['asset','only','export'].includes(k)){
+  const source=k==='asset'?bundleFor(s,p,id):boardFor(s,id,p)
+  if(k==='only')s.deliveries=s.deliveries.filter(v=>v.kind!=='board'||v.id===source.id)
+  const out=boardOutput(s,k==='asset'?'asset':'board',source.id,fmt,scale)
+  s.deliveries=s.deliveries.filter(v=>!(v.id===out.id&&v.format===out.format&&v.scale===out.scale));s.deliveries.push(out)
+ }
+ return s
+}
+function boardFeedback(p){
+ const index=boardReport(p,doc).findIndex(x=>!x);if(index<0)return 'Delivery complete.'
+ const g=p.goals[index], b=boardFor(doc,g[1],p)
+ if(g[0]==='size'&&b)return b.name+' currently measures '+b.w+' × '+b.h+' px. '+boardWords(p,g)
+ if(['export','only','asset'].includes(g[0])){
+  const kind=g[0]==='asset'?'asset':'board',id=kind==='asset'?bundleFor(doc,p,g[1])?.id:b?.id
+  const target=correctOutput(p,g[1],kind,g[2],g[3]),files=(doc.deliveries||[]).filter(d=>d.kind===kind&&d.id===id)
+  const existing=files.find(d=>d.format===g[2]&&d.scale===g[3])||files.at(-1)
+  if(existing&&target){
+   if(existing.width!==target.width||existing.height!==target.height)return existing.filename+' measures '+existing.width+' × '+existing.height+' px. The brief requires '+target.width+' × '+target.height+' px.'
+   if(existing.filename!==target.filename)return 'Your file is named “'+existing.filename+'”. The brief asks for “'+target.filename+'”.'
+   if(boardOutput(doc,kind,id,g[2],g[3])?.svg!==existing.svg)return 'The artwork has changed since '+existing.filename+' was exported. Export it again to update the file.'
+   if(existing.ink!==target.ink)return 'The exported artwork differs from the goal. Open Show target and choose Exported Files to compare what is visible in '+existing.filename+'.'
+   if(g[0]==='only')return 'Remove the extra artboard file from the export list. Keep '+target.filename+'.'
+  }
+ }
+ return boardWords(p,g)
+}
+
+function openBoards(){if(!doc.boards)return;openWorkspacePanel('properties');$('boardPanel').open=true;selectTool('artboard');$('boardList').focus()}
+function pickBoard(id,activateTool=true){
+ if(!doc.boards.some(b=>b.id===id))return
+ doc.activeBoard=id
+ if(activateTool){setArt([]);selectTool('artboard')}else{render();remember()}
+}
+function changeBoard(label,fn){if(doc.boards&&currentBoard())return edit(label,()=>fn(currentBoard()))}
+function collectBoardAssets(together){
+ const nodes=rootsOf(actionIds()).filter(n=>n.type!=='layer'&&canEdit(n.id)&&bounds(n))
+ if(!nodes.length){message('Select artwork on the artboard or in Layers first.');return}
+ edit('Collected artwork for export.',()=>{
+  for(const group of together?[nodes]:nodes.map(n=>[n])){
+   const ids=group.map(n=>n.id);if(doc.exports.some(a=>a.ids.length===ids.length&&ids.every(i=>a.ids.includes(i))))continue
+   doc.exports.push({id:idFor('asset'),name:group.length===1?group[0].name:'Asset '+(doc.exports.length+1),ids})
+  }
+ })
+}
+function syncBoardUI(){
+ const on=!!doc.boards
+ $('boardPanel').hidden=$('boardControls').hidden=$('boardTool').hidden=$('boardExportOpen').hidden=!on
+ if(!on)return
+ const b=currentBoard(),boardSelected=tool==='artboard'&&!artSelection.length
+ if(boardSelected){$('propType').textContent='Artboard';$('targetName').textContent=b.name;for(const id of ['transformBlock','appearanceBlock','quickBlock'])$(id).hidden=true}
+ $('boardList').replaceChildren(...doc.boards.map((v,i)=>new Option((i+1)+'  '+v.name,v.id,false,v===b)))
+ for(const [key,id] of [['name','boardName'],['x','boardX'],['y','boardY'],['w','boardW'],['h','boardH']])$(id).value=b[key]
+ $('boardCarry').checked=doc.moveBoardArt
+ $('boardEarlier').disabled=doc.boards[0]===b;$('boardLater').disabled=doc.boards.at(-1)===b
+ $('boardDelete').disabled=doc.boards.length<2
+ const picked=rootsOf(actionIds()).some(n=>n.type!=='layer'&&canEdit(n.id))
+ $('centerBoardArt').disabled=$('collectOne').disabled=$('collectMany').disabled=!picked
+ $('boardAssets').replaceChildren(...doc.exports.map(asset=>{
+  const label=element('label','','Asset name'),input=element('input');input.value=asset.name;input.dataset.assetId=asset.id
+  input.onchange=()=>{const name=input.value.trim();if(name&&name!==asset.name)edit('Renamed export asset.',()=>{asset.name=name});else input.value=asset.name}
+  input.onkeydown=e=>{if(e.key==='Enter')input.blur()};label.append(input);return label
+ }))
+}
+let exportScope='board',exportBusy=false
+function syncDeliveryDialog(){
+ const list=$('deliverySources'),kind=exportScope
+ const entries=kind==='board'?doc.boards:doc.exports
+ const checked=new Set([...list.querySelectorAll('input:checked')].map(i=>i.value))
+ list.replaceChildren(...entries.map(r=>{
+  const label=element('label'),box=element('input');box.type='checkbox';box.value=r.id
+  box.checked=checked.size?checked.has(r.id):kind==='board'&&currentBoard().id===r.id
+  label.append(box,document.createTextNode(r.name));return label
+ }))
+ if(!entries.length)list.append(element('p','','Select artwork and use Collect for Export in the Artboards panel.'))
+ $('boardsTab').setAttribute('aria-pressed',String(kind==='board'));$('assetsTab').setAttribute('aria-pressed',String(kind==='asset'))
+ $('exportScale').disabled=$('exportFormat').value==='svg'
+ $('deliveryFiles').replaceChildren(...(doc.deliveries||[]).map((f,i)=>{
+  const line=element('li'),label=element('span','',f.filename+' · '+f.width+' × '+f.height+' px')
+  const down=element('button','','Download');down.type='button';down.onclick=()=>downloadDelivery(f).catch(err=>{$('deliveryStatus').textContent=err.message})
+  const remove=element('button','','Remove');remove.type='button';remove.onclick=()=>{edit('Removed delivery.',()=>doc.deliveries.splice(i,1));syncDeliveryDialog()}
+  line.append(label,down,remove);return line
+ }))
+}
+function openDeliveries(which='board'){
+ if(!doc.boards)return
+ exportScope=which==='asset'?'asset':'board';$('deliverySources').replaceChildren();$('deliveryStatus').textContent=''
+ syncDeliveryDialog();if(!$('deliveryDialog').open)$('deliveryDialog').showModal()
+}
+function rasterDelivery(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(new Blob([file.svg],{type:'image/svg+xml;charset=utf-8'})),img=new Image()
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('The artwork could not be rendered.'))}
+  img.onload=()=>{
+   try{
+    const c=document.createElement('canvas');c.width=file.width;c.height=file.height
+    const ctx=c.getContext('2d');if(!ctx)throw new Error('This browser cannot create the image.')
+    ctx.drawImage(img,0,0);c.toBlob(blob=>blob?resolve(blob):reject(new Error('The PNG could not be created.')),'image/png')
+   }catch(e){reject(e)}finally{URL.revokeObjectURL(url)}
+  };img.src=url
+ })
+}
+async function downloadDelivery(f){
+ const blob=f.format==='png'?await rasterDelivery(f):new Blob([f.svg],{type:'image/svg+xml'})
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+async function createDeliveries(){
+ if(exportBusy)return
+ const scope=exportScope,fmt=$('exportFormat').value,scale=fmt==='svg'?1:Number($('exportScale').value)
+ const ids=[...$('deliverySources').querySelectorAll('input:checked')].map(e=>e.value)
+ if(!ids.length){$('deliveryStatus').textContent='Select an artboard or asset to export.';return}
+ const at=doc
+ exportBusy=true;$('makeDeliveries').disabled=true
+ try{
+  const outputs=[]
+  for(const id of ids){
+   const f=boardOutput(doc,scope,id,fmt,scale)
+   if(!f)throw new Error('The selected item has no visible artwork.')
+   if(fmt==='png'){
+    if(f.width*f.height>32000000||Math.max(f.width,f.height)>8192)throw new Error('Use smaller dimensions or a lower scale for this browser export.')
+    await rasterDelivery(f)
+   }outputs.push(f)
+  }
+  if(at!==doc||!$('deliveryDialog').open)return
+  edit('Exported '+outputs.length+' '+(outputs.length===1?'file.':'files.'),()=>{
+   const files=doc.deliveries||=[]
+   for(const f of outputs){
+    const at=files.findIndex(v=>v.kind===f.kind&&v.id===f.id&&v.scale===f.scale&&v.format===f.format)
+    if(at<0)files.push(f);else files[at]=f
+   }
+  })
+  syncDeliveryDialog();$('deliveryStatus').textContent='Exported '+outputs.map(f=>f.filename).join(', ')+'.'
+ }catch(err){$('deliveryStatus').textContent=err.message}finally{exportBusy=false;$('makeDeliveries').disabled=false}
+}
+function installBoardUI(){
+ const detail=element('details','production-section');detail.id='boardPanel';detail.open=true
+ detail.innerHTML='<summary>Artboards</summary><div class="board-fields"><select id="boardList" aria-label="Active artboard"></select><div class="studio-actions"><button id="boardAdd">New</button><button id="boardDuplicate">Duplicate</button><button id="boardDelete">Delete</button></div><div class="studio-actions"><button id="boardEarlier">Move up</button><button id="boardLater">Move down</button></div><label><input id="boardCarry" type="checkbox"> Move/Copy Artwork with Artboard</label><button id="centerBoardArt">Center on active artboard</button><div class="studio-actions"><button id="collectOne">Collect as one asset</button><button id="collectMany">Collect separately</button></div><div id="boardAssets"></div></div>'
+ $('quickBlock').before(detail)
+ const fields=element('section','prop-block');fields.id='boardControls'
+ fields.innerHTML='<h3>Artboard Options</h3><label>Name<input id="boardName" maxlength="80"></label><div class="studio-grid">'+[['X','Position X'],['Y','Position Y'],['W','Width'],['H','Height']].map(([k,l])=>'<label>'+k+' <input type="number" id="board'+k+'" aria-label="Artboard '+l+'" step="1"></label>').join('')+'</div>'
+ $('transformBlock').before(fields)
+ const button=element('button','','Export for Screens…');button.id='boardExportOpen';detail.before(button);button.onclick=()=>openDeliveries()
+ const toolButton=element('button');toolButton.type='button';toolButton.title='Artboard Tool (Shift+O)';toolButton.setAttribute('aria-label',toolButton.title);toolButton.id='boardTool';toolButton.dataset.tool='artboard'
+ toolButton.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2v16h16M2 6h16v16M8 8h8v8H8z"/></svg>'
+ $('toolbar').querySelector('.tool-rule').before(toolButton)
+ $('boardList').onchange=e=>pickBoard(e.target.value)
+ for(const [key,id] of [['name','boardName'],['x','boardX'],['y','boardY'],['w','boardW'],['h','boardH']]){
+  const field=$(id);field.onkeydown=e=>{if(e.key==='Enter')field.blur()}
+  field.onchange=()=>changeBoard('Changed artboard options.',b=>{
+   let value=key==='name'?field.value.trim():field.valueAsNumber
+   if(key==='name'?!value:!Number.isFinite(value)||(['w','h'].includes(key)&&(value<1||value>8192))){field.value=b[key];return false}
+   if(b[key]===value)return false
+   if(key==='x'||key==='y')shiftBoard(b,doc,key==='x'?value:b.x,key==='y'?value:b.y,doc.moveBoardArt)
+   else b[key]=value
+  })
+ }
+ $('boardCarry').onchange=e=>changeBoard('Changed how artwork moves.',()=>{doc.moveBoardArt=e.target.checked})
+ for(const [id,dup] of [['boardAdd',false],['boardDuplicate',true]])$(id).onclick=()=>changeBoard(dup?'Duplicated artboard.':'Created artboard.',()=>{addBoard(doc,dup,doc.moveBoardArt);tool='artboard'})
+ $('boardDelete').onclick=()=>changeBoard('Deleted artboard.',b=>{if(doc.boards.length<2)return false;doc.boards.splice(doc.boards.indexOf(b),1);doc.activeBoard=doc.boards[0].id})
+ for(const [id,d] of [['boardEarlier',-1],['boardLater',1]])$(id).onclick=()=>changeBoard('Changed artboard order.',b=>{const i=doc.boards.indexOf(b);if(!doc.boards[i+d])return false;doc.boards.splice(i,1);doc.boards.splice(i+d,0,b)})
+ $('centerBoardArt').onclick=()=>edit('Centered artwork on the active artboard.',()=>{const nodes=transformNodes();const box=unionBounds(nodes.map(bounds));if(!box)return false;const b=currentBoard();offsetNodes(nodes,b.x+(b.w-box[2])/2-box[0],b.y+(b.h-box[3])/2-box[1])})
+ $('collectOne').onclick=()=>collectBoardAssets(true);$('collectMany').onclick=()=>collectBoardAssets(false)
+ $('boardsTab').onclick=()=>openDeliveries('board');$('assetsTab').onclick=()=>openDeliveries('asset')
+ $('exportFormat').onchange=()=>{$('exportScale').disabled=$('exportFormat').value==='svg'};$('makeDeliveries').onclick=createDeliveries
+}
+
+const penNames={pen:'Pen',addPoint:'Add Anchor Point',removePoint:'Delete Anchor Point',convertPoint:'Anchor Point'}
+const penKeys={pen:'P',addPoint:'+',removePoint:'−',convertPoint:'Shift+C'}
+let penPath=null,penFromStart=false, vectorGesture=null, penHover=null
+const isPenTool=t=>Object.hasOwn(penNames,t)
+const mixPoint=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+const deltaPoint=(a,b)=>[a[0]-b[0],a[1]-b[1]]
+function splitControls(c,t){
+ const a=mixPoint(c[0],c[1],t),b=mixPoint(c[1],c[2],t),d=mixPoint(c[2],c[3],t)
+ const left=mixPoint(a,b,t),right=mixPoint(b,d,t)
+ return [a,left,mixPoint(left,right,t),right,d]
+}
+function nearbyGeometry(pt,threshold){
+ const map=indexed(),chosen=new Set(artSelection),candidates=[...map.values()].filter(e=>canEdit(e.node.id,map)&&pathContours(e.node).length)
+ let point=null,edge=null,dp=threshold,ds=threshold
+ for(const {node} of candidates.sort((a,b)=>Number(chosen.has(b.node.id))-Number(chosen.has(a.node.id)))){
+  pathContours(node).forEach((c,ci)=>{
+   const points=c.points
+   points.forEach((p,i)=>{
+    const diff=Math.hypot(p.x+c.x-pt[0],p.y+c.y-pt[1]);if(diff<dp){dp=diff;point={id:node.id,contour:ci,index:i}}
+    if(i===points.length-1&&c.node.closed===false)return
+    const q=points[(i+1)%points.length],controls=segmentControls(p,q,c.x,c.y)
+    let prev=controls[0],parts=p.outgoing||q.incoming?32:1
+    for(let j=1;j<=parts;j++){
+     const end=parts===1?controls[3]:splitControls(controls,j/parts)[2],v=deltaPoint(end,prev),span=v[0]*v[0]+v[1]*v[1]
+     const u=span?Math.max(0,Math.min(1,((pt[0]-prev[0])*v[0]+(pt[1]-prev[1])*v[1])/span)):0
+     const near=mixPoint(prev,end,u),dist=Math.hypot(near[0]-pt[0],near[1]-pt[1])
+     if(dist<ds){ds=dist;edge={id:node.id,contour:ci,index:i,t:(j-1+u)/parts,near}}
+     prev=end
+    }
+   })
+  })
+ }
+ return {point,edge}
+}
+function insertOnCurve(address){
+ const c=pathContours(get(address.id))[address.contour],i=address.index,n=c.points.length,a=c.points[i],b=c.points[(i+1)%n]
+ let p
+ if(a.outgoing||b.incoming){
+  const ctr=segmentControls(a,b),[l,m,pos,r,h]=splitControls(ctr,address.t)
+  a.outgoing=deltaPoint(l,ctr[0]);b.incoming=deltaPoint(h,ctr[3]);p=vertex(...pos,deltaPoint(m,pos),deltaPoint(r,pos))
+ }else p=vertex(address.near[0]-c.x,address.near[1]-c.y)
+ c.points.splice(i+1,0,p);setArt([address.id]);activePoint={id:address.id,contour:address.contour,index:i+1}
+}
+function deleteVertex(address){
+ const n=get(address.id),c=pathContours(n)[address.contour]
+ if(c.points.length<=1){
+  if(n.type==='compound'&&n.parts.length>1)n.parts.splice(address.contour,1)
+  else{const e=lookup(n.id);e.siblings.splice(e.siblings.indexOf(n),1);setArt([]);penPath=null;return}
+ }else{c.points.splice(address.index,1);if(c.points.length<3)c.node.closed=false}
+ setArt([n.id]);activePoint=null
+}
+function penParent(){
+ const e=lookup(active)||lookup(ownerId()),iso=isolation.length?get(isolation.at(-1)):null
+ const parent=iso||((e?.node.children&&canEdit(e.node.id))?e.node:e?.parent)||doc.root[0]
+ return parent?.children&&canEdit(parent.id)?parent:null
+}
+function drawGuidePoint(pt,tolerance){
+ const guide=doc.guide?.points||[]
+ const p=guide.find(g=>Math.hypot(g[0]-pt[0],g[1]-pt[1])<tolerance)
+ return p?[...p]:pt
+}
+function penGraphics(){
+ if(!isPenTool(tool)&&tool!=='direct')return ''
+ let out=''
+ const p=pointAtAddress(),color='#318aff'
+ if(p)for(const side of ['incoming','outgoing']){
+  const offset=p.p[side];if(!offset)continue
+  const x=p.x+offset[0],y=p.y+offset[1]
+  out+='<g class="selection-overlay"><line x1="'+p.x+'" y1="'+p.y+'" x2="'+x+'" y2="'+y+'" stroke="'+color+'" vector-effect="non-scaling-stroke"/><circle data-direction="'+side+'" cx="'+x+'" cy="'+y+'" r="4" fill="white" stroke="'+color+'" pointer-events="all"/></g>'
+ }
+ const n=penPath&&get(penPath)
+ if(tool==='pen'&&penHover&&n?.points.length){
+  const a=penFromStart?n.points[0]:n.points.at(-1);out+='<path pointer-events="none" fill="none" stroke="#328dff" vector-effect="non-scaling-stroke" d="M'+(a.x+n.x)+' '+(a.y+n.y)+'L'+penHover.join(' ')+'"/>'
+ }
+ return out
+}
+function beginVectorInput(e){
+ if(e.button!==0||vectorGesture||(!isPenTool(tool)&&!e.target.closest('[data-direction]')&&tool!=='artboard'&&tool!=='scissors'))return
+ if(tool==='artboard'&&!doc.boards)return
+ const svg=$('artboard'),matrix=svg.getScreenCTM().inverse(),pos=canvasPoint(e)
+ const tolerance=Math.max(3,Math.min(45,9*Math.hypot(matrix.a,matrix.b)))
+ e.preventDefault();e.stopImmediatePropagation();$('pasteboard').focus({preventScroll:true})
+ const before=snapshot(),g={pointer:e.pointerId,before,pt:pos,matrix,startTool:tool}
+ if(tool==='artboard'){
+  const hit=e.target.closest('[data-board-hit]'),corner=e.target.closest('[data-board-resize]')
+  const b=corner?currentBoard():doc.boards.find(b=>b.id===hit?.dataset.boardHit)
+  if(!b){g.kind='newBoard';g.preview=[...pos,1,1]}
+  else{doc.activeBoard=b.id;let moving=b;if(e.altKey&&!corner)moving=addBoard(doc,true,doc.moveBoardArt)
+   g.kind='board';g.b=moving;g.original={...moving};g.corner=corner?.dataset.boardResize
+   g.pick=!!(b.id!==before.doc.activeBoard||moving!==b);g.duplicate=moving!==b
+   g.nodes=doc.moveBoardArt?boardOwners(doc,moving):[]
+   if(g.duplicate){offsetNodes(g.nodes,b.x-moving.x,b.y-moving.y);moving.x=b.x;moving.y=b.y}
+   g.original={...moving}
+  }
+ }else if(e.target.closest('[data-direction]')&&pointAtAddress()){
+  g.kind='handle';g.side=e.target.closest('[data-direction]').dataset.direction;g.entry=pointAtAddress();g.broken=e.altKey
+ }else{
+  const {point,edge}=nearbyGeometry(pos,tolerance)
+  if(tool==='scissors'){cutAtPoint(point,edge);return}
+  if(tool==='addPoint'||tool==='removePoint'||tool==='convertPoint'){
+   if(tool==='addPoint'&&edge&&!point){edit('Added anchor point.',()=>insertOnCurve(edge));return}
+   if(tool==='removePoint'&&point){edit('Deleted anchor point.',()=>deleteVertex(point));return}
+   if(tool!=='convertPoint'||!point){message(tool==='addPoint'?'Click a path segment between two anchors.':'Click an editable anchor point.');return}
+   setArt([point.id]);activePoint=point;g.kind='convert';g.entry=pointAtAddress()
+  }else{
+   const drawing=penPath&&artSelection.includes(penPath)&&canEdit(penPath)?get(penPath):null
+   if(!drawing)penPath=null
+   if(drawing&&point?.id===drawing.id&&point.index===(penFromStart?drawing.points.length-1:0)&&drawing.points.length>2){
+    edit('Closed pen path.',()=>{drawing.closed=true;if(drawing.fill==='none')drawing.fill=doc.guide?.fill||'#eabf50';penPath=null;penHover=null});return
+   }
+   if(!drawing&&point&&artSelection.includes(point.id)){
+    const c=pathContours(get(point.id))[point.contour]
+    if(c.node.closed===false&&get(point.id).points&&(point.index===0||point.index===c.points.length-1)){
+     penFromStart=point.index===0
+     penPath=point.id;activePoint=point;render();remember();return
+    }
+    edit('Deleted anchor point.',()=>deleteVertex(point));return
+   }
+   if(!drawing&&edge&&artSelection.includes(edge.id)){edit('Added anchor point.',()=>insertOnCurve(edge));return}
+   const snapped=drawGuidePoint(pos,tolerance);let n=drawing
+   if(!n){const parent=penParent();if(!parent){message('Select an unlocked, visible layer to draw.');return}
+    n=pathNode(idFor('penPath'),'Path',[],'none');n.closed=false;penFromStart=false;n.strokes=[{color:'#205a78',weight:3}];parent.children.unshift(n);penPath=n.id;reveal(n.id)
+   }
+   const at=vertex(snapped[0]-n.x,snapped[1]-n.y);if(penFromStart)n.points.unshift(at);else n.points.push(at);setArt([n.id]);activePoint={id:n.id,contour:0,index:penFromStart?0:n.points.length-1}
+   g.kind='draw';g.side=penFromStart?'incoming':'outgoing';g.entry=pointAtAddress();penHover=null
+  }
+ }
+ vectorGesture=g;try{svg.setPointerCapture(e.pointerId)}catch{};render()
+}
+function vectorMove(e){
+ const g=vectorGesture
+ if(!g){if(tool==='pen'&&penPath){penHover=canvasPoint(e);draw()}return}
+ if(e.pointerId!==g.pointer)return
+ e.stopImmediatePropagation();const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.matrix),pos=[local.x,local.y]
+ const [dx,dy]=deltaPoint(pos,g.pt)
+ if(Math.hypot(dx,dy)<2&&!g.moved)return
+ g.moved=true
+ if(g.kind==='board'){
+  const b=g.b,o=g.original
+  if(g.corner){const left=g.corner[0]==='0',top=g.corner[1]==='0'
+   b.w=Math.max(1,Math.min(8192,Math.round(o.w+(left?-dx:dx))));b.h=Math.max(1,Math.min(8192,Math.round(o.h+(top?-dy:dy))))
+   b.x=left?o.x+o.w-b.w:o.x;b.y=top?o.y+o.h-b.h:o.y
+  }else{const x=Math.round(o.x+dx),y=Math.round(o.y+dy);offsetNodes(g.nodes,x-b.x,y-b.y);b.x=x;b.y=y}
+ }else if(g.kind==='newBoard'){g.preview=[Math.round(Math.min(pos[0],g.pt[0])),Math.round(Math.min(pos[1],g.pt[1])),Math.max(1,Math.round(Math.abs(dx))),Math.max(1,Math.round(Math.abs(dy)))]}
+ else{
+  const {p,x,y}=g.entry
+  const len=Math.hypot(pos[0]-x,pos[1]-y),angle=Math.atan2(pos[1]-y,pos[0]-x),rad=e.shiftKey?Math.round(angle/(Math.PI/4))*Math.PI/4:angle
+  const handle=[len*Math.cos(rad),len*Math.sin(rad)],side=g.side||'outgoing',other=side==='incoming'?'outgoing':'incoming'
+  const prev=p[other],keep=g.kind==='handle'&&prev?Math.hypot(...prev):len
+  p[side]=handle
+  if(!e.altKey&&!g.broken&&(g.kind!=='handle'||prev))p[other]=len?handle.map(v=>-v*keep/len):[0,0]
+ }
+ draw()
+ if(g.kind==='newBoard'){const [x,y,w,h]=g.preview;$('artboard').insertAdjacentHTML('beforeend','<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#63baff" vector-effect="non-scaling-stroke"/>')}
+}
+function endVectorInput(e,cancel=false){
+ const g=vectorGesture;if(!g||g.pointer!==e.pointerId)return
+ e.stopImmediatePropagation();vectorGesture=null
+ if(cancel){restore(g.before);penPath=null;render();remember();return}
+ if(g.kind==='newBoard'){
+  if(!g.moved)return
+  const b=addBoard(doc,false,false);[b.x,b.y,b.w,b.h]=g.preview;b.w=Math.min(8192,b.w);b.h=Math.min(8192,b.h)
+ }
+ if(g.kind==='convert'&&!g.moved){g.entry.p.incoming=null;g.entry.p.outgoing=null}
+ if((g.kind==='board'&&!g.moved&&!g.duplicate)||(g.kind==='handle'&&!g.moved)){render();remember();return}
+ changed(g.before,g.kind==='board'||g.kind==='newBoard'?'Edited artboard.':'Edited path.')
+}
+function penShortcut(e,cmd,k){
+ if(cmd||e.altKey)return false
+ const next=k==='p'?'pen':k==='+'||k==='='?'addPoint':k==='-'?'removePoint':e.shiftKey&&k==='c'?'convertPoint':e.shiftKey&&k==='o'&&doc.boards?'artboard':null
+ if(k==='c'&&!e.shiftKey&&!$('vectorScissors').hidden){selectTool('scissors');return true}
+ if(next){selectTool(next);return true}
+ if(tool==='pen'&&penPath&&['enter','escape'].includes(k)){penPath=null;penHover=null;draw();remember();message('Finished open path.');return true}
+ return false
+}
+function installPenUI(){
+ const icon='<path d="M4 20l2-7 8-9 6 6-9 8-7 2zm2-3 5-5m2-9 2-2 7 7-2 2"/><circle cx="11" cy="12" r="1.3"/>'
+ const icons={pen:icon,addPoint:icon+'<path d="M2 6h7M5.5 2.5v7"/>',removePoint:icon+'<path d="M1 6h8"/>',convertPoint:'<path d="m3 17 9-11 9 11"/><rect x="10.3" y="4.3" width="3.4" height="3.4"/>'}
+ const svg=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'
+ const host=element('div','pen-tools');const main=element('button');main.type='button';main.id='penFace';main.dataset.tool='pen'
+ const more=element('button','pen-more','▾');more.type='button';more.title='Pen tool group';more.setAttribute('aria-label',more.title);more.setAttribute('aria-expanded','false')
+ const menu=element('div','pen-flyout');menu.id='penFlyout';menu.hidden=true
+ function close(){menu.hidden=true;more.setAttribute('aria-expanded','false')}
+ function toggle(){menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.querySelector('button').focus()}
+ for(const [k,name] of Object.entries(penNames)){
+  const b=element('button');b.type='button';b.dataset.penChoice=k;b.innerHTML=svg(k)+'<span>'+name+' Tool</span><kbd>'+penKeys[k]+'</kbd>'
+  b.onclick=e=>{e.stopPropagation();selectTool(k);close();main.focus()};menu.append(b)
+ }
+ main.oncontextmenu=e=>{e.preventDefault();toggle()};more.onclick=e=>{e.stopPropagation();toggle()};host.append(main,more,menu)
+ $('toolbar').querySelector('.tool-rule').before(host)
+ document.addEventListener('pointerdown',e=>{if(!host.contains(e.target))close()})
+ host.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close();main.focus()}}
+ function sync(){const k=isPenTool(tool)?tool:main.dataset.tool||'pen';main.dataset.tool=k;main.innerHTML=svg(k);main.title=penNames[k]+' Tool ('+penKeys[k]+')';main.setAttribute('aria-label',main.title);main.setAttribute('aria-pressed',String(tool===k))}
+ sync();return sync
+}
+
+function cutSimpleContour(n,index,newId){
+ if(!n?.points || n.points.length<2)return null
+ const pts=n.points
+ if(n.closed!==false){
+  const path=pts.slice(index).concat(pts.slice(0,index));path.push(copy(path[0]))
+  path[0].incoming=null;path.at(-1).outgoing=null;n.points=path;n.closed=false
+  return n
+ }
+ if(index===0||index===pts.length-1)return null
+ const tail={...copy(n),id:newId,name:n.name+' 2',points:pts.slice(index).map(copy),closed:false}
+ n.points=pts.slice(0,index+1);n.points.at(-1).outgoing=null;tail.points[0].incoming=null
+ return tail
+}
+function cutAtPoint(point,edge){
+ const address=point||edge,n=address&&get(address.id)
+ if(!n?.points||!canEdit(n.id)){message('Click a point or segment of an editable path.');return}
+ edit('Cut path at the selected point.',()=>{
+  if(!point){insertOnCurve(edge);point=activePoint}
+  if(n.closed===false&&(point.index===0||point.index===n.points.length-1))return false
+  const tail=cutSimpleContour(n,point.index,idFor('cutPath'))
+  if(!tail)return false
+  if(tail!==n){const {siblings}=lookup(n.id);siblings.splice(siblings.indexOf(n)+1,0,tail)}
+  setArt(tail===n?[n.id]:[n.id,tail.id])
+ })
+}
+function installScissors(){
+ const btn=element('button');btn.dataset.tool='scissors';btn.title='Scissors Tool (C)';btn.setAttribute('aria-label',btn.title);btn.type='button';btn.id='vectorScissors'
+ btn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="17" r="3"/><circle cx="16" cy="18" r="3"/><path d="m8 15 11-13M14 15 4 3"/><circle cx="11" cy="11" r="1"/></svg>'
+ $('toolbar').querySelector('.tool-rule').before(btn)
+}
+function vectorGeometryMatches(actual,target,closed,tol=6){
+ if(actual.length!==target.length)return false
+ return [actual,[...actual].reverse()].some(seq=>seq.some((_,i)=>(closed||!i)&&target.every((q,j)=>nearXY(q,seq[(i+j)%seq.length],tol))))
+}
+
+// Each entry pairs an original studio brief with editable artwork and independently checked outcomes.
+const layerBriefs=[
+ ['library-bookplate','Library Bookplate','LIBRARY EDITIONS','gallery','Bookplate seal','Border frame','Shelf star',[['rename','main','Library seal'],['lock','ring']]],
+ ['garden-labels','Organize the Garden Labels','GARDEN CLUB','leaf','Leaf medallion','Seed ring','Growth star',[['group','main','spark','Botanical marks'],['hide','proof']]],
+ ['festival-poster','Festival Headliner','FALL FESTIVAL','music','Headliner mark','Stage ring','Guest star',[['front','main'],['opacity','spark',55]]],
+ ['press-proof','Protect the Press Proof','PROOF EDITION','gallery','Printer stamp','Proof ring','Register star',[['template','proof'],['rename','support','Press references']]],
+ ['lunch-label','Lunch Label Handoff','CAFÉ SPECIAL','leaf','Fresh mark','Plate ring','Menu star',[['move','spark','support'],['rename','spark','Seasonal icon']]],
+ ['road-race','Untangle the Race Bib','ROAD RACE','stadium','Runner badge','Bib outline','Pace star',[['ungroup'],['front','spark']]],
+ ['club-patches','Collect the Club Patches','CLUB PATCHES','orbit','Orbit crest','Patch ring','Satellite star',[['saved','main','spark','Patch pair'],['lock','ring']]],
+ ['yearbook-cover','Yearbook Cover Stack','YEARBOOK','gallery','Cover stamp','Year ring','Foil star',[['front','spark'],['hide','proof'],['rename','art','Cover artwork']]],
+ ['sticker-window','Mask the Sticker Window','STICKER CLUB','rays','Club burst','Window border','Spark icon',[['clip'],['lock','proof']]],
+ ['band-levels','Separate the Band Parts','BAND NIGHT','music','Brass emblem','Stage circle','Encore star',[['move','ring','support'],['group','main','spark','Band identity']]],
+ ['trail-sign','Trail Sign Reference','TRAIL CREW','leaf','Trail leaf','Marker ring','Wayfinding star',[['template','proof'],['color','art','#ffdf00'],['rename','main','Trail blaze']]],
+ ['museum-case','Prepare the Museum Label','MUSEUM LAB','gallery','Exhibit stamp','Case ring','Collection mark',[['sublayer','Label details'],['move','spark','support'],['hide','proof']]],
+ ['cheer-lockup','Group the Cheer Lockup','SPIRIT SQUAD','rays','Cheer burst','Gold surround','Squad star',[['group','main','spark','Spirit lockup'],['saved','ring','ring','Gold surround']]],
+ ['book-fair','Book Fair Layer Repair','BOOK FAIR','gallery','Reading mark','Shelf ring','Reader star',[['ungroup'],['move','spark','support'],['rename','ring','Shelf frame']]],
+ ['science-fair','Prepare the Science Fair Seal','SCIENCE FAIR','orbit','Science seal','Orbit ring','Lab star',[['clip'],['opacity','spark',65],['hide','proof']]],
+ ['field-program','Field Program Separations','FIELD PROGRAM','stadium','Field badge','Pitch border','Team star',[['color','support','#ffdf00'],['move','ring','support'],['lock','proof']]],
+ ['choir-lockup','Organize the Choir Lockup','CHOIR RECITAL','music','Choir emblem','Voice ring','Recital star',[['group','main','ring','Choir insignia'],['rename','spark','Soloist'],['hide','proof']]],
+ ['heritage-marks','Save the Heritage Marks','HERITAGE DAY','leaf','Heritage leaf','Archive ring','Founders star',[['saved','main','spark','Heritage marks'],['move','ring','support'],['lock','proof']]],
+ ['poster-proof','Clean Up the Poster Proof','POSTER LAB','rays','Poster burst','Print keyline','Spot icon',[['ungroup'],['front','main'],['opacity','spark',45],['hide','proof']]],
+ ['gallery-sticker','Assemble the Gallery Sticker','GALLERY SHOP','gallery','Gallery stamp','Ticket ring','Gallery star',[['clip'],['rename','support','Guide artwork'],['template','proof']]],
+ ['club-brand-final','Club Brand File Handoff','CLUB BRAND FILE','stadium','School crest','Brand ring','Spirit star',[['group','main','spark','Primary mark'],['move','ring','support'],['rename','support','Production guides'],['hide','proof'],['lock','proof']]]
+]
+const vectorBriefs=[
+ ['trace-a-pennant','Draw a Three-Point Pennant','PENNANT SHOP','stadium','Pennant',[[153,135],[418,197],[153,270]],[['trace',true]]],
+ ['route-line','Plot the Shuttle Route','CAMPUS TRANSIT','orbit','Shuttle line',[[132,260],[198,260],[253,185],[340,185],[397,138]],[['trace',false]]],
+ ['chevron-anchor','Add a Chevron Anchor','TRACK CLUB','stadium','Chevron',[[138,155],[240,155],[315,209],[239,270],[140,270],[211,208]],[['add',0]]],
+ ['trim-the-spike','Remove the Stray Spike','TRAIL CREW','leaf','Trail ridge',[[133,252],[203,142],[252,211],[304,166],[400,252]],[['remove',1]]],
+ ['corner-the-lightning','Sharpen the Lightning Bolt','STORM WATCH','rays','Lightning',[[244,128],[326,128],[275,194],[337,194],[198,287],[234,222],[186,222]],[['corner',4]]],
+ ['round-the-wave','Smooth the Wave Crest','SWIM CLUB','orbit','Tide crest',[[134,240],[209,163],[286,208],[361,158],[405,245]],[['smooth',1]]],
+ ['repair-the-kite','Repair the Kite Tip','KITE FEST','rays','Kite panel',[[258,125],[367,195],[258,280],[154,195]],[['move',0],['close']]],
+ ['trail-switchback','Split the Trail Switchback','TRAIL MAP','leaf','Ridge route',[[136,259],[225,228],[187,204],[315,171],[282,148],[399,131]],[['split',2]]],
+ ['shield-notch','Remove the Shield Notch','SHIELD STUDY','stadium','Shield face',[[165,140],[365,140],[350,226],[266,282],[181,226]],[['remove',0],['move',3]]],
+ ['marker-tab','Add the Marker Tab','ARCHIVE TABS','gallery','Archive tab',[[145,157],[348,157],[391,195],[348,248],[145,248]],[['add',0],['move',2]]],
+ ['music-ribbon','Shape the Music Ribbon','JAZZ SERIES','music','Jazz ribbon',[[143,243],[193,164],[265,202],[340,153],[391,236],[306,252]],[['smooth',1],['corner',3]]],
+ ['cut-a-ring','Cut the Keyring Opening','KEYRING LAB','orbit','Keyring plate',[[153,162],[325,139],[392,204],[328,251],[158,245]],[['compound']]],
+ ['draw-the-crown','Draw the Homecoming Crown','HOMECOMING','rays','Crown',[[142,164],[210,207],[270,138],[321,206],[397,161],[371,261],[170,261]],[['trace',true]]],
+ ['close-ticket-tab','Close the Ticket Tab','TICKET SHOP','gallery','Ticket path',[[150,148],[356,148],[393,190],[356,253],[150,253]],[['close'],['corner',2]]],
+ ['bezier-leaf','Shape the Leaf Handles','BOTANIC LAB','leaf','Leaf',[[138,236],[220,151],[375,141],[316,226],[224,257]],[['handles',1,48,-12],['smooth',3]]],
+ ['beacon-peak','Rebuild the Beacon Peak','BEACON CREW','orbit','Beacon',[[153,247],[222,175],[268,130],[320,177],[388,247]],[['remove',3],['move',2],['corner',0]]],
+ ['make-a-counter','Make a Counter in the Badge','BADGE MAKERS','stadium','Badge plate',[[145,165],[202,135],[335,135],[388,186],[336,257],[195,257],[145,222]],[['compound'],['move',1]]],
+ ['trace-the-banner','Trace the Folded Banner','BANNER WORKS','music','Folded banner',[[135,160],[326,160],[366,135],[353,197],[405,235],[213,235],[171,260],[181,203]],[['trace',true]]],
+ ['simplify-the-flame','Simplify the Torch Flame','TORCH RELAY','rays','Torch flame',[[228,264],[184,208],[230,157],[249,191],[303,127],[345,212],[291,264]],[['remove',1],['smooth',5],['corner',4]]],
+ ['vector-compass','Repair the Compass Arrow','FIELD NAVIGATION','orbit','North arrow',[[256,125],[346,260],[257,222],[166,260]],[['add',1],['corner',0],['close']]],
+ ['mascot-vector-final','Mascot Vector Repair','MASCOT STUDIO','stadium','Mascot crest',[[145,208],[203,153],[273,132],[354,169],[392,230],[299,215],[243,268],[203,223]],[['remove',3],['move',2],['smooth',1],['corner',6],['close']]]
+]
+const appearanceBriefs=[
+ ['outline-court','Outline the Court Mark','COURT CREW','stadium','Court crest',[['stroke','#ffffff',4]]],
+ ['round-cap-route','Round the Route Ends','TRANSIT LINE','orbit','Shuttle route',[['stroke','#16587a',7],['cap','round']]],
+ ['mitered-arrow','Sharpen the Arrow Joins','DIRECTION SIGNS','rays','Direction mark',[['join','miter'],['stroke','#20395e',5]]],
+ ['dash-the-trail','Dash the Trail Route','TRAIL MAP','leaf','Trail route',[['dash',12,6],['cap','round']]],
+ ['headline-scale','Size the Festival Headline','FESTIVAL TYPE','music','Festival mark',[['size',38],['type','FESTIVAL NIGHTS']]],
+ ['space-the-letters','Space the Gallery Wordmark','GALLERY TYPE','gallery','Gallery mark',[['tracking',100],['type','GALLERY WALK']]],
+ ['sunset-gradient','Build the Sunset Gradient','SUNSET SERIES','rays','Sunburst',[['gradient','#f6c955','#ce684f',0]]],
+ ['sponsor-style','Save a Sponsor Graphic Style','SPONSOR KIT','stadium','Sponsor crest',[['stroke','#ffffff',5],['style','Sponsor keyline']]],
+ ['cool-color-shift','Shift the Ocean Palette','OCEAN CLUB','orbit','Wave emblem',[['fill','#347d89'],['opacity',75]]],
+ ['two-line-lineup','Set the Concert Lineup','CONCERT SERIES','music','Band badge',[['type','SPRING|CONCERT'],['leading',41],['size',33]]],
+ ['accent-gaps','Set the Marathon Dashes','MARATHON','stadium','Race route',[['dash',18,8],['stroke','#d45232',6],['cap','butt']]],
+ ['badge-gradient','Rotate the Badge Gradient','ART CLUB','gallery','Art stamp',[['gradient','#224879','#83bed0',90],['join','round']]],
+ ['apply-team-style','Apply the Team Style','TEAM STYLEBOOK','stadium','Team crest',[['style','Team border'],['apply','Team border']]],
+ ['edition-title','Set the Edition Title','PRESS EDITION','gallery','Press stamp',[['type','FIELD NOTES'],['size',36],['tracking',80]]],
+ ['amber-keyline','Refine the Amber Keyline','BAND PATCH','music','Band emblem',[['fill','#e5b34a'],['stroke','#24354a',3],['join','bevel']]],
+ ['orchard-gradient','Light the Orchard Leaf','ORCHARD CLUB','leaf','Orchard leaf',[['gradient','#284d44','#b4cf76',45],['opacity',90]]],
+ ['lighthouse-copy','Balance the Beacon Type','BEACON PRESS','orbit','Beacon mark',[['type','LIGHT|HOUSE'],['tracking',70],['leading',44]]],
+ ['link-the-badges','Style the Badge Pair','PATCH SERIES','rays','Lead badge',[['stroke','#f9e7ba',6],['fill','#b65741'],['style','Patch border'],['apply','Patch border']]],
+ ['museum-route','Finish the Museum Guide','MUSEUM GUIDE','gallery','Gallery route',[['stroke','#325777',4],['dash',9,5],['cap','round'],['type','GALLERY MAP']]],
+ ['market-identity','Prepare the Market Identity','MAKERS MARKET','leaf','Market stamp',[['gradient','#335b4c','#dfad53',30],['style','Market ink'],['apply','Market ink']]],
+ ['merch-final','Spirit Merchandise Proof','MERCH STUDIO','stadium','Merch crest',[['stroke','#0038a8',6],['fill','#ffdf00'],['style','Varsity finish'],['apply','Varsity finish'],['type','SPARTAN GOODS'],['tracking',90]]]
+]
+
+const studioById={}
+for(const [family,entries] of [['layers',layerBriefs],['vector',vectorBriefs],['appearance',appearanceBriefs]]){
+ entries.forEach((row,i)=>{
+  const [id,title,heading,theme,subject]=row
+  studioById[id]={id,title,heading,theme,subject,family,index:i,final:i===entries.length-1,
+   names:{main:subject,ring:family==='layers'?row[5]:'Border ring',spark:family==='layers'?row[6]:'Companion mark',art:'Artwork',support:'Reference',proof:'Proof overlay',label:'Headline',hole:'Punch circle'},
+   points:family==='vector'?row[5]:null,goals:row.at(-1)}
+ })
+}
+function studioBase(p){
+ const [navy,gold,cream]=boardPalette[p.theme],type=p.family==='vector',n=p.index+1
+ const marks={stadium:'M-32 16V-4L-8-22 16-15 32-3 19 2 8-2-6 12ZM5 8h28v6H9z',gallery:'M-30-18h60v36h-60zm6 27 13-16 12 11 9-8L25 9H-24Z',music:'M-19 15v-28l41-8v32l-8 6-10-3 1-7 9-4v-16l-25 5v23l-8 5-9-4v-6z',leaf:'M-29 19q-3-38 56-40 3 36-43 44l25-28z',orbit:'M-32 20q1-26 52-43l-19 20 27-12q-7 23-48 36l21-20z',rays:'m0-24 7 14 17-8-6 17 18 5-19 6 4 16L4 15-9 29l-1-18-22-2 18-10-8-14 18 7z'}
+ return '<g aria-hidden="true" font-family="Arial,Helvetica,sans-serif"><rect width="640" height="440" fill="'+cream+'"/><path d="M20 18h600v404H20z" stroke="'+navy+'" opacity=".28" fill="none"/><circle cx="53" cy="48" r="20" fill="'+navy+'"/><path transform="translate(53,48) scale(.48)" d="'+marks[p.theme]+'" fill="'+gold+'" fill-rule="evenodd"/><text x="83" y="46" font-size="16" font-weight="800" letter-spacing="2" fill="'+navy+'">'+esc(p.heading)+'</text><text x="84" y="60" font-size="8" letter-spacing="1.8" fill="'+navy+'">EAST ASCENSION DESIGN STUDIO</text><text x="601" y="49" text-anchor="end" font-family="monospace" font-size="10" fill="'+navy+'">'+(type?'PATH STUDY':p.family==='layers'?'ASSEMBLY':'COLOR PROOF')+' / '+String(n).padStart(2,'0')+'</text><rect x="33" y="83" width="574" height="250" rx="3" fill="'+(type?'#e7e8df':navy)+'"/>'+
+  (type?'<g stroke="#a3aba6" stroke-width=".6" opacity=".5">'+Array.from({length:27},(_,i)=>'<path d="M'+(42+i*21)+' 85v244"/>').join('')+Array.from({length:12},(_,i)=>'<path d="M34 '+(90+i*21)+'h570"/>').join('')+'</g>':
+  '<svg x="34" y="84" width="572" height="248"><g fill="none" stroke="'+gold+'" opacity=".38"><path d="M-20 200Q125 6 275 26t330 175M-20 214Q125 20 275 40t330 175M-20 228Q125 34 275 54t330 175"/><circle cx="478" cy="70" r="100"/><circle cx="478" cy="70" r="106"/></g><path d="M0 218H572v30H0z" fill="#000" opacity=".18"/><text x="16" y="237" fill="'+cream+'" font-size="9" letter-spacing="3">ATELIER  /  '+esc(p.theme.toUpperCase())+' COLLECTION</text></svg>')+
+ '<path d="M34 354h572" stroke="'+navy+'" opacity=".5"/><text x="35" y="385" fill="'+navy+'" font-family="Georgia,serif" font-style="italic" font-size="21">'+esc(p.title)+'</text><text x="35" y="404" fill="'+navy+'" font-family="monospace" font-size="9" letter-spacing="1.3">ILLUSTRATOR WORKING PROOF</text><rect x="540" y="373" width="25" height="25" fill="'+navy+'"/><rect x="570" y="373" width="25" height="25" fill="'+gold+'"/></g>'
+}
+function curriculumStarter(p){
+ const [navy,gold,cream]=boardPalette[p.theme],n=p.names,goals=p.goals,has=k=>goals.some(g=>g[0]===k)
+ const shape=(id,points,fill)=>pathNode(id,n[id]||id,points,fill)
+ const main=shape('main',p.points?polygon(p.points):polygon(boardMotif(p.theme).map(([x,y])=>[154+x*2.6,139+y*2.6])),gold)
+ const spark=shape('spark',polygon([[362,139],[371,163],[400,165],[378,183],[385,212],[362,195],[339,212],[346,184],[322,165],[352,162]]),cream)
+ const ring=shape('ring',circlePoints(233,205,72),'none');ring.strokes=[{color:cream,weight:3}]
+ const proof=container('proof',n.proof,[{...object('proofNote','Registration marks','image'),proofOverlay:true}],'layer',colors.Red)
+ const art=container('art',n.art,[spark,main,ring],'layer'),support=container('support',n.support,[],'layer',colors.Green)
+ const state={root:[proof,art,support],sets:[],exports:[],styles:[],serial:0,practice:{}}
+ if(p.family==='layers'){
+  proof.visible=has('hide')||has('template')||has('lock')
+  if(has('ungroup'))art.children=[container('shippingWrap','Shipping group',art.children)]
+  if(has('clip')){
+   const mask=pathNode('mask','Window path',circlePoints(230,203,49),'none')
+   art.children=[spark,container('window','Sticker window',[mask,main]),ring]
+  }
+  const f=goals.find(g=>g[0]==='front');if(f){const siblings=has('ungroup')?art.children[0].children:art.children;const at=siblings.findIndex(n=>n.id===f[1]);if(at>=0)siblings.push(siblings.splice(at,1)[0])}
+ }else if(p.family==='vector'){
+  state.root=[art];art.children=[main];main.strokes=[{color:navy,weight:3}];main.closed=true
+  state.guide={points:copy(p.points),midpoints:goals.filter(g=>g[0]==='add').map(g=>mixPoint(p.points[g[1]],p.points[(g[1]+1)%p.points.length],.5)),fill:gold,closed:has('trace')?goals[0][1]:true}
+  for(const g of goals){const [k,i]=g
+   if(k==='trace'){art.children=[];break}
+   if(k==='close'||k==='split')main.closed=false
+   if(k==='split'){main.fill='none';state.guide.closed=false}
+   if(k==='move'){main.points[i].x+=21;main.points[i].y+=16}
+   if(k==='corner'){main.points[i].incoming=[-22,0];main.points[i].outgoing=[22,0]}
+   if(k==='compound'){const hole=shape('hole',circlePoints(238,203,13),cream);art.children.unshift(hole)}
+  }
+  const extra=goals.find(g=>g[0]==='remove')
+  if(extra){const i=extra[1],a=p.points[i],b=p.points[(i+1)%p.points.length];main.points.splice(i+1,0,vertex((a[0]+b[0])/2,(a[1]+b[1])/2-18))}
+ }else{
+  state.root=[art];art.children=[spark,main];main.strokes=[{color:cream,weight:2}]
+  main.cap='square';main.join='bevel'
+  if(has('join'))main.join=goals.find(g=>g[0]==='join')[1]==='bevel'?'round':'bevel'
+  if(has('dash')||has('cap')){main.points=polygon([[112,206],[173,177],[215,216],[286,161],[333,182]]);main.closed=false;main.fill='none'}
+  const label={...object('label','Headline','text'),x:110,y:241,fill:cream,label:{text:p.heading,size:25,leading:27,tracking:15}}
+  art.children.unshift(label)
+  if(has('type')&&goals.some(g=>g[0]==='type'&&g[1].replaceAll('|','\n')===label.label.text))label.label.text='STUDIO PROOF'
+ }
+ return state
+}
+function layerWords(p,g){
+ const [k,a,b,c]=g,n=id=>p.names[id]||id
+ return {rename:'Rename '+n(a)+' to “'+b+'”.',lock:'Lock '+n(a)+'.',hide:'Hide '+n(a)+'.',front:'Bring '+n(a)+' to the front of its group or layer.',opacity:'Set '+n(a)+' opacity to '+b+'%.',group:'Group '+n(a)+' and '+n(b)+' together and name the group “'+c+'”.',move:'Move '+n(a)+' into the '+n(b)+' layer.',template:'Set '+n(a)+' as a template in Layer Options.',color:'Set the '+n(a)+' layer color to '+String(b).toUpperCase()+'.',sublayer:'Create a sublayer named “'+a+'” inside Artwork.',saved:'Save a selection named “'+c+'” containing '+n(a)+(a===b?'':' and '+n(b))+'.',ungroup:'Ungroup Shipping group so its objects are directly inside Artwork.',clip:'Make the Window path the clipping mask for the Sticker window group.'}[k]
+}
+function layerPass(p,s,g){
+ const m=indexed(s.root),[k,a,b,c]=g,e=m.get(a),n=e?.node,dupes=[...new Set([a,b])]
+ switch(k){
+ case 'rename':return n?.name===b;case 'lock':return !!n?.locked;case 'hide':return n?.visible===false
+ case 'front':return !!e&&e.siblings[0]===n;case 'opacity':return n?.opacity===b
+ case 'group':return [...m.values()].some(({node})=>node.type==='group'&&node.name===c&&node.children.length===2&&[a,b].every(i=>node.children.some(ch=>ch.id===i)))
+ case 'move':return e?.parent?.id===b
+ case 'template':return !!(n?.template&&n.locked&&!n.print&&n.dim)
+ case 'color':return n?.color?.toLowerCase()===b
+ case 'sublayer':return m.get('art')?.node.children.some(n=>n.type==='layer'&&n.name===a)
+ case 'saved':return s.sets.some(t=>t.name===c&&t.ids.length===dupes.length&&dupes.every(v=>t.ids.includes(v)))
+ case 'ungroup':return !m.has('shippingWrap')&&['main','ring','spark'].every(id=>m.has(id))
+ case 'clip':return m.get('window')?.node.clip==='mask'&&m.get('main')?.parent?.id==='window'
+ }
+}
+function layerSolution(p,s,g){
+ const m=indexed(s.root),[k,a,b,c]=g,e=m.get(a),n=e?.node,A=m.get('art').node
+ switch(k){
+ case 'rename':n.name=b;break;case 'lock':n.locked=true;break;case 'hide':n.visible=false;break;case 'opacity':n.opacity=b;break
+ case 'front':e.siblings.splice(e.siblings.indexOf(n),1);e.siblings.unshift(n);break
+ case 'group':{const items=e.siblings.filter(v=>[a,b].includes(v.id));for(const v of items)e.siblings.splice(e.siblings.indexOf(v),1);e.siblings.unshift(container('goalGroup',c,items));break}
+ case 'move':e.siblings.splice(e.siblings.indexOf(n),1);m.get(b).node.children.unshift(n);break
+ case 'template':Object.assign(n,{template:true,locked:true,dim:true,print:false,visible:true});break
+ case 'color':n.color=b;break
+ case 'sublayer':A.children.unshift(container('goalSub',a,[],'layer',colors.Red));break
+ case 'saved':s.sets.push({name:c,ids:[...new Set([a,b])]});break
+ case 'ungroup':A.children=m.get('shippingWrap').node.children;break
+ case 'clip':m.get('window').node.clip='mask';break
+ }
+}
+const nearXY=(p,q,t=5)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=t
+function vectorWords(p,g){
+ const [k,i,x,y]=g,pts=p.points,a=pts[i]||[],b=pts[(i+1)%pts.length]||[],mid=mixPoint(a,b,.5)
+ return {split:'Use the Scissors tool to split '+p.subject+' at guide point '+(i+1)+'. Keep two open paths meeting at the original point.',trace:'Use the Pen tool to trace the '+pts.length+' marked points in sequence. '+(i?'Click the first anchor to close the shape.':'Press Enter to finish an open path.'),add:'Add an anchor on '+p.subject+' at the marked midpoint ('+mid.join(', ')+').',remove:'Delete the stray anchor between guide points '+(i+1)+' and '+((i+1)%pts.length+1)+' while preserving the outline.',corner:'Convert guide point '+(i+1)+' into a corner with no direction handles.',smooth:'Drag the Anchor Point tool across guide point '+(i+1)+' to give it two smooth, aligned handles.',handles:'At guide point '+(i+1)+', set the outgoing handle to X '+x+', Y '+y+' relative to the anchor. Use the handle fields in Properties for precision.',move:'Use Direct Selection to place guide point '+(i+1)+' at X '+a[0]+', Y '+a[1]+'.',close:'Close the outline by continuing from an open endpoint with the Pen tool and clicking the other endpoint.',compound:'Make a compound path from Punch circle and '+p.subject+' so the opening is transparent.'}[k]
+}
+function vectorReport(p,s){
+ const entries=[...indexed(s.root).values()],compound=entries.find(e=>e.node.type==='compound'&&e.node.parts.some(n=>n.id==='main')&&e.node.parts.some(n=>n.id==='hole'))?.node
+ const main=indexed(s.root).get('main')?.node||compound?.parts.find(n=>n.id==='main'),pts=p.points
+ const layout=n=>n?.points?.map(v=>[v.x+(n.x||0)+(compound&&compound.parts.includes(n)?compound.x:0),v.y+(n.y||0)+(compound&&compound.parts.includes(n)?compound.y:0)])||[]
+ const coords=layout(main)
+ return p.goals.map(([k,i,x,y])=>{
+  if(k==='split'){
+   const pieces=entries.map(e=>e.node).filter(n=>n.points&&n.visible&&n.closed===false)
+   return pieces.length===2&&[pts.slice(0,i+1),pts.slice(i)].every(target=>pieces.some(n=>vectorGeometryMatches(layout(n),target,false)))
+  }
+  if(k==='trace')return entries.some(({node,parents})=>{
+   const actual=layout(node);if(!node.visible||parents.some(q=>!q.visible)||actual.length!==pts.length||(node.closed!==false)!==i)return false
+   return [actual,[...actual].reverse()].some(seq=>seq.some((_,start)=>(i||start===0)&&pts.every((v,j)=>nearXY(v,seq[(start+j)%seq.length],6))))
+  })
+  if(k==='compound')return !!compound&&compound.visible&&compound.parts.length===2
+  if(!main)return false
+  if(k==='close')return main.closed!==false
+  if(k==='remove'){
+   const expected=p.points.length+(p.goals.some(g=>g[0]==='add')?1:0)
+   return coords.length<=expected&&pts.every((v,j)=>coords.some(r=>nearXY(r,v))||p.goals.some(g=>g[0]==='move'&&g[1]===j)&&coords.some(q=>nearXY(q,[v[0]+21,v[1]+16])))
+  }
+  if(k==='add'){
+   const mid=mixPoint(pts[i],pts[(i+1)%pts.length],.5)
+   const midIndex=coords.findIndex(v=>nearXY(v,mid,6))
+   return midIndex>=0&&coords.length===pts.length+1&&[coords[(midIndex+coords.length-1)%coords.length],coords[(midIndex+1)%coords.length]].some(v=>nearXY(v,pts[i],6))
+  }
+  const j=coords.findIndex(v=>nearXY(v,pts[i],k==='move'?2:5)),v=main.points[j]
+  if(k==='move')return j>=0
+  if(!v)return false
+  const a=v.incoming,b=v.outgoing
+  if(k==='corner')return (!a||Math.hypot(...a)<1)&&(!b||Math.hypot(...b)<1)
+  if(k==='handles')return !!b&&nearXY(b,[x,y],3)
+  return !!a&&!!b&&Math.hypot(...a)>7&&Math.hypot(...b)>7&&(a[0]*b[0]+a[1]*b[1])/(Math.hypot(...a)*Math.hypot(...b))<-.975
+ })
+}
+function vectorReference(p){
+ const s=curriculumStarter(p),art=s.root[0],main=art.children.find(n=>n.id==='main')||pathNode('goalPath','Path',[],s.guide.fill)
+ main.points=polygon(p.points);main.closed=p.goals.find(g=>g[0]==='trace')?.[1]??true
+ if(!art.children.includes(main)){if(!main.closed)main.fill='none';main.strokes=[{color:'#205a78',weight:3}];art.children.unshift(main)}
+ for(const [k,i,x,y] of p.goals)if(k==='smooth'||k==='handles'){const v=main.points[i];v.outgoing=k==='handles'?[x,y]:[30,0];v.incoming=v.outgoing.map(n=>-n)}
+ for(const [k,i] of p.goals)if(k==='add')main.points.splice(i+1,0,vertex(...mixPoint(p.points[i],p.points[(i+1)%p.points.length],.5)))
+ const cut=p.goals.find(g=>g[0]==='split')
+ if(cut){main.closed=false;main.fill='none';art.children.push(cutSimpleContour(main,cut[1],'referenceCut'))}
+ if(p.goals.some(g=>g[0]==='compound'))art.children=[compoundOf(art.children,'goalCompound')]
+ return s
+}
+
+function styleOf(n){return copy({fill:n.fill,strokes:n.strokes||[],cap:n.cap||'butt',join:n.join||'miter',dash:n.dash||[],gradient:n.gradient||null})}
+function appearanceWords(p,g){
+ const [k,a,b,c]=g,main=p.subject
+ switch(k){
+ case 'stroke':return 'Give '+main+' a '+b+' pt '+a.toUpperCase()+' stroke.'
+ case 'cap':case 'join':return 'Set the '+main+' stroke '+k+' to '+a+'.'
+ case 'dash':return 'Set '+main+' to a '+a+' pt dash with a '+b+' pt gap.'
+ case 'fill':return 'Set the '+main+' fill to '+a.toUpperCase()+'.'
+ case 'opacity':return 'Set '+main+' to '+a+'% opacity.'
+ case 'gradient':return 'Apply a linear gradient to '+main+' from '+a.toUpperCase()+' to '+b.toUpperCase()+' at '+c+'°.'
+ case 'style':return 'Save the current appearance of '+main+' as a graphic style named “'+a+'”.'
+ case 'apply':return 'Apply the saved '+a+' graphic style to Companion mark.'
+ case 'type':return 'Change the live Headline text to '+a.split('|').map(t=>'“'+t+'”').join(' then a new line with ')+'.'
+ case 'size':return 'Set Headline to '+a+' pt.'
+ case 'leading':return 'Set Headline leading to '+a+' pt.'
+ case 'tracking':return 'Set Headline tracking to '+a+' thousandths of an em.'
+ }
+}
+function setAppearanceGoal(s,g){
+ const m=indexed(s.root),main=m.get('main').node,spark=m.get('spark').node,label=m.get('label').node.label
+ const [k,a,b,c]=g
+ if(k==='stroke')main.strokes=[{color:a,weight:b}]
+ if(k==='fill'){main.fill=a;main.gradient=null}
+ if(k==='opacity')main.opacity=a
+ if(k==='cap'||k==='join')main[k]=a
+ if(k==='dash')main.dash=[a,b]
+ if(k==='gradient')main.gradient={from:a,to:b,angle:c}
+ if(k==='type')label.text=a.replaceAll('|','\n')
+ if(['size','leading','tracking'].includes(k))label[k]=a
+ if(k==='style'){s.styles.push({name:a,appearance:styleOf(main)});main.styleName=a}
+ if(k==='apply'){Object.assign(spark,copy(s.styles.find(v=>v.name===a).appearance));spark.styleName=a}
+}
+function appearancePass(p,s,g){
+ const m=indexed(s.root),main=m.get('main')?.node,spark=m.get('spark')?.node,label=m.get('label')?.node?.label
+ const [k,a,b,c]=g
+ if(['type','size','leading','tracking'].includes(k))return label?.[k==='type'?'text':k]===(k==='type'?a.replaceAll('|','\n'):a)
+ if(!main)return false
+ if(k==='stroke')return main.strokes?.[0]?.color?.toLowerCase()===a&&main.strokes[0].weight===b
+ if(k==='fill')return !main.gradient&&main.fill?.toLowerCase()===a
+ if(k==='opacity'||k==='cap'||k==='join')return main[k]===a
+ if(k==='dash')return main.dash?.join(',')===[a,b].join(',')
+ if(k==='gradient')return main.gradient?.from.toLowerCase()===a&&main.gradient.to.toLowerCase()===b&&((main.gradient.angle-c)%360)===0
+ const style=s.styles?.find(v=>v.name===a)
+ if(k==='style')return !!style&&JSON.stringify(style.appearance)===JSON.stringify(styleOf(main))
+ if(k==='apply')return !!style&&spark?.styleName===a&&JSON.stringify(styleOf(spark))===JSON.stringify(style.appearance)
+ return false
+}
+function studioShape(n,clip){
+ if(n.plate){
+  if(clip)return '<rect width="'+n.plate.w+'" height="'+n.plate.h+'"/>'
+  if(n.plate.kind==='proof')return '<svg width="'+n.plate.w+'" height="'+n.plate.h+'" viewBox="0 0 600 260" preserveAspectRatio="none"><path d="M20 30H580V230H20z" stroke="#ce497b" fill="none" stroke-width="4" stroke-dasharray="12 5"/><text x="225" y="194" fill="#b82c66" font-family="Arial" font-size="42" transform="rotate(-13 225 194)">PROOF</text></svg>'
+  return boardPlate(n)
+ }
+ if(n.proofOverlay)return '<g fill="none" stroke="#bc4571" stroke-width="2"><path d="M76 111v24m-12-12h24m439 165v24m-12-12h24M85 107h442v202H85z" stroke-dasharray="5 4"/></g>'
+ if(n.label){
+  const t=n.label;return '<text fill="'+(clip?'black':esc(n.fill))+'" font-size="'+t.size+'" font-family="Arial,sans-serif" font-weight="700" letter-spacing="'+(t.tracking*t.size/1000)+'" xml:space="preserve">'+t.text.split('\n').map((line,i)=>'<tspan x="0" y="'+(i*t.leading)+'">'+esc(line)+'</tspan>').join('')+'</text>'
+ }
+ return ''
+}
+function productionBounds(n){
+ if(n.plate)return [n.x,n.y,n.plate.w,n.plate.h]
+ if(n.proofOverlay)return [n.x+62,n.y+106,478,204]
+ if(n.label){
+  const t=n.label,lines=t.text.split('\n'),ctx=productionBounds.canvas||=(document.createElement('canvas').getContext('2d'))
+  ctx.font='700 '+t.size+'px Arial';return [n.x,n.y-t.size*.8,Math.max(1,...lines.map(l=>ctx.measureText(l).width+l.length*t.size*t.tracking/1000)),t.size+(lines.length-1)*t.leading]
+ }
+}
+function studioPaint(n,d){
+ const g=n.gradient,id=g?'blend-'+g.from.slice(1)+'-'+g.to.slice(1)+'-'+String(g.angle).replace('.','d'):''
+ const grad=g?'<defs><linearGradient id="'+id+'" x1="0%" y1="50%" x2="100%" y2="50%" gradientTransform="rotate('+g.angle+' .5 .5)"><stop stop-color="'+esc(g.from)+'"/><stop offset="1" stop-color="'+esc(g.to)+'"/></linearGradient></defs>':''
+ const fill=g?'url(#'+id+')':esc(n.fill||'none')
+ return grad+'<path d="'+d+'" fill="'+fill+'" fill-rule="evenodd"/>'+(n.strokes||[]).slice().reverse().filter(s=>s.visible!==false&&s.weight>0).map(s=>'<path fill="none" d="'+d+'" stroke="'+esc(s.color)+'" stroke-width="'+s.weight+'" stroke-linecap="'+(n.cap||'butt')+'" stroke-linejoin="'+(n.join||'miter')+'"'+(n.dash?.length?' stroke-dasharray="'+n.dash.join(' ')+'"':'')+'/>').join('')
+}
+function studioArtSelection(){const n=appearanceNodes();return n.length===1&&canEdit(n[0].id)?n[0]:null}
+const hexInk=s=>/^#[a-f0-9]{6}$/i.test(s)
+function showStudioPanel(which){openWorkspacePanel('properties');const s=$(which);s.open=true;s.scrollIntoView({block:'nearest'});s.querySelector('summary')?.focus()}
+function installStudioUI(){
+ const make=(id,title,body)=>{
+  const block=element('details','production-section');block.id=id;block.hidden=true;block.open=true
+  block.innerHTML='<summary>'+title+'</summary><div class="board-fields">'+body+'</div>';$('quickBlock').before(block)
+ }
+ const field=(label,id,kind='text',opts='')=>'<label>'+label+'<input id="'+id+'" type="'+kind+'" '+opts+'></label>'
+ make('studioStroke','Stroke & Fill',field('Fill (hex)','studioFill')+field('Stroke (hex)','studioStrokeColor')+field('Weight (pt)','studioWeight','number','min="0" max="120" step=".25"')+
+  '<div class="studio-grid"><label>Cap<select id="studioCap"><option>butt</option><option>round</option><option>square</option></select></label><label>Join<select id="studioJoin"><option>miter</option><option>round</option><option>bevel</option></select></label></div><div class="studio-grid">'+field('Dash (pt)','studioDash','number','min="0" max="300"')+field('Gap (pt)','studioGap','number','min="0" max="300"')+'</div>')
+ make('studioGradient','Gradient','<label>Fill type<select id="gradientType"><option value="solid">Solid</option><option value="linear">Linear</option></select></label>'+field('First stop (hex)','gradientFrom')+field('Last stop (hex)','gradientTo')+field('Angle (°)','gradientAngle','number','min="-360" max="360"'))
+ make('studioCharacter','Character','<label>Type<textarea id="studioText" rows="2" maxlength="120"></textarea></label><div class="studio-grid">'+field('Size (pt)','studioSize','number','min="1" max="200"')+field('Leading (pt)','studioLeading','number','min="1" max="220"')+field('Tracking','studioTracking','number','min="-200" max="1000"')+'</div>')
+ make('studioStyles','Graphic Styles',field('Style name','graphicName','text','maxlength="80"')+'<button id="graphicSave">New Graphic Style</button><label>Graphic style<select id="graphicList"></select></label><button id="graphicApply">Apply Graphic Style</button>')
+ make('studioHandles','Direction Handles','<div class="studio-grid">'+['incoming','outgoing'].flatMap(s=>['X','Y'].map(axis=>field((s==='incoming'?'In ':'Out ')+axis,s+axis,'number','step="any"'))).join('')+'</div>')
+ function fieldChange(id,action){
+  const el=$(id);el.onchange=()=>{const n=studioArtSelection();if(!n)return
+   if(!el.validity.valid){syncStudioUI();return}
+   edit('Changed '+el.closest('label').childNodes[0].textContent.trim()+'.',()=>action(n,el))
+  }
+  el.onkeydown=e=>{if(e.key==='Enter'&&el.tagName==='INPUT'){e.preventDefault();el.blur()}}
+ }
+ fieldChange('studioFill',(n,e)=>{if(!hexInk(e.value)&&e.value!=='none'){syncStudioUI();return false}n.fill=e.value.toLowerCase();n.gradient=null})
+ fieldChange('studioStrokeColor',(n,e)=>{if(!hexInk(e.value)){syncStudioUI();return false}const s=(n.strokes||=[]);s[0]||={weight:1};s[0].color=e.value.toLowerCase()})
+ fieldChange('studioWeight',(n,e)=>{if(!Number.isFinite(e.valueAsNumber))return false;const s=n.strokes||=[];s[0]||={color:'#20395e'};s[0].weight=e.valueAsNumber})
+ for(const [id,k] of [['studioCap','cap'],['studioJoin','join']])fieldChange(id,(n,e)=>{n[k]=e.value})
+ for(const [id,i] of [['studioDash',0],['studioGap',1]])fieldChange(id,(n,e)=>{if(!Number.isFinite(e.valueAsNumber))return false;n.dash||=[0,0];n.dash[i]=e.valueAsNumber})
+ const defaultGradient=()=>({from:'#f6c955',to:'#34758a',angle:0})
+ fieldChange('gradientType',(n,e)=>{n.gradient=e.value==='linear'?(n.gradient||defaultGradient()):null})
+ for(const [id,key] of [['gradientFrom','from'],['gradientTo','to'],['gradientAngle','angle']])fieldChange(id,(n,e)=>{
+  const v=key==='angle'?e.valueAsNumber:e.value.toLowerCase();if(key==='angle'?!Number.isFinite(v):!hexInk(v)){syncStudioUI();return false}
+  ;(n.gradient||=defaultGradient())[key]=v
+ })
+ fieldChange('studioText',(n,e)=>{n.label.text=e.value})
+ for(const [id,k] of [['studioSize','size'],['studioTracking','tracking'],['studioLeading','leading']])fieldChange(id,(n,e)=>{if(!Number.isFinite(e.valueAsNumber))return false;n.label[k]=e.valueAsNumber})
+ $('graphicSave').onclick=()=>{const n=studioArtSelection(),name=$('graphicName').value.trim();if(!n||!name){message('Enter a name for the graphic style.');return}
+  edit('Saved graphic style.',()=>{const styles=doc.styles||=[],s=styles.find(v=>v.name===name);if(s)s.appearance=styleOf(n);else styles.push({name,appearance:styleOf(n)});n.styleName=name});$('graphicList').value=name}
+ $('graphicApply').onclick=()=>{const n=studioArtSelection(),s=doc.styles?.find(x=>x.name===$('graphicList').value);if(n&&s)edit('Applied graphic style.',()=>{Object.assign(n,copy(s.appearance));n.styleName=s.name})}
+ for(const side of ['incoming','outgoing'])for(const [i,axis] of ['X','Y'].entries()){
+  const field=$(side+axis);field.onchange=()=>{const pt=pointAtAddress();if(pt&&canEdit(pt.n.id)&&Number.isFinite(field.valueAsNumber))edit('Adjusted direction handle.',()=>{(pt.p[side]||=[0,0])[i]=field.valueAsNumber})};field.onkeydown=e=>{if(e.key==='Enter')field.blur()}
+ }
+}
+function syncStudioUI(){
+ $('vectorScissors').hidden=!(studioById[project]?.family==='vector'||['trackbadge','pennant','keytag','shield'].includes(project))
+ const p=studioById[project],n=studioArtSelection(),pt=pointAtAddress()
+ const look=p?.family==='appearance',vector=!!(p?.family==='vector'||isPenTool(tool)),stroke=!!(n?.points&&(look||doc.boards)),text=!!(look&&n?.label)
+ const show=(id,visible)=>{$(id).hidden=!visible}
+ show('studioStroke',stroke);show('studioGradient',look&&stroke);show('studioCharacter',text);show('studioStyles',look&&stroke);show('studioHandles',vector&&pt)
+ if(stroke){
+  const st=n.strokes?.[0];$('studioFill').value=n.fill||'none';$('studioStrokeColor').value=st?.color||'#20395e';$('studioWeight').value=st?.weight||0
+  $('studioCap').value=n.cap||'butt';$('studioJoin').value=n.join||'miter';$('studioDash').value=n.dash?.[0]||0;$('studioGap').value=n.dash?.[1]||0
+  $('gradientType').value=n.gradient?'linear':'solid';$('gradientFrom').value=n.gradient?.from||'#f6c955';$('gradientTo').value=n.gradient?.to||'#34758a';$('gradientAngle').value=n.gradient?.angle||0
+  const last=$('graphicList').value;$('graphicList').replaceChildren(...(doc.styles||[]).map(s=>new Option(s.name,s.name)));if((doc.styles||[]).some(s=>s.name===last))$('graphicList').value=last;$('graphicApply').disabled=!doc.styles?.length
+ }
+ if(text){$('studioText').value=n.label.text;$('studioSize').value=n.label.size;$('studioTracking').value=n.label.tracking;$('studioLeading').value=n.label.leading}
+ if(pt&&vector)for(const side of ['incoming','outgoing'])for(const [i,a] of ['X','Y'].entries())$(side+a).value=formatCoordinate(pt.p[side]?.[i]||0)
+ if(look&&p.goals.some(g=>['type','tracking','leading','size'].includes(g[0])))$('shirtTypeTool').hidden=false
+}
+
+const familyPath={layers:'layer-essentials',vector:'vector-editing',appearance:'appearance-production'}
+const skillNames={group:'Grouping artwork',ungroup:'Grouping artwork',saved:'Saved selections',move:'Position and structure',front:'Stacking order',template:'Layer options',clip:'Clipping masks',trace:'Drawing paths',add:'Anchor editing',remove:'Anchor editing',smooth:'Direction handles',handles:'Direction handles',corner:'Direction handles',compound:'Compound paths',stroke:'Stroke appearance',dash:'Stroke appearance',cap:'Stroke appearance',join:'Stroke appearance',gradient:'Gradients',tracking:'Typography',size:'Sizing',type:'Typography',leading:'Typography',style:'Graphic styles',apply:'Graphic styles',export:'Artboard exports',asset:'Asset exports',collect:'Collecting assets',duplicate:'Artboard duplication',name:'Artboard setup',order:'Artboard setup'}
+function registerStudioCatalog(){
+ for(const p of Object.values(studioById)){
+  const layer=p.family==='layers',vec=p.family==='vector',words=g=>layer?layerWords(p,g):vec?vectorWords(p,g):appearanceWords(p,g)
+  const report=s=>vec?vectorReport(p,s):p.goals.map(g=>layer?layerPass(p,s,g):appearancePass(p,s,g))
+  const ref=()=>{if(vec)return vectorReference(p);const s=curriculumStarter(p);for(const g of p.goals)(layer?layerSolution:(p,s,g)=>setAppearanceGoal(s,g))(p,s,g);return s}
+  const intro=layer?'Prepare the '+p.heading.toLowerCase()+' file so another designer can find and edit the right artwork.':vec?'Repair the '+p.subject.toLowerCase()+' on the numbered construction guide. The finished path must remain editable.':'Finish the '+p.heading.toLowerCase()+' artwork to the production specifications below.'
+  projects[p.id]={name:p.title,file:p.title+'.ai',headline:p.title,intro:p.final?'Independent final. '+intro:intro,steps:p.goals.map(words),note:vec?'Compare the editable outline against the numbered construction guide.':'Compare the visible proof and its editable layer structure.'}
+  newLessons[p.id]={starter:()=>curriculumStarter(p),reference:ref,grade:()=>report(doc),evaluate:report,feedback:()=>{const i=report(doc).findIndex(v=>!v);return i<0?'Proof complete.':words(p.goals[i])},locate:i=>{const g=p.goals[i];if(layer)return g[0]==='clip'?'window':g[0]==='ungroup'?'shippingWrap':p.names[g[1]]?g[1]:'art';return g[0]==='apply'?'spark':['size','tracking','type','leading'].includes(g[0])?'label':get('main')?'main':'art'}}
+  projectStart[p.id]=['art'];projectSkills[p.id]=p.final?'Independent final':skillNames[p.goals[0][0]]||({layers:'Layer organization',vector:'Vector editing',appearance:'Object appearance'})[p.family]
+  BACKDROP[p.id]=studioBase(p);learningPaths[familyPath[p.family]].projects.push(p.id)
+ }
+ const path=learningPaths['artboards-export']={name:'Artboards & Export',description:'Set up multi-artboard files, collect assets, and deliver finished artwork at the requested dimensions.',projects:[]}
+ for(const p of boardProjects){
+  path.projects.push(p.id);const first=p.id==='game-tickets'
+  projects[p.id]={name:p.title,file:p.title+'.ai',headline:p.title,intro:first?'The ticket desk needs a front and a back. Name and size the boards, put them in delivery order, then export each ticket.':p.final?'Independent final. Deliver a square post, a widescreen scoreboard, and the standalone helmet mark for East Ascension athletics.':'Prepare the '+p.front.toLowerCase()+' artwork for delivery. Use the Artboards panel and Export for Screens to meet the brief.',
+   steps:p.goals.map(g=>boardWords(p,g)),note:'Compare individual artboards or switch to Exported Files to check the artwork, file type, and actual pixel dimensions.'}
+  projectStart[p.id]=['art'];newLessons[p.id]={starter:()=>boardStarter(p),reference:()=>boardReference(p),grade:()=>boardReport(p,doc),evaluate:s=>boardReport(p,s),feedback:()=>boardFeedback(p),locate:i=>{const [k,id]=p.goals[i];return k==='hideProof'?'proof':k==='bundle'||k==='assetName'||k==='recolor'||k==='center'?'mark':id==='mark'||id==='alt'?id:'art'}}
+  projectSkills[p.id]=p.final?'Independent final':skillNames[p.goals[0][0]]||'Artboard production';BACKDROP[p.id]=''
+ }
+}
+function productionView(board,state){
+ const a=state.boards?boardExtent(state):[0,0,640,440]
+ board.setAttribute('viewBox',a.join(' '));board.style.aspectRatio=a[2]+' / '+a[3]
+}
+function drawGuide(s){
+ if(!s.guide)return ''
+ const pts=s.guide.points,closed=s.guide.closed
+ const midpoints=(s.guide.midpoints||[]).map(([x,y])=>'<g stroke="#905625" stroke-width="1.5"><circle fill="#ffefd0" cx="'+x+'" cy="'+y+'" r="4"/><path d="M'+(x-3)+' '+y+'h6m-3-3v6"/></g>').join('')
+ return '<g pointer-events="none">'+midpoints+'<path d="M'+pts.map(p=>p.join(' ')).join('L')+(closed?'Z':'')+'" fill="none" stroke="#9a6c43" stroke-width="1.6" stroke-dasharray="5 4"/>'+pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#fbf4d8" stroke="#815f43"/><text x="'+(x+7)+'" y="'+(y-7)+'" fill="#493f35" stroke="#f7f3e7" stroke-width="3" paint-order="stroke" font-family="Arial" font-size="12">'+(i+1)+'</text>').join('')+'</g>'
+}
+function viewProof(state,key,prefix,svg,selection){
+ const b=selection&&state.boards?boardFor(state,selection,boardById[key]):null
+ if(b){
+  const frame=[b.x,b.y,b.w,b.h];svg.setAttribute('viewBox',frame.join(' '));svg.style.aspectRatio=b.w+' / '+b.h
+  svg.innerHTML='<rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" fill="white"/>'+artworkInFrame(state,frame,prefix)
+ }else{productionView(svg,state);svg.innerHTML=scene(state,key,prefix)}
+}
+function refreshOutputProof(){
+ const goal=reference[project],target=goal.deliveries?.find(d=>d.filename===$('compareFile').value)||goal.deliveries?.[0]
+ if(!target)return
+ $('compareGoalFile').innerHTML=target.svg;$('compareGoalFileMeta').textContent=target.filename+' · '+target.width+' × '+target.height+' px'
+ const goalSource=target.kind==='asset'?goal.exports.find(x=>x.id===target.id):null
+ const source=target.kind==='asset'?doc.exports.find(x=>goalSource&&x.ids.length===goalSource.ids.length&&goalSource.ids.every(id=>x.ids.includes(id))):boardFor(doc,target.id,boardById[project])
+ const current=(doc.deliveries||[]).filter(d=>d.kind===target.kind&&d.id===source?.id)
+ const actual=current.find(d=>d.format===target.format&&d.scale===target.scale)||current.at(-1)
+ $('compareUserFile').innerHTML=actual?.svg||'';$('compareUserFileMeta').textContent=actual?actual.filename+' · '+actual.width+' × '+actual.height+' px':'This item has not been exported yet.'
+}
+function showOutputProof(){
+ switchCompareView(false);$('artworkView').hidden=true;$('artworkTab').setAttribute('aria-selected','false');$('artworkTab').tabIndex=-1;$('exportProofTab').tabIndex=0;$('exportProofView').hidden=false;$('exportProofTab').setAttribute('aria-selected','true');$('compareBoardBar').hidden=true;refreshOutputProof()
+}
+function prepareProductionComparison(){
+ const on=!!doc.boards;$('exportProofTab').hidden=!on;$('exportProofView').hidden=true;$('compareBoardBar').hidden=!on
+ if(on){
+  const goal=reference[project];$('compareBoard').replaceChildren(new Option('All artboards',''),...goal.boards.map(b=>new Option(b.name,b.id)))
+  $('compareFile').replaceChildren(...goal.deliveries.map(d=>new Option(d.filename,d.filename)));refreshOutputProof()
+ }
+ viewProof(doc,project,'compare-current',$('compareWork'));viewProof(reference[project],project,'reference',$('proofArt'))
+}
+function locateBoardCommand(index){
+ const p=boardById[project];if(!p)return false
+ const [k,id]=p.goals[index]
+ if(['export','asset','only'].includes(k)){openDeliveries(k==='asset'?'asset':'board');return true}
+ if(['name','size','newboard','duplicate','order','moveWith','moveOnly'].includes(k)){const b=boardFor(doc,id,p);if(b)doc.activeBoard=b.id;openBoards();return true}
+ return false
+}
+function installProduction(){
+ installScissors();installStudioUI();installBoardUI()
+ $('exportProofTab').onclick=showOutputProof
+ for(const id of ['artworkTab','structureTab','exportProofTab']){
+  $(id).onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   const tabs=[$('artworkTab'),$('structureTab'),$('exportProofTab')].filter(t=>!t.hidden)
+   const i=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(e.currentTarget)+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length
+   tabs[i].click();tabs[i].focus()
+  }
+ }
+ $('compareFile').onchange=refreshOutputProof
+ $('compareBoard').onchange=()=>{const k=$('compareBoard').value;viewProof(doc,project,'compare-current',$('compareWork'),k);viewProof(reference[project],project,'reference',$('proofArt'),k)}
+ const svg=$('artboard');svg.addEventListener('pointerdown',beginVectorInput,true)
+ svg.addEventListener('pointermove',vectorMove,true);svg.addEventListener('pointerup',e=>endVectorInput(e),true);svg.addEventListener('pointercancel',e=>endVectorInput(e,true),true)
+ svg.addEventListener('pointerdown',e=>{
+  if(tool!=='type'||studioById[project]?.family!=='appearance')return
+  const id=e.target.closest('[data-art]')?.dataset.art;if(!id||!get(id)?.label||!canEdit(id))return
+  e.preventDefault();e.stopImmediatePropagation();setArt([id]);render();remember();openWorkspacePanel('properties');$('studioCharacter').open=true;$('studioText').focus()
+ },true)
+}
+
       projects.shield = shieldLesson
       projectStart.shield = ['shieldLayer','shieldAssembly']
       projects.spirit = spiritLesson
@@ -8472,11 +9666,14 @@ $('checkpointForm').onsubmit=e=>{
         keytag:'Compound paths and export', sponsor:'Key-object alignment and spacing',
         shield:'Pathfinder shape modes', spirit:'Global swatches',cutlines:'Selection by stroke attributes',trackbadge:'Joining open paths',spiritshirt:'Live type and outlines',decal:'Multiple strokes and appearance'
       }
+      registerStudioCatalog()
+      installProduction()
+      const syncPenFace=installPenUI()
       let retryProjects = null, retryFinished = new Set(), visitChecks = 0
       function practiceProjects() { return retryProjects || baseProjects() }
       function nextPracticeProject() {
         const keys=practiceProjects(), index=keys.indexOf(project)
-        if(!activePath && !retryProjects) return keys[index+1]
+        // Continue through the current deck once, including cards before a direct project link.
         for(let step=1;step<keys.length;step++){
           const key=keys[(index+step)%keys.length]
           if(retryProjects ? !retryFinished.has(key) : !results[key]?.completed)return key
@@ -8554,17 +9751,18 @@ $('checkpointForm').onsubmit=e=>{
         $('recapDialog').close()
         retryProjects = null
         retryFinished = new Set()
-        work = {}; results = {}; doc = null; historyByProject={}; currentCheckpoint=null
+        work = {}; results = {}; doc = null; historyByProject={}; currentCheckpoint=null; mixedOrder=[]
         fillProjectPicker()
         switchProject(baseProjects()[0],{fresh:true})
       }
 
 function aiMenuCatalog() {
   const inLessons = (...keys) => () => keys.includes(project)
-  const arrangeLesson = inLessons('sandwich', 'sticker')
-  const groupLesson = inLessons('sandwich')
-  const clipLesson = inLessons('sticker')
-  const compoundLesson = inLessons('keytag')
+  const includesGoal=(key,...goals)=>inLessons(...key)()||!!studioById[project]?.goals.some(g=>goals.includes(g[0]))
+  const arrangeLesson = ()=>includesGoal(['sandwich', 'sticker'],'front')
+  const groupLesson = ()=>includesGoal(['sandwich'],'group','ungroup')
+  const clipLesson = ()=>includesGoal(['sticker'],'clip')
+  const compoundLesson = ()=>includesGoal(['keytag'],'compound')
   const detailLesson = inLessons('pennant','keytag','shield','trackbadge','decal','cutlines','spiritshirt')
 
   function selectableArt() {
@@ -8612,7 +9810,7 @@ function aiMenuCatalog() {
   }
 
   return {
-    File: [],
+    File: [{label:'Export',task:()=>!!doc?.boards,children:[{label:'Export for Screens',run:()=>openDeliveries()}]}],
     Edit: [
       { label: 'Undo', task: () => undoStack.length > 0 || redoStack.length > 0, shortcut: 'Ctrl+Z', enabled: () => undoStack.length > 0, run: () => travel(false) },
       { label: 'Redo', task: () => undoStack.length > 0 || redoStack.length > 0, shortcut: 'Ctrl+Shift+Z', enabled: () => redoStack.length > 0, run: () => travel(true) },
@@ -8669,9 +9867,14 @@ function aiMenuCatalog() {
       },
     ],
     Window: [
+      {label:'Artboards',task:()=>!!doc?.boards,run:openBoards},
+      {label:'Graphic Styles',task:()=>includesGoal([],'style','apply'),run:()=>showStudioPanel('studioStyles')},
+      {label:'Gradient',task:()=>includesGoal([],'gradient'),run:()=>showStudioPanel('studioGradient')},
+      {label:'Stroke',task:()=>includesGoal([],'stroke','dash','cap','join'),run:()=>showStudioPanel('studioStroke')},
+      {label:'Character',task:()=>studioById[project]?.family==='appearance'&&includesGoal([],'type','size','tracking','leading'),run:()=>showStudioPanel('studioCharacter')},
       panel('Align', 'align', inLessons('sponsor')),
       {label:'Appearance',task:inLessons('decal'),run:openDecalAppearance},
-      { label: 'Asset Export', task: inLessons('keytag'), run: openAssets },
+      { label: 'Asset Export', task: ()=>inLessons('keytag')()||!!doc.boards, run: ()=>doc.boards?openDeliveries('asset'):openAssets() },
       panel('Layers', 'layers'),
       panel('Pathfinder', 'pathfinder', inLessons('shield')),
       panel('Properties', 'properties'),
