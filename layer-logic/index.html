@@ -1253,13 +1253,6 @@ body {
      <div class="property-transform-row"><label class="property-field" title="Properties rotation angle"><span aria-hidden="true" class="property-angle-icon">∠</span><span class="property-number"><input id="propertiesAngle" aria-label="Properties rotation angle" type="number" inputmode="decimal" step="any" required ><span aria-hidden="true">°</span></span></label><div class="property-flips"><button type="button" id="propertiesFlipX" class="property-tool-icon" aria-label="Flip horizontal" title="Flip horizontal"><svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(0 10 10)"><path d="M9.8 2v16" fill="none" stroke="currentColor" stroke-dasharray="2 1.2"/><path d="M2 15 7.5 5v10Zm10.5-10L18 15h-5.5z" fill="none" stroke="currentColor"/><path d="M2 15 7.5 5v10Z" fill="currentColor"/></g></svg></button><button type="button" id="propertiesFlipY" class="property-tool-icon" aria-label="Flip vertical" title="Flip vertical"><svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(90 10 10)"><path d="M9.8 2v16" fill="none" stroke="currentColor" stroke-dasharray="2 1.2"/><path d="M2 15 7.5 5v10Zm10.5-10L18 15h-5.5z" fill="none" stroke="currentColor"/><path d="M2 15 7.5 5v10Z" fill="currentColor"/></g></svg></button></div></div>
     </div></div>
    </details>
-   <details id="contextCharacter" class="property-section" hidden open><summary>Character</summary>
- <div class="property-section-body context-controls">
-  <select id="characterFamily" aria-label="Font family"><option value="system-ui">System Sans</option><option value="Georgia">Georgia</option><option value="monospace">Monospace</option></select>
-  <select id="characterWeight" aria-label="Font weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra Bold</option><option value="900">Black</option><option value="1000">Heavy</option></select>
-  <label>Size <span class="context-number"><input id="characterSize" type="number" min="1" max="512" step="any" aria-label="Font size in points"> pt</span></label>
-  <label>Color <input id="characterColor" type="color" aria-label="Text color"></label>
- </div></details>
 <details id="contextAppearance" class="property-section" hidden open><summary>Appearance</summary>
  <div class="property-section-body context-controls"><label>Fill <input id="shapeFillColor" type="color" aria-label="Shape fill color"></label><output id="shapeColorValue" for="shapeFillColor"></output></div>
 </details>
@@ -3468,20 +3461,31 @@ function pressFeedback(r){
   }
  },
  {
-  "practiceKey": "set-the-playbill-title",
-  "title": "Set the playbill title",
-  "skill": "Character properties",
-  "workshopDocument": "Curtain Call",
-  "brief": "Set Title to Georgia, 44 pt in Properties. Keep the playbill title editable and leave the small Byline at its original size.",
-  "targetHint": "The masthead uses a bold serif face. The small lettering beneath it is unchanged.",
-  "approved": "The playbill uses a live 44 pt Georgia title.",
-  "pressProof": {
-   "series": "stage",
-   "headline": "Curtain Call",
-   "startLayer": "Title",
-   "goal": {"styles": {"Title": {"family": "Georgia", "size": 44}}},
-   "number": 2
-  }
+  "practiceKey": "light-the-playbill-emblem",
+ "title": "Light the playbill emblem",
+ "skill": "Shape appearance",
+ "workshopDocument": "Curtain Call",
+ "brief": "Give the Emblem shape an ivory fill (#FFF0CF) and set its layer opacity to 80%.",
+ "targetHint": "The ivory emblem sits over the playbill at 80% opacity.",
+ "approved": "The playbill emblem has the requested ink and opacity.",
+ "pressProof": {
+  "series": "stage",
+  "headline": "Curtain Call",
+  "goal": {
+   "styles": {
+    "Emblem": {
+     "shapeFill": "#fff0cf"
+    }
+   },
+   "props": {
+    "Emblem": {
+     "opacity": 80
+    }
+   }
+  },
+  "number": 2,
+  "startLayer": "Emblem"
+ }
  },
  {
   "practiceKey": "color-the-trail-marker",
@@ -3821,20 +3825,34 @@ function pressFeedback(r){
   }
  },
  {
-  "practiceKey": "restore-the-concert-credit",
-  "title": "Restore the concert credit",
-  "skill": "Type and visibility repair",
-  "workshopDocument": "Encore",
-  "brief": "The concert credit is missing. Show Byline, restore its type size to 20 pt, and rename it Artist credit. Keep it as editable type.",
-  "targetHint": "The small artist credit reads clearly below the headline. Its row is visible and named Artist credit.",
-  "approved": "The artist credit is visible, legible and editable.",
-  "pressProof": {
-   "series": "sound",
-   "headline": "Encore",
-   "start": {"hidden": ["Byline"], "styles": {"Byline": {"size": 9}}},
-   "goal": {"names": {"Byline": "Artist credit"}, "styles": {"Byline": {"size": 20}}},
-   "number": 24
-  }
+  "practiceKey": "restore-the-concert-emblem",
+ "title": "Restore the concert emblem",
+ "skill": "Visibility and layer naming",
+ "workshopDocument": "Encore",
+ "brief": "Show the hidden Emblem shape. Rename its layer Stage mark and set its opacity to 85%.",
+ "targetHint": "The stage mark is visible at 85% opacity and its layer is named Stage mark.",
+ "approved": "The concert mark is visible and ready for handoff.",
+ "pressProof": {
+  "series": "sound",
+  "headline": "Encore",
+  "goal": {
+   "names": {
+    "Emblem": "Stage mark"
+   },
+   "props": {
+    "Emblem": {
+     "opacity": 85
+    }
+   }
+  },
+  "number": 24,
+  "start": {
+   "hidden": [
+    "Emblem"
+   ]
+  },
+  "startLayer": "Emblem"
+ }
  },
  {
   "practiceKey": "rescue-the-exhibit-window",
@@ -3896,6 +3914,10 @@ function readResults(){
  try{
   let cached=practiceResultsCache.get(resultsKey);
   if(!cached)cached=sessionStorage.getItem(resultsKey);
+  if(!cached&&assignedPractice){
+   let prior=resultsKey;for(const [oldKey,newKey] of Object.entries(replacedPracticeKeys))prior=prior.replaceAll(newKey,oldKey);
+   if(prior!==resultsKey)cached=sessionStorage.getItem(prior);
+  }
   const saved=JSON.parse(cached||'[]');
   for(const [title,r] of saved){
    if(!rounds.some((round,id)=>round.title===title&&(!assignedPractice||assignedPractice.ids.includes(id))&&(!activeLearningPath||activeLearningPath.ids.includes(id)))||!r||!Number.isSafeInteger(r.checks)||r.checks<1)continue;
@@ -4040,6 +4062,8 @@ function practiceKey(id){
  const r=rounds[id];
  return r.practiceKey||r.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 }
+const replacedPracticeKeys={'set-the-playbill-title':'light-the-playbill-emblem','restore-the-concert-credit':'restore-the-concert-emblem'};
+function currentPracticeKey(key){return Object.hasOwn(replacedPracticeKeys,key)?replacedPracticeKeys[key]:key}
 function normalizeSetName(name){return (name||'').trim().slice(0,70)||'Layer practice'}
 function practiceFragment(set){
  const header=new URLSearchParams({set:'1',name:normalizeSetName(set.name)});
@@ -4050,7 +4074,7 @@ function readPracticeLink(hash){
  if(!params.has('set'))return {set:null,invalid:false};
  const keys=(params.get('rounds')||'').split(',');
  const lookup=new Map(rounds.map((_,id)=>[practiceKey(id),id]));
- const ids=keys.map(key=>lookup.get(key));
+ const ids=keys.map(key=>lookup.get(currentPracticeKey(key)));
  if(params.get('set')!=='1'||keys.length>rounds.length||ids.some(id=>id===undefined)||new Set(ids).size!==ids.length)
   return {set:null,invalid:true};
  return {set:{name:normalizeSetName(params.get('name')),ids},invalid:false};
@@ -4100,7 +4124,7 @@ function readDraft(){
   const saved=JSON.parse(localStorage.getItem(draftKey));
   if(typeof saved?.name==='string'&&Array.isArray(saved.keys)){
    const byKey=new Map(rounds.map((_,id)=>[practiceKey(id),id]));
-   return {name:saved.name.slice(0,70),ids:Array.from(new Set(saved.keys.map(key=>byKey.get(key)).filter(id=>id!==undefined)))};
+   return {name:saved.name.slice(0,70),ids:Array.from(new Set(saved.keys.map(key=>byKey.get(currentPracticeKey(key))).filter(id=>id!==undefined)))};
   }
  }catch{}
  return {name:'',ids:[]};
@@ -8957,17 +8981,6 @@ for(const button of [$('propertiesLink'),$('propertiesApply'),$('propertiesCance
 for(const event of ['transformavailabilitychange','maskbrushchange','layertransformend'])document.addEventListener(event,scheduleInspector);
 
 
-function characterDefaults(origin,r){
- if(r.pressProof)return pressCharacter(origin,r);
- if(r.finalStudio==='broadcast'&&origin==='Guest name')return {family:'system-ui',weight:900,size:35,textColor:'#fff8e8'};
- if(r.firstFinal==='basic'&&origin==='Type 1')return {family:'Georgia',weight:700,size:54,textColor:'#fff0cc'};
- if(r.firstFinal==='mask'&&origin==='Profile headline')return {family:'Georgia',weight:700,size:58,textColor:'#273c3d'};
- if(origin==='Title'&&r.project)return {family:'system-ui',weight:900,size:112,textColor:'#fff2db'};
- if(origin==='Edition')return {family:'monospace',weight:700,size:19,textColor:'#fff1d1'};
- if(origin==='Opening night')return {family:'system-ui',weight:900,size:62,textColor:'#fff1d1'};
- if(origin==='Headline')return {family:'system-ui',weight:r.maskLesson?900:1000,size:r.maskLesson?null:110,textColor:'#fff4d8'};
- return null;
-}
 function shapeFillDefaults(origin,r){
  if(r.pressProof&&origin==='Emblem')return [pressEditions[r.pressProof.series].accent];
  if(r.finalStudio==='broadcast'&&origin==='Nameplate')return ['#16478e'];
@@ -8987,23 +9000,16 @@ function contextArtwork(){
  const id=propertyLayer();
  if(!id||tree.has(id)||activeMask!==null||inspector.target!=='layer')return null;
  const record=layerArtRecords.get(id),origin=record?.origin||id,kind=layerKind(id),r=rounds[round];
- const character=kind==='Type'&&characterDefaults(origin,r),colors=kind==='Shape'&&shapeFillDefaults(origin,r);
- return {id,record,kind,character,colors,style:getLayerProps(id).authoredStyle||{},
+ const colors=kind==='Shape'&&shapeFillDefaults(origin,r);
+ return {id,record,kind,colors,style:getLayerProps(id).authoredStyle||{},
   editable:!layerTransformSession&&!quickMaskActive&&propertyEnabled(id,'mode')};
 }
-const characterFields={family:$('characterFamily'),weight:$('characterWeight'),size:$('characterSize'),textColor:$('characterColor')};
 function syncContextProperties(){
  const state=contextArtwork();
- const character=state?.character,colors=state?.colors,adjustment=state&&isBrightnessLayer(state.id),smart=state?.kind==='Smart Object'&&(state.record?.embedded||state.record?.embeddedKind);
- $('contextCharacter').hidden=!character;$('contextAppearance').hidden=!colors;
+ const colors=state?.colors,adjustment=state&&isBrightnessLayer(state.id),smart=state?.kind==='Smart Object'&&(state.record?.embedded||state.record?.embeddedKind);
+ $('contextAppearance').hidden=!colors;
  $('contextAdjustment').hidden=!adjustment;$('contextSmart').hidden=!smart;
  if(!state)return;
- if(character)for(const [key,field] of Object.entries(characterFields)){
-  const value=state.style[key]??character[key];
-  if(document.activeElement!==field||field.disabled)field.value=value??'';
-  if(key==='size')field.placeholder=value==null?'Mixed':'';
-  field.disabled=!state.editable;
- }
  if(colors){
   const override=state.style.shapeFill,field=$('shapeFillColor');
   field.value=override||colors[0];field.disabled=!state.editable;
@@ -9021,23 +9027,20 @@ function syncContextProperties(){
    record?.embeddedKind?record.embeddedKind+' source':'';
  }
 }
-function setAuthoredStyle(key,value){
+function setShapeFill(value){
+ const key='shapeFill';
  const state=contextArtwork();
  if(!state?.editable)return;
- if(key==='shapeFill'?!state.colors:!state.character)return;
+ if(!state.colors)return;
  const props=getLayerProps(state.id),style={...state.style};
- const base=key==='shapeFill'?(state.colors.length===1?state.colors[0]:null):state.character[key];
+ const base=state.colors.length===1?state.colors[0]:null;
  if(value===base||value==null)delete style[key];else style[key]=value;
  if(JSON.stringify(style)===JSON.stringify(state.style))return;
  const next={...props};
  if(Object.keys(style).length)next.authoredStyle=style;else delete next.authoredStyle;
- propertyState.set(state.id,next);edited(key==='shapeFill'?'Shape Fill':'Character Settings',labels.get(state.id));
+ propertyState.set(state.id,next);edited('Shape Fill',labels.get(state.id));
 }
-for(const [key,field] of Object.entries(characterFields))field.addEventListener('change',()=>{
- if(key==='size'&&(!field.value||!field.validity.valid)){field.value=contextArtwork()?.style.size??contextArtwork()?.character?.size??'';return}
- setAuthoredStyle(key,key==='weight'||key==='size'?Number(field.value):field.value);
-});
-$('shapeFillColor').onchange=e=>setAuthoredStyle('shapeFill',e.target.value.toLowerCase());
+$('shapeFillColor').onchange=e=>setShapeFill(e.target.value.toLowerCase());
 for(const [key,id] of [['brightness','propertiesBrightness'],['contrast','propertiesContrast']]){
  $(id).onchange=e=>{
   const state=contextArtwork(),field=e.target;if(!state?.editable||!isBrightnessLayer(state.id))return;
@@ -9263,7 +9266,7 @@ const learningPaths=[
    "name-the-adjustment",
    "prepare-a-retouch-layer",
    "clear-the-edition-line",
-   "set-the-playbill-title",
+   "light-the-playbill-emblem",
    "organize-the-geometry",
    "color-the-trail-marker",
    "pin-the-backdrop",
@@ -9369,7 +9372,7 @@ const learningPaths=[
    "repair-the-overprint",
    "moon-watch-final-print",
    "fix-the-file-the-missing-headline",
-   "restore-the-concert-credit",
+   "restore-the-concert-emblem",
    "sound-check-final-print",
    "cut-and-inspect-the-ticket",
    "tide-pool-final-print",
@@ -9437,7 +9440,7 @@ function unfinishedPreview(){
 }
 function checkpointIds(keys,lookup){
  return keys.map(key=>{
-  const id=lookup.get(key);
+  const id=lookup.get(currentPracticeKey(key));
   if(id===undefined)throw new Error('This save uses an unavailable project.');
   return id;
  });
@@ -9459,9 +9462,12 @@ function resumeCheckpoint(record){
  const hash='#'+record.scope;
  try{history.replaceState(history.state,'',hash)}catch{}
  activatePracticeLink(hash);
- sessionResults.clear();for(const [title,stats] of record.results)sessionResults.set(title,stats);
+ sessionResults.clear();for(const [title,stats] of record.results)if(rounds.some(r=>r.title===title))sessionResults.set(title,stats);
  sequence=order;mixedOrder=full;retryCompleted=new Set(retries);focusedPractice=record.focused;
  round=id;syncChallengeMenu();start();
+ if(Object.hasOwn(replacedPracticeKeys,record.project)){
+  checkpointSlot={id:record.id,name:record.name};$('checkpointName').value=record.name;showDockPanel(record.historyOpen);saveResults();return
+ }
  for(const [key,value] of restoredAssets)copiedPixelAssets.set(key,value);
  nextPixelAsset=record.nextPixelAsset;
  undoSteps.splice(0,undoSteps.length,...record.states.slice(0,record.index));

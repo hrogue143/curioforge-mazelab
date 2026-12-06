@@ -41,10 +41,10 @@ swing-the-pennant
 `.trim().split(/\s+/);
 
 const pressKeys = [
- ['archive-the-field-mark','set-the-playbill-title','color-the-trail-marker','file-the-masthead','unpack-the-program','embed-the-signal','keep-a-retouch-copy','balance-two-overlays'],
+ ['archive-the-field-mark','light-the-playbill-emblem','color-the-trail-marker','file-the-masthead','unpack-the-program','embed-the-signal','keep-a-retouch-copy','balance-two-overlays'],
  ['cut-an-oval-window','print-a-ghost-edge','soften-the-lens','overprint-two-inks','release-the-dot-screen'],
  ['select-the-oval-die','advance-the-trim-window','move-the-route-stamp','center-the-festival-seal','register-the-entry-mark','turn-the-wayfinder','size-the-pocket-badge','shear-the-speed-mark','shear-the-signal'],
- ['repair-the-overprint','restore-the-concert-credit','rescue-the-exhibit-window','repair-the-flight-register']
+ ['repair-the-overprint','restore-the-concert-emblem','rescue-the-exhibit-window','repair-the-flight-register']
 ];
 function chooseProject(key){
  const index=read('rounds.findIndex((r,i)=>practiceKey(i)==='+JSON.stringify(key)+')');
@@ -84,7 +84,7 @@ function setTransform(field,value,point='c'){
 }
 const pressActions={
  'archive-the-field-mark':()=>rename(row('Emblem'),'Botanical master'),
- 'set-the-playbill-title':async()=>{selectRow('Title');await see('#characterFamily');change('#characterFamily','Georgia');change('#characterSize',44)},
+ 'light-the-playbill-emblem':async()=>{selectRow('Emblem');await see('#shapeFillColor');change('#shapeFillColor','#fff0cf');change('#layer-opacity',80)},
  'color-the-trail-marker':async()=>{selectRow('Emblem');await see('#shapeFillColor');change('#shapeFillColor','#c84932')},
  'file-the-masthead':()=>{selectRow('Title');mouse(row('Byline'),'click',{shiftKey:true});shortcut('g',{ctrlKey:true});rename(find('#rows .selected'),'Masthead')},
  'unpack-the-program':()=>{mouse(find('.folder').closest('.row'),'click');shortcut('g',{ctrlKey:true,shiftKey:true});selectRow('Paper');click('#lock-all')},
@@ -106,7 +106,7 @@ const pressActions={
  'shear-the-speed-mark':()=>setTransform('#transformSkewX',15),
  'shear-the-signal':()=>setTransform('#transformSkewY',-12),
  'repair-the-overprint':()=>{clip('Hatch');selectRow('Hatch');change('#layer-mode','multiply');change('#layer-opacity',70)},
- 'restore-the-concert-credit':async()=>{click('.eye',row('Byline'));selectRow('Byline');await see('#characterSize');change('#characterSize',20);rename(row('Byline'),'Artist credit')},
+ 'restore-the-concert-emblem':async()=>{click('.eye',row('Emblem'));selectRow('Emblem');change('#layer-opacity',85);rename(row('Emblem'),'Stage mark')},
  'rescue-the-exhibit-window':async()=>{mouse(find('.maskthumb',row('Field image')),'click',{shiftKey:true});await tuneMask(100,2);click('.eye',row('Print guides'))},
  'repair-the-flight-register':()=>{useMove();selectRow('Emblem');click('#lock-position');nudge('ArrowLeft',3);nudge('ArrowDown',2);click('#lock-position')}
 };
@@ -1216,11 +1216,11 @@ async function checkCutLinesLesson() {
   aiClick('cutRelay','.lock');
   aiClick('cutCrestEdge');selectSame();
   equalSequence(selection(),cutIds.slice().sort(),'Select Same missed a nested magenta cut or picked printed ink.');
-  assert(step()[0] && find('#cutStrokeWeight').placeholder==='Mixed','The correct selection lost its mixed starting weights.');
-  change('#cutStrokeWeight',.75);
+  assert(step()[0] && find('#studioWeight').placeholder==='Mixed','The correct selection lost its mixed starting weights.');
+  change('#studioWeight',.75);
   click('#check');
   assert(!read('results.cutlines.current') && /0\.75 pt/i.test(find('#feedback').textContent),'An incorrect cut weight passed or was not identified.');
-  change('#cutStrokeWeight',.5);click('#check');
+  change('#studioWeight',.5);click('#check');
   assert(read('results.cutlines.current') && cutIds.every(id=>weight(id)===.5), 'Setting all three cut contours to 0.5 pt did not pass the sheet.');
   assert(cutIds.every(id=>!!find('#artboard [data-art="'+id+'"]').querySelector('[stroke-width="0.5"]')),
     'The artwork did not render one of the three edited cut weights.');
@@ -1232,7 +1232,7 @@ async function checkCutLinesLesson() {
   // A correct cut does not excuse a changed printed keyline.
   if(aiRow('cutCrestPrint').getAttribute('aria-expanded')!=='true')aiClick('cutCrestPrint','.twist');
   aiClick('cutCrestRim');
-  change('#cutStrokeWeight',.5);click('#check');
+  change('#studioWeight',.5);click('#check');
   assert(step()[0] && step()[1] && !step()[2] && /Gold crest keyline/i.test(find('#feedback').textContent),
     'An altered decorative stroke was accepted or the check failed to identify it.');
   click('#undo');
@@ -1296,37 +1296,38 @@ async function checkTrackBadgeLesson() {
   assert(!read('grade()[1]'),'The completed contour stopped being editable or accepted a misshapen outline.');
 }
 
+function choosePaint(channel, color) {
+  click(channel === 'fill' ? '#propFill' : '#propStroke')
+  assert(find('#fillDialog').open, 'Color swatches did not open.')
+  const swatch = documentInStudio().querySelector('#swatches [data-color="' + color + '"]')
+  if (swatch) swatch.click()
+  else {
+    change('#fillHex', color)
+    click('#applyPaint')
+  }
+}
 async function checkSpiritShirtLesson() {
-  await loadStudio('#project=spiritshirt',illustratorSource);
-  assert(!read('grade().some(Boolean)'),'The unfinished shirt counted as separated or outlined type.');
-  aiClick('shirtWord','.target'); change('#shirtText','SPARTAN'); 
-  assert(find('#artboard [data-shirt-live]').textContent==='SPARTAN','Properties did not change the editable lettering.');
-  click('#undo'); assert(find('#shirtText').value==='SPARTANS','Undo did not restore the live master.');
-  aiKey('t');
-  assert(find('#toolName').textContent==='Type','T did not select the Type tool.');
-  mouse(find('#artboard [data-shirt-live]'),'pointerdown',{button:0});
-  const field=find('#shirtInlineText');
-  field.value='CHEER';aiKey('Escape',{},field);
-  assert(!documentInStudio().querySelector('#shirtInlineText') && read("get('shirtWord').text")==='SPARTANS','Escape did not preserve the live wording.');
-  mouse(find('#artboard [data-shirt-live]'),'pointerdown',{button:0});
-  find('#shirtInlineText').value='SPIRIT';find('#shirtInlineText').blur();
-  assert(find('#artboard [data-shirt-live]').textContent==='SPIRIT','Leaving the Type tool field discarded the edit.');
-  click('#undo');aiKey('v');
-  aiMenu('shirtWord','Duplicate “SPARTANS”');
-  const dupe=read('active');
-  assert(dupe!=='shirtWord' && read('shirtIsType(get(active))'),'Duplicate did not produce a separate live type object.');
-  aiMenu(dupe,'Move to Layer…');change('#destination','shirtProduction',['change']);click('#moveForm [type=submit]');
-  aiClick('shirtMaster','.eye');aiClick(dupe,'.target');click('#check');
-  equalSequence(read('grade()'),[true,true,false],'Two identical-looking live type versions passed as outlines.');
-  applicationAction('Type','Create Outlines');click('#check');
-  assert(read('results.spiritshirt.current'),'Correct outlined production copy and hidden master did not pass.');
-  const outline=find('#artboard [data-art="'+dupe+'"]');
-  assert(!outline.querySelector('text') && outline.querySelectorAll('[data-art]').length===8 &&
-    read('get('+JSON.stringify(dupe)+').children.filter(n=>n.parts?.length>1).length')>=3,
-    'The printed letters did not become eight editable shapes with real counters.');
-  click('#undo');assert(find('#artboard [data-shirt-live]').textContent==='SPARTANS','Undo lost editable production type.');
-  aiKey('O',{ctrlKey:true,shiftKey:true});
-  assert(read('grade().every(Boolean)'),'The Create Outlines shortcut did not restore the production copy.');
+  await loadStudio('#project=spiritshirt', illustratorSource)
+  assert(
+    find('#briefTitle').textContent === 'Finish the Spirit Shirt',
+    'The shirt slot still shows its retired brief.'
+  )
+  assert(
+    !documentInStudio().querySelector('[data-tool=type],[data-tool=pathType],#studioCharacter,#arcWords'),
+    'Text creation controls remain in the workspace.'
+  )
+  aiKey('t')
+  assert(find('#toolName').textContent === 'Selection', 'T activated a retired tool.')
+  aiClick('ground', '.target')
+  choosePaint('fill', '#ffdf00')
+  choosePaint('stroke', '#fff8db')
+  change('#studioWeight', 3)
+  click('#check')
+  assert(read('grade().every(Boolean)'), 'The completed chest print did not pass.')
+  click('#undo')
+  assert(!read('grade()[1]'), 'Undo did not restore the previous stroke weight.')
+  click('#redo')
+  assert(read('grade().every(Boolean)'), 'Redo did not restore the shirt.')
 }
 
 async function checkTwoStrokeDecalLesson() {
@@ -1573,15 +1574,14 @@ async function solveAppearanceCatalog(){
  for(const [key,goals] of read('appearanceBriefs.map(row=>[row[0],row.at(-1)])')){
   change('#project',key,['change'])
   try{for(const [k,a,b,c] of goals){
-   productionSelect(k==='apply'?'spark':['size','type','leading','tracking'].includes(k)?'label':'main')
-   if(k==='stroke'){change('#studioStrokeColor',a);change('#studioWeight',b)}
-   if(k==='dash'){change('#studioDash',a);change('#studioGap',b)}
-   if(k==='fill')change('#studioFill',a)
+   productionSelect(k==='apply'?'spark':'main')
+   if(k==='stroke'){choosePaint('stroke',a);change('#studioWeight',b)}
+   if(k==='dash'){click('#strokeOptions');if(!find('#useDashes').checked)click('#useDashes');change('#studioDash',a);change('#studioGap',b);click('#strokeFlyout [data-close]')}
+   if(k==='fill')choosePaint('fill',a)
    if(k==='opacity')change('#targetOpacity',a)
-   if(k==='cap'||k==='join')change(k==='cap'?'#studioCap':'#studioJoin',a,['change'])
+   if(k==='cap'||k==='join'){click('#strokeOptions');click('#'+(k==='cap'?'capChoices':'joinChoices')+' button[value='+a+']');click('#strokeFlyout [data-close]')}
    if(k==='gradient'){change('#gradientType','linear',['change']);change('#gradientFrom',a);change('#gradientTo',b);change('#gradientAngle',c)}
-   if(k==='type')change('#studioText',a.replaceAll('|','\n'))
-   if(k==='size'||k==='tracking'||k==='leading')change('#studio'+k.charAt(0).toUpperCase()+k.slice(1),a)
+   if(k==='shadow'){click('#appearanceFx');click('#stylizeEffects');click('#addShadow');for(const [id,v] of [['shadowOpacity',a],['shadowX',b],['shadowY',b],['shadowBlur',c]])change('#'+id,v);click('#shadowForm [type=submit]')}
    if(k==='style'){change('#graphicName',a);click('#graphicSave')}
    if(k==='apply'){change('#graphicList',a,['change']);click('#graphicApply')}
   }
@@ -1605,7 +1605,7 @@ async function solveBoardCatalog(){
    if(k==='moveWith'||k==='moveOnly'){choose(id);if(find('#boardCarry').checked!==(k==='moveWith'))click('#boardCarry');change('#boardX',40);change('#boardY',(p.h||260)+94)}
    if(k==='center'){choose('front');productionSelect('mark');click('#centerBoardArt')}
    if(k==='hideProof')productionSelect('proof','.eye')
-   if(k==='recolor'){productionSelect('mark');change('#studioFill',id)}
+   if(k==='recolor'){productionSelect('mark');choosePaint('fill',id)}
    if(k==='collect'){productionSelect(id,'.square');click('#collectMany')}
    if(k==='bundle'){productionSelect('mark','.square');productionSelect('alt','.square',{ctrlKey:true});click('#collectOne');change('#boardAssets input',id)}
    if(k==='assetName')change('#boardAssets input',id)
@@ -1906,8 +1906,8 @@ async function checkOffsetLesson() {
     read('grade()[0]&&!grade()[1]&&!grade()[2]'),
     'Offset path did not create the editable 6 px outline.'
   )
-  click('[data-die-swatch=studioFill]')
-  click('[data-die-swatch=studioStrokeColor]')
+  choosePaint('fill','none')
+  choosePaint('stroke','#e00085')
   change('#studioWeight', 0.5, ['change'])
   assert(read('grade()[1]&&!grade()[2]'), 'Print appearance failed or the wrong layer was accepted.')
   aiMenu(id, 'Move to Layer…')
@@ -1940,78 +1940,186 @@ async function checkOffsetLesson() {
     'Positive and negative offsets on a square were incorrect.'
   )
 }
-async function checkPathLettering() {
+async function checkSealAppearance() {
   await loadStudio('#path=appearance-production&project=letter-spartan-seal', illustratorSource)
   assert(
-    find('#project').options.length === 25 && find('#project').value === 'letter-spartan-seal',
-    'The seal link failed to select the lettering variant.'
+    find('#project').options.length === 25 && find('#project').value === 'finish-spartan-seal',
+    'The old seal link did not lead to its replacement.'
   )
-  click('#pathTypeTool')
-  productionTap(202, 217, null, find('#artboard [data-art=topArc] path'))
-  const words = find('#arcWords')
-  words.focus()
-  words.value = 'EAST ASCENSION'
-  words.dispatchEvent(new (app().Event)('input', { bubbles: true }))
-  assert(
-    find('#artboard [data-art=topArc] textPath').textContent === 'EAST ASCENSION',
-    'The lettering did not update as it was typed.'
-  )
-  words.blur()
-  change('#arcStart', 18, ['change'])
-  change('#arcEnd', 82, ['change'])
-  assert(read('grade()[0]&&!grade()[1]'), 'The editable top lettering did not pass.')
-  productionTap(438, 217, null, find('#artboard [data-art=bottomArc] path'))
-  change('#arcWords', 'SPARTANS', ['change'])
-  change('#arcStart', 18, ['change'])
-  change('#arcEnd', 82, ['change'])
-  assert(!read('grade()[1]'), 'Upside-down lower lettering passed.')
-  const center = find('[data-type-bracket=center]'),
-    coords = center.querySelector('circle')
-  const from = [+coords.getAttribute('cx'), +coords.getAttribute('cy')]
-  productionTap(...from, [320, 335 + (335 - from[1])], center)
-  assert(
-    find('#arcFlip').checked && read('grade()[1]'),
-    'Crossing the lower path with the center bracket did not flip it upright.'
-  )
+  equalSequence(read('grade()'), [false, false, true], 'The starting seal should need two ink repairs.')
+  aiClick('ground', '.target')
+  choosePaint('fill', '#0038a8')
+  aiClick('border', '.target')
+  choosePaint('stroke', '#ffdf00')
+  click('#weightPresets')
+  click('#weightList button[value="3"]')
   click('#check')
-  assert(read('grade().every(Boolean)'), 'Editable seal failed.')
+  assert(read('grade().every(Boolean)'), 'The corrected seal did not pass.')
   click('#showTarget')
-  for (const p of ['#proofArt', '#compareWork']) {
-    const pane = find(p)
-    assert(
-      pane.querySelectorAll('textPath').length === 2 &&
-        [...pane.querySelectorAll('textPath')].every((n) => !!pane.querySelector(n.getAttribute('href'))),
-      'A proof lost its own text paths.'
-    )
-  }
-  click('#closeTarget')
-  click('#undo')
-  assert(!read('grade()[1]'), 'Undo did not restore the previous orientation.')
-  click('#redo')
-  applicationAction('Type', 'Type on a Path', 'Type on a Path Options…')
-  find('#typeOptionsFlip').click()
-  click('#typeOptions [data-close]')
-  assert(read('grade()[1]'), 'Cancel applied an uncommitted flip.')
-  change('#arcStart', 78, ['change'])
   assert(
-    !!find('#arcStatus').textContent &&
-      find('#artboard [data-art=bottomArc] textPath').textContent.length < 7 &&
-      find('#arcWords').value === 'SPARTANS' &&
-      !read('grade()[1]'),
-    'Overset text was accepted, lost, or painted beyond its brackets.'
+    find('#proofArt [data-art="border"]').querySelector('[stroke="#ffdf00"]'),
+    'Seal proof lost its gold border.'
   )
-  click('#undo')
+  click('#closeTarget')
   change('#projectVersion', 'spiritshirt', ['change'])
+  assert(find('#project').options.length === 25, 'A project version added an extra path slot.')
+}
+async function checkAppearanceControls() {
+  await loadStudio('#project=outline-court', illustratorSource)
+  aiClick('main', '.target')
   assert(
-    find('#pathProgressCount').textContent === '1 of 25 complete',
-    'Seal credit was counted twice or lost.'
+    !find('#appearanceBlock').hidden &&
+      find('#propFill').getBoundingClientRect().top < find('#propStroke').getBoundingClientRect().top &&
+      find('#propStroke').getBoundingClientRect().top < find('#targetOpacity').getBoundingClientRect().top,
+    'Fill, Stroke and Opacity did not follow the desktop layout.'
+  )
+  choosePaint('fill', '#345678')
+  choosePaint('stroke', '#ffffff')
+  change('#studioWeight', 4)
+  click('#strokeOptions')
+  click('#capChoices button[value=round]')
+  click('#joinChoices button[value=bevel]')
+  click('#useDashes')
+  change('#studioDash', 11)
+  change('#studioGap', 7)
+  click('#strokeFlyout [data-close]')
+  const n = read("get('main')"),
+    stroke = find('#artboard [data-art=main] [data-appearance-stroke]')
+  assert(
+    n.fill === '#345678' &&
+      stroke.getAttribute('stroke-linecap') === 'round' &&
+      stroke.getAttribute('stroke-linejoin') === 'bevel' &&
+      stroke.getAttribute('stroke-dasharray') === '11 7',
+    'Stroke settings failed to update the artboard.'
+  )
+  click('#opacityOptions')
+  change('#appearanceBlend', 'multiply', ['change'])
+  change('#detailOpacity', 75)
+  click('#opacityFlyout [data-close]')
+  assert(
+    find('#targetOpacity').value === '75' && read("get('main').blend") === 'multiply',
+    'The Transparency controls are disconnected.'
+  )
+  click('#appearanceFx')
+  click('#stylizeEffects')
+  click('#addShadow')
+  change('#shadowX', 9)
+  const hasShadow = () => !!documentInStudio().querySelector('#artboard filter feGaussianBlur')
+  assert(hasShadow(), 'Shadow preview missing from canvas.')
+  click('#shadowDialog [data-close]')
+  assert(!read("get('main').shadow"), 'Cancel committed the shadow.')
+  click('#appearanceFx')
+  click('#stylizeEffects')
+  click('#addShadow')
+  click('#shadowForm [type=submit]')
+  assert(read("!!get('main').shadow") && hasShadow(), 'Applying the effect failed.')
+  click('#decalOpenAppearance')
+  assert(!find('#decalAppearancePanel').hidden, 'More Options failed outside the decal project.')
+  click('#toggleShadow')
+  assert(!hasShadow(), 'The Appearance visibility control failed.')
+  click('#toggleShadow')
+  click('#decalAppearanceClose')
+  click('#removeShadow')
+  assert(!hasShadow(), 'Delete effect did not remove it.')
+  click('#undo')
+  assert(hasShadow(), 'Undo did not restore the effect.')
+  productionSelect('main', '.square')
+  productionSelect('spark', '.square', { ctrlKey: true })
+  assert(find('#propFill').dataset.paint === 'mixed', 'Mixed colors showed a single swatch.')
+  choosePaint('fill', 'none')
+  assert(read("get('main').fill==='none'&&get('spark').fill==='none'"), 'A shared fill missed one path.')
+  click('#undo')
+  assert(find('#propFill').dataset.paint === 'mixed', 'Undo did not recover mixed fills.')
+  aiClick('main', '.target')
+  click('#strokeOptions')
+  click('#alignStrokeChoices button[value=inside]')
+  assert(
+    !!documentInStudio().querySelector('#artboard [data-art=main] [clip-path]'),
+    'Inside stroke is not clipped to the selected geometry.'
+  )
+  click('#alignStrokeChoices button[value=outside]')
+  assert(
+    !!documentInStudio().querySelector('#artboard [data-art=main] [mask]'),
+    'Outside stroke did not use the contour.'
+  )
+  click('#strokeFlyout [data-close]')
+  click('#opacitySlider')
+  const slider = find('#opacityRange')
+  change('#opacityRange', 46, ['input'])
+  assert(
+    find('#artboard [data-art=main]').getAttribute('opacity') === '0.46',
+    'The slider did not preview opacity on the artboard.'
+  )
+  change('#opacityRange', 46, ['change'])
+  assert(read("get('main').opacity") === 46, 'The slider did not commit.')
+  click('#opacityFlyout [data-close]')
+  click('#undo')
+  assert(read("get('main').opacity") === 75, 'Undo did not restore opacity in one step.')
+}
+async function checkTextFreeWorkspaces() {
+  await loadStudio('#path=appearance-production', illustratorSource)
+  const migrated = read(
+    "(()=>{const old={project:'letter-spartan-seal',work:{'letter-spartan-seal':{},poster:{keep:true}},results:{'letter-spartan-seal':{completed:true},poster:{checks:2}},scopeMemory:{general:{project:'headline-scale',work:{'headline-scale':{},sandwich:{keep:true}}}},chosenVersions:{spiritshirt:'letter-spartan-seal'}};migrateArtwork(old);return [old.project,Object.keys(old.work),old.results.poster.checks,old.scopeMemory.general.project,Object.keys(old.scopeMemory.general.work),old.chosenVersions.spiritshirt,decodeSet('AI1-0T3536-P1Y').keys]})()"
+  )
+  assert(
+    JSON.stringify(migrated) ===
+      JSON.stringify([
+        'finish-spartan-seal',
+        ['poster'],
+        2,
+        'color-festival-medallion',
+        ['sandwich'],
+        'finish-spartan-seal',
+        ['trackbadge', 'create-cut-line', 'finish-spartan-seal']
+      ]),
+    'Earlier artwork or assignment codes did not migrate by project.'
+  )
+  const normalized = read(
+    "(()=>{const starter=newLessons['round-the-wave'].starter(),n=indexed(starter.root).get('main').node;const expected=n.fill;n.pathType={text:'old'};n.type='text';n.fill='#fff8db';n.x+=9;const frame={doc:starter,tool:'pathType'};restorePathArtwork('round-the-wave',frame);return !n.pathType&&n.type==='path'&&n.fill===expected&&n.x===9&&frame.tool==='select'})()"
+  )
+  assert(normalized, 'An older in-progress path did not recover its artwork when text authoring was removed.')
+  const titles = read(
+    "Object.getOwnPropertyNames(projects).map(k=>[...projects[k].steps,projects[k].name].join(' '))"
+  )
+  assert(
+    titles.every(
+      (t) =>
+        !/(type tool|type on a path|create outlines|live headline text|headline tracking|headline leading|set headline to .* pt)/i.test(
+          t
+        )
+    ),
+    'An Illustrator project still requires a lettering tool.'
+  )
+  await loadStudio('#path=layer-basics', instrumentedSource)
+  assert(
+    !documentInStudio().querySelector(
+      '#contextCharacter,#characterFamily,[data-tool=type],button[title^="Type Tool" i]'
+    ),
+    'Photoshop still exposes text editing.'
+  )
+  const mapped = read(
+    "readPracticeLink('#set=1&name=Print&rounds=set-the-playbill-title,restore-the-concert-credit,building-a-sandwich').set.ids.map(practiceKey)"
+  )
+  equalSequence(
+    mapped,
+    ['light-the-playbill-emblem', 'restore-the-concert-emblem', 'building-a-sandwich'],
+    'A previous Photoshop class assignment lost its projects.'
+  )
+  const briefs = read("rounds.map(r=>r.brief||'')")
+  assert(
+    briefs.every(
+      (t) =>
+        !/(type tool|type on a path|font family|restore its type size|44 pt|create a text layer)/i.test(t)
+    ),
+    'A Photoshop brief still requires a text tool.'
   )
 }
+
 async function checkAssignmentModes() {
   await loadStudio('#path=layer-essentials&project=cutlines', illustratorSource)
   click('#teacherOpen')
   change('#setName', 'Press check')
-  for (const k of ['create-cut-line', 'letter-spartan-seal', 'round-the-wave']) {
+  for (const k of ['create-cut-line', 'finish-spartan-seal', 'round-the-wave']) {
     change('#setLibrary', k, ['change'])
     click('#addSetProject')
   }
@@ -2070,7 +2178,7 @@ async function checkAssignmentModes() {
     !find('#showTarget').disabled && read('JSON.stringify(results[project].firstRequirements)') === first,
     'Offline code lost mode or previous first evidence.'
   )
-  change('#project', 'letter-spartan-seal', ['change'])
+  change('#project', 'finish-spartan-seal', ['change'])
   click('#check')
   assert(
     read('JSON.stringify(results[project].firstRequirements)') === '[false,false,true]',
@@ -2092,7 +2200,7 @@ async function checkAssignmentModes() {
   click('[aria-label="Resume Independent seal proof"]')
   await until(() => !find('#checkpointDialog').open, 'Independent checkpoint did not reopen.')
   assert(
-    read('independentSet()&&project==="letter-spartan-seal"&&results[project].firstRequirements[2]'),
+    read('independentSet()&&project==="finish-spartan-seal"&&results[project].firstRequirements[2]'),
     'Reopening a saved assignment lost its mode or first result.'
   )
   click('#openSave')
@@ -2134,7 +2242,9 @@ async function runChecks() {
     for (const [label, test] of [
       ['Illustrator document Outline, Smart Guides and closed track seam',checkPrecisionWorkspace],
       ['Illustrator rounded offset cut contour and original helmet',checkOffsetLesson],
-      ['Illustrator editable seal lettering, brackets and overflow',checkPathLettering],
+      ['Illustrator seal ink and legacy project links',checkSealAppearance],
+      ['Illustrator Properties paint, transparency, effects and shared appearance',checkAppearanceControls],
+      ['Photoshop and Illustrator artwork-only tools and briefs',checkTextFreeWorkspaces],
       ['Illustrator guided and independent assignments with first-submission evidence',checkAssignmentModes],
       ['Illustrator segment reshaping, Pen coaching, cursor and guide-free retry',checkSegmentPractice],
       ['Illustrator Shape Builder regions, transparent visor and method switch',checkShapeWorkshop],
@@ -2149,7 +2259,7 @@ async function runChecks() {
       ['Illustrator editable Bézier geometry and artboard drag duplication',checkCurveAndArtboardGestures],
       ['Illustrator shared stroke color and print weights',checkCutLinesLesson],
       ['Illustrator open paths and endpoint joins',checkTrackBadgeLesson],
-      ['Illustrator editable type and outlined production copy',checkSpiritShirtLesson],
+      ['Illustrator spirit shirt fill and stroke',checkSpiritShirtLesson],
       ['Illustrator editable appearance stack',checkTwoStrokeDecalLesson],
       ['Illustrator read-only layer comparison and locating a requirement',checkLayerStructureView],
       ['Illustrator learning paths and project links',checkIllustratorLearningPaths],
