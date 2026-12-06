@@ -146,9 +146,14 @@ input[type="checkbox"] { width: 19px; height: 19px; }
 #quiz { width: min(595px, calc(100vw - 24px)); }
 .crystal-label { display: flex; align-items: center; gap: 5px; color: var(--gold); }
 .quiz-body h2 { font-size: clamp(17px,2.3vw,21px); line-height: 1.35; margin: 8px 0 14px; font-weight: 620; }
+.quiz-keys { margin: 0 0 13px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+#quiz kbd { padding: 1px 4px; font: 600 .87em/1.25 ui-monospace, Consolas, monospace; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
 .answers { display: grid; gap: 6px; }
 .answers button { justify-content: flex-start; text-align: left; background: #303238; }
+.answers button:enabled:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); box-shadow: inset 4px 0 var(--gold); background: #403c31; }
 .answers button:disabled { opacity: .83; }
+.answers button[data-outcome] { display: grid; justify-items: start; gap: 2px; }
+.answer-note { font-size: 12px; font-weight: 650; }
 .answers button[data-outcome="correct"] { border-color: #79d8b4; color: #adf3ce; }
 .answers button[data-outcome="wrong"] { border-color: #dc969e; color: #ffd4d9; }
 #feedback:not(:empty) { margin-top: 14px; } #objective { margin: 5px 0 0; }
@@ -296,7 +301,7 @@ input[type="checkbox"] { width: 19px; height: 19px; }
   <div class="dialog-head"><h2 id="instructions-title">How to play</h2><button class="icon-only" data-close="instructions" aria-label="Close instructions"><i data-icon="close"></i></button></div>
   <div class="dialog-body instructions"><ol>
     <li>Use the arrow keys, WASD, on-screen arrows, or swipe the maze. Your player keeps moving until you turn or reach a wall. Each white dot earns 10 points.</li>
-    <li>Find every gold crystal. Each draws from all 50 questions for your program, with shuffled answer choices. Read the explanation and exam objective after you answer.</li>
+    <li>Find every gold crystal. Each draws from all 50 questions for your program, with shuffled answer choices. Click or tap an answer, or use the up and down arrows or W and S to highlight one and press Enter. After reading the explanation and exam objective, press Enter again to continue.</li>
     <li>A correct answer earns 100 points and a brief shield. A drone hit costs one life. After all crystals are answered, the green exit opens.</li>
     <li>Choose Next level to carry your score forward. In Levels, choose Back to game or the current level to continue exactly where you left off. Choosing a different level starts a fresh run there.</li>
     <li>Start at Level 1 with a nickname to earn a personal best. Each program ranks players <span data-save-scope>on this browser</span>, highest score first. Tied scores are listed alphabetically.</li>
@@ -305,8 +310,14 @@ input[type="checkbox"] { width: 19px; height: 19px; }
   <div class="dialog-actions"><button class="primary" data-close="instructions">Done</button></div>
 </dialog>
 <dialog id="quiz" aria-labelledby="prompt">
-  <div class="dialog-body quiz-body"><p class="eyebrow crystal-label"><i data-icon="crystal"></i>Crystal question</p><h2 id="prompt"></h2><div id="answers" class="answers"></div><p id="feedback" role="status"></p><p id="objective" class="field-note" hidden></p></div>
-  <div id="quiz-actions" class="dialog-actions" hidden><button id="continue" class="primary">Continue</button></div>
+  <div class="dialog-body quiz-body">
+    <p class="eyebrow crystal-label"><i data-icon="crystal"></i>Crystal question</p>
+    <h2 id="prompt"></h2>
+    <p id="quiz-keys" class="quiz-keys">Use the up and down arrows or <kbd>W</kbd> and <kbd>S</kbd> to highlight. Press <kbd>Enter</kbd> to answer.</p>
+    <div id="answers" class="answers" role="group" aria-label="Answer choices" aria-describedby="quiz-keys"></div>
+    <p id="feedback" role="status"></p><p id="objective" class="field-note" hidden></p>
+  </div>
+  <div id="quiz-actions" class="dialog-actions" hidden><button id="continue" class="primary">Continue <kbd aria-hidden="true">Enter</kbd></button></div>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
   <div class="dialog-head"><h2 id="result-title"></h2></div>
@@ -4673,22 +4684,29 @@ function step() {
   update();
 }
 
+
 function ask(question) {
   state = "question";
+  const quiz = $("quiz");
+  const answers = $("answers");
+  const reference = programNames[activeProgram] + " 2025 · Objective " + question.objective;
   $("prompt").textContent = question.prompt;
-  $("answers").replaceChildren();
   $("feedback").textContent = "";
   $("objective").hidden = true;
-  const reference = programNames[activeProgram] + " 2025 · Objective " + question.objective;
   $("quiz-actions").hidden = true;
+  $("quiz-keys").hidden = false;
+  answers.replaceChildren();
+
+  let correctButton;
   for (const index of shuffled(question.choices.keys())) {
     const button = document.createElement("button");
+    button.type = "button";
     button.textContent = question.choices[index];
+    if (index === question.correct) correctButton = button;
     button.onclick = () => {
-      if (button.disabled || !$("quiz").open) return;
-      const correct = index === question.correct;
+      if (button.disabled || !quiz.open) return;
+      const correct = button === correctButton;
       playCue(correct ? "correct" : "wrong");
-      button.dataset.outcome = correct ? "correct" : "wrong";
       if (correct) { score += 100; shield = Math.max(shield,12); }
       else missed.push(reference + " — " + question.explanation);
       answered++;
@@ -4696,16 +4714,53 @@ function ask(question) {
       $("feedback").textContent = outcome + " " + question.explanation;
       $("objective").textContent = reference;
       $("objective").hidden = false;
-      for (const answer of $("answers").children) answer.disabled = true;
+      for (const answer of answers.children) {
+        answer.disabled = true;
+        if (answer !== button && answer !== correctButton) continue;
+        const isKey = answer === correctButton;
+        answer.dataset.outcome = isKey ? "correct" : "wrong";
+        const note = document.createElement("span");
+        note.className = "answer-note";
+        note.textContent = isKey ? "Correct answer" : "Your answer";
+        answer.append(note);
+      }
+      $("quiz-keys").hidden = true;
       $("quiz-actions").hidden = false;
       $("continue").focus();
       update();
     };
-    $("answers").append(button);
+    answers.append(button);
   }
-  $("quiz").showModal();
+  quiz.showModal();
+  answers.firstElementChild.focus({preventScroll:true});
+  quiz.scrollTop = 0;
 }
 
+$("quiz").addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  const answers = $("answers");
+  const focused = document.activeElement;
+  const key = event.key.toLowerCase();
+  if (key === "enter") {
+    if (focused?.parentElement !== answers && focused !== $("continue")) return;
+    event.preventDefault();
+    // A held Enter must leave the explanation open until the next deliberate press.
+    if (!event.repeat) focused.click();
+    return;
+  }
+  if (!$("quiz-actions").hidden) return;
+  let delta;
+  if (key === "arrowup" || key === "w") delta = -1;
+  else if (key === "arrowdown" || key === "s") delta = 1;
+  else return;
+  event.preventDefault();
+  // A movement key held as a crystal opens should leave the first choice highlighted.
+  if (event.repeat) return;
+  const buttons = Array.from(answers.children);
+  const current = buttons.indexOf(focused);
+  const next = current < 0 ? 0 : (current + delta + buttons.length) % buttons.length;
+  buttons[next].focus();
+});
 
 function navigationOpen() { return !$("picker").hidden || Boolean(document.querySelector("dialog[open]")); }
 
