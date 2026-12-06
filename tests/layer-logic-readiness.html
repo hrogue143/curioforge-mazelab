@@ -1552,6 +1552,7 @@ async function solveVectorCatalog(){
    const paths=()=>read('pathContours(get('+JSON.stringify(shape.id)+'))['+shape.ci+'].points.map(p=>[p.x,p.y])')
    const at=pts[i],next=pts[(i+1)%pts.length]
    if(k==='compound'){productionSelect('main','.square');productionSelect('hole','.square',{ctrlKey:true});aiKey('8',{ctrlKey:true,code:'Digit8'});continue}
+   if(k==='bend'){const middle=[(at[0]+next[0])/2,(at[1]+next[1])/2];aiKey('C',{shiftKey:true});productionTap(...middle,[middle[0]+x,middle[1]+y])}
    if(k==='split'){aiKey('c');productionTap(...at)}
    if(k==='add'){aiKey('+');productionTap((at[0]+next[0])/2,(at[1]+next[1])/2)}
    if(k==='remove'){aiKey('-');productionTap((at[0]+next[0])/2,(at[1]+next[1])/2-18)}
@@ -1608,6 +1609,7 @@ async function solveBoardCatalog(){
    if(k==='collect'){productionSelect(id,'.square');click('#collectMany')}
    if(k==='bundle'){productionSelect('mark','.square');productionSelect('alt','.square',{ctrlKey:true});click('#collectOne');change('#boardAssets input',id)}
    if(k==='assetName')change('#boardAssets input',id)
+   if(k==='batch'){await exportLogoBatch();continue}
    if(['export','only','asset'].includes(k)){
     applicationAction('File','Export','Export for Screens');if(k==='asset')click('#assetsTab')
     const source=k==='asset'?read('bundleFor(doc,boardById[project],'+JSON.stringify(id)+').id'):boardId(id)
@@ -1691,6 +1693,114 @@ async function checkCurveAndArtboardGestures(){
  click('#redo');assert(read('doc.boards.length===2'),'Redo failed to restore the duplication.')
 }
 
+function practiceHover(x,y,modifiers={}){
+ const svg=find('#artboard'),s=new (app().DOMPoint)(x,y).matrixTransform(svg.getScreenCTM())
+ svg.dispatchEvent(new (app().PointerEvent)('pointermove',{bubbles:true,isPrimary:true,pointerId:51,pointerType:'mouse',clientX:s.x,clientY:s.y,...modifiers}))
+}
+async function checkSegmentPractice(){
+ await loadStudio('#path=vector-editing&project=round-the-wave',illustratorSource)
+ click('#check');click('[data-locate-step="0"]')
+ assert(find('#coachMessage').textContent.includes('Point 2 is in place')&&!!find('[data-coach-focus]')&&!!find('[data-target-overlay]'),'The coach did not identify the anchor and overlay its reference curve.')
+ aiKey('C',{shiftKey:true});productionTap(209,163,[209,195]);click('#check');click('[data-locate-step="0"]')
+ assert(!read('grade()[0]')&&find('#coachMessage').textContent.includes('outgoing handle to the right'),'The crest accepted a vertical tangent or the coach missed it.')
+ productionTap(209,163,[241,167])
+ click('#check');click('[data-locate-step="1"]');assert(find('#coachMessage').textContent.includes('points 3 and 4'),'The coach missed the target segment.')
+ const pts=()=>read("get('main').points.map(p=>({xy:[p.x,p.y],a:p.incoming,b:p.outgoing}))")
+ const before=pts(),m=[323.5,183],end=[323.5,157],history=read('undoStack.length')
+ practiceHover(...m);assert(find('#artboard').dataset.pointerAction==='reshape-segment','The cursor did not signal segment reshaping.')
+ productionTap(...m);assert(read('undoStack.length')===history,'Clicking a segment added an edit.')
+ productionTap(...m,end);const after=pts()
+ assert(read('grade().every(Boolean)')&&after.length===before.length,'Pulling the line did not meet the geometry target.')
+ assert(JSON.stringify(before.map(p=>p.xy))===JSON.stringify(after.map(p=>p.xy))&&JSON.stringify(before[1])===JSON.stringify(after[1])&&after[2].a===null&&after[3].b===null,'Reshaping moved an anchor or changed a neighboring segment.')
+ assert(find('#artboard').querySelectorAll('[data-segment-handle]').length===2,'Both segment handles should be visible.')
+ click('#undo');assert(JSON.stringify(pts())===JSON.stringify(before),'Undo failed to restore the straight segment.');click('#redo');assert(read('grade().every(Boolean)'),'Redo lost the bend.')
+ click('#undo');productionTap(...m,[320,147],find('#artboard'),{shiftKey:true});const sym=pts()
+ assert(Math.hypot(sym[2].b[0]-sym[3].a[0],sym[2].b[1]-sym[3].a[1])<.01&&Math.abs(75*sym[2].b[0]-50*sym[2].b[1])<.1,'Shift-drag did not create equal handles perpendicular to the edge.')
+ click('#undo');productionTap(...m,end,find('#artboard'),{altKey:true})
+ assert(JSON.stringify(pts())===JSON.stringify(before)&&read("get(artSelection[0]).closed===false&&get(artSelection[0]).points.length===2&&get(artSelection[0]).points[0].outgoing!==null"),'Alt-drag did not leave the original and a separate bent segment.')
+ click('#undo');const off=[308.5,193],pull=[314.5,177];productionTap(...off,pull)
+ const offCenter=read("splitControls(segmentControls(get('main').points[2],get('main').points[3]),.3)[2]")
+ assert(Math.hypot(offCenter[0]-pull[0],offCenter[1]-pull[1])<1,'An off-center grab did not follow the mouse.')
+ const other=read("splitControls(segmentControls(get('main').points[2],get('main').points[3]),.7)[2]")
+ productionTap(...other,[other[0]+4,other[1]+6])
+ const adjusted=read("splitControls(segmentControls(get('main').points[2],get('main').points[3]),.7)[2]")
+ assert(Math.hypot(adjusted[0]-other[0]-4,adjusted[1]-other[1]-6)<1,'A second pull on an already-curved segment did not update the curve.')
+ click('#undo');click('#undo');aiKey('p');productionTap(...m,end,find('#artboard'),{altKey:true});assert(read('grade()[1]'),'Alt-drag with Pen did not reshape the active segment.')
+ if(!find('#vectorCoach').open)click('#vectorCoach summary');click('#retryUnguided');assert(!find('#showCurveTarget').checked&&!find('#showGuidePoints').checked&&!read('grade().some(Boolean)'),'Unguided retry did not reset the practice geometry and guides.')
+ click('#undo');assert(read('grade().every(Boolean)'),'Unguided retry cannot be undone.')
+ await loadStudio('#project=draw-the-crown',illustratorSource);aiKey('p');for(const p of [[142,164],[210,207],[270,138]])productionTap(...p)
+ practiceHover(142,164);assert(find('#artboard').dataset.pointerAction==='close-path','Closing anchor has no separate cursor.')
+ productionTap(142,164);assert(read('get(artSelection[0]).closed===true'),'Pen close indicator did not match the actual close action.')
+}
+async function checkShapeWorkshop(){
+ await loadStudio('#path=vector-editing&project=shield',illustratorSource)
+ change('#shieldMethod','shield-builder',['change'])
+ assert(find('#project').options.length===25&&find('#project').value==='shield-builder','The second shield variant changed the path count.')
+ productionSelect('shieldCrown','.square');productionSelect('shieldPoint','.square',{ctrlKey:true});aiKey('M',{shiftKey:true})
+ practiceHover(315,145);assert(find('#builderOverlay').children.length===1,'Shape Builder did not highlight the region under the cursor.')
+ productionTap(315,145,[315,270]);assert(read('grade()[0]&&!grade()[1]'),'Merging crown, overlap and lower plate did not produce the solid shield.')
+ const merged=read('artSelection[0]');productionSelect(merged,'.square');productionSelect('visorCut','.square',{ctrlKey:true})
+ practiceHover(320,197,{altKey:true});productionTap(320,197,null,find('#artboard'),{altKey:true})
+ assert(read('grade()[0]&&grade()[1]&&!grade()[2]'),'Erase did not make an actual transparent visor.')
+ const cut=read('artSelection[0]');productionRename(cut,'Spartan Shield');click('#check')
+ assert(read('grade().every(Boolean)')&&find('#requirements').querySelectorAll('[data-grade=pass]').length===3,'The gold editable compound shield failed its brief.')
+ click('#undo');click('#undo');assert(read('grade()[0]&&!grade()[1]'),'Undo did not recover the visor region.')
+ click('#redo');click('#redo');change('#shieldMethod','shield',['change']);assert(!read('grade().some(Boolean)')&&find('#pathProgressCount').textContent==='1 of 25 complete','The other method changed the document or lost credit for the shield slot.')
+ change('#shieldMethod','shield-builder',['change']);assert(read('grade().every(Boolean)'),'Switching methods lost the built shield.')
+ await loadStudio('#path=vector-editing&project=shield-builder',illustratorSource)
+ assert(find('#project').value==='shield-builder'&&find('#project').options.length===25,'A direct assignment to the shield variant did not open.')
+}
+async function exportLogoBatch(){
+ applicationAction('File','Export','Export for Screens');click('#assetsTab')
+ const box=find('#deliverySources input');if(!box.checked)box.click()
+ change('#exportFormat','svg',['change']);click('#addFormat');click('#addFormat')
+ click('#deliveryDialog [data-proof-tone=dark]');assert(find('#deliveryPreview').dataset.tone==='dark'&&find('#deliveryPreview svg'),'Dark asset proof was not rendered.')
+ click('#makeDeliveries');await until(()=>!find('#makeDeliveries').disabled,'The export batch did not finish.')
+ assert(find('#deliveryStatus').textContent.startsWith('Exported'),'Batch was not produced: '+find('#deliveryStatus').textContent)
+ click('#deliveryDialog [data-close]')
+}
+async function checkBatchInspection(){
+ await loadStudio('#path=artboards-export&project=retina-mark',illustratorSource)
+ productionSelect('mark','.square');click('#collectMany');await exportLogoBatch()
+ const files=read("doc.deliveries.map(f=>({format:f.format,scale:f.scale,batch:f.batch,w:f.width,h:f.height,name:f.filename}))")
+ assert(files.length===3&&new Set(files.map(f=>f.batch)).size===1&&new Set(files.map(f=>f.name)).size===3,'Batch produced duplicate filenames or separate delivery operations.')
+ const png=files.find(x=>x.format==='png'&&x.scale===1),large=files.find(x=>x.format==='png'&&x.scale===2)
+ const bounds=read("doc.deliveries.find(x=>x.format==='svg').svg.match(/viewBox=\x22([^\x22]+)\x22/)[1].split(' ').map(Number)")
+ assert(large.w===Math.round(bounds[2]*2)&&large.h===Math.round(bounds[3]*2)&&png.w===Math.round(bounds[2])&&png.h===Math.round(bounds[3]),'PNG sizes do not reflect the actual asset bounds at 1× and 2×.')
+ const alpha=await read("rasterDelivery(doc.deliveries.find(x=>x.format==='png'&&x.scale===1)).then(blob=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(blob);i.onerror=no;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const ctx=c.getContext('2d');ctx.drawImage(i,0,0);URL.revokeObjectURL(u);let clear=false,ink=false;const bits=ctx.getImageData(0,0,c.width,c.height).data;for(let p=3;p<bits.length;p+=4){clear||=bits[p]===0;ink||=bits[p]===255}ok(clear&&ink)};i.src=u}))")
+ assert(alpha,'The export preview background was baked into the PNG.')
+ click('#showTarget');click('#exportProofTab');click('#exportProofView [data-proof-tone=light]');assert(find('#fileCompare').dataset.tone==='light','The exported comparison did not switch backgrounds.');click('#closeTarget')
+ applicationAction('File','Export','Export for Screens');click('#assetsTab');find('#deliverySources input').click()
+ change('#exportFormat','png',['change']);change('#exportScale','1',['change']);click('#addFormat');change('#formatRows .format-row:nth-child(2) [data-scale]',1,['change']);click('#makeDeliveries')
+ assert(find('#deliveryStatus').textContent.includes('same file')&&read('doc.deliveries.length')===3,'Duplicate rows overwrote a verified file.')
+ click('#deliveryDialog [data-close]');click('#undo');assert(read('doc.deliveries.length')===0,'One Undo did not remove the entire batch.')
+}
+async function checkTeacherPractice(){
+ await loadStudio('#path=vector-editing&project=round-the-wave',illustratorSource)
+ click('#check');click('#teacherOpen');change('#setName','Design lab – Block 2')
+ for(const k of ['draw-the-crown','game-tickets','shield-builder']){change('#setLibrary',k,['change']);click('#addSetProject')}
+ find('#setItems').querySelectorAll('li')[2].querySelector('[data-set-action=up]').click()
+ const code=find('#setShareCode').value,link=find('#setShareLink').value,hash=new URL(link).hash,keys=['draw-the-crown','shield-builder','game-tickets']
+ assert(code.startsWith('AI1-')&&code.endsWith('Design lab – Block 2')&&link.startsWith('https://hrogue143.github.io/curioforge-mazelab/illustrator-layer-logic/'),'Teacher links or offline codes are malformed.')
+ click('#saveTeacherSet');assert(find('#savedTeacherSets').options.length===2,'The named teacher set was not saved.')
+ click('#playTeacherSet');equalSequence(Array.from(find('#project').options,o=>o.value),keys,'Assignment order was not honored.')
+ click('#check');click('#recap');assert(find('#results').children.length===3&&find('#scopeRecap').textContent.includes('Design lab')&&find('#recapDetails').textContent.startsWith('1 project checked'),'Recap included outside work or omitted the assignment identity.');click('#recapDialog [data-close]')
+ click('#openLearningPaths');click('[data-learn-path="vector-editing"]');change('#project','round-the-wave',['change'])
+ assert(find('#project').options.length===25&&read('results[project].checks')===1,'Leaving the assignment lost independent progress.')
+ click('#teacherOpen');change('#setImport',code);click('#enterSet');assert(read("results['draw-the-crown'].checks===1"),'Re-entering a set failed to restore the assignment attempt.')
+ await loadStudio(hash,illustratorSource);equalSequence(Array.from(find('#project').options,o=>o.value),keys,'A fresh student link failed to open the ordered set.')
+ click('#recap');assert(find('#recapSummary').textContent==='0 of 3 projects completed','A student link carried teacher results.');click('#recapDialog [data-close]')
+ await loadStudio('#path=mixed',illustratorSource);click('#teacherOpen');change('#setImport',code.replace('AI1-','AI1-ZZ'));click('#enterSet');assert(find('#teacherDialog').open&&find('#teacherStatus').textContent.includes('Check the Illustrator'),'A broken set code was accepted.')
+ change('#setImport',code);click('#enterSet');equalSequence(Array.from(find('#project').options,o=>o.value),keys,'The offline code produced a different assignment.')
+ click('#openSave');change('#checkpointName','Assigned practice proof');click('#saveCheckpoint');await until(()=>!!documentInStudio().querySelector('[aria-label="Resume Assigned practice proof"]'),'Could not save assignment.')
+ await loadStudio('#project=sandwich',illustratorSource);click('#openSave');await until(()=>!!documentInStudio().querySelector('[aria-label="Resume Assigned practice proof"]'),'Saved assignment disappeared.');click('[aria-label="Resume Assigned practice proof"]');await until(()=>!find('#checkpointDialog').open,'Could not reopen assignment.')
+ equalSequence(Array.from(find('#project').options,o=>o.value),keys,'Save & Resume lost the set scope.')
+ click('#openSave');await until(()=>!!documentInStudio().querySelector('[aria-label="Delete Assigned practice proof"]'),'Missing test checkpoint.');app().confirm=()=>true;click('[aria-label="Delete Assigned practice proof"]');await until(()=>!documentInStudio().querySelector('[aria-label="Resume Assigned practice proof"]'),'Test checkpoint cleanup failed.')
+ click('#checkpointDialog [data-close]');app().location.hash='path=vector-editing&project=shield'
+ await until(()=>find('#project').value==='shield'&&find('#project').options.length===25,'A same-tab path link stayed in the assignment.')
+ app().location.hash=hash;await until(()=>find('#project').options.length===3,'A same-tab student link failed to enter the assignment.')
+}
+
 async function runChecks() {
   run.disabled = true;
   delete statusLine.dataset.result;
@@ -1709,6 +1819,10 @@ async function runChecks() {
     assert(ai.ok,'Could not open the Illustrator workspace.');
     illustratorSource=(await ai.text()).replace('<head>','<head>'+shim);
     for (const [label, test] of [
+      ['Illustrator segment reshaping, Pen coaching, cursor and guide-free retry',checkSegmentPractice],
+      ['Illustrator Shape Builder regions, transparent visor and method switch',checkShapeWorkshop],
+      ['Illustrator multi-format batch export and transparent PNG preview',checkBatchInspection],
+      ['Illustrator teacher assignments, offline codes, separate progress and named resume',checkTeacherPractice],
       ['Illustrator 100-project catalog, targets and shuffled review',checkProductionCatalog],
       ['Illustrator 21 additional layer briefs through the Layers controls',solveLayerCatalog],
       ['Illustrator 21 additional vector briefs with real tools and editable paths',solveVectorCatalog],

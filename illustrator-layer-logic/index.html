@@ -1488,6 +1488,22 @@ details>.structure-line{cursor:pointer}
 #pathSteps{max-height:38vh;overflow:auto}#pathChoices{display:grid;gap:6px}
 @media(max-width:650px){#fileCompare{grid-template-columns:1fr}#pathSteps{max-height:20vh}}
 
+#teacherDialog{width:min(580px,94vw);max-height:90dvh}.teacher-fields{display:grid;gap:12px}
+.teacher-fields fieldset,.export-formats{display:grid;gap:7px;min-width:0;border:1px solid #626269;border-radius:4px;padding:10px 12px}
+.teacher-fields label{display:grid;gap:3px}.teacher-fields input,.teacher-fields select{min-width:0}.teacher-fields legend,.export-formats legend{padding:0 5px;font-weight:650}
+.set-actions,.format-row,.export-preview-tools,.tone-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.set-actions>input,.set-actions>select,.set-actions>label{flex:1 1 130px}.set-actions>button{align-self:end}
+#setItems{margin:0;padding-left:26px;max-height:25vh;overflow:auto}#setItems li{padding:4px 0;border-bottom:1px solid #5a5a60}#setItems li span{display:inline-block;width:calc(100% - 125px);vertical-align:middle}#setItems li button{margin-left:3px}
+#vectorCoach,#shieldMethodBox{display:block;margin:6px 0;font-size:12px}#vectorCoach>summary{cursor:pointer;font-weight:600}#vectorCoach>div{margin-top:6px;display:grid;gap:5px}#vectorCoach label,#shieldMethodBox{align-items:center}#vectorCoach input{width:auto}
+#coachMessage:not(:empty){border-left:3px solid #d795bc;padding-left:7px}#coachMessage:empty{display:none}
+#vectorCoach[hidden],#shieldMethodBox[hidden],.brief:has([data-panel-toggle="brief"][aria-expanded="false"]) :is(#vectorCoach,#shieldMethodBox,#coachMessage){display:none}
+.format-row{padding:3px 0}.format-row label{display:flex;gap:4px;align-items:center}.export-formats>button{justify-self:start}
+.export-inspect{margin:10px 0}.export-inspect summary{cursor:pointer}.export-preview-tools{margin:5px 0}.tone-controls button[aria-pressed=true]{outline:1px solid #8dbdff}
+.proof-surface,#fileCompare :is(#compareUserFile,#compareGoalFile){background:#fff;color:#151515}.proof-surface[data-tone=dark],#fileCompare[data-tone=dark] :is(#compareUserFile,#compareGoalFile){background:#23262b;color:#fff}
+#deliveryPreview{min-height:55px;max-height:145px;padding:6px;text-align:center;border:1px solid #777}#deliveryPreview svg{max-width:100%;max-height:133px;height:auto}.tone-controls{font-size:12px}.tone-controls button{min-height:24px}
+#fileCompare :is(#compareUserFile,#compareGoalFile){min-height:72px;display:grid;place-items:center;border:1px solid #777}#deliveryDialog #makeDeliveries{margin-top:5px}
+#setItems{padding-left:0;counter-reset:assigned}#setItems li{counter-increment:assigned;display:grid;grid-template-columns:1.6em minmax(0,1fr) auto auto auto;align-items:center;gap:4px}#setItems li::before{content:counter(assigned) ".";font-variant-numeric:tabular-nums}#setItems li span{width:auto}#setItems li button{margin-left:0}
+
 </style>
   </head>
   <body>
@@ -1499,7 +1515,7 @@ details>.structure-line{cursor:pointer}
         <div class="app-actions">
           <a id="editionLink" href="../layer-logic/">Photoshop edition</a
           >
-            <button id="openLearningPaths" type="button" aria-haspopup="dialog">Learning paths</button><button id="openSave" type="button" aria-haspopup="dialog">Save &amp; Resume</button>
+            <button id="openLearningPaths" type="button" aria-haspopup="dialog">Learning paths</button><button id="teacherOpen" type="button" aria-haspopup="dialog">Teacher practice sets</button><button id="openSave" type="button" aria-haspopup="dialog">Save &amp; Resume</button>
             <button id="recap"><i data-icon="list"></i>Session recap</button
             ><button id="reset"><i data-icon="reset"></i>Reset project</button>
           <button id="how"><i data-icon="help"></i>How to play</button>
@@ -1529,6 +1545,14 @@ details>.structure-line{cursor:pointer}
           <button type="button" class="panel-disclosure brief-disclosure" data-panel-toggle="brief" aria-controls="briefTitle briefIntro requirements feedback check showTarget" aria-expanded="true">Project brief <small id="briefProgress"></small></button>
           <h2 id="briefTitle"></h2>
           <p id="briefIntro"></p>
+          <label id="shieldMethodBox" hidden>Shield method <select id="shieldMethod"><option value="shield">Pathfinder</option><option value="shield-builder">Shape Builder</option></select></label>
+          <details id="vectorCoach" hidden><summary>Pen practice</summary><div>
+            <label><input type="checkbox" id="showGuidePoints" checked> Numbered guides</label>
+            <label><input type="checkbox" id="showCurveTarget"> Overlay target path</label>
+            <button id="retryUnguided" type="button">Retry without guides</button>
+          </div></details>
+          <p id="coachMessage" role="status" tabindex="-1"></p>
+
           <ol id="requirements"></ol>
           <div class="brief-buttons">
             <button class="primary" id="check">Check work</button
@@ -1769,7 +1793,7 @@ details>.structure-line{cursor:pointer}
         <button id="exportProofTab" role="tab" aria-selected="false" aria-controls="exportProofView" type="button" tabindex="-1" hidden>Exported Files</button>
       </div>
       <label id="compareBoardBar" hidden>Preview artboard <select id="compareBoard"></select></label>
-      <section id="exportProofView" role="tabpanel" aria-labelledby="exportProofTab" hidden><label>Requested file <select id="compareFile"></select></label><div id="fileCompare"><section><h3>Your export</h3><div id="compareUserFile"></div><p id="compareUserFileMeta"></p></section><section><h3>Target export</h3><div id="compareGoalFile"></div><p id="compareGoalFileMeta"></p></section></div></section>
+      <section id="exportProofView" role="tabpanel" aria-labelledby="exportProofTab" hidden><label>Requested file <select id="compareFile"></select></label><div class="tone-controls" role="group" aria-label="Preview background"><span>Background</span><button type="button" data-proof-tone="light" aria-pressed="true">Light</button><button type="button" data-proof-tone="dark" aria-pressed="false">Dark</button></div><div id="fileCompare"><section><h3>Your export</h3><div id="compareUserFile"></div><p id="compareUserFileMeta"></p></section><section><h3>Target export</h3><div id="compareGoalFile"></div><p id="compareGoalFileMeta"></p></section></div></section>
       <div class="compare-grid" id="artworkView" role="tabpanel" aria-labelledby="artworkTab">
         <section><h3>Your artwork</h3><div class="target-paper"><svg id="compareWork" viewBox="0 0 640 440" role="img" aria-label="Your current artwork"></svg></div></section>
         <section><h3>Target artwork</h3><div class="target-paper"><svg id="proofArt" viewBox="0 0 640 440" role="img" aria-label="Finished artwork for this project"></svg></div></section>
@@ -1782,14 +1806,37 @@ details>.structure-line{cursor:pointer}
     </dialog>
     <dialog id="deliveryDialog" aria-labelledby="deliveryTitle"><div class="dialog-title"><h2 id="deliveryTitle">Export for Screens</h2><button type="button" data-close>Done</button></div><div class="dialog-body">
     <div class="delivery-tabs" role="group" aria-label="Export source"><button id="boardsTab">Artboards</button><button id="assetsTab">Assets</button></div>
-    <div id="deliverySources" role="group" aria-label="Items to export"></div><div class="studio-actions"><label>Format <select id="exportFormat"><option value="png">PNG</option><option value="svg">SVG</option></select></label><label>Scale <select id="exportScale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label><button class="primary" id="makeDeliveries">Export</button></div>
+    <div id="deliverySources" role="group" aria-label="Items to export"></div>
+    <fieldset class="export-formats"><legend>Formats</legend><div id="formatRows"><div class="format-row"><label>Format <select id="exportFormat" data-format><option value="png">PNG</option><option value="svg">SVG</option></select></label><label>Scale <select id="exportScale" data-scale><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label></div></div><button type="button" id="addFormat">Add Scale</button></fieldset>
+    <details class="export-inspect" open><summary>Preview</summary><div class="export-preview-tools"><select id="previewSource" aria-label="Preview selected item"></select><div class="tone-controls" role="group" aria-label="Preview background"><span>Background</span><button type="button" data-proof-tone="light" aria-pressed="true">Light</button><button type="button" data-proof-tone="dark" aria-pressed="false">Dark</button></div></div><div id="deliveryPreview" class="proof-surface"></div><small id="previewCaption"></small></details>
+    <button class="primary" id="makeDeliveries">Export</button>
     <p id="deliveryStatus" role="status"></p><h3>Exported files</h3><ul id="deliveryFiles"></ul></div></dialog>
+
+    <dialog id="teacherDialog" aria-labelledby="teacherTitle"><div class="dialog-title"><h2 id="teacherTitle">Teacher practice sets</h2><button type="button" data-close>Close</button></div>
+      <div class="dialog-body teacher-fields">
+        <form id="joinTeacherSet"><label for="setImport">Open a student set</label><div class="set-actions"><input id="setImport" placeholder="Paste a set code or student link" autocomplete="off"><button id="enterSet" type="submit">Open set</button></div></form>
+        <fieldset><legend>Build an assignment</legend>
+          <div class="set-actions"><label>Saved sets<select id="savedTeacherSets"></select></label><button type="button" id="deleteTeacherSet">Delete saved set</button></div>
+          <label>Set name<input id="setName" maxlength="68" autocomplete="off"></label>
+          <div class="set-actions"><label>Learning path<select id="setPath"></select></label><button id="addSetPath" type="button">Add whole path</button></div>
+          <label>Find a project<input type="search" id="setFilter"></label>
+          <div class="set-actions"><select id="setLibrary" aria-label="Project to add"></select><button id="addSetProject" type="button">Add project</button></div>
+          <strong id="setCount"></strong><ol id="setItems" aria-label="Assigned project order"></ol>
+          <div class="set-actions"><button id="saveTeacherSet" type="button">Save set</button><button id="playTeacherSet" class="primary" type="button">Start assignment</button></div>
+        </fieldset>
+        <fieldset><legend>Share with students</legend>
+          <label for="setShareLink">Student link</label><div class="set-actions"><input id="setShareLink" readonly><button id="copySetLink">Copy link</button></div>
+          <label for="setShareCode">Offline set code</label><div class="set-actions"><input id="setShareCode" readonly><button id="copySetCode">Copy code</button></div>
+        </fieldset>
+        <p role="status" id="teacherStatus"></p>
+      </div>
+    </dialog>
 
     <dialog id="learningPathDialog" aria-labelledby="pathsTitle">
       <div class="dialog-title"><h2 id="pathsTitle">Choose a learning path</h2><button type="button" data-close>Close</button></div>
       <div class="dialog-body">
         <div id="pathChoices"></div>
-        <div class="path-dialog-actions"><button type="button" id="chooseMixed">Mixed review · All 100 projects</button><button type="button" id="resumeFromPaths">Resume saved work</button></div>
+        <div class="path-dialog-actions"><button type="button" id="chooseMixed">Mixed review · All 100 projects</button><button type="button" id="chooseTeacher">Open a practice set</button><button type="button" id="resumeFromPaths">Resume saved work</button></div>
       </div>
     </dialog>
     <dialog id="checkpointDialog" aria-labelledby="saveTitle">
@@ -1828,6 +1875,11 @@ details>.structure-line{cursor:pointer}
           <dd>Choose Show target, then Layer Structure. Expand either tree to compare stacking order, groups, live type, paths, appearance, and visibility. A missed requirement offers Locate in Layers. It reveals the relevant row and keeps your selection. In isolation, artwork outside the current group appears in the full-document comparison.</dd>
           <dt>Pen and anchor editing</dt><dd>Choose the Pen tool (P). Click for corners or drag for smooth anchors. Click the first anchor to close the path, or press Enter to leave it open. Use the arrow beside the Pen tool for Add Anchor Point (+), Delete Anchor Point (−), or Anchor Point (Shift+C). Click an anchor to remove its handles, or drag from it to create two. Direct Selection (A) moves anchors and direction handles. Alt/Option-drag a direction handle to adjust one side independently.</dd>
           <dt>Artboards and file delivery</dt><dd>Open Window › Artboards or press Shift+O. Select a board to change its name, size or position in Properties. Drag on the pasteboard to make a board, drag a corner to resize, or Alt/Option-drag a board to duplicate it. Change panel order with Move up and Move down. Use File › Export › Export for Screens to generate PNG or SVG files. Choose Download beside any generated file to keep it. Show target › Exported Files lets you compare the output.</dd>
+          <dt>Reshape a segment</dt><dd>Direct-select a path, choose Anchor Point (Shift+C), then drag between two anchors when the reshape cursor appears. Hold Shift for equal handles perpendicular to the segment. Alt/Option-drag with Anchor Point to bend a separate copy. With the Pen selected, hold Alt/Option to reshape the original segment.</dd>
+          <dt>Pen practice</dt><dd>After Check work, choose Show me where for a numbered guide, an outline of the target, and a hint about the specific anchor or segment. Open Pen practice to toggle either overlay or retry without guides.</dd>
+          <dt>Shape Builder</dt><dd>Select editable closed paths in the same layer or group. Press Shift+M. Drag through highlighted regions to merge them. Alt/Option-click or drag to erase regions. In Build a Spartan Shield, use the Shield method selector to try either version.</dd>
+          <dt>Batch export and transparency</dt><dd>In Export for Screens, use Add Scale for each additional format or size. Switch the preview background between light and dark to inspect transparent areas. Export produces each requested file for each checked item.</dd>
+          <dt>Teacher practice sets</dt><dd>Choose projects in teaching order, then copy the student link or offline code. Students can enter a code under Teacher practice sets. The assignment has its own progress and session recap.</dd>
           <dt>Type and production outlines</dt>
           <dd>In Letter the Spirit Shirt, use the Type tool (T) on the artboard or edit Point type in Properties. Press Enter or click outside the field to commit. Use Type › Create Outlines (Ctrl/Cmd+Shift+O) on the selected production copy.</dd>
           <dt>Learning paths and saved sessions</dt>
@@ -2571,7 +2623,7 @@ details>.structure-line{cursor:pointer}
         }
       }
       function restore(s) {
-        penPath=null;penHover=null;vectorGesture=null
+        penPath=null;penHover=null;vectorGesture=null;segmentSelection=null;builderGesture=null;coachFocus=null
         doc = copy(s.doc)
         doc.practice ||= {}
         isolation = s.isolation || []
@@ -3739,7 +3791,7 @@ details>.structure-line{cursor:pointer}
       function draw() {
         const board = $('artboard')
         if(!vectorGesture || !['board','newBoard'].includes(vectorGesture.kind))productionView(board,doc)
-        board.innerHTML = scene(doc, project, 'work') + drawGuide(doc) + (tool==='artboard'?'':selectionGraphic(artSelection)) + sponsorKeyOutline() + penGraphics() + boardOverlay()
+        board.innerHTML = scene(doc, project, 'work') + coachingArtwork() + (tool==='artboard'?'':selectionGraphic(artSelection)) + sponsorKeyOutline() + penGraphics() + segmentHandles() + boardOverlay() + (tool==='shapeBuilder'?'<g id="builderOverlay" pointer-events="none"></g>':'')
         board.setAttribute('aria-label', projects[project].name + ' artwork')
       }
       function thumbnail(n) {
@@ -3870,6 +3922,7 @@ details>.structure-line{cursor:pointer}
         $('sheet').style.width = Math.max(70, fit * zoom) + 'px'
       }
       function render() {
+        builderCache=null
         scopeBar()
         renderRows()
         draw()
@@ -3877,12 +3930,12 @@ details>.structure-line{cursor:pointer}
           select: 'Selection',
           direct: 'Direct Selection',
           type: 'Type',
-          ...penNames,artboard:'Artboard',scissors:'Scissors',
+          ...penNames,artboard:'Artboard',scissors:'Scissors',shapeBuilder:'Shape Builder',
           hand: 'Hand',
           zoom: 'Zoom',
         }[tool]
         for (const b of $all('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool))
-        $('artboard').style.cursor = toolCursors[tool] || (tool==='artboard'||isPenTool(tool)?'crosshair':'default')
+        $('artboard').style.cursor = toolCursors[tool] || drawingCursors[tool] || (tool==='shapeBuilder'?builderCursor:null) || (tool==='artboard'||isPenTool(tool)?'crosshair':'default')
         const items = actionIds(),
           appearanceIds = targetId ? [targetId] : items,
           appearance = appearanceIds.map(get).filter(Boolean),
@@ -3939,7 +3992,9 @@ details>.structure-line{cursor:pointer}
         syncCutlinesProperties()
         syncShirtProperties()
         syncDecalProperties()
-        syncBoardUI();syncStudioUI();syncPenFace()
+        syncBoardUI();syncStudioUI();syncPenFace();syncCoaching()
+        $('shieldMethodBox').hidden=!isShield(project);$('shieldMethod').disabled=!!activeSet
+        if(isShield(project))$('shieldMethod').value=project
         refreshAppMenu()
         updatePathProgress()
         $('briefProgress').textContent = (practiceProjects().indexOf(project) + 1) + ' OF ' + practiceProjects().length
@@ -3961,11 +4016,12 @@ details>.structure-line{cursor:pointer}
             if (steps && !steps[i]) {
               const locate = element('button','','Locate in Layers')
               const goal=boardById[project]?.goals[i]?.[0]
-              if(['export','asset','only'].includes(goal))locate.textContent='Review export'
+              if(['export','asset','only','batch'].includes(goal))locate.textContent='Review export'
               if(['name','size','order','newboard','duplicate','moveWith','moveOnly'].includes(goal))locate.textContent='Locate in Artboards'
+              if(vectorLesson())locate.textContent='Show me where'
               locate.type='button';locate.dataset.locateStep=String(i)
               locate.setAttribute('aria-label',locate.textContent+' for requirement '+(i+1))
-              locate.onclick=()=>locateRequirement(i)
+              locate.onclick=()=>vectorLesson()?focusGuide(i):locateRequirement(i)
               contents.append(locate)
             }
             li.append(dot,contents)
@@ -3996,6 +4052,7 @@ details>.structure-line{cursor:pointer}
         highlightedLocation=null; $('locateStatus').textContent=''
         penPath=null;penHover=null;vectorGesture=null
         project = key
+        segmentSelection=null;builderGesture=null;coachFocus=null
         visitChecks = 0
         lastCanvasTap = null
         isolation = []
@@ -4040,6 +4097,7 @@ details>.structure-line{cursor:pointer}
         }
         const steps = grade(),
           result = results[project]
+        if(!result.checks)result.firstCheckedAt=Date.now()
         result.checks++
         visitChecks++
         result.current = steps.every(Boolean)
@@ -4948,7 +5006,7 @@ details>.structure-line{cursor:pointer}
         })
       $('zoomLevel').onchange = (e) => setZoom(Number(e.target.value))
       function selectTool(v) {
-        if(tool!==v){penPath=null;penHover=null}
+        if(tool!==v){penPath=null;penHover=null;segmentSelection=null;builderGesture=null;delete $('artboard').dataset.pointerAction}
         tool = v
         if (v !== 'direct'&&!isPenTool(v)) activePoint = null
         lastCanvasTap = null
@@ -8252,31 +8310,35 @@ function shuffledProjects(prior=[]){
  for(let i=fresh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fresh[i],fresh[j]]=[fresh[j],fresh[i]]}
  return keep.concat(fresh)
 }
-function baseProjects(){if(activePath)return learningPaths[activePath].projects
+function withShieldSlot(keys){return keys.map(k=>k==='shield'?shieldSlot:k)}
+function baseProjects(){if(activeSet)return activeSet.keys
+ if(activePath)return withShieldSlot(learningPaths[activePath].projects)
  if(mixedOrder.length!==Object.keys(projects).length)mixedOrder=shuffledProjects(mixedOrder)
- return mixedOrder
+ return withShieldSlot(mixedOrder)
 }
 function syncPracticeAddress() {
   if(location.protocol === 'blob:')return
   const hash = new URLSearchParams(location.hash.slice(1))
+  if(activeSet){hash.set('set',activeSet.code);hash.set('title',activeSet.name);hash.delete('path')}
+  else{hash.delete('set');hash.delete('title')}
   if(activePath) hash.set('path',activePath)
   else if(hash.has('path')) hash.set('path','mixed')
   hash.set('project',project)
   try{history.replaceState(history.state,'','#'+hash.toString())}catch{}
 }
 function updatePathProgress() {
-  const path=learningPaths[activePath], section=$('pathProgress')
+  const path=activeSet?{name:activeSet.name,projects:activeSet.keys}:activePath?{...learningPaths[activePath],projects:baseProjects()}:null, section=$('pathProgress')
   section.hidden=!path
   if(!path)return
-  const done=path.projects.filter(k=>results[k]?.completed).length
+  const done=path.projects.filter(k=>scopeRecord(k)?.completed).length
   $('pathProgressName').textContent=path.name
   $('pathProgressCount').textContent=done+' of '+path.projects.length+' complete'
   $('pathSteps').replaceChildren(...path.projects.map((key,i)=>{
     const li=document.createElement('li'), b=element('button','path-step')
     b.type='button';b.dataset.pathProject=key
     if(key===project)b.setAttribute('aria-current','step')
-    b.append(element('span','path-number',results[key]?.completed?'✓':String(i+1)+'.'),document.createTextNode(projects[key].name))
-    b.setAttribute('aria-label',projects[key].name+(results[key]?.completed?', completed':''))
+    b.append(element('span','path-number',scopeRecord(key)?.completed?'✓':String(i+1)+'.'),document.createTextNode(projects[key].name))
+    b.setAttribute('aria-label',projects[key].name+(scopeRecord(key)?.completed?', completed':''))
     b.onclick=()=>{
       if(retryProjects){retryProjects=null;retryFinished.clear();fillProjectPicker()}
       if(key!==project)switchProject(key)
@@ -8286,19 +8348,20 @@ function updatePathProgress() {
   }))
 }
 function choosePath(id) {
+  if(activeSet)useScope(null)
   const key=id && learningPaths[id] ? id : null
   const previousPath=activePath; activePath=key;retryProjects=null;retryFinished.clear()
   const list=baseProjects()
-  const next=previousPath===key&&list.includes(project)&&!results[project]?.completed ? project : (list.find(k=>!results[k]?.completed)||list[0])
+  const next=previousPath===key&&list.includes(project)&&!results[project]?.completed ? project : (list.find(k=>!scopeRecord(k)?.completed)||list[0])
   fillProjectPicker()
   $('learningPathDialog').close()
-  if(next===project){render();remember();syncPracticeAddress()}
+  if(next===project&&doc){render();remember();syncPracticeAddress()}
   else switchProject(next)
 }
 function showLearningPaths() {
   $('pathChoices').replaceChildren(...Object.entries(learningPaths).map(([key,path])=>{
     const button=element('button','learning-choice');button.type='button';button.dataset.learnPath=key
-    const done=path.projects.filter(k=>results[k]?.completed).length
+    const done=withShieldSlot(path.projects).filter(k=>scopeRecord(k)?.completed).length
     button.append(element('strong','',path.name),element('span','',path.description),element('small','',done+' of '+path.projects.length+' completed'))
     button.onclick=()=>choosePath(key);return button
   }))
@@ -8307,7 +8370,7 @@ function showLearningPaths() {
 $('openLearningPaths').onclick=showLearningPaths
 $('chooseMixed').onclick=()=>choosePath(null)
 function currentSession() {
-  return {project,work,results,activePath,mixedOrder,retryProjects,retryFinished:[...retryFinished]}
+  return {project,work,results,activePath,mixedOrder,retryProjects,activeSet,scopeMemory,shieldSlot,practiceViews,version18:1,retryFinished:[...retryFinished]}
 }
 function applySession(session) {
   work=session.work || {};results=session.results || {};mixedOrder=shuffledProjects(Array.isArray(session.mixedOrder)?session.mixedOrder:[])
@@ -8315,7 +8378,11 @@ function applySession(session) {
     value.first ??= !!value.completed && value.checks===1
     value.retry ??= !!value.checks && !value.first
   }
-  activePath=Object.hasOwn(learningPaths,session.activePath)?session.activePath:null
+  activeSet=safeSet(session.activeSet);scopeMemory=session.scopeMemory||{};practiceViews=session.practiceViews||{};shieldSlot=session.shieldSlot==='shield-builder'?'shield-builder':'shield'
+  if(!session.version18)for(const k of ['round-the-wave','spartan-media-kit']){
+    if(results[k]?.completed&&work[k]?.doc&&!newLessons[k].evaluate(work[k].doc).every(Boolean)){results[k].current=false;results[k].completed=false;results[k].first=false;results[k].checked=false;results[k].retry=true}
+  }
+  activePath=!activeSet&&Object.hasOwn(learningPaths,session.activePath)?session.activePath:null
   retryProjects=Array.isArray(session.retryProjects)?[...new Set(session.retryProjects)].filter(k=>baseProjects().includes(k)):null
   if(!retryProjects?.length)retryProjects=null
   retryFinished=new Set((session.retryFinished||[]).filter(k=>retryProjects?.includes(k)))
@@ -8327,7 +8394,11 @@ function startIllustrator() {
   try{
     const saved=JSON.parse(sessionStorage.getItem(sessionKey)||'null')
     if(saved && Object.hasOwn(projects,saved.project)){applySession(saved);resumed=true}
-    if(path==='mixed' || Object.hasOwn(learningPaths,path)){
+    const rawSet=hash.get('set'),requestedSet=rawSet?decodeSet(rawSet,hash.get('title')):null
+    if(requestedSet){useScope(requestedSet)}
+    else if(!rawSet&&(path||asked)&&activeSet){useScope(null)}
+    if(isShield(asked)&&!activeSet)shieldSlot=asked
+    if(!activeSet&&(path==='mixed' || Object.hasOwn(learningPaths,path))){
       const nextPath=path==='mixed'?null:path
       if(nextPath!==activePath){retryProjects=null;retryFinished.clear()}
       activePath=nextPath
@@ -8340,10 +8411,11 @@ function startIllustrator() {
       project=asked
     }else if(!practiceProjects().includes(project)) project=practiceProjects().find(k=>!results[k]?.completed)||practiceProjects()[0]
     fillProjectPicker();switchProject(project)
-    if(!resumed && !asked && !path) showLearningPaths()
+    if(rawSet&&!requestedSet){openTeacher();teachStatus('This set code is incomplete or invalid. Paste the full code to open the assignment.')}
+    else if(!resumed&&!asked&&!path&&!activeSet)showLearningPaths()
   }catch(error){
     console.warn('Could not restore the previous Illustrator practice session.',error)
-    doc=null;results={};work={};historyByProject={};retryProjects=null;retryFinished.clear();activePath=null
+    doc=null;results={};work={};historyByProject={};retryProjects=null;retryFinished.clear();activePath=null;activeSet=null;shieldSlot='shield'
     fillProjectPicker();switchProject('sandwich',{fresh:true})
   }
 }
@@ -8492,7 +8564,7 @@ $('checkpointForm').onsubmit=e=>{
     const slot=currentCheckpoint?.name===name?currentCheckpoint:null
     const id=slot?.id || ('ai-'+(globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)))
     const revision=(slot?.revision||0)+1
-    const metadata={id,name,revision,date:Date.now(),title:projects[project].name,scope:learningPaths[activePath]?.name||'Mixed review'}
+    const metadata={id,name,revision,date:Date.now(),title:projects[project].name,scope:activeSet?.name||learningPaths[activePath]?.name||'Mixed review'}
     const record={...metadata,version:1,state:copy(checkpointState())}
     await checkpointIO('readwrite',(meta,docs,done,abort)=>{
       const req=meta.get(id)
@@ -8533,7 +8605,7 @@ const boardProjects = [
  {id:'remove-proof-overlay',title:'Find the Proof in the Export',front:'NEW RELEASE',theme:'music',a:'Release',goals:[['hideProof'],['export','front','png',1]]},
  {id:'wrong-board-file',title:'Replace the Wrong Board',front:'FINAL ART',back:'COLOR TRIAL',theme:'leaf',a:'Final',b:'Trial',goals:[['order'],['only','front','png',1]]},
  {id:'double-pixel-size',title:'Repair the Pixel Dimensions',front:'SCORE UPDATE',theme:'stadium',a:'Score Update',w:960,h:540,goals:[['size','front'],['export','front','png',2]]},
- {id:'spartan-media-kit',title:'Spartan Game-Day Media Kit',front:'GAME DAY',back:'SPARTANS',theme:'stadium',a:'Social Post',b:'Scoreboard',w:1080,h:1080,mark:'Helmet logo',final:true,goals:[['name','front'],['size','front'],['size','back',1920,1080],['hideProof'],['collect','mark'],['export','front','png',1],['export','back','png',1],['asset','mark','svg',1]]}
+ {id:'spartan-media-kit',title:'Spartan Game-Day Media Kit',front:'GAME DAY',back:'SPARTANS',theme:'stadium',a:'Social Post',b:'Scoreboard',w:1080,h:1080,mark:'Helmet logo',final:true,goals:[['name','front'],['size','front'],['size','back',1920,1080],['hideProof'],['collect','mark'],['export','front','png',1],['export','back','png',1],['batch','mark']]}
 ]
 const boardById = Object.fromEntries(boardProjects.map(p=>[p.id,p]))
 const boardPalette={
@@ -8559,6 +8631,7 @@ function boardWords(p,g){
  case 'assetName':return 'Rename the collected '+boardMark(p,'mark')+' asset to “'+id+'”.'
  case 'recolor':return 'Set '+boardMark(p,'mark')+' to fill '+id.toUpperCase()+' and keep its asset linked.'
  case 'hideProof':return 'Hide the Proof annotations layer while keeping the finished artwork visible.'
+ case 'batch':return 'Export the collected '+asset+' as SVG, 1× PNG, and 2× PNG in one batch using Add Scale.'
  case 'only':return 'Export only '+name+' as a '+scale+'× '+format.toUpperCase()+'. Remove any draft board exports from the delivery list.'
  case 'export':return 'Export the '+name+' artboard as '+format.toUpperCase()+' at '+scale+'×.'
  case 'asset':return 'Export the collected '+asset+' as '+format.toUpperCase()+' at '+scale+'×.'
@@ -8784,6 +8857,7 @@ function boardReport(p,state){
   if(k==='center')return !!bb&&!!front&&Math.abs(bb[0]+bb[2]/2-front.x-front.w/2)<1&&Math.abs(bb[1]+bb[3]/2-front.y-front.h/2)<1
   if(k==='hideProof')return nodes.get('proof')?.node.visible===false&&nodes.get('art')?.node.visible===true
   if(k==='recolor')return mark?.fill.toLowerCase()===id&&!!bundleFor(state,p,'mark')
+  if(k==='batch')return logoBatchPass(p,state,id)
   if(k==='collect')return !!asset
   if(k==='bundle')return bundleFor(state,p,'bundle')?.name===id
   if(k==='assetName')return bundleFor(state,p,'mark')?.name===id
@@ -8812,10 +8886,11 @@ function boardReference(p){
   if(k==='bundle')s.exports.push({id:'bundle',ids:['mark','alt'],name:id})
   if(k==='assetName')bundleFor(s,p,'mark').name=id
  }
- for(const [k,id,fmt,scale] of p.goals)if(['asset','only','export'].includes(k)){
+ const outputs=p.goals.flatMap(g=>g[0]==='batch'?logoFormats.map(([fmt,scale])=>['asset',g[1],fmt,scale,'reference-batch']):[g])
+ for(const [k,id,fmt,scale,batch] of outputs)if(['asset','only','export'].includes(k)){
   const source=k==='asset'?bundleFor(s,p,id):boardFor(s,id,p)
   if(k==='only')s.deliveries=s.deliveries.filter(v=>v.kind!=='board'||v.id===source.id)
-  const out=boardOutput(s,k==='asset'?'asset':'board',source.id,fmt,scale)
+  const out=boardOutput(s,k==='asset'?'asset':'board',source.id,fmt,scale);if(batch)out.batch=batch
   s.deliveries=s.deliveries.filter(v=>!(v.id===out.id&&v.format===out.format&&v.scale===out.scale));s.deliveries.push(out)
  }
  return s
@@ -8888,6 +8963,7 @@ function syncDeliveryDialog(){
  if(!entries.length)list.append(element('p','','Select artwork and use Collect for Export in the Artboards panel.'))
  $('boardsTab').setAttribute('aria-pressed',String(kind==='board'));$('assetsTab').setAttribute('aria-pressed',String(kind==='asset'))
  $('exportScale').disabled=$('exportFormat').value==='svg'
+ syncFormats();previewExport()
  $('deliveryFiles').replaceChildren(...(doc.deliveries||[]).map((f,i)=>{
   const line=element('li'),label=element('span','',f.filename+' · '+f.width+' × '+f.height+' px')
   const down=element('button','','Download');down.type='button';down.onclick=()=>downloadDelivery(f).catch(err=>{$('deliveryStatus').textContent=err.message})
@@ -8897,6 +8973,8 @@ function syncDeliveryDialog(){
 }
 function openDeliveries(which='board'){
  if(!doc.boards)return
+ if($('deliveryDialog').open&&exportScope!==(which==='asset'?'asset':'board'))exportGeneration++
+ if(!$('deliveryDialog').open){exportGeneration++;for(const row of [...$('formatRows').children].slice(1))row.remove();syncFormats()}
  exportScope=which==='asset'?'asset':'board';$('deliverySources').replaceChildren();$('deliveryStatus').textContent=''
  syncDeliveryDialog();if(!$('deliveryDialog').open)$('deliveryDialog').showModal()
 }
@@ -8916,34 +8994,6 @@ function rasterDelivery(file){
 async function downloadDelivery(f){
  const blob=f.format==='png'?await rasterDelivery(f):new Blob([f.svg],{type:'image/svg+xml'})
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
-}
-async function createDeliveries(){
- if(exportBusy)return
- const scope=exportScope,fmt=$('exportFormat').value,scale=fmt==='svg'?1:Number($('exportScale').value)
- const ids=[...$('deliverySources').querySelectorAll('input:checked')].map(e=>e.value)
- if(!ids.length){$('deliveryStatus').textContent='Select an artboard or asset to export.';return}
- const at=doc
- exportBusy=true;$('makeDeliveries').disabled=true
- try{
-  const outputs=[]
-  for(const id of ids){
-   const f=boardOutput(doc,scope,id,fmt,scale)
-   if(!f)throw new Error('The selected item has no visible artwork.')
-   if(fmt==='png'){
-    if(f.width*f.height>32000000||Math.max(f.width,f.height)>8192)throw new Error('Use smaller dimensions or a lower scale for this browser export.')
-    await rasterDelivery(f)
-   }outputs.push(f)
-  }
-  if(at!==doc||!$('deliveryDialog').open)return
-  edit('Exported '+outputs.length+' '+(outputs.length===1?'file.':'files.'),()=>{
-   const files=doc.deliveries||=[]
-   for(const f of outputs){
-    const at=files.findIndex(v=>v.kind===f.kind&&v.id===f.id&&v.scale===f.scale&&v.format===f.format)
-    if(at<0)files.push(f);else files[at]=f
-   }
-  })
-  syncDeliveryDialog();$('deliveryStatus').textContent='Exported '+outputs.map(f=>f.filename).join(', ')+'.'
- }catch(err){$('deliveryStatus').textContent=err.message}finally{exportBusy=false;$('makeDeliveries').disabled=false}
 }
 function installBoardUI(){
  const detail=element('details','production-section');detail.id='boardPanel';detail.open=true
@@ -8974,7 +9024,7 @@ function installBoardUI(){
  $('centerBoardArt').onclick=()=>edit('Centered artwork on the active artboard.',()=>{const nodes=transformNodes();const box=unionBounds(nodes.map(bounds));if(!box)return false;const b=currentBoard();offsetNodes(nodes,b.x+(b.w-box[2])/2-box[0],b.y+(b.h-box[3])/2-box[1])})
  $('collectOne').onclick=()=>collectBoardAssets(true);$('collectMany').onclick=()=>collectBoardAssets(false)
  $('boardsTab').onclick=()=>openDeliveries('board');$('assetsTab').onclick=()=>openDeliveries('asset')
- $('exportFormat').onchange=()=>{$('exportScale').disabled=$('exportFormat').value==='svg'};$('makeDeliveries').onclick=createDeliveries
+ $('exportFormat').onchange=()=>{$('exportScale').disabled=$('exportFormat').value==='svg'};$('makeDeliveries').onclick=exportBatch
 }
 
 const penNames={pen:'Pen',addPoint:'Add Anchor Point',removePoint:'Delete Anchor Point',convertPoint:'Anchor Point'}
@@ -8988,8 +9038,8 @@ function splitControls(c,t){
  const left=mixPoint(a,b,t),right=mixPoint(b,d,t)
  return [a,left,mixPoint(left,right,t),right,d]
 }
-function nearbyGeometry(pt,threshold){
- const map=indexed(),chosen=new Set(artSelection),candidates=[...map.values()].filter(e=>canEdit(e.node.id,map)&&pathContours(e.node).length)
+function nearbyGeometry(pt,threshold,selectionOnly=false){
+ const map=indexed(),chosen=new Set(artSelection),candidates=[...map.values()].filter(e=>canEdit(e.node.id,map)&&pathContours(e.node).length&&(!selectionOnly||chosen.has(e.node.id)||e.parents.some(p=>chosen.has(p.id))))
  let point=null,edge=null,dp=threshold,ds=threshold
  for(const {node} of candidates.sort((a,b)=>Number(chosen.has(b.node.id))-Number(chosen.has(a.node.id)))){
   pathContours(node).forEach((c,ci)=>{
@@ -9034,7 +9084,7 @@ function penParent(){
  return parent?.children&&canEdit(parent.id)?parent:null
 }
 function drawGuidePoint(pt,tolerance){
- const guide=doc.guide?.points||[]
+ const guide=viewOptions().guides?(doc.guide?.points||[]):[]
  const p=guide.find(g=>Math.hypot(g[0]-pt[0],g[1]-pt[1])<tolerance)
  return p?[...p]:pt
 }
@@ -9049,12 +9099,14 @@ function penGraphics(){
  }
  const n=penPath&&get(penPath)
  if(tool==='pen'&&penHover&&n?.points.length){
-  const a=penFromStart?n.points[0]:n.points.at(-1);out+='<path pointer-events="none" fill="none" stroke="#328dff" vector-effect="non-scaling-stroke" d="M'+(a.x+n.x)+' '+(a.y+n.y)+'L'+penHover.join(' ')+'"/>'
+  const a=penFromStart?n.points[0]:n.points.at(-1),h=penFromStart?a.incoming:a.outgoing,x=a.x+n.x,y=a.y+n.y
+  const line=h?'C'+(x+h[0])+' '+(y+h[1])+' '+penHover.join(' ')+' '+penHover.join(' '):'L'+penHover.join(' ')
+  out+='<path pointer-events="none" fill="none" stroke="#328dff" vector-effect="non-scaling-stroke" d="M'+x+' '+y+line+'"/>'
  }
  return out
 }
 function beginVectorInput(e){
- if(e.button!==0||vectorGesture||(!isPenTool(tool)&&!e.target.closest('[data-direction]')&&tool!=='artboard'&&tool!=='scissors'))return
+ if(e.button!==0||vectorGesture||(!isPenTool(tool)&&!e.target.closest('[data-segment-side],[data-direction]')&&tool!=='artboard'&&tool!=='scissors'))return
  if(tool==='artboard'&&!doc.boards)return
  const svg=$('artboard'),matrix=svg.getScreenCTM().inverse(),pos=canvasPoint(e)
  const tolerance=Math.max(3,Math.min(45,9*Math.hypot(matrix.a,matrix.b)))
@@ -9071,17 +9123,22 @@ function beginVectorInput(e){
    if(g.duplicate){offsetNodes(g.nodes,b.x-moving.x,b.y-moving.y);moving.x=b.x;moving.y=b.y}
    g.original={...moving}
   }
+ }else if(e.target.closest('[data-segment-side]')&&segmentSelection){
+  const eSide=e.target.closest('[data-segment-side]').dataset.segmentSide,address=segmentSelection,contour=pathContours(get(address.id))[address.contour]
+  setArt([address.id]);activePoint={id:address.id,contour:address.contour,index:eSide==='outgoing'?address.index:(address.index+1)%contour.points.length}
+  g.kind='handle';g.side=eSide;g.entry=pointAtAddress();g.broken=e.altKey||tool==='convertPoint';segmentSelection=null
  }else if(e.target.closest('[data-direction]')&&pointAtAddress()){
-  g.kind='handle';g.side=e.target.closest('[data-direction]').dataset.direction;g.entry=pointAtAddress();g.broken=e.altKey
+  g.kind='handle';g.side=e.target.closest('[data-direction]').dataset.direction;g.entry=pointAtAddress();g.broken=e.altKey||tool==='convertPoint'
  }else{
-  const {point,edge}=nearbyGeometry(pos,tolerance)
+  const {point,edge}=tool==='convertPoint'||(tool==='pen'&&e.altKey)?reshapeHit(pos,tolerance):nearbyGeometry(pos,tolerance)
   if(tool==='scissors'){cutAtPoint(point,edge);return}
   if(tool==='addPoint'||tool==='removePoint'||tool==='convertPoint'){
    if(tool==='addPoint'&&edge&&!point){edit('Added anchor point.',()=>insertOnCurve(edge));return}
    if(tool==='removePoint'&&point){edit('Deleted anchor point.',()=>deleteVertex(point));return}
-   if(tool!=='convertPoint'||!point){message(tool==='addPoint'?'Click a path segment between two anchors.':'Click an editable anchor point.');return}
-   setArt([point.id]);activePoint=point;g.kind='convert';g.entry=pointAtAddress()
-  }else{
+   if(tool==='convertPoint'&&!point&&edge){prepareSegment(edge,g,e.altKey)}
+   else if(tool!=='convertPoint'||!point){message(tool==='addPoint'?'Click a path segment between two anchors.':'Click an editable anchor point.');return}
+   else{setArt([point.id]);activePoint=point;segmentSelection=null;g.kind='convert';g.entry=pointAtAddress()}
+  }else if(tool==='pen'&&e.altKey&&edge&&!point){prepareSegment(edge,g,false)}else{
    const drawing=penPath&&artSelection.includes(penPath)&&canEdit(penPath)?get(penPath):null
    if(!drawing)penPath=null
    if(drawing&&point?.id===drawing.id&&point.index===(penFromStart?drawing.points.length-1:0)&&drawing.points.length>2){
@@ -9108,13 +9165,14 @@ function beginVectorInput(e){
 }
 function vectorMove(e){
  const g=vectorGesture
- if(!g){if(tool==='pen'&&penPath){penHover=canvasPoint(e);draw()}return}
+ if(!g){vectorCursor(e);if(tool==='pen'&&penPath){penHover=canvasPoint(e);draw()}return}
  if(e.pointerId!==g.pointer)return
  e.stopImmediatePropagation();const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.matrix),pos=[local.x,local.y]
  const [dx,dy]=deltaPoint(pos,g.pt)
  if(Math.hypot(dx,dy)<2&&!g.moved)return
  g.moved=true
- if(g.kind==='board'){
+ if(g.kind==='segment')pullSegment(g,pos,e.shiftKey)
+ else if(g.kind==='board'){
   const b=g.b,o=g.original
   if(g.corner){const left=g.corner[0]==='0',top=g.corner[1]==='0'
    b.w=Math.max(1,Math.min(8192,Math.round(o.w+(left?-dx:dx))));b.h=Math.max(1,Math.min(8192,Math.round(o.h+(top?-dy:dy))))
@@ -9141,11 +9199,13 @@ function endVectorInput(e,cancel=false){
   const b=addBoard(doc,false,false);[b.x,b.y,b.w,b.h]=g.preview;b.w=Math.min(8192,b.w);b.h=Math.min(8192,b.h)
  }
  if(g.kind==='convert'&&!g.moved){g.entry.p.incoming=null;g.entry.p.outgoing=null}
+ if(g.kind==='segment'&&!g.moved){render();remember();return}
  if((g.kind==='board'&&!g.moved&&!g.duplicate)||(g.kind==='handle'&&!g.moved)){render();remember();return}
- changed(g.before,g.kind==='board'||g.kind==='newBoard'?'Edited artboard.':'Edited path.')
+ changed(g.before,g.kind==='segment'?'Reshaped path segment.':g.kind==='board'||g.kind==='newBoard'?'Edited artboard.':'Edited path.')
 }
 function penShortcut(e,cmd,k){
  if(cmd||e.altKey)return false
+ if(e.shiftKey&&k==='m'){selectTool('shapeBuilder');return true}
  const next=k==='p'?'pen':k==='+'||k==='='?'addPoint':k==='-'?'removePoint':e.shiftKey&&k==='c'?'convertPoint':e.shiftKey&&k==='o'&&doc.boards?'artboard':null
  if(k==='c'&&!e.shiftKey&&!$('vectorScissors').hidden){selectTool('scissors');return true}
  if(next){selectTool(next);return true}
@@ -9238,7 +9298,7 @@ const vectorBriefs=[
  ['chevron-anchor','Add a Chevron Anchor','TRACK CLUB','stadium','Chevron',[[138,155],[240,155],[315,209],[239,270],[140,270],[211,208]],[['add',0]]],
  ['trim-the-spike','Remove the Stray Spike','TRAIL CREW','leaf','Trail ridge',[[133,252],[203,142],[252,211],[304,166],[400,252]],[['remove',1]]],
  ['corner-the-lightning','Sharpen the Lightning Bolt','STORM WATCH','rays','Lightning',[[244,128],[326,128],[275,194],[337,194],[198,287],[234,222],[186,222]],[['corner',4]]],
- ['round-the-wave','Smooth the Wave Crest','SWIM CLUB','orbit','Tide crest',[[134,240],[209,163],[286,208],[361,158],[405,245]],[['smooth',1]]],
+ ['round-the-wave','Smooth the Wave Crest','SWIM CLUB','orbit','Tide crest',[[134,240],[209,163],[286,208],[361,158],[405,245]],[['smooth',1],['bend',2,0,-26]]],
  ['repair-the-kite','Repair the Kite Tip','KITE FEST','rays','Kite panel',[[258,125],[367,195],[258,280],[154,195]],[['move',0],['close']]],
  ['trail-switchback','Split the Trail Switchback','TRAIL MAP','leaf','Ridge route',[[136,259],[225,228],[187,204],[315,171],[282,148],[399,131]],[['split',2]]],
  ['shield-notch','Remove the Shield Notch','SHIELD STUDY','stadium','Shield face',[[165,140],[365,140],[350,226],[266,282],[181,226]],[['remove',0],['move',3]]],
@@ -9374,6 +9434,8 @@ function layerSolution(p,s,g){
 const nearXY=(p,q,t=5)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=t
 function vectorWords(p,g){
  const [k,i,x,y]=g,pts=p.points,a=pts[i]||[],b=pts[(i+1)%pts.length]||[],mid=mixPoint(a,b,.5)
+ if(k==='bend'){const [tx,ty]=bendTarget(p,i,x,y);return 'Keep points '+(i+1)+' and '+(i+2)+' fixed. Use Anchor Point (Shift+C) to pull the segment between them through the cross at X '+tx+', Y '+ty+'.'}
+ if(k==='smooth'&&p.id==='round-the-wave')return 'Smooth guide point 2 with the Anchor Point tool. Drag along the crest so the outgoing handle points right, close to horizontal.'
  return {split:'Use the Scissors tool to split '+p.subject+' at guide point '+(i+1)+'. Keep two open paths meeting at the original point.',trace:'Use the Pen tool to trace the '+pts.length+' marked points in sequence. '+(i?'Click the first anchor to close the shape.':'Press Enter to finish an open path.'),add:'Add an anchor on '+p.subject+' at the marked midpoint ('+mid.join(', ')+').',remove:'Delete the stray anchor between guide points '+(i+1)+' and '+((i+1)%pts.length+1)+' while preserving the outline.',corner:'Convert guide point '+(i+1)+' into a corner with no direction handles.',smooth:'Drag the Anchor Point tool across guide point '+(i+1)+' to give it two smooth, aligned handles.',handles:'At guide point '+(i+1)+', set the outgoing handle to X '+x+', Y '+y+' relative to the anchor. Use the handle fields in Properties for precision.',move:'Use Direct Selection to place guide point '+(i+1)+' at X '+a[0]+', Y '+a[1]+'.',close:'Close the outline by continuing from an open endpoint with the Pen tool and clicking the other endpoint.',compound:'Make a compound path from Punch circle and '+p.subject+' so the opening is transparent.'}[k]
 }
 function vectorReport(p,s){
@@ -9392,6 +9454,7 @@ function vectorReport(p,s){
   })
   if(k==='compound')return !!compound&&compound.visible&&compound.parts.length===2
   if(!main)return false
+  if(k==='bend')return correctBend(p,main,coords,i,x,y)
   if(k==='close')return main.closed!==false
   if(k==='remove'){
    const expected=p.points.length+(p.goals.some(g=>g[0]==='add')?1:0)
@@ -9408,6 +9471,7 @@ function vectorReport(p,s){
   const a=v.incoming,b=v.outgoing
   if(k==='corner')return (!a||Math.hypot(...a)<1)&&(!b||Math.hypot(...b)<1)
   if(k==='handles')return !!b&&nearXY(b,[x,y],3)
+  if(k==='smooth'&&p.id==='round-the-wave'&&(!b||b[0]<.9*Math.hypot(...b)))return false
   return !!a&&!!b&&Math.hypot(...a)>7&&Math.hypot(...b)>7&&(a[0]*b[0]+a[1]*b[1])/(Math.hypot(...a)*Math.hypot(...b))<-.975
  })
 }
@@ -9416,6 +9480,7 @@ function vectorReference(p){
  main.points=polygon(p.points);main.closed=p.goals.find(g=>g[0]==='trace')?.[1]??true
  if(!art.children.includes(main)){if(!main.closed)main.fill='none';main.strokes=[{color:'#205a78',weight:3}];art.children.unshift(main)}
  for(const [k,i,x,y] of p.goals)if(k==='smooth'||k==='handles'){const v=main.points[i];v.outgoing=k==='handles'?[x,y]:[30,0];v.incoming=v.outgoing.map(n=>-n)}
+ for(const [k,i,x,y] of p.goals)if(k==='bend')referenceBend(main.points,i,x,y)
  for(const [k,i] of p.goals)if(k==='add')main.points.splice(i+1,0,vertex(...mixPoint(p.points[i],p.points[(i+1)%p.points.length],.5)))
  const cut=p.goals.find(g=>g[0]==='split')
  if(cut){main.closed=false;main.fill='none';art.children.push(cutSimpleContour(main,cut[1],'referenceCut'))}
@@ -9595,6 +9660,7 @@ function viewProof(state,key,prefix,svg,selection){
  }else{productionView(svg,state);svg.innerHTML=scene(state,key,prefix)}
 }
 function refreshOutputProof(){
+ updateProofTone(proofTone)
  const goal=reference[project],target=goal.deliveries?.find(d=>d.filename===$('compareFile').value)||goal.deliveries?.[0]
  if(!target)return
  $('compareGoalFile').innerHTML=target.svg;$('compareGoalFileMeta').textContent=target.filename+' · '+target.width+' × '+target.height+' px'
@@ -9618,7 +9684,7 @@ function prepareProductionComparison(){
 function locateBoardCommand(index){
  const p=boardById[project];if(!p)return false
  const [k,id]=p.goals[index]
- if(['export','asset','only'].includes(k)){openDeliveries(k==='asset'?'asset':'board');return true}
+ if(['export','asset','only','batch'].includes(k)){openDeliveries(k==='asset'||k==='batch'?'asset':'board');return true}
  if(['name','size','newboard','duplicate','order','moveWith','moveOnly'].includes(k)){const b=boardFor(doc,id,p);if(b)doc.activeBoard=b.id;openBoards();return true}
  return false
 }
@@ -9636,13 +9702,543 @@ function installProduction(){
  }
  $('compareFile').onchange=refreshOutputProof
  $('compareBoard').onchange=()=>{const k=$('compareBoard').value;viewProof(doc,project,'compare-current',$('compareWork'),k);viewProof(reference[project],project,'reference',$('proofArt'),k)}
- const svg=$('artboard');svg.addEventListener('pointerdown',beginVectorInput,true)
+ const svg=$('artboard');svg.addEventListener('pointerleave',()=>{if(!vectorGesture&&isPenTool(tool)){svg.style.cursor=drawingCursors[tool];delete svg.dataset.pointerAction;penHover=null;draw()}})
+ svg.addEventListener('pointerdown',beginVectorInput,true)
  svg.addEventListener('pointermove',vectorMove,true);svg.addEventListener('pointerup',e=>endVectorInput(e),true);svg.addEventListener('pointercancel',e=>endVectorInput(e,true),true)
  svg.addEventListener('pointerdown',e=>{
   if(tool!=='type'||studioById[project]?.family!=='appearance')return
   const id=e.target.closest('[data-art]')?.dataset.art;if(!id||!get(id)?.label||!canEdit(id))return
   e.preventDefault();e.stopImmediatePropagation();setArt([id]);render();remember();openWorkspacePanel('properties');$('studioCharacter').open=true;$('studioText').focus()
  },true)
+}
+
+// Reshape a cubic by its grabbed position. Only the two handles on that segment change.
+const studioCursor=(body,x=12,y=12)=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g fill="white" stroke="#151515" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+body+'</g></svg>')+'") '+x+' '+y+', crosshair'
+const reshapeCursor=studioCursor('<path d="M3 17Q9 2 19 12" fill="none" stroke="white" stroke-width="4"/><path d="M3 17Q9 2 19 12" fill="none"/><path d="m12 12 2 11 3-5 5-2z"/>')
+const penNib='<path d="m3 3 10 4 4 9-5 2-7-7z"/><path d="m3 3 7 8"/>'
+const nibCursor=extra=>studioCursor(penNib+extra,3,3)
+const drawingCursors={pen:nibCursor(''),addPoint:nibCursor('<path d="M18 7h8m-4-4v8"/>'),removePoint:nibCursor('<path d="M18 7h8"/>'),continuePath:nibCursor('<path d="m18 12 6-9"/>'),convertPoint:studioCursor('<path d="m3 21 8-15 13 12" fill="none" stroke="white" stroke-width="4"/><path d="m3 21 8-15 13 12" fill="none"/>',11,6)}
+const closePenCursor=studioCursor('<path d="m3 3 10 4 4 9-5 2-7-7z"/><path d="m3 3 7 8"/><circle cx="22" cy="8" r="3.4"/>',3,3)
+let segmentSelection=null
+function reshapeHit(pt,tolerance){
+ if(artSelection.length){const chosen=nearbyGeometry(pt,tolerance,true);if(chosen.point||chosen.edge)return chosen}
+ return nearbyGeometry(pt,tolerance)
+}
+function prepareSegment(edge,g,duplicate){
+ const contour=pathContours(get(edge.id))[edge.contour]
+ const a=contour.points[edge.index], b=contour.points[(edge.index+1)%contour.points.length]
+ g.kind='segment';g.edge={...edge};g.ends=[a,b];g.duplicate=duplicate;g.curve=segmentControls(a,b,contour.x,contour.y)
+ if(!a.outgoing&&!b.incoming){
+  g.curve[1]=mixPoint(g.curve[0],g.curve[3],1/3);g.curve[2]=mixPoint(g.curve[0],g.curve[3],2/3)
+ }
+ setArt([edge.id]);segmentSelection=g.edge
+}
+function copyGrabbedSegment(g){
+ const source=get(g.edge.id),parent=lookup(source.id),pts=g.curve
+ const n=pathNode(idFor('segment'),'Segment',[
+  vertex(...pts[0],null,g.ends[0].outgoing&&deltaPoint(pts[1],pts[0])),
+  vertex(...pts[3],g.ends[1].incoming&&deltaPoint(pts[2],pts[3]),null)
+ ],source.fill)
+ for(const k of ['strokes','opacity','cap','join','dash','gradient','swatchId'])if(source[k]!=null)n[k]=copy(source[k])
+ n.closed=false;parent.siblings.splice(parent.siblings.indexOf(source),0,n)
+ g.edge={...g.edge,id:n.id,contour:0,index:0};g.ends=n.points;setArt([n.id]);segmentSelection=g.edge;g.duplicate=false
+}
+function pullSegment(g,pos,constrained){
+ if(g.duplicate)copyGrabbedSegment(g)
+ const [p,c1,c2,q]=g.curve,t=Math.max(.015,Math.min(.985,g.edge.t)),u=1-t,w1=3*u*u*t,w2=3*u*t*t
+ const delta=deltaPoint(pos,g.pt),[a,b]=g.ends
+ if(constrained){
+  const chord=deltaPoint(q,p),length=Math.hypot(...chord)
+  if(!length)return
+  const normal=[-chord[1]/length,chord[0]/length]
+  const initial=splitControls(g.curve,t)[2],height=((initial[0]-p[0]+delta[0])*normal[0]+(initial[1]-p[1]+delta[1])*normal[1])/(w1+w2)
+  a.outgoing=normal.map(k=>k*height);b.incoming=[...a.outgoing]
+ }else{
+  const norm=w1*w1+w2*w2
+  a.outgoing=c1.map((n,i)=>n-p[i]+delta[i]*w1/norm);b.incoming=c2.map((n,i)=>n-q[i]+delta[i]*w2/norm)
+ }
+}
+function segmentHandles(){
+ if(!segmentSelection||!['convertPoint','pen'].includes(tool)||!artSelection.includes(segmentSelection.id)||activePoint)return ''
+ const e=segmentSelection,c=pathContours(get(e.id))[e.contour]
+ if(!c?.points[e.index])return ''
+ return [[c.points[e.index],'outgoing'],[c.points[(e.index+1)%c.points.length],'incoming']].map(([p,side])=>{
+  if(!p[side])return ''
+  const x=c.x+p.x,y=c.y+p.y,hx=x+p[side][0],hy=y+p[side][1]
+  return '<g pointer-events="none" data-segment-handle="'+side+'" stroke="#2378d4"><line x1="'+x+'" y1="'+y+'" x2="'+hx+'" y2="'+hy+'" vector-effect="non-scaling-stroke"/><circle cx="'+hx+'" cy="'+hy+'" r="3.4" data-segment-side="'+side+'" pointer-events="all" fill="white"/></g>'
+ }).join('')
+}
+function vectorCursor(e){
+ const svg=$('artboard')
+ if(!['pen','convertPoint'].includes(tool))return
+ const pt=canvasPoint(e),scale=svg.getScreenCTM()?.a||1,tol=Math.max(3,Math.min(45,9/Math.abs(scale)))
+ const {edge,point}=tool==='convertPoint'||e.altKey?reshapeHit(pt,tol):nearbyGeometry(pt,tol),path=penPath&&get(penPath)
+ const close=tool==='pen'&&path&&path.points.length>2&&point?.id===path.id&&point.index===(penFromStart?path.points.length-1:0)
+ const reshape=!point&&edge&&(tool==='convertPoint'||e.altKey)
+ const selected=tool==='pen'&&!path,contour=point&&pathContours(get(point.id))[point.contour]
+ const endpoint=selected&&point&&artSelection.includes(point.id)&&contour.node.closed===false&&(point.index===0||point.index===contour.points.length-1)
+ const action=close?'close-path':reshape?'reshape-segment':endpoint?'continue-path':selected&&point&&artSelection.includes(point.id)?'remove-point':selected&&edge&&artSelection.includes(edge.id)?'add-point':''
+ const contextual={'close-path':closePenCursor,'reshape-segment':reshapeCursor,'continue-path':drawingCursors.continuePath,'remove-point':drawingCursors.removePoint,'add-point':drawingCursors.addPoint}
+ svg.style.cursor=contextual[action]||drawingCursors[tool];svg.dataset.pointerAction=action
+}
+function bendTarget(p,i,dx,dy){const mid=mixPoint(p.points[i],p.points[(i+1)%p.points.length],.5);return [mid[0]+dx,mid[1]+dy]}
+function correctBend(p,main,coords,i,dx,dy){
+ const j=coords.findIndex(v=>nearXY(v,p.points[i],2)),next=(j+1)%coords.length
+ if(j<0||!nearXY(coords[next],p.points[(i+1)%p.points.length],2))return false
+ const a=main.points[j],b=main.points[next]
+ if(!a.outgoing||!b.incoming)return false
+ const c=segmentControls(a,b,coords[j][0]-a.x,coords[j][1]-a.y),target=bendTarget(p,i,dx,dy)
+ return Array.from({length:41},(_,k)=>splitControls(c,k/40)[2]).some(v=>nearXY(v,target,5))
+}
+function referenceBend(points,i,dx,dy){
+ const a=points[i],b=points[(i+1)%points.length]
+ a.outgoing=[(b.x-a.x)/3+dx*4/3,(b.y-a.y)/3+dy*4/3]
+ b.incoming=[(a.x-b.x)/3+dx*4/3,(a.y-b.y)/3+dy*4/3]
+}
+
+let practiceViews={},coachFocus=null
+function vectorLesson(){return studioById[project]?.family==='vector'?studioById[project]:null}
+function viewOptions(){return practiceViews[project]||{guides:true,overlay:false}}
+function setViewOptions(values){practiceViews[project]={...viewOptions(),...values};render();remember()}
+function coachPlace(p,g){
+ const [kind,index,dx,dy]=g,pts=p.points,i=Number.isInteger(index)?index:0
+ if(kind==='bend')return bendTarget(p,i,dx,dy)
+ if(kind==='add'||kind==='remove')return mixPoint(pts[i],pts[(i+1)%pts.length],.5).map((v,j)=>v+(j===1&&kind==='remove'?-18:0))
+ if(kind==='trace'){
+  const paths=[...indexed().values()].map(e=>e.node).filter(n=>n.points&&n.visible)
+  return pts.find(q=>!paths.some(n=>n.points.some(v=>nearXY(q,[v.x+n.x,v.y+n.y],6))))||pts[0]
+ }
+ if(kind==='compound')return [238,203]
+ return pts[i]||pts[0]
+}
+function coachingText(p,g){
+ const [k,i,x,y]=g,at=coachPlace(p,g),n='Point '+(i+1)
+ if(k==='bend')return 'Keep points '+(i+1)+' and '+(i+2)+' in place. With Anchor Point (Shift+C), grab the line between them and pull the middle through the marked cross.'
+ if(k==='smooth'||k==='handles'){
+  const point=get('main')?.points?.find(v=>nearXY([v.x,v.y],p.points[i],4))
+  const start=point?n+' is in place. ':'Find '+n.toLowerCase()+' on the guide. '
+  if(k==='handles')return start+'Select it with Direct Selection and move its outgoing handle to X '+x+', Y '+y+' relative to the anchor.'
+  if(p.id==='round-the-wave'&&point?.incoming&&point?.outgoing&&point.outgoing[0]<.9*Math.hypot(...point.outgoing))return start+'The crest still turns in the wrong direction. Drag the outgoing handle to the right, along the top of the wave.'
+  if(point?.incoming&&point?.outgoing)return start+'Align the two handles along the tangent with one on each side of the anchor. Compare the resulting bend with the target.'
+  return start+'Drag from the anchor along the crest with the Anchor Point tool to pull out two direction handles.'
+ }
+ if(k==='trace')return 'Find guide point '+(p.points.indexOf(at)+1)+'. Click to place a corner. '+(i?'When you return to point 1, look for the small circle beside the Pen and click to close.':'Press Enter after the last point to finish the open path.')
+ if(k==='close')return 'Select the open path. With the Pen, click one endpoint to continue, then hover the other endpoint and click when the small circle appears.'
+ if(k==='add')return 'Use Add Anchor Point (+) at the marked midpoint. The outline should keep the same shape.'
+ if(k==='remove')return 'Use Delete Anchor Point (−) on the extra point inside the highlighted ring. Keep its two neighbors.'
+ if(k==='corner')return n+' needs a sharp turn. Click that anchor once with the Anchor Point tool to retract its handles.'
+ if(k==='split')return 'Click the marked anchor with Scissors (C). The two open paths should still meet at that point.'
+ return vectorWords(p,g)
+}
+function focusGuide(i){
+ const p=vectorLesson(),g=p?.goals[i];if(!g)return
+ coachFocus=i;setViewOptions({guides:true,overlay:true});$('coachMessage').textContent=coachingText(p,g);$('coachMessage').focus({preventScroll:true})
+}
+function coachingArtwork(){
+ const p=vectorLesson();if(!p)return ''
+ const view=viewOptions(),zero={x:0,y:0}
+ let out=view.guides?drawGuide(doc):''
+ const currentFocus=coachFocus==null?null:p.goals[coachFocus]
+ if(view.overlay){
+  const goal=reference[project]||=correctExample(project)
+  const paths=[...indexed(goal.root).values()].flatMap(e=>pathContours(e.node)).filter(c=>c.points?.length)
+  out+='<g data-target-overlay="" pointer-events="none" fill="none" stroke="#a9258d" stroke-width="2" stroke-dasharray="8 4">'+paths.map(c=>'<path d="'+contourData(c,zero)+'" vector-effect="non-scaling-stroke"/>').join('')+'</g>'
+ }
+ if(view.guides){
+  const bend=p.goals.find(g=>g[0]==='bend')
+  if(bend){const [x,y]=coachPlace(p,bend);out+='<path pointer-events="none" stroke="#9f257a" stroke-width="2" d="M'+(x-6)+' '+y+'h12m-6-6v12"/>'}
+  if(currentFocus){const [x,y]=coachPlace(p,currentFocus);out+='<g data-coach-focus="" pointer-events="none" fill="none"><circle cx="'+x+'" cy="'+y+'" r="12" stroke="white" stroke-width="5"/><circle cx="'+x+'" cy="'+y+'" r="12" stroke="#9b277d" stroke-width="2.6" stroke-dasharray="4 2"/></g>'}
+ }
+ return out
+}
+function syncCoaching(){
+ const p=vectorLesson(),view=viewOptions();$('vectorCoach').hidden=!p
+ if(!p)return
+ if(coachFocus!=null&&vectorReport(p,doc)[coachFocus])coachFocus=null
+ $('showGuidePoints').checked=view.guides;$('showCurveTarget').checked=view.overlay
+ $('coachMessage').textContent=coachFocus==null?'':coachingText(p,p.goals[coachFocus])
+}
+function installCoaching(){
+ $('showGuidePoints').onchange=e=>{if(!e.target.checked)coachFocus=null;setViewOptions({guides:e.target.checked})}
+ $('showCurveTarget').onchange=e=>setViewOptions({overlay:e.target.checked})
+ $('retryUnguided').onclick=()=>{
+  if(!vectorLesson())return
+  practiceViews[project]={guides:false,overlay:false};coachFocus=null
+  edit('New attempt with guides hidden. Undo restores the previous artwork.',()=>{
+   doc=starter(project);isolation=[];isolationViews=[];penPath=null;penHover=null;segmentSelection=null
+   openNodes=new Set(projectStart[project]);active=projectStart[project][0];anchor=active;setPanel([active]);tool='pen';visitChecks=0
+  })
+ }
+}
+
+let builderCache=null,builderGesture=null,shieldSlot='shield'
+const isShield=k=>k==='shield'||k==='shield-builder'
+const builderCursor=studioCursor('<path d="m3 2 3 15 3-5 5-2z"/><path d="M15 19h10m-5-5v10" stroke-width="2"/>',3,2)
+const builderEraseCursor=studioCursor('<path d="m3 2 3 15 3-5 5-2z"/><path d="M15 19h10" stroke-width="2"/>',3,2)
+function shapeCells(){
+ if(builderCache)return builderCache
+ const items=rootsOf(actionIds()),parent=items.length?lookup(items[0].id)?.parent:null
+ const eligible=n=>canEdit(n.id)&&lookup(n.id).parent===parent&&parent.clip!==n.id&&pathContours(n).length&&pathContours(n).every(c=>c.points.length>=3&&c.node.closed!==false)
+ if(!parent||!items.length||!items.every(eligible))return null
+ let cells=[]
+ try{
+  for(const item of items){
+   const shape=booleanGeometry(item);let uncovered=shape
+   const next=[]
+   for(const cell of cells){
+    const common=layerLogicPolygons.intersection(cell.geometry,shape)
+    if(!common.length){next.push(cell);continue}
+    for(const poly of layerLogicPolygons.difference(cell.geometry,shape))next.push({geometry:[poly],owners:cell.owners})
+    for(const poly of common)next.push({geometry:[poly],owners:[...cell.owners,item]})
+    uncovered=layerLogicPolygons.difference(uncovered,cell.geometry)
+   }
+   for(const poly of uncovered)next.push({geometry:[poly],owners:[item]})
+   cells=next
+  }
+  return builderCache={items,parent,cells}
+ }catch{return null}
+}
+function insideBuilderRing(p,ring){
+ let inside=false
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const [a,b]=ring[i],[c,d]=ring[j]
+  if((b>p[1])!==(d>p[1])&&p[0]<(c-a)*(p[1]-b)/(d-b)+a)inside=!inside
+ }
+ return inside
+}
+function cellAt(plan,p){return plan?.cells.find(c=>c.geometry.some(r=>insideBuilderRing(p,r[0])&&!r.slice(1).some(h=>insideBuilderRing(p,h))))}
+function builderHighlight(cells,erase){
+ const g=$('builderOverlay');if(!g)return
+ g.innerHTML=[...cells].map(c=>'<path fill-rule="evenodd" fill="'+(erase?'#e34e51':'#62b9ff')+'" fill-opacity=".44" stroke="'+(erase?'#a32330':'#1768ad')+'" stroke-width="1.5" vector-effect="non-scaling-stroke" d="'+c.geometry.flat().map(r=>'M'+r.map(p=>p.join(' ')).join('L')+'Z').join('')+'"/>').join('')
+}
+function shapeAppearance(n,source){
+ for(const k of ['fill','swatchId','opacity','strokes','gradient','dash','join','cap'])if(source[k]!=null)n[k]=copy(source[k])
+ return n
+}
+function editCells(g){
+ const cells=[...g.cells];if(!cells.length)return
+ const region=layerLogicPolygons.union(...cells.map(c=>c.geometry)),touched=new Set(cells.flatMap(c=>c.owners))
+ const {parent,items}=g.plan,original=[...parent.children],replacement=new Map(),selected=[]
+ const lead=cells[0].owners[0],stack=original.find(n=>touched.has(n))
+ for(const n of touched){
+  const unused=layerLogicPolygons.difference(booleanGeometry(n),region)
+  if(!unused.length){replacement.set(n,null);continue}
+  const r=shapeAppearance(booleanNode(n.id,unused,[n],'unite'),n)
+  r.name=n.name;r.builderMerged=!!n.builderMerged;r.builderErased=!!n.builderErased||g.erase
+  replacement.set(n,r);selected.push(r.id)
+ }
+ let merged=null
+ if(!g.erase){
+  merged=shapeAppearance(booleanNode(idFor('builtShape'),region,[lead],'unite'),lead)
+  merged.builderMerged=touched.size>1||cells.length>1||!!lead.builderMerged
+  merged.builderErased=!!lead.builderErased
+  selected.unshift(merged.id)
+ }
+ parent.children=original.flatMap(n=>{
+  const parts=[]
+  if(n===stack&&merged)parts.push(merged)
+  const keep=replacement.has(n)?replacement.get(n):n
+  if(keep)parts.push(keep)
+  return parts
+ })
+ openNodes.add(parent.id)
+ setArt([...selected,...items.filter(n=>!touched.has(n)).map(n=>n.id)]);if(!artSelection.length)setPanel([parent.id])
+}
+function builderPosition(e,matrix){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix);return [p.x,p.y]}
+function traceCells(g,p){
+ const steps=Math.max(1,Math.min(1500,Math.ceil(Math.hypot(...deltaPoint(p,g.last))/2)))
+ for(let i=1;i<=steps;i++){const c=cellAt(g.plan,mixPoint(g.last,p,i/steps));if(c)g.cells.add(c)}
+ g.last=p
+}
+function installBuilder(){
+ const b=element('button');b.dataset.tool='shapeBuilder';b.type='button';b.title='Shape Builder Tool (Shift+M)';b.setAttribute('aria-label',b.title)
+ b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="9" r="5"/><path d="M10 5a5 5 0 1 1-3 9m7-2 2 10 2-4 4-2z"/></svg>'
+ $('toolbar').querySelector('.tool-rule').before(b)
+ const svg=$('artboard')
+ svg.addEventListener('pointerdown',e=>{
+  if(tool!=='shapeBuilder'||e.button!==0)return
+  e.preventDefault();e.stopImmediatePropagation();$('pasteboard').focus({preventScroll:true})
+  const plan=shapeCells();if(!plan){message('Select the closed paths you want to build with in the same layer or group.');return}
+  const matrix=svg.getScreenCTM().inverse(),pos=builderPosition(e,matrix),cell=cellAt(plan,pos)
+  if(!cell){message('Start inside a highlighted region of the selected paths.');return}
+  builderGesture={plan,matrix,last:pos,cells:new Set([cell]),erase:e.altKey,pointer:e.pointerId}
+  try{svg.setPointerCapture(e.pointerId)}catch{}
+  builderHighlight(builderGesture.cells,e.altKey)
+ },true)
+ svg.addEventListener('pointermove',e=>{
+  if(tool!=='shapeBuilder')return
+  svg.style.cursor=e.altKey?builderEraseCursor:builderCursor
+  if(builderGesture&&builderGesture.pointer===e.pointerId){
+   e.stopImmediatePropagation();traceCells(builderGesture,builderPosition(e,builderGesture.matrix));builderHighlight(builderGesture.cells,builderGesture.erase)
+  }else{const c=cellAt(shapeCells(),canvasPoint(e));builderHighlight(c?[c]:[],e.altKey)}
+ },true)
+ for(const event of ['pointerup','pointercancel'])svg.addEventListener(event,e=>{
+  const g=builderGesture;if(!g||g.pointer!==e.pointerId)return
+  e.stopImmediatePropagation();builderGesture=null;builderHighlight([],false)
+  if(event==='pointercancel')return
+  traceCells(g,builderPosition(e,g.matrix))
+  const before=snapshot()
+  try{editCells(g);changed(before,g.erase?'Erased the selected regions.':'Built a shape from the selected regions.')}
+  catch{restore(before);render();message('These regions could not be combined. Try a smaller selection.')}
+ },true)
+ svg.addEventListener('pointerleave',()=>{if(!builderGesture)builderHighlight([],false)})
+ $('shieldMethod').onchange=e=>{
+  if(activeSet)return
+  shieldSlot=e.target.value;fillProjectPicker();switchProject(shieldSlot)
+ }
+}
+function builderShieldGrade(){
+ const ref=shieldReference(),final=ref.root[0].children[0].children[0],assembly=get('shieldAssembly'),items=assembly?.children||[]
+ const plates=shieldStarter().root[0].children[0].children
+ const solid=items.find(n=>n.builderMerged&&shieldGeometryMatches(n,booleanResult(plates.slice(1),'unite')))
+ const cut=items.find(n=>n.builderMerged&&n.builderErased&&n.type==='compound'&&shieldGeometryMatches(n,booleanGeometry(final)))
+ const pierced=!!cut&&cut.parts.length===2&&!assembly.clip&&fullAppearance(cut.id)
+ return [!!solid||pierced,pierced,pierced&&items.length===1&&lookup(assembly.id)?.parent?.id==='shieldLayer'&&cut.name.trim().toLowerCase()==='spartan shield'&&cut.fill?.toLowerCase()===ink.gold]
+}
+function registerBuilderShield(){
+ const lesson={...shieldLesson,name:'Build a Spartan Shield · Shape Builder',headline:'Build the shield with Shape Builder',intro:'Make the gold shield and its transparent visor by editing the regions where the plates overlap.',steps:[
+  'Select Crown plate and Point plate. Choose Shape Builder (Shift+M). Start inside the gold crown and drag through the overlap into the lower plate to merge all three regions.',
+  'Select Visor cutout and the merged shield. Hold Alt (Windows) or Option (Mac) and click inside the visor to erase that region. The blue proof stripes should show through.',
+  'Rename the finished gold Compound Path “Spartan Shield” and keep it in Crest artwork.'
+ ]}
+ Object.defineProperty(projects,'shield-builder',{value:lesson,enumerable:false})
+ BACKDROP['shield-builder']=BACKDROP.shield;projectStart['shield-builder']=projectStart.shield
+ projectSkills['shield-builder']='Building and erasing regions'
+ newLessons['shield-builder']={starter:shieldStarter,reference:shieldReference,grade:builderShieldGrade,feedback:()=>lesson.steps[builderShieldGrade().findIndex(v=>!v)]||'The shield is ready for printing.',locate:i=>i===0?['shieldCrown','shieldPoint']:i===1?['visorCut','shieldAssembly']:['shieldAssembly']}
+}
+
+const logoFormats=[['svg',1],['png',1],['png',2]]
+let exportGeneration=0,proofTone='light'
+function outputSpecs(){
+ return [...$('formatRows').children].map(row=>{
+  const format=row.querySelector('[data-format]').value
+  return {format,scale:format==='svg'?1:Number(row.querySelector('[data-scale]').value)}
+ })
+}
+function addExportScale(){
+ const used=outputSpecs().map(r=>r.format+r.scale)
+ const pick=[['png',1],['png',2],['svg',1],['png',3]].find(([f,s])=>!used.includes(f+s))
+ if(!pick){$('deliveryStatus').textContent='All available formats and scales are already in the list.';return}
+ const row=element('div','format-row')
+ row.innerHTML='<label>Format <select data-format><option value="png">PNG</option><option value="svg">SVG</option></select></label><label>Scale <select data-scale><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label><button type="button" data-remove-format>Remove</button>'
+ $('formatRows').append(row);row.querySelector('[data-format]').value=pick[0];row.querySelector('[data-scale]').value=pick[1];syncFormats()
+ row.querySelector('select').focus()
+}
+function syncFormats(){
+ for(const [i,row] of [...$('formatRows').children].entries()){
+  const format=row.querySelector('[data-format]'),scale=row.querySelector('[data-scale]')
+  format.setAttribute('aria-label','File format '+(i+1));scale.setAttribute('aria-label','Export scale '+(i+1));scale.disabled=format.value==='svg'
+  if(scale.disabled)scale.value='1'
+ }
+ $('addFormat').disabled=$('formatRows').children.length>=4
+}
+function updateProofTone(tone){
+ proofTone=tone
+ for(const host of [$('deliveryPreview'),$('fileCompare')])host.dataset.tone=tone
+ for(const b of $all('[data-proof-tone]'))b.setAttribute('aria-pressed',String(b.dataset.proofTone===tone))
+}
+function previewExport(){
+ const selected=[...$('deliverySources').querySelectorAll('input:checked')].map(b=>b.value),picker=$('previewSource'),previous=picker.value
+ const entries=exportScope==='asset'?doc.exports:doc.boards
+ picker.replaceChildren(...entries.filter(x=>selected.includes(x.id)).map(v=>new Option(v.name,v.id)))
+ if(selected.includes(previous))picker.value=previous
+ picker.hidden=selected.length<2
+ const file=picker.value&&boardOutput(doc,exportScope,picker.value,'svg',1)
+ $('deliveryPreview').innerHTML=file?file.svg:''
+ $('previewCaption').textContent=file?file.name+' · '+file.width+' × '+file.height+' at 1×':'Select an artboard or asset to preview.'
+ updateProofTone(proofTone)
+}
+async function exportBatch(){
+ if(exportBusy)return
+ const ids=[...$('deliverySources').querySelectorAll('input:checked')].map(e=>e.value),specs=outputSpecs(),scope=exportScope,source=doc,generation=exportGeneration
+ if(!ids.length){$('deliveryStatus').textContent='Select an artboard or asset to export.';return}
+ if(new Set(specs.map(s=>s.format+s.scale)).size!==specs.length){$('deliveryStatus').textContent='Two rows request the same file. Change a format or scale, or remove the extra row.';return}
+ $('makeDeliveries').disabled=true;exportBusy=true
+ try{
+  const outputs=[],names=new Set()
+  for(const id of ids)for(const {format,scale} of specs){
+   const f=boardOutput(source,scope,id,format,scale)
+   if(!f)throw new Error('The selected item has no visible artwork.')
+   if(names.has(f.filename))throw new Error('Two selected items have the same filename. Give them distinct names before exporting.')
+   names.add(f.filename)
+   if(format==='png'){
+    if(f.width*f.height>32000000||Math.max(f.width,f.height)>8192)throw new Error('Use smaller dimensions or a lower scale for this browser export.')
+    await rasterDelivery(f)
+   }
+   outputs.push(f)
+  }
+  if(source!==doc||generation!==exportGeneration||!$('deliveryDialog').open)return
+  edit('Exported '+outputs.length+' '+(outputs.length===1?'file.':'files.'),()=>{
+   const batch=idFor('exportBatch'),files=doc.deliveries||=[]
+   for(const f of outputs){
+    f.batch=batch
+    const i=files.findIndex(old=>old.kind===f.kind&&old.id===f.id&&old.format===f.format&&old.scale===f.scale)
+    if(i<0)files.push(f);else files[i]=f
+   }
+  })
+  syncDeliveryDialog();$('deliveryStatus').textContent='Exported '+outputs.map(f=>f.filename).join(', ')+'.'
+ }catch(err){if(generation===exportGeneration)$('deliveryStatus').textContent=err.message}
+ finally{exportBusy=false;$('makeDeliveries').disabled=false}
+}
+function logoBatchPass(p,state,id){
+ const asset=bundleFor(state,p,id);if(!asset)return false
+ const batches=new Set()
+ for(const [format,scale] of logoFormats){
+  const stored=state.deliveries.find(x=>x.kind==='asset'&&x.id===asset.id&&x.format===format&&x.scale===scale)
+  if(!stored?.batch)return false
+  const current=boardOutput(state,'asset',asset.id,format,scale),goal=correctOutput(p,id,'asset',format,scale)
+  if(!current||!goal||stored.svg!==current.svg||stored.ink!==goal.ink||stored.filename!==goal.filename||stored.width!==goal.width||stored.height!==goal.height)return false
+  batches.add(stored.batch)
+ }
+ return batches.size===1
+}
+function installBatch(){
+ $('addFormat').onclick=addExportScale
+ $('formatRows').onchange=syncFormats
+ $('formatRows').onclick=e=>{const b=e.target.closest('[data-remove-format]');if(b){b.parentElement.remove();syncFormats();$('addFormat').focus()}}
+ $('deliverySources').onchange=previewExport
+ $('previewSource').onchange=previewExport
+ $('makeDeliveries').onclick=exportBatch
+ for(const b of $all('[data-proof-tone]'))b.onclick=()=>updateProofTone(b.dataset.proofTone)
+
+}
+
+// Keep these published code positions stable. Append newly assignable projects at the end.
+const assignmentSlots='sandwich poster sticker cutlines library-bookplate garden-labels festival-poster press-proof lunch-label road-race club-patches yearbook-cover sticker-window band-levels trail-sign museum-case cheer-lockup book-fair science-fair field-program choir-lockup heritage-marks poster-proof gallery-sticker club-brand-final pennant trackbadge shield keytag trace-a-pennant route-line chevron-anchor trim-the-spike corner-the-lightning round-the-wave repair-the-kite trail-switchback shield-notch marker-tab music-ribbon cut-a-ring draw-the-crown close-ticket-tab bezier-leaf beacon-peak make-a-counter trace-the-banner simplify-the-flame vector-compass mascot-vector-final sponsor spirit decal spiritshirt outline-court round-cap-route mitered-arrow dash-the-trail headline-scale space-the-letters sunset-gradient sponsor-style cool-color-shift two-line-lineup accent-gaps badge-gradient apply-team-style edition-title amber-keyline orchard-gradient lighthouse-copy link-the-badges museum-route market-identity merch-final game-tickets square-spirit-post program-sequence create-a-pass gallery-caption away-game-copy move-band-poster reframe-photo-walk center-club-seal double-feature helmet-svg club-icon-pair single-lockup rename-sponsor-asset update-garden-stamp digital-signage retina-mark only-approved festival-variants crest-and-banner cropped-emblem remove-proof-overlay wrong-board-file double-pixel-size spartan-media-kit shield-builder'.split(' ')
+const setAlphabet='0123456789ABCDEFGHJKMNPQRSTVWXYZ',teacherKey='curioforge.illustrator.teacherSets.v1'
+let activeSet=null,scopeMemory={},builderDraft={name:'Illustrator practice',keys:[]},savedDraftId=''
+function setDigits(n){return setAlphabet[n>>>5]+setAlphabet[n&31]}
+function setCheck(body){let n=537;for(const ch of body)n=(Math.imul(n,33)^ch.charCodeAt(0))&32767;return setAlphabet[n>>10]+setDigits(n&1023)}
+function setToken(keys){const body=keys.map(k=>setDigits(assignmentSlots.indexOf(k))).join('');return 'AI1-'+body+'-'+setCheck(body)}
+function safeSet(raw){
+ if(!raw||!Array.isArray(raw.keys)||!raw.keys.length||raw.keys.length>assignmentSlots.length||new Set(raw.keys).size!==raw.keys.length||!raw.keys.every(k=>assignmentSlots.includes(k)))return null
+ return {name:String(raw.name||'Illustrator practice').trim().slice(0,68)||'Illustrator practice',keys:[...raw.keys],code:setToken(raw.keys)}
+}
+function decodeSet(input,name){
+ const value=String(input||'').trim()
+ if(!value)return null
+ if(/^(https?:|file:|#)/i.test(value)){try{const h=new URLSearchParams((value.startsWith('#')?value:new URL(value).hash).slice(1));const code=h.get('set');return code&&/^AI1-/i.test(code)?decodeSet(code,h.get('title')):null}catch{return null}}
+ const m=/^(AI1-([0-9A-HJKMNP-TV-Z]+)-([0-9A-HJKMNP-TV-Z]{3}))(?:\s+(.+))?$/i.exec(value)
+ if(!m)return null
+ const b=m[2].toUpperCase()
+ if(b.length%2||b.length>2*assignmentSlots.length||m[3].toUpperCase()!==setCheck(b))return null
+ const keys=[]
+ for(let i=0;i<b.length;i+=2)keys.push(assignmentSlots[setAlphabet.indexOf(b[i])*32+setAlphabet.indexOf(b[i+1])])
+ return safeSet({name:name||m[4],keys})
+}
+function setLink(set){
+ const url=new URL('https://hrogue143.github.io/curioforge-mazelab/illustrator-layer-logic/')
+ url.hash=new URLSearchParams({set:set.code,title:set.name}).toString();return url.href
+}
+function activeScope(){return activeSet?activeSet.code:'general'}
+function storeScope(){
+ if(doc){rememberProjectHistory();work[project]=snapshot()}
+ else if(!Object.keys(work).length&&!Object.keys(results).length)return
+ scopeMemory[activeScope()]={project,work,results,history:historyByProject,activePath,shieldSlot,visitChecks,views:practiceViews}
+}
+function useScope(set){
+ if((set?.code||'general')===activeScope()){activeSet=set;return}
+ storeScope();activeSet=set;const state=scopeMemory[activeScope()]||{}
+ doc=null;work=state.work||{};results=state.results||{};historyByProject=state.history||{};practiceViews=state.views||{}
+ activePath=set?null:(learningPaths[state.activePath]?state.activePath:null)
+ shieldSlot=state.shieldSlot==='shield-builder'?'shield-builder':'shield';retryProjects=null;retryFinished.clear()
+ project=baseProjects().includes(state.project)?state.project:baseProjects()[0]
+ visitChecks=state.visitChecks||0;currentCheckpoint=null
+ delete scopeMemory[activeScope()]
+}
+function startSet(set){
+ if(!set)return
+ const former=activeScope();useScope(set)
+ retryProjects=null;retryFinished.clear();fillProjectPicker()
+ for(const d of [$('teacherDialog'),$('learningPathDialog')])if(d.open)d.close()
+ if(former!==set.code||!set.keys.includes(project))switchProject(set.keys.includes(project)?project:set.keys[0])
+ else{render();remember();syncPracticeAddress()}
+}
+function readTeacherSets(){try{const a=JSON.parse(localStorage.getItem(teacherKey)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&safeSet(x)):[]}catch{return []}}
+function teachStatus(msg){$('teacherStatus').textContent=msg}
+function renderSetDraft(){
+ const path=$('setPath').value,filter=$('setFilter').value.toLowerCase().trim(),options=$('setLibrary')
+ const keys=path?learningPaths[path].projects:Object.values(learningPaths).flatMap(p=>p.projects)
+ const choices=keys.flatMap(k=>k==='shield'?['shield','shield-builder']:[k]).filter(k=>!builderDraft.keys.includes(k)&&projects[k].name.toLowerCase().includes(filter))
+ const previous=options.value;options.replaceChildren(...choices.map(k=>new Option(projects[k].name,k)));if(choices.includes(previous))options.value=previous
+ $('addSetProject').disabled=!choices.length
+ $('setItems').replaceChildren(...builderDraft.keys.map((k,i)=>{
+  const li=element('li'),name=element('span','',projects[k].name);li.append(name)
+  for(const [text,dir] of [['↑',-1],['↓',1],['Remove',0]]){
+   const b=element('button','',text);b.type='button';b.dataset.setAction=dir===0?'remove':dir<0?'up':'down'
+   b.setAttribute('aria-label',(dir===0?'Remove ':dir<0?'Move up ':'Move down ')+projects[k].name)
+   b.disabled=dir!==0&&(i+dir<0||i+dir>=builderDraft.keys.length)
+   b.onclick=()=>{builderDraft.keys.splice(i,1);if(dir)builderDraft.keys.splice(i+dir,0,k);renderSetDraft();$('setItems').children[Math.min(Math.max(0,i+dir),builderDraft.keys.length-1)]?.querySelector('button:not(:disabled)')?.focus()}
+   li.append(b)
+  }
+  return li
+ }))
+ const set=safeSet(builderDraft)
+ $('setCount').textContent=builderDraft.keys.length+' selected';$('setShareCode').value=set?set.code+' '+set.name:'';$('setShareLink').value=set?setLink(set):''
+ for(const id of ['copySetCode','copySetLink','playTeacherSet','saveTeacherSet'])$(id).disabled=!set
+}
+function refreshNamedSets(){
+ const saved=readTeacherSets();$('savedTeacherSets').replaceChildren(new Option('New set',''),...saved.map(s=>new Option(s.name,s.id)));$('savedTeacherSets').value=savedDraftId
+ $('deleteTeacherSet').disabled=!saved.some(s=>s.id===savedDraftId)
+}
+function openTeacher(){
+ if($('learningPathDialog').open)$('learningPathDialog').close()
+ $('setPath').replaceChildren(new Option('All learning paths',''),...Object.entries(learningPaths).map(([k,v])=>new Option(v.name,k)))
+ $('setName').value=builderDraft.name;refreshNamedSets();renderSetDraft();teachStatus('');$('teacherDialog').showModal()
+}
+function installSets(){
+ window.addEventListener('hashchange',followPracticeLink)
+ $('teacherOpen').onclick=$('chooseTeacher').onclick=openTeacher
+ $('setName').oninput=e=>{builderDraft.name=e.target.value;renderSetDraft()}
+ $('setFilter').oninput=$('setPath').onchange=renderSetDraft
+ $('addSetProject').onclick=()=>{const k=$('setLibrary').value;if(k&&!builderDraft.keys.includes(k))builderDraft.keys.push(k);renderSetDraft()}
+ $('addSetPath').onclick=()=>{const path=learningPaths[$('setPath').value];if(!path){teachStatus('Choose a learning path to add.');return}builderDraft.keys=[...new Set([...builderDraft.keys,...path.projects])];renderSetDraft()}
+ $('savedTeacherSets').onchange=e=>{
+  const item=readTeacherSets().find(s=>s.id===e.target.value);savedDraftId=item?.id||''
+  builderDraft=item?{name:item.name,keys:[...item.keys]}:{name:'Illustrator practice',keys:[]}
+  $('setName').value=builderDraft.name;renderSetDraft();refreshNamedSets();teachStatus('')
+ }
+ $('saveTeacherSet').onclick=()=>{
+  const set=safeSet(builderDraft);if(!set)return
+  const all=readTeacherSets(),id=savedDraftId||('set-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8))
+  try{localStorage.setItem(teacherKey,JSON.stringify([...all.filter(x=>x.id!==id),{...set,id}]));savedDraftId=id;refreshNamedSets();teachStatus('Set saved on this device.')}
+  catch{teachStatus('Local saving is unavailable. Copy the set code to keep this assignment.')}
+ }
+ $('deleteTeacherSet').onclick=()=>{
+  const found=readTeacherSets().find(s=>s.id===savedDraftId)
+  if(!found||!confirm('Delete the saved set “'+found.name+'” from this device?'))return
+  try{localStorage.setItem(teacherKey,JSON.stringify(readTeacherSets().filter(s=>s.id!==found.id)));savedDraftId='';refreshNamedSets();teachStatus('Saved set removed.')}catch{teachStatus('Could not update the saved sets.')}
+ }
+ $('playTeacherSet').onclick=()=>startSet(safeSet(builderDraft))
+ $('enterSet').onclick=()=>{const value=decodeSet($('setImport').value);if(!value){teachStatus('Check the Illustrator set code. Include the AI1 prefix and the final three characters.');return}startSet(value)}
+ for(const [id,field,label]of [['copySetCode','setShareCode','Set code'],['copySetLink','setShareLink','Student link']]){
+  $(id).onclick=async()=>{const el=$(field);try{await navigator.clipboard.writeText(el.value);teachStatus(label+' copied.')}catch{el.focus();el.select();teachStatus(label+' selected. Use your device’s Copy command.')}}
+ }
+}
+function scopeRecord(key){
+ const current=results[key]
+ if(activeSet||!isShield(key))return current
+ const checks=[results.shield,results['shield-builder']].filter(r=>r?.checks).sort((a,b)=>(a.firstCheckedAt||0)-(b.firstCheckedAt||0))
+ if(checks.length<2)return checks[0]||current
+ return {checks:checks.reduce((sum,r)=>sum+r.checks,0),first:checks[0].first,completed:checks.some(r=>r.completed),retry:checks.some(r=>r.retry)&&!checks.some(r=>r.completed)}
+}
+function followPracticeLink(){
+ const hash=new URLSearchParams(location.hash.slice(1)),code=hash.get('set'),asked=hash.get('project'),path=hash.get('path')
+ if(code){
+  const set=decodeSet(code,hash.get('title'))
+  if(!set){if(!$('teacherDialog').open)openTeacher();teachStatus('This set code is incomplete or invalid.');return}
+  startSet(set)
+  if(asked&&set.keys.includes(asked)&&asked!==project)switchProject(asked)
+  return
+ }
+ if(!asked&&!path)return
+ if(activeSet)useScope(null)
+ if(isShield(asked))shieldSlot=asked
+ if(path==='mixed'||Object.hasOwn(learningPaths,path))activePath=path==='mixed'?null:path
+ if(asked&&Object.hasOwn(projects,asked)&&!baseProjects().includes(asked))activePath=null
+ retryProjects=null;retryFinished.clear();fillProjectPicker()
+ const key=baseProjects().includes(asked)?asked:baseProjects()[0]
+ if(!doc||key!==project)switchProject(key);else{render();remember();syncPracticeAddress()}
 }
 
       projects.shield = shieldLesson
@@ -9666,8 +10262,10 @@ function installProduction(){
         keytag:'Compound paths and export', sponsor:'Key-object alignment and spacing',
         shield:'Pathfinder shape modes', spirit:'Global swatches',cutlines:'Selection by stroke attributes',trackbadge:'Joining open paths',spiritshirt:'Live type and outlines',decal:'Multiple strokes and appearance'
       }
-      registerStudioCatalog()
-      installProduction()
+      registerStudioCatalog();registerBuilderShield()
+      installProduction();installBuilder();installCoaching();installBatch();installSets()
+      $('joinTeacherSet').onsubmit=e=>{e.preventDefault()}
+      $('joinTeacherSet').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='setImport'){e.preventDefault();$('enterSet').click()}}
       const syncPenFace=installPenUI()
       let retryProjects = null, retryFinished = new Set(), visitChecks = 0
       function practiceProjects() { return retryProjects || baseProjects() }
@@ -9676,7 +10274,7 @@ function installProduction(){
         // Continue through the current deck once, including cards before a direct project link.
         for(let step=1;step<keys.length;step++){
           const key=keys[(index+step)%keys.length]
-          if(retryProjects ? !retryFinished.has(key) : !results[key]?.completed)return key
+          if(retryProjects ? !retryFinished.has(key) : !scopeRecord(key)?.completed)return key
         }
       }
       function fillProjectPicker() {
@@ -9685,21 +10283,21 @@ function installProduction(){
       }
       function drawIllustratorRecap() {
         const keys = baseProjects()
-        $('scopeRecap').textContent=learningPaths[activePath]?.name||''
-        $('mixedPractice').textContent=activePath?'Return to learning path':'Return to all projects'
-        const checked = keys.filter(k => results[k]?.checks)
-        const completed = keys.filter(k => results[k]?.completed).length
-        const count = checked.reduce((n,k) => n + results[k].checks,0)
-        const first = checked.filter(k => results[k].first === true).length
+        $('scopeRecap').textContent=activeSet?'Assigned set · '+activeSet.name:learningPaths[activePath]?.name||''
+        $('mixedPractice').textContent=activeSet?'Return to assignment':activePath?'Return to learning path':'Return to all projects'
+        const checked = keys.filter(k => scopeRecord(k)?.checks)
+        const completed = keys.filter(k => scopeRecord(k)?.completed).length
+        const count = checked.reduce((n,k) => n + scopeRecord(k).checks,0)
+        const first = checked.filter(k => scopeRecord(k).first === true).length
         $('recapSummary').textContent = completed + ' of ' + keys.length + ' projects completed'
         $('recapDetails').textContent = checked.length ? checked.length + (checked.length === 1 ? ' project checked' : ' projects checked') +
           ' · ' + count + (count === 1 ? ' check' : ' checks') + ' · ' + first + ' completed on the first check' :
           'Choose Check work in a project to start your recap.'
-        const unfinished = checked.filter(k => results[k].retry)
+        const unfinished = checked.filter(k => scopeRecord(k).retry)
         const table = $('recapSkills')
         table.replaceChildren()
         for (const skill of [...new Set(checked.map(k=>projectSkills[k]))].sort()) {
-          const family = checked.map(k=>[k,results[k]]).filter(([k])=>projectSkills[k]===skill).map(([,r])=>r)
+          const family = checked.map(k=>[k,scopeRecord(k)]).filter(([k])=>projectSkills[k]===skill).map(([,r])=>r)
           const row = document.createElement('tr')
           const name = document.createElement('th'); name.scope='row'; name.textContent=skill; row.append(name)
           for (const value of [family.filter(r=>r.first).length, family.filter(r=>r.completed&&!r.first).length, family.filter(r=>!r.completed).length]) {
@@ -9720,7 +10318,7 @@ function installProduction(){
           retryFinished.size + ' of ' + retryProjects.length + ' completed' : ''
         $('printRecap').disabled = !checked.length
         $('results').replaceChildren(...keys.map(k => {
-          const record = results[k], n = record?.checks || 0, row = element('div','recap-line')
+          const record = scopeRecord(k), n = record?.checks || 0, row = element('div','recap-line')
           const status = record?.completed ? (record.first ? 'Completed on first check' : 'Completed after practice') :
             n ? 'Needs practice' : 'Not checked'
           row.append(element('strong','',projects[k].name),element('small','',status + ' · ' + n + (n===1?' check':' checks')))
@@ -9751,7 +10349,7 @@ function installProduction(){
         $('recapDialog').close()
         retryProjects = null
         retryFinished = new Set()
-        work = {}; results = {}; doc = null; historyByProject={}; currentCheckpoint=null; mixedOrder=[]
+        work = {}; results = {}; doc = null; historyByProject={}; currentCheckpoint=null; practiceViews={}; if(!activeSet)mixedOrder=[]
         fillProjectPicker()
         switchProject(baseProjects()[0],{fresh:true})
       }
