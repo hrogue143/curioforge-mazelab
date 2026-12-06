@@ -664,11 +664,11 @@ async function checkIsolationAndTargetSelection(){
  aiMenu('tagPunch','Isolate Selected Object');click('[data-foot=trash]');
  assert(find('#layerIsolation').hidden&&!rowIds().includes('tagPunch'),'Deleting an isolated object left a stale scope.');
  click('#undo');equalSequence(rowIds(),['tagPunch'],'Undo did not open the restored object in isolation.');click('#leaveLayerIsolation');
- for(const [tool,color] of [['select','rgb(0, 0, 0)'],['direct','rgb(255, 255, 255)']]){
+ for(const tool of ['select','direct']){
   click('[data-tool="'+tool+'"]');
-  assert(app().getComputedStyle(find('[data-tool="'+tool+'"] path')).fill===color,'Incorrect toolbar pointer fill for '+tool);
+  const painted=find('[data-tool="'+tool+'"] '+(tool==='select'?'polygon':'path'));const rgb=app().getComputedStyle(painted).fill.match(/\d+/g).map(Number);assert(tool==='select'?Math.max(...rgb)<45:Math.min(...rgb)>200,'Incorrect toolbar pointer fill for '+tool);
   const cursor=app().getComputedStyle(find('#artboard')).cursor;
-  assert(cursor.includes('data:image/svg+xml')&&decodeURIComponent(cursor).includes(tool==='select'?'fill="#000"':'fill="#fff"'),'The artboard cursor did not follow the selected arrow.');
+  assert(cursor.includes('data:image/svg+xml')&&decodeURIComponent(cursor).includes(tool==='select'?'fill="#1f1f1f"':'fill="#f5f5f5"'),'The artboard cursor did not follow the selected arrow.');
  }
 }
 
@@ -1515,7 +1515,7 @@ async function checkProductionCatalog(){
    const starter=l.evaluate(l.starter()),goal=l.evaluate(l.reference())
    return [id,starter.length===projects[id].steps.length&&!starter.every(Boolean)&&goal.every(Boolean)]
  })`)
- assert(checks.length===90&&checks.every(v=>v[1]),'A new project accepts its starter or rejects its target: '+checks.filter(v=>!v[1]).map(v=>v[0]).join(', '))
+ assert(checks.length===91&&checks.every(v=>v[1]),'A new project accepts its starter or rejects its target: '+checks.filter(v=>!v[1]).map(v=>v[0]).join(', '))
  click('#openLearningPaths');click('#chooseMixed')
  const ids=Array.from(find('#project').options,o=>o.value)
  assert(ids.length===100&&new Set(ids).size===100&&ids.some((x,i)=>x!==summary.flat()[i]),'Mixed Review failed to shuffle a complete deck.')
@@ -2056,6 +2056,300 @@ async function checkAppearanceControls() {
   click('#undo')
   assert(read("get('main').opacity") === 75, 'Undo did not restore opacity in one step.')
 }
+async function checkRaceWordmark() {
+  await loadStudio('#path=appearance-production&project=customize-the-race-wordmark', illustratorSource)
+  assert(
+    find('#project').value === 'customize-the-race-wordmark' && find('#project').options.length === 25,
+    'The wordmark did not open in its 25-project path.'
+  )
+  assert(
+    !documentInStudio().querySelector('[data-tool=type],[data-tool=pathType]'),
+    'An unrestricted type tool appeared.'
+  )
+  aiClick('raceWord', '.target')
+  assert(
+    !find('#editSuppliedType').hidden && read('grade().every(v=>!v)'),
+    'The starter lettering or contextual editing action is wrong.'
+  )
+  await documentInStudio().fonts.load('128px CurioVarsity', 'RACE')
+  assert(documentInStudio().fonts.check('128px CurioVarsity'), 'The supplied typeface did not load offline.')
+  mouse(find('#artboard [data-supplied-type]'), 'dblclick')
+  const inline = find('.wording-inline')
+  assert(
+    inline.value === 'PACE' && documentInStudio().activeElement === inline,
+    'Double-click did not open editing on the supplied artwork.'
+  )
+  inline.value = 'TEST'
+  inline.dispatchEvent(
+    new (app().KeyboardEvent)('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+  )
+  assert(read("get('raceWord').wordType.text==='PACE'"), 'Escape changed the live lettering.')
+  click('#editSuppliedType')
+  change('#wordingValue', 'TEST')
+  click('#wordingCancel')
+  assert(read("get('raceWord').wordType.text==='PACE'"), 'Cancel changed the live lettering.')
+  mouse(find('#artboard [data-supplied-type]'), 'dblclick')
+  const field = find('.wording-inline')
+  field.value = 'RACE'
+  field.blur()
+  assert(
+    find('#artboard [data-supplied-type]').textContent === 'RACE' &&
+      read('grade().join()==="true,false,false"'),
+    'Editing the supplied text did not update the art and first requirement when focus changed.'
+  )
+  click('#editSuppliedType')
+  change('#wordingValue', 'PACE')
+  click('#wordingForm [type=submit]')
+  assert(
+    read("get('raceWord').wordType.text==='PACE'"),
+    'The Properties editor did not update the source type.'
+  )
+  click('#undo')
+  applicationAction('Type', 'Create Outlines')
+  assert(
+    read('grade().join()==="true,true,false"') && read("get('raceWord').children[0].parts.length===2"),
+    'Create Outlines did not preserve four editable letters and the R counter.'
+  )
+  assert(find('#editSuppliedType').hidden, 'Outlined letters still offer text editing.')
+  click('#undo')
+  assert(read("get('raceWord').wordType.text==='RACE'"), 'Undo did not restore editable text.')
+  aiKey('O', { ctrlKey: true, shiftKey: true })
+  assert(read("get('raceWord').type==='group'"), 'Create Outlines shortcut did not work.')
+  click('[data-tool=direct]')
+  aiClick('raceWord-letter-1', '.square')
+  function anchorTap(index, shiftKey) {
+    const board = find('#artboard'),
+      target = find(
+        '[data-anchor-id="raceWord-letter-1"][data-contour="0"][data-anchor-index="' + index + '"]'
+      )
+    const circle = target.querySelector('circle'),
+      p = new (app().DOMPoint)(
+        Number(circle.getAttribute('cx')),
+        Number(circle.getAttribute('cy'))
+      ).matrixTransform(board.getScreenCTM())
+    const capture = board.setPointerCapture
+    board.setPointerCapture = () => {}
+    try {
+      for (const type of ['pointerdown', 'pointerup'])
+        (type === 'pointerdown' ? target : board).dispatchEvent(
+          new (app().PointerEvent)(type, {
+            bubbles: true,
+            cancelable: true,
+            isPrimary: true,
+            pointerType: 'mouse',
+            pointerId: 92,
+            button: 0,
+            buttons: type === 'pointerdown' ? 1 : 0,
+            clientX: p.x,
+            clientY: p.y,
+            shiftKey
+          })
+        )
+    } finally {
+      board.setPointerCapture = capture
+    }
+  }
+  anchorTap(6, false)
+  anchorTap(7, true)
+  assert(
+    read('trackSelectedAnchors().length===2') && Number(find('#propX').value) === 186,
+    'Direct Selection did not pick the R’s two diagonal terminals.'
+  )
+  aiKey('ArrowRight', { shiftKey: true })
+  assert(!read('grade()[2]'), 'A partial shift was accepted.')
+  change('#propX', 202, ['change'])
+  click('#check')
+  assert(read('results[project].current&&grade().every(Boolean)'), 'The matching wordmark was rejected.')
+  click('#undo')
+  assert(!read('grade()[2]'), 'Undo did not restore the previous offset.')
+  click('#redo')
+  assert(read('grade()[2]'), 'Redo did not restore the custom terminals.')
+  click('#showTarget')
+  assert(find('#targetDialog').open, 'The target proof is missing.')
+  click('#targetDialog [data-close]')
+  click('#teacherOpen')
+  change('#setLibrary', 'customize-the-race-wordmark', ['change'])
+  click('#addSetProject')
+  assert(
+    read("decodeSet($('setShareCode').value).keys.includes(raceProject)"),
+    'The new project is missing from teacher assignments.'
+  )
+}
+
+async function checkDocumentNavigation(edition) {
+  const ai = edition === 'Illustrator',
+    src = ai ? illustratorSource : instrumentedSource
+  await loadStudio(
+    ai ? '#path=appearance-production&project=customize-the-race-wordmark' : '#path=layer-basics',
+    src
+  )
+  const pane = find(ai ? '#pasteboard' : '#psViewport'),
+    sheet = find(ai ? '#sheet' : '#psArtwork'),
+    surface = find(ai ? '#artboard' : '#psArtwork')
+  const zoomTool = ai ? '#toolbar [data-tool=zoom]' : '#zoomTool',
+    handTool = ai ? '#toolbar [data-tool=hand]' : '#handTool'
+  const history = () => read(ai ? 'undoStack.length' : 'undoSteps.length')
+  const selected = () => read(ai ? 'artSelection.join()' : '[...selected].join()')
+  const before = history(),
+    selection = selected()
+  const pointEvent = (what, el, x, y, extra = {}) =>
+    el.dispatchEvent(
+      new (app().PointerEvent)(what, {
+        bubbles: true,
+        cancelable: true,
+        isPrimary: true,
+        pointerType: 'mouse',
+        pointerId: 93,
+        button: 0,
+        buttons: what === 'pointerup' ? 0 : 1,
+        clientX: x,
+        clientY: y,
+        ...extra
+      })
+    )
+  const rect = () => sheet.getBoundingClientRect(),
+    v = pane.getBoundingClientRect()
+  assert(find('#zoomOptions').hidden, edition + ' exposes Zoom options under unrelated tools.')
+  const short = ai ? aiKey : shortcut
+  short('z')
+  assert(
+    !find('#zoomOptions').hidden && find(zoomTool).getAttribute('aria-pressed') === 'true',
+    edition + ' Z shortcut failed.'
+  )
+  change('#zoomLevel', '1', ['change'])
+  assert(Math.abs(rect().width - 640) < 2, edition + ' 100% does not equal document pixels.')
+  const box = rect(),
+    x = box.left + 0.4 * box.width,
+    y = box.top + 0.4 * box.height
+  click('#zoomOptions [data-zoom-mode="-1"]')
+  pointEvent('pointerdown', surface, x, y)
+  assert(
+    find('#zoomLevel').value === '0.75' && Math.abs((x - rect().left) / rect().width - 0.4) < 0.008,
+    edition + ' zoom out did not hold the clicked artwork under the cursor.'
+  )
+  pointEvent('pointerdown', surface, x, y, { altKey: true })
+  assert(find('#zoomLevel').value === '1', edition + ' Alt did not temporarily reverse Zoom Out.')
+  click('#zoomOptions [data-zoom-mode="1"]')
+  pointEvent('pointerdown', surface, x, y)
+  assert(find('#zoomLevel').value === '1.25', edition + ' Zoom In did not step to the next level.')
+  click('#zoomOptions [data-zoom-view=fill]')
+  assert(
+    rect().width >= v.width - 2 && rect().height >= v.height - 2 && find('#zoomLevel').value === 'fill',
+    edition + ' Fill Screen left a gap.'
+  )
+  click('#zoomOptions [data-zoom-view=fit]')
+  assert(
+    rect().width < v.width && rect().height < v.height && find('#zoomLevel').value === 'fit',
+    edition + ' Fit to Screen crops the document.'
+  )
+  change('#zoomLevel', '2', ['change'])
+  short('h')
+  assert(
+    find('#zoomOptions').hidden && find(handTool).getAttribute('aria-pressed') === 'true',
+    edition + ' Hand did not replace Zoom.'
+  )
+  const left = rect().left,
+    top = rect().top
+  pointEvent('pointerdown', surface, x, y)
+  pointEvent('pointermove', pane, x + 34, y - 21)
+  pointEvent('pointerup', pane, x + 34, y - 21)
+  assert(
+    Math.abs(rect().left - left - 34) < 2 && Math.abs(rect().top - top + 21) < 2,
+    edition + ' Hand did not pan the document in both axes.'
+  )
+  const afterDrag = rect().left
+  if (ai) aiKey('ArrowRight', {}, pane)
+  else shortcut('ArrowRight')
+  assert(
+    Math.abs(rect().left - (afterDrag - 16)) < 2,
+    edition + ' Arrow Right did not pan the document with Hand.'
+  )
+  assert(
+    history() === before && selected() === selection,
+    edition + ' view navigation changed selection or edit history.'
+  )
+  short('v')
+  const leftBeforeSpace = rect().left
+  const space = (type) =>
+    pane.dispatchEvent(
+      new (app().KeyboardEvent)(type, { key: ' ', code: 'Space', bubbles: true, cancelable: true })
+    )
+  pane.focus()
+  space('keydown')
+  pointEvent('pointerdown', surface, x, y)
+  pointEvent('pointermove', pane, x + 18, y)
+  pointEvent('pointerup', pane, x + 18, y)
+  space('keyup')
+  assert(
+    Math.abs(rect().left - leftBeforeSpace - 18) < 2 && history() === before,
+    edition + ' Space-drag changed the active edit or failed to pan.'
+  )
+  if (ai) {
+    for (const [selector, name] of [
+      ['[data-tool=select]', 'selection'],
+      ['[data-tool=direct]', 'direct-selection'],
+      ['#penFace', 'pen'],
+      ['[data-tool=shapeBuilder]', 'shape-builder'],
+      ['[data-tool=hand]', 'hand'],
+      ['[data-tool=zoom]', 'zoom']
+    ]) {
+      assert(find(selector + ' svg').dataset.glyph === name, 'Incorrect Illustrator glyph ' + name)
+    }
+    click('.pen-more')
+    click('[data-pen-choice=addPoint]')
+    assert(
+      find('#penFace svg').dataset.glyph === 'add-anchor-point',
+      'Pen flyout did not change the face as well as its tool.'
+    )
+    await loadStudio('#path=artboards-export&project=game-tickets', illustratorSource)
+    assert(
+      find('#zoomLevel').value === 'all',
+      'A new multi-artboard file did not open with the whole spread visible.'
+    )
+    click('[data-tool=zoom]')
+    click('#zoomOptions [data-zoom-view=fit]')
+    const measure = () =>
+      read(
+        "(()=>{const b=currentBoard(),m=$('artboard').getScreenCTM(),v=$('pasteboard').getBoundingClientRect();return [Math.abs((b.x+b.w/2)*m.a+m.e-v.left-v.width/2),Math.abs((b.y+b.h/2)*m.d+m.f-v.top-v.height/2),b.w*m.a,b.h*m.d,v.width,v.height]})()"
+      )
+    let [dx, dy, w, h, vw, vh] = measure()
+    assert(dx < 2 && dy < 2 && w < vw && h < vh, 'Fit artboard did not center the active ticket.')
+    click('#zoomOptions [data-zoom-view=fill]')
+    ;[dx, dy, w, h, vw, vh] = measure()
+    assert(
+      dx < 2 && dy < 2 && w >= vw - 2 && h >= vh - 2,
+      'Fill Screen did not cover the view with the active ticket.'
+    )
+  } else {
+    click('#lassoTool')
+    click('[data-select-tool=polygon]')
+    assert(
+      find('#lassoTool svg').dataset.glyph === 'polygonal-lasso',
+      'The selected Photoshop flyout tool has the wrong icon.'
+    )
+    marquee('rect')
+    canvasGesture([
+      ['pointerdown', 91, 75],
+      ['pointermove', 174, 131],
+      ['pointerup', 174, 131]
+    ])
+    const selectionBefore = read('JSON.stringify(selectionExtent(areaSelected))'),
+      overlay = find('#selectionOverlay')
+    assert(selectionBefore === JSON.stringify([91, 75, 174, 131]), 'A marquee at 200% missed the artwork.')
+    click(zoomTool)
+    click('#zoomOptions [data-zoom-view=fit]')
+    await until(() => !overlay.hasAttribute('hidden'), 'The marquee outline never appeared.')
+    const o = overlay.getBoundingClientRect(),
+      a = rect()
+    assert(
+      Math.abs(o.left - a.left) < 2 &&
+        Math.abs(o.width - a.width) < 2 &&
+        read('JSON.stringify(selectionExtent(areaSelected))') === selectionBefore,
+      'The Photoshop selection overlay diverged from the artwork on zoom.'
+    )
+  }
+}
+
 async function checkTextFreeWorkspaces() {
   await loadStudio('#path=appearance-production', illustratorSource)
   const migrated = read(
@@ -2084,7 +2378,7 @@ async function checkTextFreeWorkspaces() {
   assert(
     titles.every(
       (t) =>
-        !/(type tool|type on a path|create outlines|live headline text|headline tracking|headline leading|set headline to .* pt)/i.test(
+        !/(type tool|type on a path|live headline text|headline tracking|headline leading|set headline to .* pt)/i.test(
           t
         )
     ),
@@ -2244,7 +2538,10 @@ async function runChecks() {
       ['Illustrator rounded offset cut contour and original helmet',checkOffsetLesson],
       ['Illustrator seal ink and legacy project links',checkSealAppearance],
       ['Illustrator Properties paint, transparency, effects and shared appearance',checkAppearanceControls],
-      ['Photoshop and Illustrator artwork-only tools and briefs',checkTextFreeWorkspaces],
+      ['Artwork tools and supplied lettering boundaries in both editions',checkTextFreeWorkspaces],
+      ['Illustrator supplied type, editable outlines and direct anchor movement',checkRaceWordmark],
+      ['Illustrator navigation controls, pointer focus and toolbar glyphs',()=>checkDocumentNavigation('Illustrator')],
+      ['Photoshop navigation, glyphs, and selection alignment',()=>checkDocumentNavigation('Photoshop')],
       ['Illustrator guided and independent assignments with first-submission evidence',checkAssignmentModes],
       ['Illustrator segment reshaping, Pen coaching, cursor and guide-free retry',checkSegmentPractice],
       ['Illustrator Shape Builder regions, transparent visor and method switch',checkShapeWorkshop],
