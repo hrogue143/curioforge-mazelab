@@ -8141,7 +8141,7 @@ function renderProjectBrief(text){
 }
 function start(keepHistory=false){if(!keepHistory)checkpointSlot=null;layerMultiSelect.setAttribute('aria-pressed','false');soloLayerId=null;panelBeforeInspection=null;maskViewId=null;if(layerTransformSession)finishLayerTransform(false);if(quickMaskActive)exitQuickMask(false,null,true);cancelObjectGesture();cancelSelectionGesture(false);if(typeof setSelectionMode==='function')setSelectionMode('replace');cancelMaskStroke(false);visitChecks=0;filterEnabled=false;filterKinds.clear();if(keepHistory!==true){currentSnapshot=null;undoSteps.length=0;redoSteps.length=0;copiedPixelAssets.clear();nextPixelAsset=0}layerArtRecords.clear();propertyState.clear();pixelCount=0;activeMask=null;const r=rounds[round];
  for(const [id,props] of Object.entries(r.initialProps||{}))propertyState.set(id,{...defaultProps,...props});
- linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();disabledMasks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.pressProof)openPressProof(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;renderProjectBrief(r.brief);edited('Reset Project',$('documentName').textContent.split('.psd')[0])}
+ linkSets=r.audit==='unlinkType'?[['Edition','Opening night']]:[];layerOffsets.clear();maskPlacements.clear();maskTunings.clear();maskTuningDraft=null;maskAppearanceCache.clear();canvasMove=null;clips.clear();if(r.repair)clips.set(r.ink,r.shape);$('roundSelect').value=round;stack=r.layers.slice();tree=new Map([[roots,stack.slice()]]);labels=new Map(stack.map(id=>[id,id]));closed=new Set();groupCount=0;anchor=null;selected=new Set();$('menu').hidden=true;select(r.startLayer||(['one','flags'].includes(r.spartanLesson)?'Rally pennants':stack[0]));if(r.audit)selected.clear();if(r.audit==='adjustMask')labels.set('@adjust1','Brightness/Contrast 1');drag=false;$('documentName').textContent=(r.workshopDocument||(r.spartanLesson?'Spartan Game Day':r.selectionLesson?'Trail Press':r.project||(r.audit?'Sleeve Studies':round===3?"Curio Deli":"Game Night")))+".psd · RGB/8";document.querySelector("canvas").setAttribute("aria-label",r.transformLesson?r.workshopDocument+" artwork":r.spartanLesson?"Spartan Game Day poster":r.selectionLesson?r.title+" print proof":r.project?r.project+" artwork preview":r.audit?"Record sleeve artwork preview":round===3?"Sandwich artwork preview":"Basketball poster preview");hidden=new Set();masks.clear();disabledMasks.clear();if(r.transformLesson==='yearbook')masks.set(yearbookPortrait,yearbookMask());if(r.transformLesson==='reuse')masks.set('Foil texture',maskFromSelection(workshopFoilCoverage()));if(r.audit)masks.set('Sleeve art','diagonal');areaSelected=r.spartanLesson?spartanStartingArea(r.spartanLesson):(round===2||!!r.needsMask);if(r.moveStudy)areaSelected=moveStudyStart(r);openDiagnostic(r);if(r.pressProof)openPressProof(r);if(r.maskLesson==='restore')masks.set('Headline',initialHeadlineMask());$('progress').textContent=focusedPractice?'FOCUSED PRACTICE '+(sequence.indexOf(round)+1)+' OF '+sequence.length:activeLearningPath?(practiceKey(round)===activeLearningPath.capstone?'INDEPENDENT FINAL':'GUIDED '+(activeLearningPath.ids.indexOf(round)+1)+' OF '+(activeLearningPath.ids.length-1)):(assignedPractice?'ASSIGNED ':'MIXED REVIEW ')+(sequence.indexOf(round)+1)+' OF '+sequence.length;updatePathProgress();$('title').textContent=r.title;renderProjectBrief(r.brief);edited('Reset Project',$('documentName').textContent.split('.psd')[0]);refreshAppMenu()}
 $('reset').onclick=()=>start(true);
 $('check').onclick=()=>{if(passed){const next=nextUnfinished();if(next===undefined){showSessionRecap();return}round=next;start();return}const r=rounds[round];const target=r.order|| (round===3?['Sesame bun','Lettuce','Tomato','Cheese','Bottom bun']:['Player','Headline',...(round===2?['Gold grain']:[]),'Gym wall']);let message='';
  const checkMask=disabledMasks.size>0&&(r.transformLesson||r.maskLesson||r.maskLayer||r.needsMask||round===2||r.adjustmentGoal||r.fixId==='mask');
@@ -9822,6 +9822,12 @@ function installPanelDock(edition) {
   for (const [slot,toggle,key] of [[upper,props,'properties'], [brief,briefToggle,'brief'], [lower,layerToggle,null]]) {
     const details = native(toggle)
     if (details) {
+      // Commit the disclosure before ResizeObserver can restore its previous layout.
+      toggle.addEventListener('click', event => {
+        event.preventDefault()
+        collapsed[key] = details.open
+        layout(); save()
+      })
       details.addEventListener('toggle', event => {
         if (event.target !== details || details.open === !collapsed[key]) return
         collapsed[key] = !details.open
@@ -9882,7 +9888,17 @@ function installPanelDock(edition) {
   }
   wireSections()
   if(edition === 'illustrator') new MutationObserver(wireSections).observe(upper,{childList:true,subtree:true})
-  new ResizeObserver(layout).observe(dock)
+  let scheduledLayout = 0, lastWidth = -1, lastHeight = -1
+  new ResizeObserver(() => {
+    if (scheduledLayout) return
+    scheduledLayout = requestAnimationFrame(() => {
+      scheduledLayout = 0
+      const {clientWidth, clientHeight} = dock
+      if (clientWidth === lastWidth && clientHeight === lastHeight) return
+      lastWidth = clientWidth; lastHeight = clientHeight
+      layout()
+    })
+  }).observe(dock)
   layout()
   return function openPanel(key) {
     if (key === 'swatches') { openSpiritSwatches(); return }

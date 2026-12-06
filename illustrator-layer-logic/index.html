@@ -1504,6 +1504,8 @@ details>.structure-line{cursor:pointer}
 #fileCompare :is(#compareUserFile,#compareGoalFile){min-height:72px;display:grid;place-items:center;border:1px solid #777}#deliveryDialog #makeDeliveries{margin-top:5px}
 #setItems{padding-left:0;counter-reset:assigned}#setItems li{counter-increment:assigned;display:grid;grid-template-columns:1.6em minmax(0,1fr) auto auto auto;align-items:center;gap:4px}#setItems li::before{content:counter(assigned) ".";font-variant-numeric:tabular-nums}#setItems li span{width:auto}#setItems li button{margin-left:0}
 
+#versionBox{display:block;margin:.25rem 0 .6rem;color:var(--muted,#555);font-size:.8rem}#versionBox[hidden],#pathTypeBlock[hidden],#pathTypeTool[hidden],#offsetOpen[hidden]{display:none!important}#projectVersion{max-width:100%;margin-top:3px}#versionLabel{display:block}.edit-grid{display:grid;gap:9px}.edit-grid label{display:grid;gap:3px}.edit-grid label:has(input[type=checkbox]){display:flex;align-items:center;gap:6px}.edit-grid input:not([type=checkbox]),.edit-grid select{width:100%;min-width:0}#offsetDialog{min-width:min(264px,90vw)}#offsetDialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:8px 14px 14px}#offsetDialog label,#pathTypeBlock label{font-size:12px}#offsetStatus:empty,#arcStatus:empty{display:none}.menu-checked::before{content:'✓';margin-inline-end:5px}.first-steps{grid-column:1/-1;font-size:.77rem;line-height:1.45}.first-steps ul{margin:5px 0;padding-left:1.2em}.first-steps summary{cursor:pointer}
+.die-swatches{display:flex;flex-wrap:wrap;gap:5px}.die-swatches[hidden]{display:none}.die-swatches button{display:inline-flex;align-items:center;gap:5px}.die-swatches i{width:13px;height:13px;display:inline-block;border:1px solid #999}.die-swatches .no-fill{background:linear-gradient(135deg,#fff 44%,#c33 45% 55%,#fff 56%)}@media(min-width:950px){#offsetDialog{margin:auto 2.5vw auto auto;max-width:285px}}@media print{.first-steps::details-content{display:contents!important}.first-steps>ul{display:block!important}}
 </style>
   </head>
   <body>
@@ -1546,6 +1548,7 @@ details>.structure-line{cursor:pointer}
           <h2 id="briefTitle"></h2>
           <p id="briefIntro"></p>
           <label id="shieldMethodBox" hidden>Shield method <select id="shieldMethod"><option value="shield">Pathfinder</option><option value="shield-builder">Shape Builder</option></select></label>
+          <label id="versionBox" hidden><span id="versionLabel"></span> <select id="projectVersion"></select></label>
           <details id="vectorCoach" hidden><summary>Pen practice</summary><div>
             <label><input type="checkbox" id="showGuidePoints" checked> Numbered guides</label>
             <label><input type="checkbox" id="showCurveTarget"> Overlay target path</label>
@@ -1655,7 +1658,7 @@ details>.structure-line{cursor:pointer}
             <section class="prop-block" id="quickBlock">
               <h3>Quick Actions</h3>
               <div class="quick-grid">
-                <button id="propGroup">Group</button><button id="propUngroup">Ungroup</button
+                <button id="offsetOpen" hidden>Offset Path…</button><button id="propGroup">Group</button><button id="propUngroup">Ungroup</button
                 ><button id="propClip">Make Clipping Mask</button><button id="propRelease">Release</button>
               </div>
             </section>
@@ -1812,11 +1815,14 @@ details>.structure-line{cursor:pointer}
     <button class="primary" id="makeDeliveries">Export</button>
     <p id="deliveryStatus" role="status"></p><h3>Exported files</h3><ul id="deliveryFiles"></ul></div></dialog>
 
+    <dialog id="typeOptions" aria-labelledby="typeOptionsTitle"><form id="typeOptionsForm"><div class="dialog-title"><h2 id="typeOptionsTitle">Type on a Path Options</h2></div><div class="dialog-body edit-grid"><label><input id="typeOptionsFlip" type="checkbox"> Flip to the other side of the path</label></div><div class="dialog-foot"><button type="button" data-close>Cancel</button><button class="primary">OK</button></div></form></dialog>
+    <dialog id="offsetDialog" aria-labelledby="offsetTitle"><form id="offsetForm"><div class="dialog-title"><h2 id="offsetTitle">Offset Path</h2></div><div class="dialog-body edit-grid"><label>Offset (px)<input type="number" id="offsetAmount" min="-120" max="120" step="any" value="10" required></label><label>Joins<select id="offsetJoin"><option value="miter">Miter</option><option value="round">Round</option><option value="bevel">Bevel</option></select></label><label>Miter limit<input type="number" id="offsetLimit" min="1" max="100" step="any" value="4" required></label><label><input type="checkbox" id="offsetSee" checked> Preview</label><p id="offsetStatus" role="status"></p></div><div class="dialog-actions"><button type="button" data-close>Cancel</button><button id="offsetApply" class="primary">OK</button></div></form></dialog>
     <dialog id="teacherDialog" aria-labelledby="teacherTitle"><div class="dialog-title"><h2 id="teacherTitle">Teacher practice sets</h2><button type="button" data-close>Close</button></div>
       <div class="dialog-body teacher-fields">
         <form id="joinTeacherSet"><label for="setImport">Open a student set</label><div class="set-actions"><input id="setImport" placeholder="Paste a set code or student link" autocomplete="off"><button id="enterSet" type="submit">Open set</button></div></form>
         <fieldset><legend>Build an assignment</legend>
           <div class="set-actions"><label>Saved sets<select id="savedTeacherSets"></select></label><button type="button" id="deleteTeacherSet">Delete saved set</button></div>
+          <label>Assignment mode<select id="setMode"><option value="guided">Guided</option><option value="independent">Independent</option></select></label><small id="setModeNote"></small>
           <label>Set name<input id="setName" maxlength="68" autocomplete="off"></label>
           <div class="set-actions"><label>Learning path<select id="setPath"></select></label><button id="addSetPath" type="button">Add whole path</button></div>
           <label>Find a project<input type="search" id="setFilter"></label>
@@ -1875,11 +1881,14 @@ details>.structure-line{cursor:pointer}
           <dd>Choose Show target, then Layer Structure. Expand either tree to compare stacking order, groups, live type, paths, appearance, and visibility. A missed requirement offers Locate in Layers. It reveals the relevant row and keeps your selection. In isolation, artwork outside the current group appears in the full-document comparison.</dd>
           <dt>Pen and anchor editing</dt><dd>Choose the Pen tool (P). Click for corners or drag for smooth anchors. Click the first anchor to close the path, or press Enter to leave it open. Use the arrow beside the Pen tool for Add Anchor Point (+), Delete Anchor Point (−), or Anchor Point (Shift+C). Click an anchor to remove its handles, or drag from it to create two. Direct Selection (A) moves anchors and direction handles. Alt/Option-drag a direction handle to adjust one side independently.</dd>
           <dt>Artboards and file delivery</dt><dd>Open Window › Artboards or press Shift+O. Select a board to change its name, size or position in Properties. Drag on the pasteboard to make a board, drag a corner to resize, or Alt/Option-drag a board to duplicate it. Change panel order with Move up and Move down. Use File › Export › Export for Screens to generate PNG or SVG files. Choose Download beside any generated file to keep it. Show target › Exported Files lets you compare the output.</dd>
+          <dt>Outline and Smart Guides</dt><dd>View › Outline (Ctrl/Cmd+Y) shows the paths across the document. Repeat to return to color Preview. View › Smart Guides (Ctrl/Cmd+U) toggles snapping. Watch for the magenta anchor, center or alignment mark as you draw or move artwork. Zoom in to work with close endpoints.</dd>
+          <dt>Cut contours</dt><dd>In Create the Cut Line, select a closed silhouette, then choose Object › Path › Offset Path. Adjust distance and joins in the preview. Set fill, stroke color and weight in Properties and move the new path to Cut Lines.</dd>
+          <dt>Type on a Path</dt><dd>In Letter the Spartan Seal, click a lettering arc with the Type on a Path tool. Edit its words in Properties. The end brackets set the available space. Drag the center bracket along the path to center the text or across it to flip it. The same values are available in Properties.</dd>
           <dt>Reshape a segment</dt><dd>Direct-select a path, choose Anchor Point (Shift+C), then drag between two anchors when the reshape cursor appears. Hold Shift for equal handles perpendicular to the segment. Alt/Option-drag with Anchor Point to bend a separate copy. With the Pen selected, hold Alt/Option to reshape the original segment.</dd>
           <dt>Pen practice</dt><dd>After Check work, choose Show me where for a numbered guide, an outline of the target, and a hint about the specific anchor or segment. Open Pen practice to toggle either overlay or retry without guides.</dd>
           <dt>Shape Builder</dt><dd>Select editable closed paths in the same layer or group. Press Shift+M. Drag through highlighted regions to merge them. Alt/Option-click or drag to erase regions. In Build a Spartan Shield, use the Shield method selector to try either version.</dd>
           <dt>Batch export and transparency</dt><dd>In Export for Screens, use Add Scale for each additional format or size. Switch the preview background between light and dark to inspect transparent areas. Export produces each requested file for each checked item.</dd>
-          <dt>Teacher practice sets</dt><dd>Choose projects in teaching order, then copy the student link or offline code. Students can enter a code under Teacher practice sets. The assignment has its own progress and session recap.</dd>
+          <dt>Teacher practice sets</dt><dd>Choose projects in teaching order, then copy the student link or offline code. Students can enter a code under Teacher practice sets. Guided sets include coaching and Show target. In Independent sets, the first submission for each project unlocks those aids. The recap records which requirements were met on that first submission.</dd>
           <dt>Type and production outlines</dt>
           <dd>In Letter the Spirit Shirt, use the Type tool (T) on the artboard or edit Point type in Properties. Press Enter or click outside the field to commit. Use Type › Create Outlines (Ctrl/Cmd+Shift+O) on the selected production copy.</dd>
           <dt>Learning paths and saved sessions</dt>
@@ -2623,7 +2632,7 @@ details>.structure-line{cursor:pointer}
         }
       }
       function restore(s) {
-        penPath=null;penHover=null;vectorGesture=null;segmentSelection=null;builderGesture=null;coachFocus=null
+        penPath=null;penHover=null;vectorGesture=null;segmentSelection=null;builderGesture=null;coachFocus=null;smartHint=null
         doc = copy(s.doc)
         doc.practice ||= {}
         isolation = s.isolation || []
@@ -3086,7 +3095,8 @@ details>.structure-line{cursor:pointer}
         }
         return closed ? d + 'Z' : d
       }
-      function vectorShape(n, clip = false) {
+      function vectorShape(n, clip = false, prefix='vector') {
+        if(n?.pathType&&!clip)return pathTypeArt(n,prefix,prefix==='work'&&viewOptions().outline)
         if(n?.plate || n?.label || n?.proofOverlay) return studioShape(n,clip)
         if(n?.type==='text' && n.face==='spiritVarsity') return shirtLiveShape(n,clip)
         const curves = pathContours(n)
@@ -3601,7 +3611,7 @@ details>.structure-line{cursor:pointer}
         return b ? [b[0] + n.x, b[1] + n.y, b[2], b[3]] : null
       }
       const outlineCSS =
-        '<style>.vector-outline :is(path,rect,circle,ellipse,polygon,polyline,line){fill:none!important;stroke:#252528!important;stroke-width:1!important;vector-effect:non-scaling-stroke}.outline-paper{fill:white}</style>'
+        '<style>.vector-outline :is(path,rect,circle,ellipse,polygon,polyline,line){fill:none!important;stroke:#252528!important;stroke-width:1!important;vector-effect:non-scaling-stroke}.vector-outline text{fill:none!important;stroke:#343438!important;stroke-width:.65!important;vector-effect:non-scaling-stroke}.outline-paper{fill:white}</style>'
       function nodeArt(n, prefix, opts = {}) {
         if (!n.visible && !opts.ignoreHidden) return ''
         const outside =
@@ -3632,6 +3642,7 @@ details>.structure-line{cursor:pointer}
               nodeArt(child, prefix, { ...opts, outline, dim, blocked, outside: opts.outside || outside }),
             )
             .join('')
+          if(mask&&opts.documentOutline)return '<g'+attrs+'>'+ch+nodeArt(mask,prefix,{...opts,outline:true,blocked})+'</g>'
           if (mask) {
             if (!mask.visible && !opts.ignoreHidden) return ''
             const geo = vectorShape(mask, true) || CLIP_GEOMETRY[mask.art] || ''
@@ -3645,7 +3656,11 @@ details>.structure-line{cursor:pointer}
           }
           return '<g' + attrs + '>' + ch + '</g>'
         }
-        let art = vectorShape(n) || ART[n.art] || ''
+        if(opts.documentOutline&&n.type==='image'){
+          const b=bounds(n);if(!b)return ''
+          const [x,y,w,h]=b;return `<g${attrs}><path fill="none" stroke="#45454a" vector-effect="non-scaling-stroke" d="M${x} ${y}h${w}v${h}h${-w}zM${x} ${y}l${w} ${h}m0 ${-h}l${-w} ${h}"/></g>`
+        }
+        let art = vectorShape(n,false,prefix) || ART[n.art] || ''
         if (n.art === 'proofImage' && prefix === 'work') {
           // The placed proof is transparent except for its frame. Allow picking the artwork through its center.
           art = art.replace('<image ', '<image pointer-events="none" ')
@@ -3775,6 +3790,7 @@ details>.structure-line{cursor:pointer}
         )
       }
       function scene(state, key, prefix) {
+        if(prefix==='work'&&viewOptions().outline)return outlineDocument(state,prefix)
         if(state.boards)return outlineCSS+boardPaper(state,prefix)+state.root.slice().reverse().map(n=>nodeArt(n,prefix)).join('')
         const base =
           prefix === 'work' && isolation.length ? '<g opacity=".35">' + BACKDROP[key] + '</g>' : BACKDROP[key]
@@ -3791,7 +3807,7 @@ details>.structure-line{cursor:pointer}
       function draw() {
         const board = $('artboard')
         if(!vectorGesture || !['board','newBoard'].includes(vectorGesture.kind))productionView(board,doc)
-        board.innerHTML = scene(doc, project, 'work') + coachingArtwork() + (tool==='artboard'?'':selectionGraphic(artSelection)) + sponsorKeyOutline() + penGraphics() + segmentHandles() + boardOverlay() + (tool==='shapeBuilder'?'<g id="builderOverlay" pointer-events="none"></g>':'')
+        board.innerHTML = scene(doc, project, 'work') + coachingArtwork() + (tool==='artboard'?'':selectionGraphic(artSelection)) + sponsorKeyOutline() + penGraphics() + segmentHandles() + typeBrackets() + boardOverlay() + guideMarkup() + (tool==='shapeBuilder'?'<g id="builderOverlay" pointer-events="none"></g>':'')
         board.setAttribute('aria-label', projects[project].name + ' artwork')
       }
       function thumbnail(n) {
@@ -3930,12 +3946,12 @@ details>.structure-line{cursor:pointer}
           select: 'Selection',
           direct: 'Direct Selection',
           type: 'Type',
-          ...penNames,artboard:'Artboard',scissors:'Scissors',shapeBuilder:'Shape Builder',
+          ...penNames,artboard:'Artboard',scissors:'Scissors',shapeBuilder:'Shape Builder',pathType:'Type on a Path',
           hand: 'Hand',
           zoom: 'Zoom',
         }[tool]
         for (const b of $all('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool))
-        $('artboard').style.cursor = toolCursors[tool] || drawingCursors[tool] || (tool==='shapeBuilder'?builderCursor:null) || (tool==='artboard'||isPenTool(tool)?'crosshair':'default')
+        $('artboard').style.cursor = toolCursors[tool] || (tool==='pathType'?'text':null) || drawingCursors[tool] || (tool==='shapeBuilder'?builderCursor:null) || (tool==='artboard'||isPenTool(tool)?'crosshair':'default')
         const items = actionIds(),
           appearanceIds = targetId ? [targetId] : items,
           appearance = appearanceIds.map(get).filter(Boolean),
@@ -3990,22 +4006,25 @@ details>.structure-line{cursor:pointer}
         syncShieldProperties()
         syncSpiritProperties()
         syncCutlinesProperties()
-        syncShirtProperties()
+        $('offsetOpen').hidden=project!=='create-cut-line';$('offsetOpen').disabled=project!=='create-cut-line'||!offsetSource()
+        syncShirtProperties();syncPathType()
         syncDecalProperties()
         syncBoardUI();syncStudioUI();syncPenFace();syncCoaching()
         $('shieldMethodBox').hidden=!isShield(project);$('shieldMethod').disabled=!!activeSet
-        if(isShield(project))$('shieldMethod').value=project
+        if(isShield(project))$('shieldMethod').value=project;variantMenu()
         refreshAppMenu()
         updatePathProgress()
         $('briefProgress').textContent = (practiceProjects().indexOf(project) + 1) + ' OF ' + practiceProjects().length
         $('multi').setAttribute('aria-pressed', String(multi))
-        $('fileName').textContent = projects[project].file + '  ·  RGB/Preview'
+        $('fileName').textContent = projects[project].file + (viewOptions().outline?'  ·  RGB/Outline':'  ·  RGB/Preview')
         $('project').value = project
         $('briefTitle').textContent = projects[project].headline
-        $('briefIntro').textContent = projects[project].intro
+        const waiting=awaitingSubmission();$('showTarget').disabled=waiting
+        $('showTarget').title=waiting?'Submit this project to unlock the target comparison.':'Compare your artwork with the goal.'
+        $('briefIntro').textContent = independentSet()?(waiting?'Independent assignment. Meet the specifications, then submit to see the target and feedback.':'Independent assignment. Your first submission is recorded. You can review the target and revise your work.'):projects[project].intro
         const steps = results[project].checked ? grade() : null
         $('requirements').replaceChildren(
-          ...projects[project].steps.map((text, i) => {
+          ...(independentSet()?independentRequirements(project):projects[project].steps).map((text, i) => {
             const li = element('li'),
               dot = element('span', 'step-dot', steps ? (steps[i] ? '✓' : '○') : String(i + 1) + '.')
             if (steps) {
@@ -4032,7 +4051,7 @@ details>.structure-line{cursor:pointer}
           ? !nextPracticeProject()
             ? 'View session recap'
             : 'Next project'
-          : 'Check work'
+          : waiting?'Submit work':'Check work'
         $('artStatus').textContent = artSelection.length
           ? artSelection.length + (artSelection.length === 1 ? ' item selected' : ' items selected')
           : doc.boards ? currentBoard().name : 'Artboard 1'
@@ -4045,6 +4064,7 @@ details>.structure-line{cursor:pointer}
         } catch {}
       }
       function switchProject(key, { fresh = false } = {}) {
+        finishPathWords();typeDrag=null
         if (doc) {
           remember()
           rememberProjectHistory()
@@ -4052,7 +4072,7 @@ details>.structure-line{cursor:pointer}
         highlightedLocation=null; $('locateStatus').textContent=''
         penPath=null;penHover=null;vectorGesture=null
         project = key
-        segmentSelection=null;builderGesture=null;coachFocus=null
+        segmentSelection=null;builderGesture=null;coachFocus=null;smartHint=null
         visitChecks = 0
         lastCanvasTap = null
         isolation = []
@@ -4097,6 +4117,7 @@ details>.structure-line{cursor:pointer}
         }
         const steps = grade(),
           result = results[project]
+        if(activeSet&&!result.checks)result.firstRequirements=steps.map(Boolean)
         if(!result.checks)result.firstCheckedAt=Date.now()
         result.checks++
         visitChecks++
@@ -5141,12 +5162,14 @@ details>.structure-line{cursor:pointer}
       function eventAnchor(e, id, point) {
         if (tool !== 'direct') return null
         const handle = e.target.closest('[data-anchor-index]')
-        if (handle && canEdit(handle.dataset.anchorId))
-          return {
-            id: handle.dataset.anchorId,
-            contour: Number(handle.dataset.contour),
-            index: Number(handle.dataset.anchorIndex),
+        if (handle && canEdit(handle.dataset.anchorId)) {
+          const id=handle.dataset.anchorId, contour=Number(handle.dataset.contour), c=pathContours(get(id))[contour]
+          let index=Number(handle.dataset.anchorIndex), best=Math.hypot(c.points[index].x+c.x-point[0],c.points[index].y+c.y-point[1])
+          for(const [i,p] of c.points.entries()){
+            const distance=Math.hypot(p.x+c.x-point[0],p.y+c.y-point[1]);if(distance+.001<best){index=i;best=distance}
           }
+          return {id,contour,index}
+        }
         const map = indexed(),
           scale = Math.abs($('artboard').getScreenCTM().a) || 1
         const candidates =
@@ -5241,6 +5264,7 @@ details>.structure-line{cursor:pointer}
           item: id,
           keyCandidate,
           start: pt,
+          moveBox: id&&!addr?unionBounds(nodes.map(bounds)):null,
           before: snapshot(),
           address: dragAddress,
           collapseOnTap,
@@ -5263,9 +5287,8 @@ details>.structure-line{cursor:pointer}
           return
         }
         if (!d.nodes.length && !d.address) return
-        const p = canvasPoint(e),
-          dx = Math.round(p[0] - d.start[0]),
-          dy = Math.round(p[1] - d.start[1])
+        if(!d.everMoved&&Math.hypot(...deltaPoint(canvasPoint(e),d.start))*(Math.abs($('artboard').getScreenCTM()?.a)||1)<2)return
+        const [dx,dy] = dragGuideDelta(d,canvasPoint(e))
         if (dx === d.dx && dy === d.dy) return
         if (d.selectedPoints) trackMoveAnchors(dx - d.dx, dy - d.dy, d.selectedPoints)
         else if (d.address) setPointPosition(d.address, d.initial[0] + dx, d.initial[1] + dy)
@@ -5279,6 +5302,7 @@ details>.structure-line{cursor:pointer}
       function finishCanvas(e, cancel) {
         const d = canvasDrag
         if (!d || e.pointerId !== d.id) return
+        smartHint=null;$('artboard').querySelector('[data-smart-guide]')?.remove()
         canvasDrag = null
         if ($('artboard').hasPointerCapture(e.pointerId)) $('artboard').releasePointerCapture(e.pointerId)
         if (d.pan) return
@@ -5313,7 +5337,9 @@ details>.structure-line{cursor:pointer}
           return
         const cmd = e.ctrlKey || e.metaKey,
           k = e.key.toLowerCase()
+        if(cmd&&!e.shiftKey&&!e.altKey&&(k==='y'||k==='u')){e.preventDefault();if(k==='y')toggleDocumentOutline();else toggleSmartGuides();return}
         if(penShortcut(e,cmd,k)){e.preventDefault();return}
+        if(project==='letter-spartan-seal'&&!cmd&&!e.altKey&&k==='t'){e.preventDefault();selectTool('pathType');return}
         if(studioById[project]?.family==='appearance' && !cmd&&!e.altKey&&k==='t'){e.preventDefault();selectTool('type');return}
         if(project==='spiritshirt' && !cmd && !e.shiftKey && !e.altKey && k==='t'){e.preventDefault();selectTool('type');return}
         if(project==='spiritshirt' && cmd && e.shiftKey && !e.altKey && k==='o') {e.preventDefault();shirtCreateOutlines();return}
@@ -7068,8 +7094,8 @@ function cutlinesFeedback(state=doc) {
         headline: 'Close the gold track outline',
         intro: 'The relay team’s badge is ready for the print shop, except for a break in its gold outer track.',
         steps: [
-          'Use Direct Selection (A) to click one end of Outer track at the gap above RELAY. Shift-click the other end to select both anchors.',
-          'Choose Object › Path › Join (Ctrl/Cmd+J). Close the gold path and preserve the shape of the track.',
+          'Switch to View › Outline (Ctrl/Cmd+Y) to see the small break above RELAY. With Direct Selection (A), drag one end of Outer track toward the other until Smart Guides shows “anchor.” Shift-click the seam to select both ends.',
+          'Choose Object › Path › Join (Ctrl/Cmd+J) to close the seam. Return to Preview to inspect the gold track.',
           'Keep the two lane lines, relay baton, lettering, and badge stock as separate artwork in Relay badge.',
         ],
         note: 'The gold outside track is one closed path. The lighter lane lines and the lettering stay separate.',
@@ -7136,8 +7162,8 @@ function cutlinesFeedback(state=doc) {
       function trackStarter() {
         const border = trackRing('trackBorder', 'Outer track', 0, trackGold, 5)
         const leftTop = border.points.shift()
-        border.points.unshift(vertex(341, trackOutline.top))
-        border.points.push(leftTop, vertex(299, trackOutline.top))
+        border.points.unshift(vertex(323, trackOutline.top))
+        border.points.push(leftTop, vertex(317, trackOutline.top))
         border.closed = false
         const shell = pathNode('trackStock', 'Badge stock', trackCapsule(68, 101, 572, 323), trackNavy)
         const art = [
@@ -8256,6 +8282,7 @@ function switchCompareView(structure,focus=false) {
   if(focus) (structure ? $('structureTab') : $('artworkTab')).focus()
 }
 function openIllustratorComparison(structure=false) {
+  if(awaitingSubmission())return
   reference[project] ||= correctExample(project)
   prepareProductionComparison()
   $('compareTitle').textContent = 'Compare · ' + projects[project].name
@@ -8310,7 +8337,7 @@ function shuffledProjects(prior=[]){
  for(let i=fresh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fresh[i],fresh[j]]=[fresh[j],fresh[i]]}
  return keep.concat(fresh)
 }
-function withShieldSlot(keys){return keys.map(k=>k==='shield'?shieldSlot:k)}
+function withShieldSlot(keys){return keys.map(displayedVersion)}
 function baseProjects(){if(activeSet)return activeSet.keys
  if(activePath)return withShieldSlot(learningPaths[activePath].projects)
  if(mixedOrder.length!==Object.keys(projects).length)mixedOrder=shuffledProjects(mixedOrder)
@@ -8370,7 +8397,7 @@ function showLearningPaths() {
 $('openLearningPaths').onclick=showLearningPaths
 $('chooseMixed').onclick=()=>choosePath(null)
 function currentSession() {
-  return {project,work,results,activePath,mixedOrder,retryProjects,activeSet,scopeMemory,shieldSlot,practiceViews,version18:1,retryFinished:[...retryFinished]}
+  return {project,work,results,activePath,mixedOrder,retryProjects,activeSet,scopeMemory,shieldSlot,chosenVersions,practiceViews,version18:1,retryFinished:[...retryFinished]}
 }
 function applySession(session) {
   work=session.work || {};results=session.results || {};mixedOrder=shuffledProjects(Array.isArray(session.mixedOrder)?session.mixedOrder:[])
@@ -8378,7 +8405,7 @@ function applySession(session) {
     value.first ??= !!value.completed && value.checks===1
     value.retry ??= !!value.checks && !value.first
   }
-  activeSet=safeSet(session.activeSet);scopeMemory=session.scopeMemory||{};practiceViews=session.practiceViews||{};shieldSlot=session.shieldSlot==='shield-builder'?'shield-builder':'shield'
+  chosenVersions=session.chosenVersions||{};activeSet=safeSet(session.activeSet);scopeMemory=session.scopeMemory||{};practiceViews=session.practiceViews||{};shieldSlot=session.shieldSlot==='shield-builder'?'shield-builder':'shield'
   if(!session.version18)for(const k of ['round-the-wave','spartan-media-kit']){
     if(results[k]?.completed&&work[k]?.doc&&!newLessons[k].evaluate(work[k].doc).every(Boolean)){results[k].current=false;results[k].completed=false;results[k].first=false;results[k].checked=false;results[k].retry=true}
   }
@@ -8397,7 +8424,7 @@ function startIllustrator() {
     const rawSet=hash.get('set'),requestedSet=rawSet?decodeSet(rawSet,hash.get('title')):null
     if(requestedSet){useScope(requestedSet)}
     else if(!rawSet&&(path||asked)&&activeSet){useScope(null)}
-    if(isShield(asked)&&!activeSet)shieldSlot=asked
+    if(!activeSet)pickVersion(asked)
     if(!activeSet&&(path==='mixed' || Object.hasOwn(learningPaths,path))){
       const nextPath=path==='mixed'?null:path
       if(nextPath!==activePath){retryProjects=null;retryFinished.clear()}
@@ -9086,7 +9113,7 @@ function penParent(){
 function drawGuidePoint(pt,tolerance){
  const guide=viewOptions().guides?(doc.guide?.points||[]):[]
  const p=guide.find(g=>Math.hypot(g[0]-pt[0],g[1]-pt[1])<tolerance)
- return p?[...p]:pt
+ return p?[...p]:smartGuides?guideSnap(pt,guideTargets(penPath?[penPath]:[])):pt
 }
 function penGraphics(){
  if(!isPenTool(tool)&&tool!=='direct')return ''
@@ -9165,11 +9192,18 @@ function beginVectorInput(e){
 }
 function vectorMove(e){
  const g=vectorGesture
- if(!g){vectorCursor(e);if(tool==='pen'&&penPath){penHover=canvasPoint(e);draw()}return}
+ if(!g){vectorCursor(e);if(tool==='pen'&&!canvasDrag){penHover=drawGuidePoint(canvasPoint(e),6/(Math.abs($('artboard').getScreenCTM()?.a)||1));draw()}return}
  if(e.pointerId!==g.pointer)return
  e.stopImmediatePropagation();const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.matrix),pos=[local.x,local.y]
- const [dx,dy]=deltaPoint(pos,g.pt)
+ let [dx,dy]=deltaPoint(pos,g.pt)
  if(Math.hypot(dx,dy)<2&&!g.moved)return
+ if(smartGuides&&(g.kind==='newBoard'||g.kind==='board')){
+  g.guideTargets ||= guideTargets((g.nodes||[]).map(n=>n.id),[],g.b?.id)
+  if(g.kind==='board'&&!g.corner){
+   const o=g.original,box=[o.x+dx,o.y+dy,o.w,o.h],snapped=guideSnap(box.slice(0,2),g.guideTargets,box)
+   dx=snapped[0]-o.x;dy=snapped[1]-o.y
+  }else{const snapped=guideSnap(pos,g.guideTargets);pos[0]=snapped[0];pos[1]=snapped[1];[dx,dy]=deltaPoint(pos,g.pt)}
+ }
  g.moved=true
  if(g.kind==='segment')pullSegment(g,pos,e.shiftKey)
  else if(g.kind==='board'){
@@ -9192,7 +9226,7 @@ function vectorMove(e){
 }
 function endVectorInput(e,cancel=false){
  const g=vectorGesture;if(!g||g.pointer!==e.pointerId)return
- e.stopImmediatePropagation();vectorGesture=null
+ e.stopImmediatePropagation();smartHint=null;vectorGesture=null
  if(cancel){restore(g.before);penPath=null;render();remember();return}
  if(g.kind==='newBoard'){
   if(!g.moved)return
@@ -9576,6 +9610,11 @@ function installStudioUI(){
  make('studioCharacter','Character','<label>Type<textarea id="studioText" rows="2" maxlength="120"></textarea></label><div class="studio-grid">'+field('Size (pt)','studioSize','number','min="1" max="200"')+field('Leading (pt)','studioLeading','number','min="1" max="220"')+field('Tracking','studioTracking','number','min="-200" max="1000"')+'</div>')
  make('studioStyles','Graphic Styles',field('Style name','graphicName','text','maxlength="80"')+'<button id="graphicSave">New Graphic Style</button><label>Graphic style<select id="graphicList"></select></label><button id="graphicApply">Apply Graphic Style</button>')
  make('studioHandles','Direction Handles','<div class="studio-grid">'+['incoming','outgoing'].flatMap(s=>['X','Y'].map(axis=>field((s==='incoming'?'In ':'Out ')+axis,s+axis,'number','step="any"'))).join('')+'</div>')
+ const dies=element('div','die-swatches');dies.id='dieSwatches';dies.hidden=true
+ for(const [label,hex,field] of [['None','none','studioFill'],['CutContour magenta',cutMagenta,'studioStrokeColor']]){
+  const btn=element('button','',label);btn.type='button';btn.dataset.dieSwatch=field;btn.setAttribute('aria-label',field==='studioFill'?'Set fill to None':'Set stroke to CutContour magenta');const chip=element('i');if(hex==='none')chip.className='no-fill';else chip.style.background=hex;btn.prepend(chip);btn.onclick=()=>{const el=$(field);el.value=hex;el.dispatchEvent(new Event('change',{bubbles:true}))};dies.append(btn)
+ }
+ $('studioStroke').querySelector('.board-fields').prepend(dies)
  function fieldChange(id,action){
   const el=$(id);el.onchange=()=>{const n=studioArtSelection();if(!n)return
    if(!el.validity.valid){syncStudioUI();return}
@@ -9606,9 +9645,9 @@ function installStudioUI(){
 function syncStudioUI(){
  $('vectorScissors').hidden=!(studioById[project]?.family==='vector'||['trackbadge','pennant','keytag','shield'].includes(project))
  const p=studioById[project],n=studioArtSelection(),pt=pointAtAddress()
- const look=p?.family==='appearance',vector=!!(p?.family==='vector'||isPenTool(tool)),stroke=!!(n?.points&&(look||doc.boards)),text=!!(look&&n?.label)
+ const look=p?.family==='appearance',vector=!!(p?.family==='vector'||isPenTool(tool)),stroke=!!(n?.points&&(look||doc.boards||project==='create-cut-line')),text=!!(look&&n?.label)
  const show=(id,visible)=>{$(id).hidden=!visible}
- show('studioStroke',stroke);show('studioGradient',look&&stroke);show('studioCharacter',text);show('studioStyles',look&&stroke);show('studioHandles',vector&&pt)
+ $('dieSwatches').hidden=project!=='create-cut-line'||!stroke;show('studioStroke',stroke);show('studioGradient',look&&stroke);show('studioCharacter',text);show('studioStyles',look&&stroke);show('studioHandles',vector&&pt)
  if(stroke){
   const st=n.strokes?.[0];$('studioFill').value=n.fill||'none';$('studioStrokeColor').value=st?.color||'#20395e';$('studioWeight').value=st?.weight||0
   $('studioCap').value=n.cap||'butt';$('studioJoin').value=n.join||'miter';$('studioDash').value=n.dash?.[0]||0;$('studioGap').value=n.dash?.[1]||0
@@ -9704,6 +9743,7 @@ function installProduction(){
  $('compareBoard').onchange=()=>{const k=$('compareBoard').value;viewProof(doc,project,'compare-current',$('compareWork'),k);viewProof(reference[project],project,'reference',$('proofArt'),k)}
  const svg=$('artboard');svg.addEventListener('pointerleave',()=>{if(!vectorGesture&&isPenTool(tool)){svg.style.cursor=drawingCursors[tool];delete svg.dataset.pointerAction;penHover=null;draw()}})
  svg.addEventListener('pointerdown',beginVectorInput,true)
+ svg.addEventListener('pointerleave',()=>{if(!vectorGesture&&!canvasDrag&&smartHint){smartHint=null;svg.querySelector('[data-smart-guide]')?.remove()}});
  svg.addEventListener('pointermove',vectorMove,true);svg.addEventListener('pointerup',e=>endVectorInput(e),true);svg.addEventListener('pointercancel',e=>endVectorInput(e,true),true)
  svg.addEventListener('pointerdown',e=>{
   if(tool!=='type'||studioById[project]?.family!=='appearance')return
@@ -9838,8 +9878,8 @@ function coachingArtwork(){
  const p=vectorLesson();if(!p)return ''
  const view=viewOptions(),zero={x:0,y:0}
  let out=view.guides?drawGuide(doc):''
- const currentFocus=coachFocus==null?null:p.goals[coachFocus]
- if(view.overlay){
+ const currentFocus=awaitingSubmission()||coachFocus==null?null:p.goals[coachFocus]
+ if(view.overlay&&!awaitingSubmission()){
   const goal=reference[project]||=correctExample(project)
   const paths=[...indexed(goal.root).values()].flatMap(e=>pathContours(e.node)).filter(c=>c.points?.length)
   out+='<g data-target-overlay="" pointer-events="none" fill="none" stroke="#a9258d" stroke-width="2" stroke-dasharray="8 4">'+paths.map(c=>'<path d="'+contourData(c,zero)+'" vector-effect="non-scaling-stroke"/>').join('')+'</g>'
@@ -9852,7 +9892,7 @@ function coachingArtwork(){
  return out
 }
 function syncCoaching(){
- const p=vectorLesson(),view=viewOptions();$('vectorCoach').hidden=!p
+ const p=vectorLesson(),view=viewOptions();$('vectorCoach').hidden=!p||awaitingSubmission()
  if(!p)return
  if(coachFocus!=null&&vectorReport(p,doc)[coachFocus])coachFocus=null
  $('showGuidePoints').checked=view.guides;$('showCurveTarget').checked=view.overlay
@@ -9984,7 +10024,7 @@ function installBuilder(){
  svg.addEventListener('pointerleave',()=>{if(!builderGesture)builderHighlight([],false)})
  $('shieldMethod').onchange=e=>{
   if(activeSet)return
-  shieldSlot=e.target.value;fillProjectPicker();switchProject(shieldSlot)
+  pickVersion(e.target.value);fillProjectPicker();switchProject(shieldSlot)
  }
 }
 function builderShieldGrade(){
@@ -10104,27 +10144,28 @@ function installBatch(){
 }
 
 // Keep these published code positions stable. Append newly assignable projects at the end.
-const assignmentSlots='sandwich poster sticker cutlines library-bookplate garden-labels festival-poster press-proof lunch-label road-race club-patches yearbook-cover sticker-window band-levels trail-sign museum-case cheer-lockup book-fair science-fair field-program choir-lockup heritage-marks poster-proof gallery-sticker club-brand-final pennant trackbadge shield keytag trace-a-pennant route-line chevron-anchor trim-the-spike corner-the-lightning round-the-wave repair-the-kite trail-switchback shield-notch marker-tab music-ribbon cut-a-ring draw-the-crown close-ticket-tab bezier-leaf beacon-peak make-a-counter trace-the-banner simplify-the-flame vector-compass mascot-vector-final sponsor spirit decal spiritshirt outline-court round-cap-route mitered-arrow dash-the-trail headline-scale space-the-letters sunset-gradient sponsor-style cool-color-shift two-line-lineup accent-gaps badge-gradient apply-team-style edition-title amber-keyline orchard-gradient lighthouse-copy link-the-badges museum-route market-identity merch-final game-tickets square-spirit-post program-sequence create-a-pass gallery-caption away-game-copy move-band-poster reframe-photo-walk center-club-seal double-feature helmet-svg club-icon-pair single-lockup rename-sponsor-asset update-garden-stamp digital-signage retina-mark only-approved festival-variants crest-and-banner cropped-emblem remove-proof-overlay wrong-board-file double-pixel-size spartan-media-kit shield-builder'.split(' ')
+const assignmentSlots='sandwich poster sticker cutlines library-bookplate garden-labels festival-poster press-proof lunch-label road-race club-patches yearbook-cover sticker-window band-levels trail-sign museum-case cheer-lockup book-fair science-fair field-program choir-lockup heritage-marks poster-proof gallery-sticker club-brand-final pennant trackbadge shield keytag trace-a-pennant route-line chevron-anchor trim-the-spike corner-the-lightning round-the-wave repair-the-kite trail-switchback shield-notch marker-tab music-ribbon cut-a-ring draw-the-crown close-ticket-tab bezier-leaf beacon-peak make-a-counter trace-the-banner simplify-the-flame vector-compass mascot-vector-final sponsor spirit decal spiritshirt outline-court round-cap-route mitered-arrow dash-the-trail headline-scale space-the-letters sunset-gradient sponsor-style cool-color-shift two-line-lineup accent-gaps badge-gradient apply-team-style edition-title amber-keyline orchard-gradient lighthouse-copy link-the-badges museum-route market-identity merch-final game-tickets square-spirit-post program-sequence create-a-pass gallery-caption away-game-copy move-band-poster reframe-photo-walk center-club-seal double-feature helmet-svg club-icon-pair single-lockup rename-sponsor-asset update-garden-stamp digital-signage retina-mark only-approved festival-variants crest-and-banner cropped-emblem remove-proof-overlay wrong-board-file double-pixel-size spartan-media-kit shield-builder create-cut-line letter-spartan-seal'.split(' ')
 const setAlphabet='0123456789ABCDEFGHJKMNPQRSTVWXYZ',teacherKey='curioforge.illustrator.teacherSets.v1'
 let activeSet=null,scopeMemory={},builderDraft={name:'Illustrator practice',keys:[]},savedDraftId=''
 function setDigits(n){return setAlphabet[n>>>5]+setAlphabet[n&31]}
 function setCheck(body){let n=537;for(const ch of body)n=(Math.imul(n,33)^ch.charCodeAt(0))&32767;return setAlphabet[n>>10]+setDigits(n&1023)}
-function setToken(keys){const body=keys.map(k=>setDigits(assignmentSlots.indexOf(k))).join('');return 'AI1-'+body+'-'+setCheck(body)}
+function setToken(keys,mode='guided'){const body=keys.map(k=>setDigits(assignmentSlots.indexOf(k))).join(''),independent=mode==='independent';return (independent?'AI2-':'AI1-')+body+'-'+setCheck((independent?'I':'')+body)}
 function safeSet(raw){
  if(!raw||!Array.isArray(raw.keys)||!raw.keys.length||raw.keys.length>assignmentSlots.length||new Set(raw.keys).size!==raw.keys.length||!raw.keys.every(k=>assignmentSlots.includes(k)))return null
- return {name:String(raw.name||'Illustrator practice').trim().slice(0,68)||'Illustrator practice',keys:[...raw.keys],code:setToken(raw.keys)}
+ const mode=raw.mode==='independent'?'independent':'guided'
+ return {mode,name:String(raw.name||'Illustrator practice').trim().slice(0,68)||'Illustrator practice',keys:[...raw.keys],code:setToken(raw.keys,mode)}
 }
 function decodeSet(input,name){
  const value=String(input||'').trim()
  if(!value)return null
- if(/^(https?:|file:|#)/i.test(value)){try{const h=new URLSearchParams((value.startsWith('#')?value:new URL(value).hash).slice(1));const code=h.get('set');return code&&/^AI1-/i.test(code)?decodeSet(code,h.get('title')):null}catch{return null}}
- const m=/^(AI1-([0-9A-HJKMNP-TV-Z]+)-([0-9A-HJKMNP-TV-Z]{3}))(?:\s+(.+))?$/i.exec(value)
+ if(/^(https?:|file:|#)/i.test(value)){try{const h=new URLSearchParams((value.startsWith('#')?value:new URL(value).hash).slice(1));const code=h.get('set');return code&&/^AI[12]-/i.test(code)?decodeSet(code,h.get('title')):null}catch{return null}}
+ const m=/^(AI[12]-([0-9A-HJKMNP-TV-Z]+)-([0-9A-HJKMNP-TV-Z]{3}))(?:\s+(.+))?$/i.exec(value)
  if(!m)return null
- const b=m[2].toUpperCase()
- if(b.length%2||b.length>2*assignmentSlots.length||m[3].toUpperCase()!==setCheck(b))return null
+ const b=m[2].toUpperCase(),mode=m[1][2]==='2'?'independent':'guided'
+ if(b.length%2||b.length>2*assignmentSlots.length||m[3].toUpperCase()!==setCheck((mode==='independent'?'I':'')+b))return null
  const keys=[]
  for(let i=0;i<b.length;i+=2)keys.push(assignmentSlots[setAlphabet.indexOf(b[i])*32+setAlphabet.indexOf(b[i+1])])
- return safeSet({name:name||m[4],keys})
+ return safeSet({name:name||m[4],keys,mode})
 }
 function setLink(set){
  const url=new URL('https://hrogue143.github.io/curioforge-mazelab/illustrator-layer-logic/')
@@ -10134,14 +10175,15 @@ function activeScope(){return activeSet?activeSet.code:'general'}
 function storeScope(){
  if(doc){rememberProjectHistory();work[project]=snapshot()}
  else if(!Object.keys(work).length&&!Object.keys(results).length)return
- scopeMemory[activeScope()]={project,work,results,history:historyByProject,activePath,shieldSlot,visitChecks,views:practiceViews}
+ scopeMemory[activeScope()]={project,work,results,history:historyByProject,activePath,shieldSlot,chosenVersions,visitChecks,views:practiceViews}
 }
 function useScope(set){
+ finishPathWords()
  if((set?.code||'general')===activeScope()){activeSet=set;return}
  storeScope();activeSet=set;const state=scopeMemory[activeScope()]||{}
  doc=null;work=state.work||{};results=state.results||{};historyByProject=state.history||{};practiceViews=state.views||{}
  activePath=set?null:(learningPaths[state.activePath]?state.activePath:null)
- shieldSlot=state.shieldSlot==='shield-builder'?'shield-builder':'shield';retryProjects=null;retryFinished.clear()
+ chosenVersions=state.chosenVersions||{};shieldSlot=state.shieldSlot==='shield-builder'?'shield-builder':'shield';retryProjects=null;retryFinished.clear()
  project=baseProjects().includes(state.project)?state.project:baseProjects()[0]
  visitChecks=state.visitChecks||0;currentCheckpoint=null
  delete scopeMemory[activeScope()]
@@ -10157,9 +10199,10 @@ function startSet(set){
 function readTeacherSets(){try{const a=JSON.parse(localStorage.getItem(teacherKey)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&safeSet(x)):[]}catch{return []}}
 function teachStatus(msg){$('teacherStatus').textContent=msg}
 function renderSetDraft(){
+ $('setMode').value=builderDraft.mode||'guided';$('setModeNote').textContent=$('setMode').value==='independent'?'Students see the specifications first. Submitting each project unlocks its target and feedback.':'Students can use target comparisons and coaching from the start.'
  const path=$('setPath').value,filter=$('setFilter').value.toLowerCase().trim(),options=$('setLibrary')
  const keys=path?learningPaths[path].projects:Object.values(learningPaths).flatMap(p=>p.projects)
- const choices=keys.flatMap(k=>k==='shield'?['shield','shield-builder']:[k]).filter(k=>!builderDraft.keys.includes(k)&&projects[k].name.toLowerCase().includes(filter))
+ const choices=keys.flatMap(k=>projectVersions[k]||[k]).filter(k=>!builderDraft.keys.includes(k)&&projects[k].name.toLowerCase().includes(filter))
  const previous=options.value;options.replaceChildren(...choices.map(k=>new Option(projects[k].name,k)));if(choices.includes(previous))options.value=previous
  $('addSetProject').disabled=!choices.length
  $('setItems').replaceChildren(...builderDraft.keys.map((k,i)=>{
@@ -10189,13 +10232,14 @@ function openTeacher(){
 function installSets(){
  window.addEventListener('hashchange',followPracticeLink)
  $('teacherOpen').onclick=$('chooseTeacher').onclick=openTeacher
+ $('setMode').onchange=e=>{builderDraft.mode=e.target.value;renderSetDraft()}
  $('setName').oninput=e=>{builderDraft.name=e.target.value;renderSetDraft()}
  $('setFilter').oninput=$('setPath').onchange=renderSetDraft
  $('addSetProject').onclick=()=>{const k=$('setLibrary').value;if(k&&!builderDraft.keys.includes(k))builderDraft.keys.push(k);renderSetDraft()}
  $('addSetPath').onclick=()=>{const path=learningPaths[$('setPath').value];if(!path){teachStatus('Choose a learning path to add.');return}builderDraft.keys=[...new Set([...builderDraft.keys,...path.projects])];renderSetDraft()}
  $('savedTeacherSets').onchange=e=>{
   const item=readTeacherSets().find(s=>s.id===e.target.value);savedDraftId=item?.id||''
-  builderDraft=item?{name:item.name,keys:[...item.keys]}:{name:'Illustrator practice',keys:[]}
+  builderDraft=item?{name:item.name,keys:[...item.keys],mode:item.mode}:{name:'Illustrator practice',keys:[]}
   $('setName').value=builderDraft.name;renderSetDraft();refreshNamedSets();teachStatus('')
  }
  $('saveTeacherSet').onclick=()=>{
@@ -10210,15 +10254,16 @@ function installSets(){
   try{localStorage.setItem(teacherKey,JSON.stringify(readTeacherSets().filter(s=>s.id!==found.id)));savedDraftId='';refreshNamedSets();teachStatus('Saved set removed.')}catch{teachStatus('Could not update the saved sets.')}
  }
  $('playTeacherSet').onclick=()=>startSet(safeSet(builderDraft))
- $('enterSet').onclick=()=>{const value=decodeSet($('setImport').value);if(!value){teachStatus('Check the Illustrator set code. Include the AI1 prefix and the final three characters.');return}startSet(value)}
+ $('enterSet').onclick=()=>{const value=decodeSet($('setImport').value);if(!value){teachStatus('Check the Illustrator set code. Include the full prefix and the final three characters.');return}startSet(value)}
  for(const [id,field,label]of [['copySetCode','setShareCode','Set code'],['copySetLink','setShareLink','Student link']]){
   $(id).onclick=async()=>{const el=$(field);try{await navigator.clipboard.writeText(el.value);teachStatus(label+' copied.')}catch{el.focus();el.select();teachStatus(label+' selected. Use your device’s Copy command.')}}
  }
 }
 function scopeRecord(key){
  const current=results[key]
- if(activeSet||!isShield(key))return current
- const checks=[results.shield,results['shield-builder']].filter(r=>r?.checks).sort((a,b)=>(a.firstCheckedAt||0)-(b.firstCheckedAt||0))
+ const root=variantRoot(key)
+ if(activeSet||!root)return current
+ const checks=projectVersions[root].map(k=>results[k]).filter(r=>r?.checks).sort((a,b)=>(a.firstCheckedAt||0)-(b.firstCheckedAt||0))
  if(checks.length<2)return checks[0]||current
  return {checks:checks.reduce((sum,r)=>sum+r.checks,0),first:checks[0].first,completed:checks.some(r=>r.completed),retry:checks.some(r=>r.retry)&&!checks.some(r=>r.completed)}
 }
@@ -10233,12 +10278,1178 @@ function followPracticeLink(){
  }
  if(!asked&&!path)return
  if(activeSet)useScope(null)
- if(isShield(asked))shieldSlot=asked
+ pickVersion(asked)
  if(path==='mixed'||Object.hasOwn(learningPaths,path))activePath=path==='mixed'?null:path
  if(asked&&Object.hasOwn(projects,asked)&&!baseProjects().includes(asked))activePath=null
  retryProjects=null;retryFinished.clear();fillProjectPicker()
  const key=baseProjects().includes(asked)?asked:baseProjects()[0]
  if(!doc||key!==project)switchProject(key);else{render();remember();syncPracticeAddress()}
+}
+
+// View settings belong to the workspace. They never change an exported path or its paint.
+let smartGuides = true,
+  smartHint = null
+try {
+  smartGuides = localStorage.getItem('curioforge.illustrator.smartGuides') !== 'off'
+} catch {}
+function toggleSmartGuides() {
+  smartGuides = !smartGuides
+  smartHint = null
+  try {
+    localStorage.setItem('curioforge.illustrator.smartGuides', smartGuides ? 'on' : 'off')
+  } catch {}
+  render()
+  message('Smart Guides ' + (smartGuides ? 'on.' : 'off.'))
+}
+function toggleDocumentOutline() {
+  smartHint = null
+  setViewOptions({ outline: !viewOptions().outline })
+}
+function outlineDocument(state, prefix) {
+  const paper = state.boards ? boardPaper(state, prefix) : '<rect width="640" height="440" fill="white"/>'
+  return (
+    outlineCSS +
+    paper +
+    '<g data-document-outline="true">' +
+    state.root
+      .slice()
+      .reverse()
+      .map((n) => nodeArt(n, prefix, { outline: true, documentOutline: true }))
+      .join('') +
+    '</g>'
+  )
+}
+function guideMarkup() {
+  if (!smartGuides || !smartHint) return ''
+  const {
+      point: [x, y],
+      xs,
+      ys,
+      label
+    } = smartHint,
+    scale = Math.abs($('artboard').getScreenCTM()?.a) || 1,
+    size = 11 / scale
+  const line = (x1, y1, x2, y2) =>
+    `<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="#c01b88" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+  return (
+    `<g data-smart-guide="${label}" pointer-events="none">` +
+    (xs ? line(x, xs[0], x, xs[1]) : '') +
+    (ys ? line(ys[0], y, ys[1], y) : '') +
+    `<circle cx="${x}" cy="${y}" r="${3 / scale}" stroke="#bb197e" fill="none" vector-effect="non-scaling-stroke"/><text x="${x + 6 / scale}" y="${y - 6 / scale}" font-size="${size}" font-family="Arial,sans-serif" fill="#a30974" stroke="white" stroke-width="${2.6 / scale}" paint-order="stroke">${label}</text></g>`
+  )
+}
+function guideTargets(skipIds = [], skipPoints = [], skipBoard) {
+  const points = [],
+    frames = [],
+    map = indexed(),
+    omit = new Set(skipIds)
+  for (const { node, parents } of map.values()) {
+    if (
+      node.children ||
+      node.cleared ||
+      [node, ...parents].some((a) => !a.visible || omit.has(a.id)) ||
+      !inScope(node.id, map)
+    )
+      continue
+    for (const [ci, c] of pathContours(node).entries())
+      for (const [i, p] of c.points.entries()) {
+        if (!skipPoints.some((a) => a.id === node.id && a.contour === ci && a.index === i))
+          points.push([p.x + c.x, p.y + c.y])
+      }
+    if (!skipPoints.some((a) => a.id === node.id)) {
+      const box = bounds(node)
+      if (box) frames.push(box)
+    }
+  }
+  for (const b of doc.boards || [{ x: 0, y: 0, w: 640, h: 440 }])
+    if (!skipBoard || b.id !== skipBoard) frames.push([b.x, b.y, b.w, b.h])
+  return { points, frames }
+}
+function guideSnap(point, targets, movingBox = null) {
+  smartHint = null
+  if (!smartGuides) return point
+  const scale = Math.abs($('artboard').getScreenCTM()?.a) || 1,
+    tol = 6 / scale
+  const [x, y] = point,
+    span = 14 / scale
+  let closest = null,
+    dist = tol
+  if (!movingBox)
+    for (const p of targets.points) {
+      const d = Math.hypot(x - p[0], y - p[1])
+      if (d <= dist) {
+        dist = d
+        closest = p
+      }
+    }
+  if (closest) {
+    const [a, b] = closest
+    smartHint = { label: 'anchor', point: closest, xs: [b - span, b + span], ys: [a - span, a + span] }
+    return [...closest]
+  }
+  const moving = movingBox || [x, y, 0, 0],
+    best = [null, null]
+  for (const frame of targets.frames)
+    for (let axis = 0; axis < 2; axis++) {
+      for (const t of [0, 0.5, 1])
+        for (const m of movingBox ? [0, 0.5, 1] : [0]) {
+          const guide = frame[axis] + t * frame[axis + 2],
+            delta = guide - moving[axis] - m * moving[axis + 2]
+          if (Math.abs(delta) <= tol && (!best[axis] || Math.abs(delta) < Math.abs(best[axis].delta)))
+            best[axis] = { delta, guide, frame, t }
+        }
+    }
+  if (!best.some(Boolean)) return point
+  const px = x + (best[0]?.delta || 0),
+    py = y + (best[1]?.delta || 0),
+    sx = best[0]?.guide ?? px,
+    sy = best[1]?.guide ?? py
+  const gx = best[0]?.frame,
+    gy = best[1]?.frame
+  smartHint = {
+    point: [sx, sy],
+    label: best.every(Boolean) ? 'intersect' : best.some((v) => v?.t === 0.5) ? 'center' : 'align',
+    xs: gx && [Math.min(gx[1], sy) - span, Math.max(gx[1] + gx[3], sy) + span],
+    ys: gy && [Math.min(gy[0], sx) - span, Math.max(gy[0] + gy[2], sx) + span]
+  }
+  return [px, py]
+}
+function dragGuideDelta(d, p) {
+  const delta = deltaPoint(p, d.start).map(Math.round)
+  if (!smartGuides) return delta
+  const addresses = d.selectedPoints || [d.address].filter(Boolean)
+  d.guideTargets ||= guideTargets(
+    d.nodes.map((n) => n.id),
+    addresses
+  )
+  if (d.initial) {
+    const proposed = d.initial.map((v, i) => v + delta[i])
+    return deltaPoint(guideSnap(proposed, d.guideTargets), d.initial)
+  }
+  if (!d.moveBox) return delta
+  const [x, y, w, h] = d.moveBox,
+    box = [x + delta[0], y + delta[1], w, h]
+  return deltaPoint(guideSnap([box[0], box[1]], d.guideTargets, box), [x, y])
+}
+
+const cutMagenta = '#e00085',
+  cutBlue = '#13385a',
+  cutGold = '#f5bd40',
+  cutCream = '#fff6de'
+function helmetPaths() {
+  const shell = pathNode(
+    'helmetShell',
+    'Helmet silhouette',
+    [
+      vertex(198, 219, [1, 12], [1, -61]),
+      vertex(295, 116, [-47, 0], [48, -3]),
+      vertex(399, 175, [-10, -30], [6, 18]),
+      vertex(412, 226),
+      vertex(384, 236),
+      vertex(402, 268),
+      vertex(368, 280),
+      vertex(358, 327),
+      vertex(305, 305),
+      vertex(295, 262),
+      vertex(264, 287),
+      vertex(218, 268),
+      vertex(210, 236)
+    ],
+    cutBlue
+  )
+  const crest = pathNode(
+    'helmetPlume',
+    'Gold crest',
+    [
+      vertex(218, 204, null, [8, -46]),
+      vertex(303, 137, [-39, -2], [36, 1]),
+      vertex(379, 178, [-17, -21]),
+      vertex(352, 177),
+      vertex(339, 162),
+      vertex(326, 173),
+      vertex(310, 157),
+      vertex(296, 174),
+      vertex(278, 166),
+      vertex(252, 191),
+      vertex(244, 188)
+    ],
+    cutGold
+  )
+  const cheek = pathNode(
+    'helmetCheek',
+    'Cheek plate',
+    polygon([
+      [245, 214],
+      [300, 180],
+      [377, 186],
+      [389, 218],
+      [336, 225],
+      [361, 242],
+      [348, 252],
+      [342, 299],
+      [322, 290],
+      [314, 245],
+      [291, 228],
+      [260, 255],
+      [240, 248]
+    ]),
+    cutCream
+  )
+  const eye = pathNode(
+    'helmetEye',
+    'Visor accent',
+    polygon([
+      [315, 202],
+      [374, 198],
+      [380, 210],
+      [340, 212]
+    ]),
+    cutGold
+  )
+  return [eye, cheek, crest, shell]
+}
+function productionPaper(title, right) {
+  return `<g pointer-events="none" font-family="Arial,sans-serif"><rect width="640" height="440" fill="#f6f3e9"/><path d="M30 61H610M30 378H610" stroke="#a8ada9"/><text x="31" y="44" fill="#163750" font-size="17" font-weight="bold">${title}</text><text x="609" y="43" text-anchor="end" fill="#506271" font-size="11">${right}</text><path d="M45 101V84h17m516 0h17v17M45 338v17h17m516 0h17v-17" fill="none" stroke="#99a7a6"/></g>`
+}
+function cutStarter() {
+  return {
+    root: [
+      container('dieLayer', 'Cut Lines', [], 'layer', colors.Red),
+      container('helmetLayer', 'Helmet artwork', helmetPaths(), 'layer', colors['Light Blue'])
+    ],
+    serial: 0,
+    sets: [],
+    exports: []
+  }
+}
+// Buffer the filled polygon by its edge strips and outward joins. Polygon clipping also resolves concave corners and holes.
+function offsetGeometry(node, amount, join = 'miter', limit = 4) {
+  const original = booleanGeometry(node).map((shape) =>
+    shape.map((r) => r.map((p) => p.map((v) => Math.round(v * 1e6) / 1e6)))
+  )
+  if (!original.length || !amount) return original
+  const belt = [],
+    d = Math.abs(amount),
+    grow = amount > 0,
+    add = (ring) => {
+      const rounded = ring.map((p) => p.map((k) => Math.round(k * 1e6) / 1e6))
+      belt.push([[...rounded, rounded[0]]])
+    }
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0],
+    plus = (p, q) => [p[0] + q[0], p[1] + q[1]]
+  for (const component of original)
+    for (const [j, ring] of component.entries()) {
+      let pts = ring.slice(0, -1)
+      const area = pts.reduce((sum, p, i) => sum + cross(p, pts[(i + 1) % pts.length]), 0)
+      if (area > 0 !== (j === 0)) pts = pts.reverse()
+      const edges = pts.map((p, i) => {
+        const v = deltaPoint(pts[(i + 1) % pts.length], p),
+          len = Math.hypot(...v)
+        return v.map((k) => k / len)
+      })
+      const normals = edges.map((e) => [e[1] * amount, -e[0] * amount])
+      pts.forEach((p, i) => {
+        const prev = (i + pts.length - 1) % pts.length,
+          q = pts[(i + 1) % pts.length],
+          n = normals[i],
+          a = normals[prev],
+          b = n
+        add([p, q, plus(q, n), plus(p, n)])
+        const turn = cross(edges[prev], edges[i])
+        if (Math.abs(turn) < 1e-10 || turn > 0 !== grow) return
+        const left = plus(p, a),
+          right = plus(p, b)
+        if (join === 'round') {
+          const theta = Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1]),
+            start = Math.atan2(a[1], a[0]),
+            steps = Math.max(2, Math.ceil(Math.abs(theta) / (Math.PI / 18)))
+          const arc = [p, left]
+          for (let i = 1; i < steps; i++)
+            arc.push(
+              plus(p, [d * Math.cos(start + (theta * i) / steps), d * Math.sin(start + (theta * i) / steps)])
+            )
+          arc.push(right)
+          add(arc)
+        } else if (join === 'miter') {
+          const t = cross(deltaPoint(right, left), edges[i]) / turn,
+            corner = plus(
+              left,
+              edges[prev].map((k) => k * t)
+            )
+          add(Math.hypot(...deltaPoint(corner, p)) <= d * limit ? [p, left, corner, right] : [p, left, right])
+        } else add([p, left, right])
+      })
+    }
+  const boundary = layerLogicPolygons.union(...belt)
+  const result = grow
+    ? layerLogicPolygons.union(original, boundary)
+    : layerLogicPolygons.difference(original, boundary)
+  // Drop only numerical seams below a hundredth of a pixel on each side.
+  const meaningful = (r) =>
+    Math.abs(r.reduce((area, p, i) => (i ? area + cross(r[i - 1], p) : 0), 0)) > 0.0002
+  return result
+    .filter((shape) => meaningful(shape[0]))
+    .map((shape) => [shape[0], ...shape.slice(1).filter(meaningful)])
+}
+function newOffset(source, geo, id) {
+  const n = booleanNode(id, geo, [source], 'unite')
+  if (!n) return null
+  delete n.booleanHistory
+  n.name = source.name + ' offset'
+  return shapeAppearance(n, source)
+}
+let expectedDie
+function dieGeometry() {
+  return (expectedDie ||= offsetGeometry(helmetPaths().at(-1), 6, 'round'))
+}
+function cutReference() {
+  const s = cutStarter(),
+    outline = newOffset(s.root[1].children.at(-1), dieGeometry(), 'dieRef')
+  outline.fill = 'none'
+  outline.strokes = [{ color: cutMagenta, weight: 0.5 }]
+  s.root[0].children = [outline]
+  return s
+}
+function cutReport(s) {
+  const nodes = indexed(s.root),
+    stock = helmetPaths(),
+    originals = new Set(stock.map((n) => n.id)),
+    candidates = [...nodes.values()].filter((e) => !e.node.children && !originals.has(e.node.id))
+  const at = candidates.find(
+      ({ node }) =>
+        node.type === 'path' && node.closed !== false && shieldGeometryMatches(node, dieGeometry())
+    ),
+    n = at?.node,
+    st = n?.strokes?.[0]
+  const visible =
+    at && [n, ...at.parents].every((v) => v.visible && v.opacity === 100 && !v.cleared && v.print !== false)
+  const intact =
+    stock.every((ref) => {
+      const e = nodes.get(ref.id)
+      return (
+        e?.parent?.id === 'helmetLayer' &&
+        e.node.fill === ref.fill &&
+        !e.node.gradient &&
+        !e.node.strokes?.length &&
+        e.node.closed !== false &&
+        e.node.visible &&
+        e.node.opacity === 100 &&
+        JSON.stringify(e.node.points) === JSON.stringify(ref.points) &&
+        !e.node.x &&
+        !e.node.y &&
+        !e.node.cleared
+      )
+    }) &&
+    stock.every(
+      (v, i) => nodes.get('helmetLayer')?.node.children.filter((n) => originals.has(n.id))[i]?.id === v.id
+    ) &&
+    nodes.get('helmetLayer')?.node.visible &&
+    nodes.get('helmetLayer')?.node.opacity === 100 &&
+    nodes.get('helmetLayer')?.node.print !== false &&
+    !nodes.get('helmetLayer')?.node.clip
+  return [
+    !!at,
+    !!(
+      visible &&
+      n.fill === 'none' &&
+      !n.gradient &&
+      !n.dash?.length &&
+      n.strokes?.length === 1 &&
+      st?.color?.toLowerCase() === cutMagenta &&
+      st.visible !== false &&
+      Math.abs(st.weight - 0.5) < 0.001
+    ),
+    !!(
+      intact &&
+      candidates.length === 1 &&
+      visible &&
+      at.parent?.id === 'dieLayer' &&
+      at.parent.name === 'Cut Lines'
+    )
+  ]
+}
+function offsetSource() {
+  const items = availableItems(),
+    n = items.length === 1 ? items[0] : null
+  return n &&
+    pathContours(n).length &&
+    pathContours(n).every((c) => c.node.closed !== false && c.points.length >= 3)
+    ? n
+    : null
+}
+let offsetPreview = null
+function offsetInput() {
+  const v = $('offsetAmount'),
+    limit = $('offsetLimit')
+  return (
+    v.value !== '' &&
+    v.validity.valid &&
+    limit.value !== '' &&
+    limit.validity.valid &&
+    Number.isFinite(v.valueAsNumber) &&
+    Number.isFinite(limit.valueAsNumber)
+  )
+}
+function refreshOffset() {
+  const n = offsetSource()
+  offsetPreview = null
+  if (n && offsetInput()) {
+    try {
+      const result = offsetGeometry(
+        n,
+        $('offsetAmount').valueAsNumber,
+        $('offsetJoin').value,
+        $('offsetLimit').valueAsNumber
+      )
+      if (result.length) offsetPreview = result
+    } catch {}
+  }
+  $('offsetApply').disabled = !offsetPreview
+  $('offsetStatus').textContent = offsetPreview ? '' : 'Enter a distance that leaves a closed path.'
+  const svg = $('artboard')
+  svg.querySelector('[data-offset-preview]')?.remove()
+  if (offsetPreview && $('offsetSee').checked) {
+    const d = offsetPreview
+      .flat()
+      .map((r) => 'M' + r.map((p) => p.join(' ')).join('L') + 'Z')
+      .join('')
+    svg.insertAdjacentHTML(
+      'beforeend',
+      `<path data-offset-preview="true" d="${d}" fill="none" stroke="#df288c" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" pointer-events="none"/>`
+    )
+  }
+}
+function openOffset() {
+  if (!offsetSource()) return
+  const dialog = $('offsetDialog')
+  dialog.showModal()
+  refreshOffset()
+  $('offsetAmount').select()
+}
+function installOffset() {
+  $('offsetDialog').onclose = () => {
+    offsetPreview = null
+    $('artboard').querySelector('[data-offset-preview]')?.remove()
+  }
+  for (const k of ['offsetAmount', 'offsetJoin', 'offsetLimit', 'offsetSee'])
+    $(k).addEventListener('input', refreshOffset)
+  $('offsetForm').onsubmit = (e) => {
+    e.preventDefault()
+    const n = offsetSource()
+    refreshOffset()
+    if (!n || !offsetPreview) return
+    const geo = offsetPreview
+    $('offsetDialog').close()
+    edit('Created an offset path.', () => {
+      const e = lookup(n.id),
+        o = newOffset(n, geo, idFor('offset'))
+      e.siblings.splice(e.siblings.indexOf(n), 0, o)
+      setArt([o.id])
+      reveal(o.id)
+    })
+  }
+  $('offsetOpen').onclick = openOffset
+}
+
+const sealX = 320,
+  sealY = 217,
+  sealRadius = 118
+function sealArc(id, name, bottom) {
+  const k = sealRadius * 0.55228474983,
+    x = sealX,
+    y = sealY,
+    r = sealRadius
+  const pts = bottom
+    ? [vertex(x + r, y, null, [0, k]), vertex(x, y + r, [k, 0], [-k, 0]), vertex(x - r, y, [0, k])]
+    : [vertex(x - r, y, null, [0, -k]), vertex(x, y - r, [-k, 0], [k, 0]), vertex(x + r, y, [0, -k])]
+  const n = pathNode(id, name, pts, 'none')
+  n.closed = false
+  n.strokes = [{ color: '#be9d64', weight: 0.8 }]
+  return n
+}
+function sealStarter() {
+  const logo = helmetPaths()
+  for (const node of logo) {
+    node.id = 'seal-' + node.id
+    for (const p of node.points) {
+      p.x = 320 + (p.x - 305) * 0.49
+      p.y = 217 + (p.y - 223) * 0.49
+      for (const h of [p.incoming, p.outgoing])
+        if (h) {
+          h[0] *= 0.49
+          h[1] *= 0.49
+        }
+    }
+  }
+  const ring = (id, name, r, fill) => pathNode(id, name, circlePoints(sealX, sealY, r), fill)
+  const ink = [
+    ...logo,
+    ring('sealCore', 'Ivory center', 77, '#fff8db'),
+    ring('sealCoreRim', 'Gold inner rim', 80, cutGold),
+    ring('sealBand', 'Navy band', 140, cutBlue),
+    ring('sealEdge', 'Gold edge', 145, cutGold)
+  ]
+  return {
+    root: [
+      container(
+        'inscriptions',
+        'Seal lettering',
+        [sealArc('topArc', 'Upper arc', false), sealArc('bottomArc', 'Lower arc', true)],
+        'layer',
+        colors['Light Blue']
+      ),
+      container('sealArt', 'Seal artwork', ink, 'layer', colors.Red)
+    ],
+    sets: [],
+    exports: [],
+    serial: 0
+  }
+}
+function asPathType(n, start = 0.13) {
+  if (n.pathType) return
+  n.type = 'text'
+  n.pathType = { text: '', start, end: start + 0.64, flip: false, size: 20 }
+  n.fill = cutCream
+  n.strokes = []
+}
+function sealReference() {
+  const s = sealStarter(),
+    [a, b] = s.root[0].children
+  asPathType(a)
+  asPathType(b)
+  a.pathType.start = b.pathType.start = 0.18
+  a.pathType.end = b.pathType.end = 0.82
+  a.pathType.text = 'EAST ASCENSION'
+  b.pathType.text = 'SPARTANS'
+  b.pathType.flip = true
+  return s
+}
+function typeMetrics(n) {
+  const c = pathContours(n)[0],
+    pts = [[c.points[0].x + c.x, c.points[0].y + c.y]],
+    dist = [0]
+  let length = 0
+  const edges = c.points.length - (c.node.closed === false ? 1 : 0)
+  for (let i = 0; i < edges; i++) {
+    const a = c.points[i],
+      b = c.points[(i + 1) % c.points.length],
+      controls = segmentControls(a, b, c.x, c.y),
+      steps = a.outgoing || b.incoming ? 32 : 1
+    for (let t = 1; t <= steps; t++) {
+      const p = splitControls(controls, t / steps)[2]
+      length += Math.hypot(...deltaPoint(p, pts.at(-1)))
+      pts.push(p)
+      dist.push(length)
+    }
+  }
+  return { pts, dist, length }
+}
+function atTypeDistance(m, t) {
+  const d = Math.max(0, Math.min(1, t)) * m.length
+  let i = m.dist.findIndex((v, i) => i && v >= d)
+  if (i < 1) i = m.pts.length - 1
+  const a = m.pts[i - 1],
+    b = m.pts[i],
+    len = m.dist[i] - m.dist[i - 1] || 1
+  return {
+    point: mixPoint(a, b, (d - m.dist[i - 1]) / len),
+    normal: [(a[1] - b[1]) / len, (b[0] - a[0]) / len]
+  }
+}
+function nearestTypeDistance(m, p) {
+  let best = { d: Infinity, t: 0, side: 0 }
+  for (let i = 1; i < m.pts.length; i++) {
+    const a = m.pts[i - 1],
+      b = m.pts[i],
+      v = deltaPoint(b, a),
+      d = deltaPoint(p, a),
+      len = Math.hypot(...v) || 1,
+      q = Math.max(0, Math.min(1, (d[0] * v[0] + d[1] * v[1]) / (len * len))),
+      near = mixPoint(a, b, q),
+      gap = Math.hypot(...deltaPoint(p, near))
+    if (gap < best.d)
+      best = { d: gap, t: (m.dist[i - 1] + q * len) / m.length, side: (d[1] * v[0] - d[0] * v[1]) / len }
+  }
+  return best
+}
+function fitPathText(n) {
+  const type = n.pathType,
+    ctx = (fitPathText.ctx ||= document.createElement('canvas').getContext('2d'))
+  ctx.font = 'bold ' + type.size + 'px Arial'
+  const available = typeMetrics(n).length * (type.end - type.start) + 0.5
+  const measure = (text) => ctx.measureText(text).width + Math.max(0, Array.from(text).length - 1) * 1.2
+  if (measure(type.text) <= available) return type.text
+  let fitted = ''
+  for (const glyph of Array.from(type.text)) {
+    if (measure(fitted + glyph) > available) break
+    fitted += glyph
+  }
+  return fitted
+}
+function typeOverflow(n) {
+  return fitPathText(n) !== n.pathType.text
+}
+function pathTypeArt(n, prefix, outline = false) {
+  const t = n.pathType,
+    c = pathContours(n)[0],
+    pts = t.flip
+      ? [...c.points].reverse().map((p) => ({ ...p, incoming: p.outgoing, outgoing: p.incoming }))
+      : c.points
+  if (t.flip && c.node.closed !== false) pts.unshift(pts.pop())
+  const d = contourData({ ...c, points: pts }, n),
+    id = esc((prefix || 'vector') + '-type-' + n.id),
+    mid = (t.start + t.end) / 2
+  return (
+    `<defs><path id="${id}" d="${d}"/></defs>` +
+    (outline ? `<path d="${d}" fill="none" stroke="#444" vector-effect="non-scaling-stroke"/>` : '') +
+    `<text fill="${esc(n.fill)}" font-family="Arial,sans-serif" font-size="${t.size}" font-weight="bold" letter-spacing="1.2" text-anchor="middle"><textPath xmlns:xlink="http://www.w3.org/1999/xlink" href="#${id}" xlink:href="#${id}" startOffset="${100 * (t.flip ? 1 - mid : mid)}%">${esc(fitPathText(n))}</textPath></text>`
+  )
+}
+function selectedTypePath() {
+  const n = studioArtSelection()
+  return n?.pathType ? n : null
+}
+function typeAvailable() {
+  return (
+    project === 'letter-spartan-seal' ||
+    project === 'spiritshirt' ||
+    studioById[project]?.family === 'vector' ||
+    studioById[project]?.family === 'appearance'
+  )
+}
+function typeBrackets() {
+  const n = selectedTypePath()
+  if (!n || !['select', 'direct', 'pathType'].includes(tool)) return ''
+  const t = n.pathType,
+    m = typeMetrics(n)
+  return (
+    '<g data-type-brackets="true">' +
+    ['start', 'center', 'end']
+      .map((side, i) => {
+        const a = atTypeDistance(m, [t.start, (t.start + t.end) / 2, t.end][i]),
+          dir = t.flip ? 1 : -1,
+          p = a.point,
+          q = p.map((v, k) => v + a.normal[k] * dir * (side === 'center' ? 21 : 12))
+        return `<g data-type-bracket="${side}" tabindex="0" role="slider" aria-label="${side} type bracket" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * [t.start, (t.start + t.end) / 2, t.end][i])}" style="cursor:grab"><path d="M${p}L${q}" fill="none" stroke="#1973cd" vector-effect="non-scaling-stroke"/><rect x="${q[0] - 4}" y="${q[1] - 4}" width="8" height="8" stroke="#166ab3" fill="${i === 1 ? '#bde7ff' : 'white'}"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="transparent"/>${side === 'end' && typeOverflow(n) ? `<path d="M${q[0] - 3} ${q[1]}h6m-3-3v6" stroke="#c53b38" stroke-width="2"/>` : ''}</g>`
+      })
+      .join('') +
+    '</g>'
+  )
+}
+function moveTypeBracket(t, side, value, original = t) {
+  if (side === 'start') t.start = Math.max(0, Math.min(t.end - 0.025, value))
+  else if (side === 'end') t.end = Math.min(1, Math.max(t.start + 0.025, value))
+  else {
+    const width = original.end - original.start
+    t.start = Math.max(0, Math.min(1 - width, value - width / 2))
+    t.end = t.start + width
+  }
+}
+let typeDrag = null,
+  wordDraft = null
+function finishPathWords() {
+  const draft = wordDraft
+  wordDraft = null
+  if (draft && project === draft.project && get(draft.id)?.pathType.text !== draft.text)
+    changed(draft.before, 'Edited type on a path.')
+}
+function sealReport(s) {
+  const expected = sealReference(),
+    map = indexed(s.root),
+    ideal = indexed(expected.root)
+  const ready = (id, text, flip) => {
+    const e = map.get(id),
+      n = e?.node,
+      t = n?.pathType
+    return !!(
+      t &&
+      n.type === 'text' &&
+      t.text.trim() === text &&
+      t.flip === flip &&
+      t.size === 20 &&
+      Math.abs((t.start + t.end) / 2 - 0.5) <= 0.045 &&
+      !typeOverflow(n) &&
+      n.fill === cutCream &&
+      e.parent?.id === 'inscriptions' &&
+      [...e.parents, n].every((v) => v.visible && !v.cleared && v.opacity === 100) &&
+      shirtGeometryKey(n) === shirtGeometryKey(ideal.get(id).node)
+    )
+  }
+  const decor = map.get('sealArt')?.node,
+    original = ideal.get('sealArt').node
+  return [
+    ready('topArc', 'EAST ASCENSION', false),
+    ready('bottomArc', 'SPARTANS', true),
+    !!decor &&
+      JSON.stringify(decor.children) === JSON.stringify(original.children) &&
+      decor.visible &&
+      decor.opacity === 100 &&
+      map.size === ideal.size
+  ]
+}
+function syncPathType() {
+  const available = typeAvailable(),
+    n = selectedTypePath()
+  $('pathTypeTool').hidden = !available
+  $('pathTypeBlock').hidden = !n
+  if (!n) return
+  const t = n.pathType
+  for (const [id, val] of [
+    ['arcWords', t.text],
+    ['arcStart', +(t.start * 100).toFixed(2)],
+    ['arcEnd', +(t.end * 100).toFixed(2)],
+    ['arcSize', t.size]
+  ])
+    if ($(id) !== document.activeElement) $(id).value = val
+  $('arcFlip').checked = t.flip
+  $('arcStatus').textContent = typeOverflow(n) ? 'Text exceeds the space between the brackets.' : ''
+}
+function openTypeOptions() {
+  const n = selectedTypePath()
+  if (!n) return
+  $('typeOptionsFlip').checked = n.pathType.flip
+  $('typeOptions').showModal()
+}
+function installPathType() {
+  $('typeOptionsForm').onsubmit = (e) => {
+    e.preventDefault()
+    const n = selectedTypePath(),
+      flip = $('typeOptionsFlip').checked
+    $('typeOptions').close()
+    if (n && n.pathType.flip !== flip)
+      edit('Changed type on a path options.', () => {
+        n.pathType.flip = flip
+      })
+  }
+  const svg = $('artboard'),
+    block = element('section', 'prop-block')
+  block.id = 'pathTypeBlock'
+  block.hidden = true
+  block.innerHTML =
+    '<h3>Type on a Path</h3><div class="edit-grid"><label>Text<input id="arcWords" maxlength="100" autocomplete="off"></label><div class="studio-grid"><label>Start (%)<input id="arcStart" type="number" min="0" max="100" step="any"></label><label>End (%)<input id="arcEnd" type="number" min="0" max="100" step="any"></label></div><label>Size (pt)<input id="arcSize" type="number" min="6" max="90"></label><label><input type="checkbox" id="arcFlip"> Flip</label><small id="arcStatus" role="status"></small></div>'
+  $('quickBlock').before(block)
+  const button = element('button')
+  button.type = 'button'
+  button.id = 'pathTypeTool'
+  button.dataset.tool = 'pathType'
+  button.title = 'Type on a Path Tool'
+  button.setAttribute('aria-label', button.title)
+  button.innerHTML =
+    '<svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 18q10-10 20-3M5 4h11m-5.5 0v9m-3 0h6"/></svg>'
+  $('toolbar').querySelector('.tool-rule').before(button)
+  for (const id of ['arcWords', 'arcStart', 'arcEnd', 'arcSize', 'arcFlip']) {
+    const el = $(id)
+    el.onchange = () => {
+      if (id === 'arcWords' && wordDraft) {
+        finishPathWords()
+        return
+      }
+      const n = selectedTypePath()
+      if (!n || !el.validity.valid) {
+        syncPathType()
+        return
+      }
+      if (id === 'arcWords' && el.value === n.pathType.text) return
+      edit('Edited type on a path.', () => {
+        const t = n.pathType
+        if (id === 'arcWords') t.text = el.value
+        else if (id === 'arcSize') t.size = el.valueAsNumber
+        else if (id === 'arcFlip') t.flip = el.checked
+        else moveTypeBracket(t, id === 'arcStart' ? 'start' : 'end', el.valueAsNumber / 100)
+      })
+    }
+    el.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        el.blur()
+        $('pasteboard').focus()
+      }
+    }
+  }
+  const words = $('arcWords')
+  words.oninput = () => {
+    const n = selectedTypePath()
+    if (!n) return
+    if (!wordDraft) wordDraft = { id: n.id, project, text: n.pathType.text, before: snapshot() }
+    n.pathType.text = words.value
+    draw()
+    syncPathType()
+  }
+  words.addEventListener('blur', finishPathWords)
+  words.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wordDraft) {
+      e.preventDefault()
+      const original = wordDraft.text,
+        n = selectedTypePath()
+      wordDraft = null
+      if (n) n.pathType.text = original
+      words.value = original
+      draw()
+      words.blur()
+    }
+  })
+  svg.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!typeAvailable() || e.button !== 0) return
+      const h = e.target.closest('[data-type-bracket]')
+      if (!h && tool !== 'pathType') return
+      if (document.activeElement === words) words.blur()
+      const pos = canvasPoint(e),
+        n = selectedTypePath()
+      if (h && n) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        const metric = typeMetrics(n)
+        typeDrag = {
+          id: e.pointerId,
+          n,
+          metric,
+          side: h.dataset.typeBracket,
+          from: copy(n.pathType),
+          before: snapshot(),
+          origin: nearestTypeDistance(metric, pos)
+        }
+        try {
+          svg.setPointerCapture(e.pointerId)
+        } catch {}
+        return
+      }
+      if (tool !== 'pathType') return
+      const guess = e.target.closest('[data-art]')?.dataset.art,
+        hit = nearbyGeometry(pos, 8 / (Math.abs(svg.getScreenCTM()?.a) || 1)),
+        node = [guess, hit.edge?.id, hit.point?.id]
+          .map(get)
+          .find((v) => v && v.points?.length >= 2 && !v.cleared && canEdit(v.id))
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (!node) {
+        message('Click an editable path to add lettering.')
+        return
+      }
+      if (!node.pathType) {
+        edit('Added live type to the path.', () => {
+          asPathType(node, Math.min(0.36, nearestTypeDistance(typeMetrics(node), pos).t))
+          setArt([node.id])
+          reveal(node.id)
+        })
+      } else {
+        setArt([node.id])
+        render()
+      }
+      $('arcWords').focus()
+      $('arcWords').select()
+    },
+    true
+  )
+  svg.addEventListener(
+    'pointermove',
+    (e) => {
+      const g = typeDrag
+      if (!g || e.pointerId !== g.id) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const at = nearestTypeDistance(g.metric, canvasPoint(e)),
+        t = g.n.pathType
+      if (g.side === 'center') {
+        const delta = at.t - g.origin.t
+        moveTypeBracket(t, 'center', (g.from.start + g.from.end) / 2 + delta, g.from)
+        const across = Math.abs(at.side) > 3 && Math.sign(at.side) !== Math.sign(g.origin.side)
+        t.flip = across ? !g.from.flip : g.from.flip
+      } else moveTypeBracket(t, g.side, at.t)
+      draw()
+      syncPathType()
+    },
+    true
+  )
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    svg.addEventListener(
+      event,
+      (e) => {
+        const g = typeDrag
+        if (!g || g.id !== e.pointerId) return
+        typeDrag = null
+        e.stopImmediatePropagation()
+        if (event !== 'pointerup') {
+          restore(g.before)
+          render()
+        } else if (JSON.stringify(g.from) !== JSON.stringify(g.n.pathType))
+          changed(g.before, 'Moved type bracket.')
+      },
+      true
+    )
+  svg.addEventListener(
+    'keydown',
+    (e) => {
+      const h = e.target.closest('[data-type-bracket]'),
+        n = selectedTypePath()
+      if (!h || !n || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const side = h.dataset.typeBracket,
+        t = n.pathType
+      edit('Adjusted type bracket.', () => {
+        if (side === 'center' && ['ArrowUp', 'ArrowDown'].includes(e.key)) t.flip = !t.flip
+        else
+          moveTypeBracket(
+            t,
+            side,
+            (side === 'center' ? (t.start + t.end) / 2 : t[side]) +
+              (['ArrowLeft', 'ArrowDown'].includes(e.key) ? -0.01 : 0.01)
+          )
+      })
+      svg.querySelector('[data-type-bracket="' + side + '"]')?.focus()
+    },
+    true
+  )
+}
+
+const projectVersions = {
+  shield: ['shield', 'shield-builder'],
+  cutlines: ['cutlines', 'create-cut-line'],
+  spiritshirt: ['spiritshirt', 'letter-spartan-seal']
+}
+let chosenVersions = {}
+function variantRoot(key) {
+  return Object.keys(projectVersions).find((root) => projectVersions[root].includes(key))
+}
+function pickVersion(key) {
+  const root = variantRoot(key)
+  if (root === 'shield') shieldSlot = key
+  else if (root) chosenVersions[root] = key
+}
+function displayedVersion(root) {
+  if (root === 'shield') return shieldSlot
+  const saved = chosenVersions[root]
+  return projectVersions[root]?.includes(saved) ? saved : root
+}
+function variantMenu() {
+  const root = variantRoot(project),
+    box = $('versionBox'),
+    sel = $('projectVersion')
+  box.hidden = !root || root === 'shield'
+  if (box.hidden) return
+  const choices = projectVersions[root]
+  $('versionLabel').textContent = root === 'cutlines' ? 'Sticker project' : 'Lettering project'
+  sel.replaceChildren(...choices.map((k) => new Option(projects[k].name, k)))
+  sel.value = project
+  sel.disabled = !!activeSet
+}
+function registerPrintProjects() {
+  const make = (id, lesson, starter, reference, report, feedback, locate, open, skill) => {
+    Object.defineProperty(projects, id, { value: lesson, enumerable: false })
+    projectStart[id] = open
+    projectSkills[id] = skill
+    newLessons[id] = {
+      starter,
+      reference,
+      grade: () => report(doc),
+      evaluate: report,
+      feedback: () => feedback[report(doc).findIndex((v) => !v)] || 'The proof is ready.',
+      locate
+    }
+  }
+  const die = 'create-cut-line',
+    seal = 'letter-spartan-seal'
+  make(
+    die,
+    {
+      name: 'Create the Cut Line',
+      headline: 'Create the Cut Line',
+      file: 'Helmet CutContour.ai',
+      intro:
+        'The vinyl cutter needs one closed contour around the helmet. The printed artwork is already approved.',
+      steps: [
+        'Select Helmet silhouette. Choose Object › Path › Offset Path. Preview a 6 px outward offset with Round joins, then choose OK.',
+        'In Properties › Stroke & Fill, set the new path’s fill to none, its stroke to magenta (#E00085), and its weight to 0.5 pt.',
+        'Move the new contour into the Cut Lines layer. Use View › Outline to inspect its perimeter. Keep all four original helmet paths in Helmet artwork.'
+      ],
+      note: 'One rounded 6 px offset surrounds the helmet. The cut path is unfilled and separate from the original print colors.'
+    },
+    cutStarter,
+    cutReference,
+    cutReport,
+    [
+      'Compare the new closed perimeter to the rounded 6 px offset.',
+      'Check the outline’s fill, stroke color, and weight.',
+      'Keep a single contour in Cut Lines and preserve the original helmet artwork.'
+    ],
+    (i) => (i === 2 ? 'dieLayer' : 'helmetShell'),
+    ['dieLayer', 'helmetLayer'],
+    'Making an offset cut contour'
+  )
+  BACKDROP[die] = productionPaper('Spartan helmet sticker', 'VINYL CUT PROOF')
+  make(
+    seal,
+    {
+      name: 'Letter the Spartan Seal',
+      headline: 'Letter the Spartan Seal',
+      file: 'Spartan Seal.ai',
+      intro: 'Prepare editable lettering for the upper and lower arcs of the school seal.',
+      steps: [
+        'Choose the Type on a Path tool and click Upper arc. Type EAST ASCENSION at 20 pt. Move the center bracket until the lettering is centered at the top.',
+        'Add SPARTANS at 20 pt to Lower arc. Use the center bracket to center the text and drag it across the path to flip it upright. Keep both labels editable.',
+        'Preserve the original seal artwork, its position, and the separate lettering layer.'
+      ],
+      note: 'Both labels follow their original arcs, centered and upright. The helmet and its rings stay in the separate artwork layer.'
+    },
+    sealStarter,
+    sealReference,
+    sealReport,
+    [
+      'Keep editable EAST ASCENSION centered on the upper arc at 20 pt.',
+      'Center editable SPARTANS on the lower arc at 20 pt and flip it upright.',
+      'Restore the original seal artwork and its layers.'
+    ],
+    (i) => ['topArc', 'bottomArc', 'sealArt'][i],
+    ['inscriptions', 'sealArt'],
+    'Editable type on a path'
+  )
+  BACKDROP[seal] = productionPaper('East Ascension seal', 'LETTERING PROOF')
+  $('projectVersion').onchange = (e) => {
+    if (activeSet) return
+    const next = e.target.value
+    pickVersion(next)
+    fillProjectPicker()
+    switchProject(next)
+  }
+}
+
+function independentSet() {
+  return activeSet?.mode === 'independent'
+}
+function awaitingSubmission() {
+  return independentSet() && !results[project]?.firstRequirements
+}
+const assignmentOutcomes = {
+  sandwich: [
+    'Top bun is in front of the other ingredients inside Sandwich.',
+    'A group named Fillings contains only Lettuce, Tomato, and Cheese.',
+    'Olive pick is on its own top-level Garnish layer at its original position.'
+  ],
+  sticker: [
+    'Shield clips Stripe artwork. The Spartan mark stays above it.',
+    'Proof is hidden and locked.',
+    'Sticker uses Yellow as its layer selection color.'
+  ],
+  poster: [
+    'The Watermark group is at 30% opacity.',
+    'Helmet and Ring remain in Watermark, each at 100%.',
+    'GAME DAY remains above Watermark at 100%.'
+  ],
+  pennant: [
+    'Select the rightmost anchor of Pennant fabric inside the pennant.',
+    'The rightmost anchor meets the registration mark at X 496 px, Y 220 px.',
+    'The other anchors, trim, and lettering keep their positions. Return to the full document.'
+  ],
+  keytag: [
+    'The cream tag is a compound path with a transparent hole and Lettering above it.',
+    'Proof the hole on both Spartan Blue and Spartan Gold.',
+    'Deliver the key tag group and lettering as an SVG with a transparent hole.'
+  ],
+  sponsor: [
+    'All four sponsor marks are selected with Spartan as the key object. Its position is fixed.',
+    'The marks share the Spartan vertical centerline.',
+    'Horizontal gaps are 12 px and the left-to-right order is preserved.'
+  ],
+  shield: [
+    'Unite the crown and point plates into one shield.',
+    'Subtract the visor to make a transparent opening.',
+    'The finished gold compound path is named Spartan Shield and stays in Crest artwork.'
+  ],
+  'shield-builder': [
+    'Build the crown and point regions into one shield using Shape Builder.',
+    'Erase the visor region to leave a transparent opening.',
+    'The finished gold compound path is named Spartan Shield and stays in Crest artwork.'
+  ],
+  spirit: [
+    'Sticker face uses the Team Ink swatch.',
+    'Team Ink is global at #A52C47 across the ticket, banner, and sticker.',
+    'The two stripes and helmet crest remain linked to Spartan Gold (#FFDF00).'
+  ],
+  cutlines: [
+    'Select the three cut contours by matching stroke color.',
+    'All three magenta cut contours are 0.5 pt on their original perimeters.',
+    'The printed artwork and decorative strokes are preserved.'
+  ],
+  'create-cut-line': [
+    'One closed contour follows the helmet silhouette 6 px outward with round joins.',
+    'The contour is unfilled and has a 0.5 pt #E00085 magenta stroke.',
+    'Cut Lines contains the single contour. All four original paths remain intact in Helmet artwork.'
+  ],
+  trackbadge: [
+    'Identify the two open endpoints of Outer track.',
+    'Outer track is one closed gold path with its original silhouette.',
+    'The lane lines, baton, lettering, and badge stock remain separate.'
+  ],
+  spiritshirt: [
+    'The lettering has one copy each in Editable master and Print lettering.',
+    'The master layer is hidden and SPARTANS remains live type.',
+    'The print copy is outlined with all eight letters and their counters intact.'
+  ],
+  'letter-spartan-seal': [
+    'Center EAST ASCENSION, in editable 20 pt type, on the upper arc.',
+    'Center SPARTANS, upright and editable at 20 pt, on the lower arc.',
+    'Keep the seal artwork and the separate lettering layer intact.'
+  ],
+  decal: [
+    'Shield base has two strokes on one editable path.',
+    'The strokes are white (#FFFFFF) at 2 pt and Spartan Blue (#0038A8) at 6 pt.',
+    'The white stroke is above the blue stroke.',
+    'The original gold fill, shield outline, and monogram are preserved.'
+  ]
+}
+function independentRequirements(key) {
+  if (assignmentOutcomes[key]) return assignmentOutcomes[key]
+  const v = studioById[key]
+  if (v?.family === 'vector')
+    return v.goals.map((g) => {
+      const [k, i, x, y] = g,
+        at = v.points[i] || [],
+        next = v.points[(i + 1) % v.points.length] || []
+      if (k === 'bend') {
+        const p = bendTarget(v, i, x, y)
+        return `The segment between points ${i + 1} and ${i + 2} passes through X ${p[0]}, Y ${p[1]}. Both endpoints stay in place.`
+      }
+      if (k === 'trace')
+        return `One editable ${i ? 'closed' : 'open'} path follows all ${v.points.length} numbered points in sequence.`
+      if (k === 'move') return `Point ${i + 1} is at X ${at[0]}, Y ${at[1]}.`
+      if (k === 'smooth')
+        return (
+          `Point ${i + 1} has two aligned handles` +
+          (key === 'round-the-wave' ? ' with the outgoing handle pointing right along the crest.' : '.')
+        )
+      if (k === 'add')
+        return `An additional anchor is at ${mixPoint(at, next, 0.5).join(', ')} on the original segment.`
+      if (k === 'split') return `Two open paths meet at the original guide point ${i + 1}.`
+      if (k === 'handles')
+        return `The outgoing handle of point ${i + 1} is X ${x}, Y ${y} relative to its anchor.`
+      if (k === 'close') return 'The outline is a single closed, editable path.'
+      return vectorWords(v, g)
+    })
+  return projects[key].steps.map((s) =>
+    s
+      .replace(' in Layer Options', '')
+      .replace(' using Align to Active Artboard', '')
+      .replace(' using Add Scale', '')
+      .replace(' in the Artboards panel', '')
+  )
+}
+function compareFirstRequirements(row, key, record) {
+  if (!activeSet || !Array.isArray(record?.firstRequirements)) return
+  const list = element('ul'),
+    details = element('details', 'first-steps'),
+    passed = record.firstRequirements.filter(Boolean).length
+  details.append(
+    element('summary', '', `First submission · ${passed} of ${record.firstRequirements.length} requirements`)
+  )
+  const labels = independentRequirements(key)
+  record.firstRequirements.forEach((yes, i) =>
+    list.append(
+      element('li', '', (yes ? 'Met — ' : 'Needs work — ') + (labels[i] || 'Requirement ' + (i + 1)))
+    )
+  )
+  details.append(list)
+  row.append(details)
 }
 
       projects.shield = shieldLesson
@@ -10262,8 +11473,8 @@ function followPracticeLink(){
         keytag:'Compound paths and export', sponsor:'Key-object alignment and spacing',
         shield:'Pathfinder shape modes', spirit:'Global swatches',cutlines:'Selection by stroke attributes',trackbadge:'Joining open paths',spiritshirt:'Live type and outlines',decal:'Multiple strokes and appearance'
       }
-      registerStudioCatalog();registerBuilderShield()
-      installProduction();installBuilder();installCoaching();installBatch();installSets()
+      registerStudioCatalog();registerBuilderShield();registerPrintProjects()
+      installPathType();installOffset();installProduction();installBuilder();installCoaching();installBatch();installSets()
       $('joinTeacherSet').onsubmit=e=>{e.preventDefault()}
       $('joinTeacherSet').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='setImport'){e.preventDefault();$('enterSet').click()}}
       const syncPenFace=installPenUI()
@@ -10283,7 +11494,7 @@ function followPracticeLink(){
       }
       function drawIllustratorRecap() {
         const keys = baseProjects()
-        $('scopeRecap').textContent=activeSet?'Assigned set · '+activeSet.name:learningPaths[activePath]?.name||''
+        $('scopeRecap').textContent=activeSet?(independentSet()?'Independent':'Guided')+' set · '+activeSet.name:learningPaths[activePath]?.name||''
         $('mixedPractice').textContent=activeSet?'Return to assignment':activePath?'Return to learning path':'Return to all projects'
         const checked = keys.filter(k => scopeRecord(k)?.checks)
         const completed = keys.filter(k => scopeRecord(k)?.completed).length
@@ -10322,13 +11533,20 @@ function followPracticeLink(){
           const status = record?.completed ? (record.first ? 'Completed on first check' : 'Completed after practice') :
             n ? 'Needs practice' : 'Not checked'
           row.append(element('strong','',projects[k].name),element('small','',status + ' · ' + n + (n===1?' check':' checks')))
+          compareFirstRequirements(row,k,record)
           return row
         }))
       }
+      let printedRequirements=[]
+      window.addEventListener('beforeprint',()=>{
+        printedRequirements=[...$('results').querySelectorAll('.first-steps:not([open])')]
+        for(const details of printedRequirements)details.open=true
+      })
+      window.addEventListener('afterprint',()=>{for(const details of printedRequirements)details.open=false;printedRequirements=[]})
       $('printRecap').onclick = () => window.print()
       $('retrySkills').onclick = () => {
         const skill = $('retrySkill').value
-        const next = baseProjects().filter(k => results[k]?.retry && (!skill || skill === projectSkills[k]))
+        const next = baseProjects().filter(k => scopeRecord(k)?.retry && (!skill || skill === projectSkills[k]))
         if (!next.length) return
         retryProjects = next
         retryFinished = new Set()
@@ -10414,7 +11632,7 @@ function aiMenuCatalog() {
       { label: 'Redo', task: () => undoStack.length > 0 || redoStack.length > 0, shortcut: 'Ctrl+Shift+Z', enabled: () => redoStack.length > 0, run: () => travel(true) },
     ],
     Object: [
-      {label:'Path',task:inLessons('trackbadge'),children:[{label:'Join',shortcut:'Ctrl+J',enabled:trackCanJoin,run:trackJoin}]},
+      {label:'Path',task:inLessons('trackbadge','create-cut-line'),children:[{label:'Join',task:inLessons('trackbadge'),shortcut:'Ctrl+J',enabled:trackCanJoin,run:trackJoin},{label:'Offset Path…',task:inLessons('create-cut-line'),enabled:()=>!!offsetSource(),run:openOffset}]},
       {
         label: 'Arrange', task: arrangeLesson, children: [
           { label: 'Bring to Front', enabled: () => canArrange(true), run: () => arrange(true) },
@@ -10443,7 +11661,7 @@ function aiMenuCatalog() {
         ],
       },
     ],
-    Type: [{label:'Create Outlines',shortcut:'Ctrl+Shift+O',task:inLessons('spiritshirt'),enabled:shirtCanOutline,run:shirtCreateOutlines}],
+    Type: [{label:'Type on a Path',task:inLessons('letter-spartan-seal'),children:[{label:'Type on a Path Options…',enabled:()=>!!selectedTypePath(),run:openTypeOptions}]},{label:'Create Outlines',shortcut:'Ctrl+Shift+O',task:inLessons('spiritshirt'),enabled:shirtCanOutline,run:shirtCreateOutlines}],
     Select: [
       {label:'Same',task:inLessons('cutlines'),children:[{label:'Stroke Color',enabled:cutlinesCanSelectSame,run:cutlinesSelectSame}]},
       { label: 'All', shortcut: 'Ctrl+A', task: inLessons('sponsor'), enabled: () => selectableArt().length > 0, run: () => selectArtwork(selectableArt()) },
@@ -10455,6 +11673,8 @@ function aiMenuCatalog() {
     ],
     Effect: [],
     View: [
+      {label:viewOptions().outline?'Preview':'Outline',shortcut:'Ctrl+Y',run:toggleDocumentOutline},
+      {label:'Smart Guides',shortcut:'Ctrl+U',checked:smartGuides,run:toggleSmartGuides},
       { label: 'Zoom In', task: detailLesson, enabled: () => zoomStep(1) !== undefined, run: () => setZoom(zoomStep(1)) },
       { label: 'Zoom Out', task: detailLesson, enabled: () => zoomStep(-1) !== undefined, run: () => setZoom(zoomStep(-1)) },
       {
@@ -10701,7 +11921,8 @@ function installApplicationMenus(catalog) {
       b.tabIndex = -1
       b.textContent = item.label
       b.setAttribute('aria-label', item.label)
-      b.setAttribute('role', 'menuitem')
+      b.setAttribute('role', item.checked===undefined?'menuitem':'menuitemcheckbox')
+      if(item.checked!==undefined){b.setAttribute('aria-checked',String(item.checked));if(item.checked)b.classList.add('menu-checked')}
       b.disabled = !usable(item)
       if (item.children) {
         b.setAttribute('aria-haspopup', 'menu')

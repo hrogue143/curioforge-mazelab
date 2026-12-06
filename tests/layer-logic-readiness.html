@@ -795,7 +795,7 @@ function currentApplicationMenus() {
 }
 function applicationCommand(label) {
   const commands = currentApplicationMenus()
-    .flatMap(menu => [...menu.querySelectorAll('[role="menuitem"]')])
+    .flatMap(menu => [...menu.querySelectorAll('[role="menuitem"],[role="menuitemcheckbox"]')])
     .filter(visibleInWorkspace);
   return commands.find(button => applicationMenuLabel(button) === label);
 }
@@ -1514,7 +1514,7 @@ async function checkProductionCatalog(){
    const starter=l.evaluate(l.starter()),goal=l.evaluate(l.reference())
    return [id,starter.length===projects[id].steps.length&&!starter.every(Boolean)&&goal.every(Boolean)]
  })`)
- assert(checks.length===88&&checks.every(v=>v[1]),'A new project accepts its starter or rejects its target: '+checks.filter(v=>!v[1]).map(v=>v[0]).join(', '))
+ assert(checks.length===90&&checks.every(v=>v[1]),'A new project accepts its starter or rejects its target: '+checks.filter(v=>!v[1]).map(v=>v[0]).join(', '))
  click('#openLearningPaths');click('#chooseMixed')
  const ids=Array.from(find('#project').options,o=>o.value)
  assert(ids.length===100&&new Set(ids).size===100&&ids.some((x,i)=>x!==summary.flat()[i]),'Mixed Review failed to shuffle a complete deck.')
@@ -1801,6 +1801,319 @@ async function checkTeacherPractice(){
  app().location.hash=hash;await until(()=>find('#project').options.length===3,'A same-tab student link failed to enter the assignment.')
 }
 
+async function checkPrecisionWorkspace() {
+  await loadStudio('#path=vector-editing&project=trackbadge', illustratorSource)
+  const baseline = read('JSON.stringify(doc)'),
+    history = read('undoStack.length')
+  applicationAction('View', 'Outline')
+  assert(
+    find('#artboard [data-document-outline]') && find('#fileName').textContent.includes('Outline'),
+    'Document Outline did not replace color Preview.'
+  )
+  click('#showTarget')
+  assert(
+    !find('#proofArt').querySelector('[data-document-outline]') &&
+      !find('#compareWork').querySelector('[data-document-outline]'),
+    'Outline leaked into a proof.'
+  )
+  click('#closeTarget')
+  aiKey('y', { ctrlKey: true })
+  assert(
+    !find('#artboard').querySelector('[data-document-outline]') &&
+      read('JSON.stringify(doc)') === baseline &&
+      read('undoStack.length') === history,
+    'Outline changed artwork or undo history.'
+  )
+  const toggle = openApplicationMenu('View')
+  const smart = applicationCommand('Smart Guides')
+  assert(smart.getAttribute('aria-checked') === 'true', 'Smart Guides were not enabled.')
+  smart.click()
+  assert(!read('smartGuides'), 'View menu did not turn snapping off.')
+  productionSelect('trackBorder', '.square')
+  aiKey('a')
+  const border = () => read("get('trackBorder').points.map(v=>[v.x,v.y])")
+  const pts = border(),
+    a = pts[0],
+    last = pts.at(-1),
+    anchor = () => find('[data-anchor-id=trackBorder][data-anchor-index="0"]')
+  productionTap(...a, [last[0] - 2, last[1] + 1], anchor())
+  assert(
+    border()[0][0] !== last[0] && border()[0][1] !== last[1],
+    'An anchor snapped with Smart Guides turned off.'
+  )
+  click('#undo')
+  aiKey('u', { ctrlKey: true })
+  aiKey('y', { ctrlKey: true })
+  const board = find('#artboard')
+  let snappedLabel = ''
+  board.addEventListener(
+    'pointerup',
+    () => {
+      snappedLabel = board.querySelector('[data-smart-guide]')?.dataset.smartGuide
+    },
+    { capture: true, once: true }
+  )
+  productionTap(...a, [last[0] - 2, last[1] + 1], anchor())
+  assert(
+    snappedLabel === 'anchor' && !board.querySelector('[data-smart-guide]'),
+    'Smart Guides did not show an anchor label during the drag and clear it on release.'
+  )
+  assert(
+    JSON.stringify(border()[0]) === JSON.stringify(last) && !read("get('trackBorder').closed"),
+    'A near miss did not snap to the opposite endpoint.'
+  )
+  productionTap(...last, null, anchor(), { shiftKey: true })
+  aiKey('j', { ctrlKey: true })
+  aiKey('y', { ctrlKey: true })
+  click('#check')
+  assert(
+    read('grade().every(Boolean)') && border().length === pts.length - 1,
+    'The snapped endpoints failed to join into an editable track.'
+  )
+}
+async function checkOffsetLesson() {
+  await loadStudio('#path=layer-essentials&project=cutlines', illustratorSource)
+  change('#projectVersion', 'create-cut-line', ['change'])
+  assert(
+    find('#project').options.length === 25 && find('#project').value === 'create-cut-line',
+    'The sticker version did not share its path slot.'
+  )
+  productionSelect('helmetShell', '.square')
+  applicationAction('Object', 'Path', 'Offset Path…')
+  change('#offsetAmount', 6)
+  change('#offsetJoin', 'round', ['input'])
+  assert(
+    find('#artboard [data-offset-preview]') && read("get('helmetLayer').children.length") === 4,
+    'Preview modified the helmet artwork.'
+  )
+  click('#offsetDialog [data-close]')
+  await until(
+    () => !documentInStudio().querySelector('[data-offset-preview]'),
+    'Cancel left the offset preview visible.'
+  )
+  click('#offsetOpen')
+  change('#offsetAmount', 4)
+  click('#offsetApply')
+  assert(!read('grade()[0]'), 'An incorrect-size cut perimeter passed.')
+  click('#undo')
+  productionSelect('helmetShell', '.square')
+  click('#offsetOpen')
+  change('#offsetAmount', 6)
+  change('#offsetJoin', 'round', ['input'])
+  click('#offsetApply')
+  const id = read('artSelection[0]')
+  assert(
+    read('grade()[0]&&!grade()[1]&&!grade()[2]'),
+    'Offset path did not create the editable 6 px outline.'
+  )
+  click('[data-die-swatch=studioFill]')
+  click('[data-die-swatch=studioStrokeColor]')
+  change('#studioWeight', 0.5, ['change'])
+  assert(read('grade()[1]&&!grade()[2]'), 'Print appearance failed or the wrong layer was accepted.')
+  aiMenu(id, 'Move to Layer…')
+  change('#destination', 'dieLayer', ['change'])
+  click('#moveForm .primary')
+  click('#check')
+  assert(read('grade().every(Boolean)'), 'The completed contour failed its brief.')
+  click('#showTarget')
+  assert(
+    find('#proofArt').querySelector('[stroke-width="0.5"]'),
+    'Reference contains no real half-point contour.'
+  )
+  click('#closeTarget')
+  change('#projectVersion', 'cutlines', ['change'])
+  assert(
+    find('#pathProgressCount').textContent === '1 of 25 complete',
+    'Switching sticker versions lost shared path credit.'
+  )
+  change('#projectVersion', 'create-cut-line', ['change'])
+  assert(read('grade().every(Boolean)'), 'Switching versions overwrote the edited sticker.')
+  const square = read(
+    "(()=>{const n=pathNode('box','Box',polygon([[0,0],[40,0],[40,40],[0,40]]),'red');return [-6,6].map(d=>bounds(newOffset(n,offsetGeometry(n,d,'miter'),'test')))})()"
+  )
+  assert(
+    JSON.stringify(square) ===
+      JSON.stringify([
+        [6, 6, 28, 28],
+        [-6, -6, 52, 52]
+      ]),
+    'Positive and negative offsets on a square were incorrect.'
+  )
+}
+async function checkPathLettering() {
+  await loadStudio('#path=appearance-production&project=letter-spartan-seal', illustratorSource)
+  assert(
+    find('#project').options.length === 25 && find('#project').value === 'letter-spartan-seal',
+    'The seal link failed to select the lettering variant.'
+  )
+  click('#pathTypeTool')
+  productionTap(202, 217, null, find('#artboard [data-art=topArc] path'))
+  const words = find('#arcWords')
+  words.focus()
+  words.value = 'EAST ASCENSION'
+  words.dispatchEvent(new (app().Event)('input', { bubbles: true }))
+  assert(
+    find('#artboard [data-art=topArc] textPath').textContent === 'EAST ASCENSION',
+    'The lettering did not update as it was typed.'
+  )
+  words.blur()
+  change('#arcStart', 18, ['change'])
+  change('#arcEnd', 82, ['change'])
+  assert(read('grade()[0]&&!grade()[1]'), 'The editable top lettering did not pass.')
+  productionTap(438, 217, null, find('#artboard [data-art=bottomArc] path'))
+  change('#arcWords', 'SPARTANS', ['change'])
+  change('#arcStart', 18, ['change'])
+  change('#arcEnd', 82, ['change'])
+  assert(!read('grade()[1]'), 'Upside-down lower lettering passed.')
+  const center = find('[data-type-bracket=center]'),
+    coords = center.querySelector('circle')
+  const from = [+coords.getAttribute('cx'), +coords.getAttribute('cy')]
+  productionTap(...from, [320, 335 + (335 - from[1])], center)
+  assert(
+    find('#arcFlip').checked && read('grade()[1]'),
+    'Crossing the lower path with the center bracket did not flip it upright.'
+  )
+  click('#check')
+  assert(read('grade().every(Boolean)'), 'Editable seal failed.')
+  click('#showTarget')
+  for (const p of ['#proofArt', '#compareWork']) {
+    const pane = find(p)
+    assert(
+      pane.querySelectorAll('textPath').length === 2 &&
+        [...pane.querySelectorAll('textPath')].every((n) => !!pane.querySelector(n.getAttribute('href'))),
+      'A proof lost its own text paths.'
+    )
+  }
+  click('#closeTarget')
+  click('#undo')
+  assert(!read('grade()[1]'), 'Undo did not restore the previous orientation.')
+  click('#redo')
+  applicationAction('Type', 'Type on a Path', 'Type on a Path Options…')
+  find('#typeOptionsFlip').click()
+  click('#typeOptions [data-close]')
+  assert(read('grade()[1]'), 'Cancel applied an uncommitted flip.')
+  change('#arcStart', 78, ['change'])
+  assert(
+    !!find('#arcStatus').textContent &&
+      find('#artboard [data-art=bottomArc] textPath').textContent.length < 7 &&
+      find('#arcWords').value === 'SPARTANS' &&
+      !read('grade()[1]'),
+    'Overset text was accepted, lost, or painted beyond its brackets.'
+  )
+  click('#undo')
+  change('#projectVersion', 'spiritshirt', ['change'])
+  assert(
+    find('#pathProgressCount').textContent === '1 of 25 complete',
+    'Seal credit was counted twice or lost.'
+  )
+}
+async function checkAssignmentModes() {
+  await loadStudio('#path=layer-essentials&project=cutlines', illustratorSource)
+  click('#teacherOpen')
+  change('#setName', 'Press check')
+  for (const k of ['create-cut-line', 'letter-spartan-seal', 'round-the-wave']) {
+    change('#setLibrary', k, ['change'])
+    click('#addSetProject')
+  }
+  const guided = find('#setShareCode').value
+  change('#setMode', 'independent', ['change'])
+  const code = find('#setShareCode').value,
+    hash = new URL(find('#setShareLink').value).hash
+  assert(
+    guided.startsWith('AI1-') && code.startsWith('AI2-') && guided !== code,
+    'The two modes have indistinguishable share codes.'
+  )
+  click('#saveTeacherSet')
+  click('#playTeacherSet')
+  assert(
+    find('#showTarget').disabled &&
+      find('#check').textContent === 'Submit work' &&
+      !find('#requirements').textContent.includes('Object ›'),
+    'Independent set exposed help or procedural steps before submission.'
+  )
+  click('#check')
+  assert(
+    !find('#showTarget').disabled && find('#requirements').querySelector('[data-locate-step]'),
+    'Submitting did not unlock review.'
+  )
+  const first = read('JSON.stringify(results[project].firstRequirements)')
+  click('#check')
+  assert(
+    read('JSON.stringify(results[project].firstRequirements)') === first,
+    'A second check changed the first submission.'
+  )
+  click('#recap')
+  assert(
+    find('#scopeRecap').textContent.includes('Independent') &&
+      find('#results .first-steps').textContent.includes('First submission') &&
+      find('#results .first-steps li').textContent.includes('Needs work'),
+    'First-submission requirements missing from recap.'
+  )
+  click('#recapDialog [data-close]')
+  change('#project', 'round-the-wave', ['change'])
+  assert(
+    find('#showTarget').disabled && find('#vectorCoach').hidden,
+    'Submitting one project unlocked the next one.'
+  )
+  click('#teacherOpen')
+  change('#setImport', guided)
+  click('#enterSet')
+  assert(
+    !find('#showTarget').disabled && read('results[project].checks') === 0,
+    'Independent results leaked into a guided version of the assignment.'
+  )
+  click('#teacherOpen')
+  change('#setImport', code)
+  click('#enterSet')
+  change('#project', 'create-cut-line', ['change'])
+  assert(
+    !find('#showTarget').disabled && read('JSON.stringify(results[project].firstRequirements)') === first,
+    'Offline code lost mode or previous first evidence.'
+  )
+  change('#project', 'letter-spartan-seal', ['change'])
+  click('#check')
+  assert(
+    read('JSON.stringify(results[project].firstRequirements)') === '[false,false,true]',
+    'A partially complete first submission lost the passing requirement.'
+  )
+  click('#openSave')
+  change('#checkpointName', 'Independent seal proof')
+  click('#saveCheckpoint')
+  await until(
+    () => !!documentInStudio().querySelector('[aria-label="Resume Independent seal proof"]'),
+    'Independent checkpoint did not save.'
+  )
+  await loadStudio('#project=sandwich', illustratorSource)
+  click('#openSave')
+  await until(
+    () => !!documentInStudio().querySelector('[aria-label="Resume Independent seal proof"]'),
+    'Independent checkpoint disappeared.'
+  )
+  click('[aria-label="Resume Independent seal proof"]')
+  await until(() => !find('#checkpointDialog').open, 'Independent checkpoint did not reopen.')
+  assert(
+    read('independentSet()&&project==="letter-spartan-seal"&&results[project].firstRequirements[2]'),
+    'Reopening a saved assignment lost its mode or first result.'
+  )
+  click('#openSave')
+  await until(
+    () => !!documentInStudio().querySelector('[aria-label="Delete Independent seal proof"]'),
+    'The independent test save is missing.'
+  )
+  app().confirm = () => true
+  click('[aria-label="Delete Independent seal proof"]')
+  await until(
+    () => !documentInStudio().querySelector('[aria-label="Delete Independent seal proof"]'),
+    'Could not remove the independent test save.'
+  )
+  click('#checkpointDialog [data-close]')
+  await loadStudio(hash, illustratorSource)
+  assert(
+    find('#check').textContent === 'Submit work' && find('#showTarget').disabled && read('independentSet()'),
+    'A fresh student link did not restore Independent mode.'
+  )
+}
+
 async function runChecks() {
   run.disabled = true;
   delete statusLine.dataset.result;
@@ -1819,6 +2132,10 @@ async function runChecks() {
     assert(ai.ok,'Could not open the Illustrator workspace.');
     illustratorSource=(await ai.text()).replace('<head>','<head>'+shim);
     for (const [label, test] of [
+      ['Illustrator document Outline, Smart Guides and closed track seam',checkPrecisionWorkspace],
+      ['Illustrator rounded offset cut contour and original helmet',checkOffsetLesson],
+      ['Illustrator editable seal lettering, brackets and overflow',checkPathLettering],
+      ['Illustrator guided and independent assignments with first-submission evidence',checkAssignmentModes],
       ['Illustrator segment reshaping, Pen coaching, cursor and guide-free retry',checkSegmentPractice],
       ['Illustrator Shape Builder regions, transparent visor and method switch',checkShapeWorkshop],
       ['Illustrator multi-format batch export and transparent PNG preview',checkBatchInspection],
