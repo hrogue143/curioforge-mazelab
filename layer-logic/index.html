@@ -1120,11 +1120,16 @@ body {
 #artTools .tool-glyph > svg,.selection-flyout .tool-glyph > svg {display:inline;width:20px;height:20px}
 @media(max-width:700px){.art-tool-stack .art-tool{min-height:23px;flex-shrink:0}#artTools{overflow-y:auto;overflow-x:clip}.selection-tool-family:has(.selection-flyout:not([hidden])){position:static}.selection-flyout:not([hidden]){position:fixed;left:auto;transform:translateX(40px);top:auto;z-index:12}}
 </style>
-</head><body>
+<style>
+.edition-switch{position:relative;flex:0 0 auto;margin:0;z-index:15;color:#e2e2e6}.workspace-header .edition-switch{margin-left:auto}
+.edition-switch summary{list-style:none;cursor:pointer;font:inherit;white-space:nowrap;padding:4px 5px;border-radius:3px}.edition-switch summary::-webkit-details-marker{display:none}.edition-switch summary:after{content:"▾";margin-left:4px;font-size:10px}.edition-switch[open] summary,.edition-switch summary:hover{background:#424245}
+.edition-switch>div{position:absolute;top:100%;left:0;min-width:148px;padding:4px;background:#333335;border:1px solid #656568;border-radius:4px;box-shadow:0 4px 14px #0006}
+.edition-switch>div a,.workspace-header .edition-switch>div a{display:block;padding:6px 8px;margin:0;text-decoration:none;color:#e4e4e6;font-size:12px}.edition-switch>div a:hover,.edition-switch>div a:focus-visible{background:#4a4a4d}
+</style></head><body>
 <main class="ps-workspace">
  <header class="workspace-header">
   <div class="workspace-identity"><span class="ps-badge" aria-hidden="true">Ps</span><h1>Layer Logic <span>/ Photoshop</span></h1></div>
-  <a class="program-link" data-illustrator href="../illustrator-layer-logic/">Illustrator edition</a>
+  <details class="edition-switch"><summary aria-label="Switch edition">Editions</summary><div><a class="program-link" data-illustrator href="../illustrator-layer-logic/">Illustrator edition</a> <a class="program-link" data-indesign href="../indesign-layer-logic/">InDesign edition</a></div></details>
   <button id="practiceOptions" class="header-toggle" type="button" aria-controls="practiceUtilities" aria-expanded="false">Practice controls</button>
   <nav class="practice-tools" id="practiceUtilities" aria-label="Practice controls">
    <button type="button" id="openLearningPaths" aria-haspopup="dialog" aria-controls="learningPathDialog"><svg class="workspace-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 6 4-2 5 2 5-2v12l-5 2-5-2-4 2zM7 4v12m5-10v12"/></svg>Learning paths</button>
@@ -1352,7 +1357,7 @@ body {
  <div class="path-dialog-body">
    <p id="pathIntro">New to layers? Start with Layer Basics. Each of the four paths has 25 projects and ends with an independent final.</p>
    <p id="pathChoiceNotice" role="status" hidden>This path is unavailable. Choose another path or open Mixed Review.</p>
-   <div class="edition-links"><button type="button" id="resumeFromPaths">Resume saved work</button><a class="program-link" data-illustrator href="../illustrator-layer-logic/">Illustrator edition</a></div><div id="pathCards" class="path-cards"></div>
+   <div class="edition-links"><button type="button" id="resumeFromPaths">Resume saved work</button><a class="program-link" data-illustrator href="../illustrator-layer-logic/">Illustrator edition</a> <a class="program-link" data-indesign href="../indesign-layer-logic/">InDesign edition</a></div><div id="pathCards" class="path-cards"></div>
    <button type="button" class="path-mixed-card" data-open-path="mixed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 6 12 11 12h3m-3-3 3 3-3 3M3 18h3c2.4 0 3.7-2.6 5.1-5.2M13 8.2c1.2-1.4 2.5-2.2 4-2.2h3m-3-3 3 3-3 3"/></svg><span><strong>Mixed Review</strong><span>Shuffle all 100 projects.</span></span></button>
  </div>
 </dialog>
@@ -9568,7 +9573,12 @@ $('checkpointList').onclick=e=>{
  });
 };
 
+
+const editionSwitch = document.querySelector('.edition-switch');
+document.addEventListener('pointerdown', e => { if (!editionSwitch.contains(e.target)) editionSwitch.open = false });
+editionSwitch.addEventListener('keydown', e => { if (e.key === 'Escape' && editionSwitch.open) { e.preventDefault(); e.stopPropagation(); editionSwitch.open = false; editionSwitch.querySelector('summary').focus() } });
 if(location.protocol==='file:')for(const link of document.querySelectorAll('[data-illustrator]'))link.href='CurioForge_Illustrator_Layer_Logic.html';
+if(location.protocol==='file:')for(const link of document.querySelectorAll('[data-indesign]'))link.href='CurioForge_InDesign_Layer_Logic.html';
 initializeLearningPaths();
 activatePracticeLink();
 $('roundSelect').onchange=e=>{round=Number(e.target.value);start()};

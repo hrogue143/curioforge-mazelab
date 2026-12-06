@@ -1861,7 +1861,12 @@ dialog.ai-flyout {
 #toolbar .tool-glyph,.pen-flyout .tool-glyph{width:21px;height:21px;display:block}
 .options:has(#zoomOptions:not([hidden])) > :is(label[for=artOpacity],#artOpacity,#artOpacity+span,#groupTool,#ungroupTool,.option-div){display:none}
 </style>
-</head>
+<style>
+.edition-switch{position:relative;flex:0 0 auto;margin:0;z-index:15;color:#e2e2e6}.workspace-header .edition-switch{margin-left:auto}
+.edition-switch summary{list-style:none;cursor:pointer;font:inherit;white-space:nowrap;padding:4px 5px;border-radius:3px}.edition-switch summary::-webkit-details-marker{display:none}.edition-switch summary:after{content:"▾";margin-left:4px;font-size:10px}.edition-switch[open] summary,.edition-switch summary:hover{background:#424245}
+.edition-switch>div{position:absolute;top:100%;left:0;min-width:148px;padding:4px;background:#333335;border:1px solid #656568;border-radius:4px;box-shadow:0 4px 14px #0006}
+.edition-switch>div a,.workspace-header .edition-switch>div a{display:block;padding:6px 8px;margin:0;text-decoration:none;color:#e4e4e6;font-size:12px}.edition-switch>div a:hover,.edition-switch>div a:focus-visible{background:#4a4a4d}
+</style></head>
   <body>
     <div class="workbench">
       <header class="appbar">
@@ -1869,8 +1874,8 @@ dialog.ai-flyout {
         <h1>Layer Logic <span>/ Illustrator</span></h1>
         
         <div class="app-actions">
-          <a id="editionLink" href="../layer-logic/">Photoshop edition</a
-          >
+          <details class="edition-switch"><summary aria-label="Switch edition">Editions</summary><div><a id="editionLink" href="../layer-logic/">Photoshop edition</a
+          > <a id="indesignEditionLink" href="../indesign-layer-logic/">InDesign edition</a></div></details>
             <button id="openLearningPaths" type="button" aria-haspopup="dialog">Learning paths</button><button id="teacherOpen" type="button" aria-haspopup="dialog">Teacher practice sets</button><button id="openSave" type="button" aria-haspopup="dialog">Save &amp; Resume</button>
             <button id="recap"><i data-icon="list"></i>Session recap</button
             ><button id="reset"><i data-icon="reset"></i>Reset project</button>
@@ -13671,7 +13676,12 @@ aiNavigator = documentNavigator({
   }
 })
 
-      if (location.protocol === 'file:') $('editionLink').href = 'CurioForge_Layer_Logic.html'
+      
+const editionSwitch = document.querySelector('.edition-switch');
+document.addEventListener('pointerdown', e => { if (!editionSwitch.contains(e.target)) editionSwitch.open = false });
+editionSwitch.addEventListener('keydown', e => { if (e.key === 'Escape' && editionSwitch.open) { e.preventDefault(); e.stopPropagation(); editionSwitch.open = false; editionSwitch.querySelector('summary').focus() } });
+if (location.protocol === 'file:') $('editionLink').href = 'CurioForge_Layer_Logic.html'
+      if (location.protocol === 'file:') $('indesignEditionLink').href = 'CurioForge_InDesign_Layer_Logic.html'
       startIllustrator()
     </script>
   </body>

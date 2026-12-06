@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>InDesign Layer Logic classroom checks</title>
+  <style>
+    body {
+      font: 15px system-ui;
+      margin: 30px;
+      max-width: 900px;
+    }
+    button {
+      padding: 7px 15px;
+    }
+    li {
+      margin: 4px 0;
+    }
+    .fail {
+      color: #a7103e;
+    }
+    iframe {
+      position: fixed;
+      left: -1800px;
+      top: 0;
+      width: 1280px;
+      height: 850px;
+      border: 0;
+    }
+  </style>
+  <h1>InDesign Layer Logic classroom checks</h1>
+  <p>Runs every project through the practice controls with temporary progress.</p>
+  <button id="run">Run checks</button>
+  <p id="status" role="status"></p>
+  <ol id="results"></ol>
+  <iframe id="studio" title="Practice workspace under test"></iframe>
+  <script>
+    'use strict'
+    const studio = document.getElementById('studio'),
+      run = document.getElementById('run'),
+      statusLine = document.getElementById('status'),
+      results = document.getElementById('results')
+    const win = () => studio.contentWindow,
+      doc = () => studio.contentDocument,
+      read = (code) => win().eval(code)
+    const find = (q) => {
+      const n = doc().querySelector(q)
+      if (!n) throw Error('Missing control ' + q)
+      return n
+    }
+    const click = (q) => find(q).click(),
+      check = (condition, msg) => {
+        if (!condition) throw Error(msg)
+      }
+    function change(q, v) {
+      const n = find(q)
+      n.value = v
+      n.dispatchEvent(new (win().Event)('change', { bubbles: true }))
+    }
+    function fire(el, type, options = {}) {
+      el.dispatchEvent(new (win().MouseEvent)(type, { bubbles: true, cancelable: true, ...options }))
+    }
+    function key(el, k, opts = {}) {
+      el.dispatchEvent(
+        new (win().KeyboardEvent)('keydown', { key: k, bubbles: true, cancelable: true, ...opts }),
+      )
+    }
+    function form(v = {}) {
+      for (const [k, val] of Object.entries(v)) {
+        const f = find('#editorForm [name="' + k + '"]')
+        if (f.type === 'checkbox') f.checked = val
+        else f.value = val
+      }
+      find('#editorForm [type=submit]').click()
+    }
+    function popup(label) {
+      const e = [...doc().querySelectorAll('#popup [role=menuitem]')].find((e) =>
+        e.textContent.trim().startsWith(label),
+      )
+      check(e && !e.disabled, 'Unavailable menu command ' + label)
+      e.click()
+    }
+    function parentPage(id) {
+      const [k, side] = id.split('-')
+      const pp = find('[data-parent="' + k + '"]')
+      key(pp, 'Enter')
+      if (side === 'left') {
+        const sheet = find('#stage [data-sheet="' + id + '"]'),
+          p = new (win().DOMPoint)(3, 3).matrixTransform(sheet.getScreenCTM())
+        sheet.dispatchEvent(
+          new (win().PointerEvent)('pointerdown', {
+            bubbles: true,
+            cancelable: true,
+            isPrimary: true,
+            pointerId: 1,
+            button: 0,
+            clientX: p.x,
+            clientY: p.y,
+          }),
+        )
+      }
+    }
+    function page(p) {
+      if (!p) return
+      if (/^[AB]-/.test(p)) parentPage(p)
+      else change('#pageNav', p)
+    }
+    function openLayer(id) {
+      const exp = find('.layerrow:not(.child)[data-l="' + id + '"]')
+      if (exp.getAttribute('aria-expanded') !== 'true') exp.querySelector('[data-expand]').click()
+    }
+    function object(p, r) {
+      page(p)
+      const l = read('item(doc,' + JSON.stringify(p) + ',' + JSON.stringify(r) + ').layer')
+      openLayer(l)
+      click('.layerrow[data-p="' + p + '"][data-r="' + r + '"] [data-itemname]')
+      check(read('objects().length===1'), 'Item unavailable ' + p + ' ' + r)
+    }
+    function layerRow(id) {
+      return '.layerrow:not(.child)[data-l="' + id + '"]'
+    }
+    function layersMenu() {
+      click('[data-panel-menu=layers]')
+    }
+    function pagesMenu() {
+      click('[data-panel-menu=pages]')
+    }
+    function apply(g) {
+      const isObject = g.kind === 'prop' || g.kind === 'onLayer' || g.kind === 'objectOrder'
+      if (isObject) object(g.p, g.r)
+      if (g.kind === 'prop') {
+        if (g.k === 'fit') click('[data-fit="' + g.v + '"]')
+        else if (g.k === 'locked' || g.k === 'visible')
+          click('.layerrow[data-p="' + g.p + '"][data-r="' + g.r + '"] [data-switch="' + g.k + '"]')
+        else if (g.k === 'inset' || g.k === 'textColumns') {
+          click('[data-action=textOptions]')
+          form({ [g.k === 'inset' ? 'inset' : 'cols']: g.v })
+        } else change('[data-prop="' + g.k + '"]', g.v)
+        return
+      }
+      if (g.kind === 'layer') {
+        if (g.k === 'locked' || g.k === 'visible') click(layerRow(g.id) + ' [data-switch="' + g.k + '"]')
+        else {
+          click(layerRow(g.id) + ' [data-layername]')
+          if (!find('#modal').open) {
+            layersMenu()
+            popup('Layer Options')
+          }
+          form({ [g.k]: g.v })
+        }
+        return
+      }
+      if (g.kind === 'newLayer') {
+        click('[data-action=newLayer]')
+        form({ name: g.v })
+        return
+      }
+      if (g.kind === 'onLayer') {
+        fire(find('.layerrow[data-p="' + g.p + '"][data-r="' + g.r + '"]'), 'contextmenu')
+        popup('Move to layer')
+        form({ layer: read('lay(doc,' + JSON.stringify(g.v) + ').id') })
+        return
+      }
+      if (g.kind === 'objectOrder') {
+        click('[data-menu=Object]')
+        popup('Arrange')
+        popup('Bring to Front')
+        return
+      }
+      if (g.kind === 'layerOrder') {
+        let guard = 0
+        while (!read('goalMet(doc,' + JSON.stringify(g) + ')') && guard++ < 10)
+          key(find(layerRow(g.id) + ' [data-layername]'), 'ArrowUp', { altKey: true })
+        return
+      }
+      page(g.p)
+      switch (g.kind) {
+        case 'margin':
+        case 'columns':
+          click('[data-action=margins]')
+          form({ [g.kind]: g.v })
+          break
+        case 'parent':
+          pagesMenu()
+          popup('Apply Parent')
+          form({ parent: g.v })
+          break
+        case 'duplicate':
+          pagesMenu()
+          popup('Duplicate Page')
+          break
+        case 'blank':
+          click('[data-action=newPage]')
+          break
+        case 'remove':
+          click('[data-action=deletePage]')
+          form()
+          break
+        case 'pageOrder':
+          pagesMenu()
+          popup('Move Pages')
+          form({ where: 'before', dest: g.v })
+          break
+        default:
+          throw Error('Unsupported goal ' + g.kind)
+      }
+    }
+    function report(title, err) {
+      const li = document.createElement('li')
+      li.className = err ? 'fail' : 'pass'
+      li.textContent = (err ? 'Failed · ' : 'Passed · ') + title + (err ? ' — ' + err.message : '')
+      results.append(li)
+      if (err) console.log(li.textContent)
+    }
+    function projectPath(p) {
+      click('[data-action=paths]')
+      click('[data-path="' + p + '"]')
+    }
+    async function runAll() {
+      run.disabled = true
+      results.replaceChildren()
+      let fails = 0
+      const burst = () => new Promise((r) => setTimeout(r, 0))
+      async function test(title, fn) {
+        statusLine.textContent = title
+        try {
+          await fn()
+          report(title)
+        } catch (e) {
+          fails++
+          report(title, e)
+        }
+      }
+      try {
+        const html = await (await fetch('../indesign-layer-logic/index.html', { cache: 'no-store' })).text()
+        const inject =
+          '<script>Object.defineProperty(window,"localStorage",{value:{v:new Map(),getItem(k){return this.v.get(k)||null},setItem(k,v){this.v.set(k,v)}}});<\/script>'
+        const done = new Promise((resolve) => (studio.onload = resolve))
+        studio.srcdoc = html.replace('</head>', inject + '</head>')
+        await done
+        const catalog = read('projectList.map(p=>({id:p.id,title:p.title,path:p.path,goals:p.goals}))')
+        await test('Four paths of 25 unique projects', () => {
+          check(catalog.length === 100 && new Set(catalog.map((p) => p.id)).size === 100, 'Project count')
+          check(read('paths.every(path=>projectList.filter(p=>p.path===path.id).length===25)'), 'Path count')
+        })
+        let last = ''
+        for (const p of catalog) {
+          await test(p.title, () => {
+            if (last !== p.path) {
+              projectPath(p.path)
+              last = p.path
+            }
+            change('#projects', p.id)
+            check(read('flags().every(v=>!v)'), 'A starter requirement is already complete')
+            check(read('pr.goals.every(g=>goalMet(goal,g))'), 'Target is incomplete')
+            for (const g of p.goals) {
+              apply(g)
+              check(
+                read('goalMet(doc,' + JSON.stringify(g) + ')'),
+                'Unmet after ' + g.kind + ' ' + (g.k || g.p || g.v),
+              )
+            }
+            click('[data-action=check]')
+            check(
+              find('#feedback').textContent === 'Project complete.',
+              'Checker did not accept finished work',
+            )
+            click('#undo')
+            check(!read('flags().every(Boolean)'), 'Undo did not change the evaluated work')
+            click('#redo')
+            check(read('flags().every(Boolean)'), 'Redo did not restore the work')
+          })
+          if (results.children.length % 3 === 0) await burst()
+        }
+        await test('Parent edits propagate to the correct side of assigned pages', () => {
+          projectPath('pages-parents')
+          change('#projects', 'set-an-atlas-facing-pair')
+          page('notes')
+          const right = find('#stage [data-sheet=notes]')
+          check(right.querySelector('rect[fill="#ad5c43"]'), 'Edited B-right rule missing on page 3')
+          check(
+            !find('#stage [data-sheet=feature]').querySelector('rect[fill="#ad5c43"]'),
+            'B-right rule leaked onto left-hand page',
+          )
+        })
+        await test('Pages selection, active-spread contents and nonprinting proof', () => {
+          projectPath('publication-production')
+          change('#projects', 'release-the-reserve-field-guide')
+          page('cover')
+          openLayer('type')
+          click('[data-pg=feature]')
+          check(read('active==="cover"'), 'One thumbnail click changed the active spread')
+          key(find('[data-pg=feature]'), 'Enter')
+          check(read('active==="feature"'), 'Page navigation failed')
+          check(
+            doc().querySelector('.layerrow[data-p=notes]') && !doc().querySelector('.layerrow[data-p=cover]'),
+            'Layers did not switch to the active spread',
+          )
+          openLayer('proofs')
+          check(doc().querySelector('#stage [data-obj=proof]'), 'Working proof label missing')
+          click('#preview')
+          check(
+            !doc().querySelector('#stage [data-obj]') && !find('#stage').textContent.includes('DESK PROOF'),
+            'Nonprinting marks survived preview',
+          )
+          click('#preview')
+        })
+        await test('Current artwork versus target, reset and independent checkpoint', () => {
+          projectPath('frame-properties')
+          const id = 'fit-the-field-guide-cover'
+          change('#projects', id)
+          click('[data-action=saves]')
+          find('#saveForm [name=name]').value = 'Print proof'
+          find('#saveForm button').click()
+          click('[data-action=reset]')
+          form()
+          click('[data-action=target]')
+          check(
+            doc().querySelectorAll('.compare figure').length === 2 &&
+              find('.compare').textContent.includes('Target goal'),
+            'Target comparison missing',
+          )
+          check(
+            find('.compare figure').textContent !== doc().querySelectorAll('.compare figure')[1].textContent,
+            'Target facts missing',
+          )
+          click('[data-action=close]')
+          click('[data-action=saves]')
+          click('[data-resume]')
+          check(read('flags().every(Boolean)'), 'Checkpoint lost edits')
+        })
+        await test('Panel resize, collapse, mixed practice and edition routes', () => {
+          const dock = find('#dock')
+          const track = dock.style.gridTemplateRows
+          key(find('[data-split="0"]'), 'ArrowDown')
+          check(dock.style.gridTemplateRows !== track, 'Keyboard resize did not work')
+          click('[data-fold=pages]')
+          check(find('[data-panel=pages]').classList.contains('folded'), 'Panel did not collapse')
+          click('[data-fold=pages]')
+          projectPath('mixed')
+          check(find('#projects').options.length === 100, 'Mixed Review is incomplete')
+          click('#editions')
+          check(doc().querySelectorAll('#popup a').length === 2, 'Edition links missing')
+          key(find('#popup a'), 'Escape')
+        })
+        await test('Drag a parent and a layer selection marker, then use Undo', () => {
+          projectPath('pages-parents')
+          change('#projects', 'apply-the-feature-parent')
+          click('[data-action=reset]')
+          form()
+          function drop(from, to) {
+            const a = find(from),
+              b = find(to),
+              transfer = new (win().DataTransfer)()
+            for (const [e, el] of [
+              ['dragstart', a],
+              ['dragover', b],
+              ['drop', b],
+              ['dragend', a],
+            ]) {
+              const box = el.getBoundingClientRect()
+              el.dispatchEvent(
+                new (win().DragEvent)(e, {
+                  bubbles: true,
+                  cancelable: true,
+                  dataTransfer: transfer,
+                  clientX: box.left + 2,
+                  clientY: box.top + 2,
+                }),
+              )
+            }
+          }
+          drop('[data-parent=B]', '[data-pg=feature]')
+          check(read('pg(doc,"feature").parent==="B"'), 'Dropping a parent did not apply it')
+          object('cover', 'caption')
+          drop(
+            '.layerrow[data-p=cover][data-r=caption] [data-itempick]',
+            '.layerrow:not(.child)[data-l=photo]',
+          )
+          check(
+            read('item(doc,"cover","caption").layer==="photo"'),
+            'Dragging the selection marker did not move its frame',
+          )
+          click('#undo')
+          check(read('item(doc,"cover","caption").layer==="type"'), 'Layer move did not undo')
+          page('feature')
+          click('[data-action=newPage]')
+          check(read('pg(doc,active).parent==="B"'), 'New page did not inherit the source parent')
+        })
+        await test('Independent facing margins, protected frames and duplicate count', () => {
+          projectPath('pages-parents')
+          change('#projects', 'balance-the-field-spread')
+          page('feature')
+          click('[data-action=margins]')
+          form({ link: false, inside: 41, outside: 27, margin: 32, bottom: 32 })
+          check(!read('flags()[0]'), 'Unequal margins passed as four matching margins')
+          page('cover')
+          openLayer('photo')
+          click('.layerrow:not(.child)[data-l=photo] [data-switch=locked]')
+          click('.layerrow[data-p=cover][data-r=photo] [data-itemname]')
+          check(!read('objects().length'), 'A locked layer allowed selection')
+          projectPath('pages-parents')
+          change('#projects', 'duplicate-the-atlas-plate')
+          page('feature')
+          pagesMenu()
+          popup('Duplicate Page')
+          check(!read('flags()[0]'), 'An extra duplicate passed the requested page count')
+        })
+        await test('Teacher set selection and recap', () => {
+          click('[data-action=sets]')
+          const boxes = [...doc().querySelectorAll('[name=setProject]')]
+          boxes[0].checked = true
+          boxes[25].checked = true
+          click('[data-action=setLink]')
+          check(find('#setOutput input').value.includes('set='), 'No share link')
+          click('[data-action=setStart]')
+          check(find('#projects').options.length === 2, 'Teacher assignment wrong')
+          click('[data-action=recap]')
+          check(doc().querySelectorAll('.recaps .saveRow').length === 100, 'Recap omitted checked projects')
+          click('[data-action=close]')
+        })
+      } catch (e) {
+        fails++
+        report('Workspace startup', e)
+      }
+      statusLine.textContent = fails ? fails + ' failed' : 'All checks passed'
+      run.disabled = false
+      return { failed: fails, checks: results.children.length }
+    }
+    run.addEventListener('click', runAll)
+  </script>
+</html>
