@@ -2073,7 +2073,8 @@ async function checkRaceWordmark() {
   )
   await documentInStudio().fonts.load('128px CurioVarsity', 'RACE')
   assert(documentInStudio().fonts.check('128px CurioVarsity'), 'The supplied typeface did not load offline.')
-  mouse(find('#artboard [data-supplied-type]'), 'dblclick')
+  tapIllustratorArtwork(150, 214)
+  tapIllustratorArtwork(150, 214)
   const inline = find('.wording-inline')
   assert(
     inline.value === 'PACE' && documentInStudio().activeElement === inline,
@@ -2088,7 +2089,8 @@ async function checkRaceWordmark() {
   change('#wordingValue', 'TEST')
   click('#wordingCancel')
   assert(read("get('raceWord').wordType.text==='PACE'"), 'Cancel changed the live lettering.')
-  mouse(find('#artboard [data-supplied-type]'), 'dblclick')
+  tapIllustratorArtwork(150, 214)
+  tapIllustratorArtwork(150, 214)
   const field = find('.wording-inline')
   field.value = 'RACE'
   field.blur()

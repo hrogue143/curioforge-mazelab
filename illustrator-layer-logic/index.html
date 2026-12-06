@@ -5685,6 +5685,13 @@ dialog.ai-flyout {
             now - lastCanvasTap.time < 450 &&
             Math.hypot(e.clientX - lastCanvasTap.x, e.clientY - lastCanvasTap.y) < 8
         lastCanvasTap = null
+        if (double && !e.altKey && id && get(id)?.wordType) {
+          setArt([id])
+          render()
+          e.preventDefault()
+          editSuppliedTypeOnArtboard(get(id))
+          return
+        }
         if (double && (canIsolate(id) || (!id && isolation.length))) {
           if (id) enterIsolation(id)
           else exitIsolation()
@@ -8340,64 +8347,64 @@ function createWordOutlines() {
     reveal(n.id)
   })
 }
+function commitWording(n, value) {
+  if (get(n.id) !== n || !canEdit(n.id) || !n.wordType || !value.trim() || value === n.wordType.text) return
+  edit('Updated the supplied lettering.', () => {
+    n.wordType.text = value
+  })
+}
+function editSuppliedTypeOnArtboard(n) {
+  const pane = $('pasteboard'),
+    svg = $('artboard'),
+    input = document.createElement('input')
+  pane.querySelector('.wording-inline')?.blur()
+  const matrix = svg.getScreenCTM(),
+    box = pane.getBoundingClientRect()
+  const baseline = new DOMPoint(140 + n.x, 252 + n.y).matrixTransform(matrix)
+  const scale = matrix.a
+  Object.assign(input.style, {
+    left: baseline.x - box.left + 'px',
+    top: baseline.y - box.top - 107 * scale + 'px',
+    width: Math.max(100, box.right - baseline.x - 8) + 'px',
+    height: 130 * scale + 'px',
+    fontSize: 128 * scale + 'px',
+    letterSpacing: 16 * scale + 'px',
+    color: n.fill === 'none' ? '#152d4a' : n.fill
+  })
+  input.className = 'wording-inline'
+  input.maxLength = 32
+  input.spellcheck = false
+  input.autocomplete = 'off'
+  input.setAttribute('aria-label', 'Edit supplied lettering')
+  input.value = n.wordType.text
+  pane.classList.add('editing-wordmark')
+  pane.append(input)
+  let done = false
+  function finish(apply, focusDocument) {
+    if (done) return
+    done = true
+    const value = input.value
+    input.remove()
+    pane.classList.remove('editing-wordmark')
+    if (apply) commitWording(n, value)
+    if (focusDocument) pane.focus({ preventScroll: true })
+  }
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing) return
+    event.stopPropagation()
+    if (event.key === 'Escape' || event.key === 'Enter') {
+      event.preventDefault()
+      finish(event.key === 'Enter', true)
+    }
+  })
+  input.addEventListener('blur', () => finish(true, false), { once: true })
+  input.focus({ preventScroll: true })
+  input.select()
+}
+
 function installWordmark() {
   const dialog = $('wordingDialog'),
     input = $('wordingValue')
-  function commitWording(n, value) {
-    if (get(n.id) !== n || !canEdit(n.id) || !n.wordType || !value.trim() || value === n.wordType.text) return
-    edit('Updated the supplied lettering.', () => {
-      n.wordType.text = value
-    })
-  }
-  function editOnArtboard(n) {
-    const pane = $('pasteboard'),
-      svg = $('artboard'),
-      input = document.createElement('input')
-    pane.querySelector('.wording-inline')?.blur()
-    const matrix = svg.getScreenCTM(),
-      box = pane.getBoundingClientRect()
-    const baseline = new DOMPoint(140 + n.x, 252 + n.y).matrixTransform(matrix)
-    const scale = matrix.a
-    Object.assign(input.style, {
-      left: baseline.x - box.left + 'px',
-      top: baseline.y - box.top - 107 * scale + 'px',
-      width: Math.max(100, box.right - baseline.x - 8) + 'px',
-      height: 130 * scale + 'px',
-      fontSize: 128 * scale + 'px',
-      letterSpacing: 16 * scale + 'px',
-      color: n.fill === 'none' ? '#152d4a' : n.fill
-    })
-    input.className = 'wording-inline'
-    input.maxLength = 32
-    input.spellcheck = false
-    input.autocomplete = 'off'
-    input.setAttribute('aria-label', 'Edit supplied lettering')
-    input.value = n.wordType.text
-    pane.classList.add('editing-wordmark')
-    pane.append(input)
-    let done = false
-    function finish(apply, focusDocument) {
-      if (done) return
-      done = true
-      const value = input.value
-      input.remove()
-      pane.classList.remove('editing-wordmark')
-      if (apply) commitWording(n, value)
-      if (focusDocument) pane.focus({ preventScroll: true })
-    }
-    input.addEventListener('keydown', (event) => {
-      if (event.isComposing) return
-      event.stopPropagation()
-      if (event.key === 'Escape' || event.key === 'Enter') {
-        event.preventDefault()
-        finish(event.key === 'Enter', true)
-      }
-    })
-    input.addEventListener('blur', () => finish(true, false), { once: true })
-    input.focus({ preventScroll: true })
-    input.select()
-  }
-
   function editText() {
     const n = selectedWordType()
     if (!n) return
@@ -8424,16 +8431,6 @@ function installWordmark() {
   }
   input.oninput = () => input.setCustomValidity('')
   $('wordingCancel').onclick = () => dialog.close()
-  $('artboard').addEventListener('dblclick', (e) => {
-    if (tool !== 'select') return
-    const hit = e.target.closest('[data-art]'),
-      n = hit && get(hit.dataset.art)
-    if (!n?.wordType || !canEdit(n.id)) return
-    e.preventDefault()
-    setArt([n.id])
-    render()
-    editOnArtboard(n)
-  })
   document.addEventListener(
     'keydown',
     (e) => {
